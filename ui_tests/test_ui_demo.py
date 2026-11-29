@@ -277,3 +277,18 @@ def test78_native_entry_decision_language_switch_and_confirmed_reset(page, insta
     assert len(states) == 30
     assert all(not p["open_questions"] for path in states for p in json.loads(path.read_text("utf-8"))["proposals"])
     assert page.errors == []
+
+
+def test_demo_matches_customer_mode_navigation_and_usage(page, instance):
+    page.goto(instance.url + "/")
+    page.get_by_role("button", name="Demo starten", exact=True).click()
+    links = page.locator("nav a[href]").evaluate_all("nodes => nodes.map(node => node.getAttribute('href'))")
+    assert "/verbrauch" in links
+    assert not {"/status", "/auswertung", "/abgleich"} & set(links)
+    assert page.request.get(instance.url + "/status").status == 403
+    page.goto(instance.url + "/verbrauch")
+    expect(page.locator("main")).to_contain_text("Punkte")
+    assert "USD" not in page.inner_text("main")
+    page.goto(instance.url + "/einstellungen")
+    expect(page.locator("main")).to_be_visible()
+    assert page.errors == []

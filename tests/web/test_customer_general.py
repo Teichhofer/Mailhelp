@@ -88,6 +88,50 @@ def test_unchanged_invalid_and_unavailable(customer):
     assert web.browser.request("POST", GENERAL, fields).status == 503
 
 
+def test_regression_full_browser_form_post_exceeds_default_20_field_limit(customer):
+    """9.1.29: a real browser sends all 18 GENERAL_FIELDS + hidden inputs (> 20 fields) at once."""
+    from html.parser import HTMLParser
+
+    class FormReader(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.fields: dict[str, str] = {}
+            self._select: str | None = None
+            self._textarea: str | None = None
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            a = dict(attrs)
+            name = a.get("name") or ""
+            if tag == "input" and name.startswith("setting:"):
+                self.fields[name] = a.get("value") or ""
+            elif tag == "select" and name.startswith("setting:"):
+                self._select = name
+            elif tag == "option" and self._select and "selected" in a:
+                self.fields[self._select] = a.get("value") or ""
+            elif tag == "textarea" and name.startswith("setting:"):
+                self._textarea = name
+                self.fields[name] = ""
+
+        def handle_data(self, data: str) -> None:
+            if self._textarea:
+                self.fields[self._textarea] += data
+
+        def handle_endtag(self, tag: str) -> None:
+            if tag == "select":
+                self._select = None
+            elif tag == "textarea":
+                self._textarea = None
+
+    web = customer.web
+    page_html = web.browser.request("GET", GENERAL).body.decode()
+    reader = FormReader()
+    reader.feed(page_html)
+    fields = {**form(customer), **reader.fields, "setting:timezone": "Europe/Vienna"}
+    assert len(fields) > 20
+    review = web.browser.request("POST", GENERAL, fields)
+    assert review.status == 200 and f'action="{GENERAL}"' in review.body.decode()
+
+
 def test_the_overview_leads_to_the_page_and_every_field_is_a_customer_field(customer):
     from mailhelp.web.customer_settings import GENERAL_FIELDS
 

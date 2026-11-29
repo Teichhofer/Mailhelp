@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.1.29 – Echte Browser-Tests für Kundenmodus, Demo-Abgleich, Neustart-Banner & 8.4-Erinnerungen (Planung 9.1)
+
+- Echte Browser-Tests für Kundenmodus (`/einstellungen/allgemein`, 8.4-Kalendererinnerungen, seitenübergreifendes Neustart-Banner, `/verbrauch`, Navigationsisolation) in `ui_tests/test_ui_customer_mode.py` sowie Demo-Abgleich in `ui_tests/test_ui_demo.py` ergänzt.
+- Zwei echte UI-Bugs aus dem Browser-Test behoben: `POST /einstellungen/allgemein` erlaubt nun wie `/einstellungen/speichern` bis zu 120 Formularfelder (statt 20 bei 22 Browser-Feldern; Regressionstest in `tests/web/test_customer_general.py`), und der Button „Zeitraum anzeigen“ auf `/verbrauch` nutzt `class="button"` für mobile Tippflächen.
+- Prüfung: 5 Unit-Tests, 6 Playwright-Browsertests (desktop/mobile/narrow) und Ruff grün.
+
 ## 9.1.28 – `external/calendar.py` in `calendar_matching.py` und `CalendarOperations` aufgeteilt (Planung 9.1)
 
 - Duplikat-Suche, Merge-Payloads und Intervall-Helfer (`CalendarMatchingMixin`, `CalendarEventRead`, `CalendarResource`) aus `src/mailhelp/external/calendar.py` (zuvor 543 Zeilen) nach `src/mailhelp/external/calendar_matching.py` ausgelagert (Re-Exports erhalten; `_input`-Re-Export in `web/settings_pages.py` ergänzt).

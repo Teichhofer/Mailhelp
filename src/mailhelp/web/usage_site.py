@@ -154,7 +154,7 @@ class UsageSite:
         return ('<form method="get" action="/verbrauch" class="inline">'
                 f'<label for="von">{tr("Von")}</label><input id="von" type="date" name="von" value="{start}">'
                 f'<label for="bis">{tr("Bis")}</label><input id="bis" type="date" name="bis" value="{end}">'
-                f'<button type="submit">{tr("Zeitraum anzeigen")}</button></form>')
+                f'<button type="submit" class="button">{tr("Zeitraum anzeigen")}</button></form>')
 
     @staticmethod
     def _table(caption: str, rows: list[tuple[str, Decimal]], english: bool) -> str:
