@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.0.3 – Planung 9.1 (Code-Hygiene, Entflechtung und Test-Härtung)
+
+- Neuer ausführlicher Plan [Planung 9.1](docs/Planung-9.1.md) mit 32 Einzelpatches (`9.1.1` bis `9.1.32`, strikt 1 refaktorierte Datei = 1 Patch) für die beiden gefundenen Fehlerpfade (`hosted_oauth.py`, `usage/ledger.py`), OAuth-/Auth-Entflechtung, Abbau der `config/`-Schichtverletzungen, einheitliches `SettingSpec`-Registry, Aufteilung von `i18n/en.py`, Reduktion langer Parameterlisten, Modulaufteilungen sowie fehlende Browser-, Neustart- und Property-Tests. Keine Änderung am Laufzeitcode.
+
 ## 9.0.2 – Auslieferung 9.0.1 und des Anmeldedienstes
 
 - Seit 29.11.2026 laufen Anmeldedienst (`inboxstride-auth:9.0.1-85352be`, Protokoll 2, Zustand Schema 3; vorher 7.9.5), Produktion, Demo und `kunde` (`mailhelp-production:9.0.1-85352be`). Migration des Dienstzustands vorab an einer Kopie geprüft; Sicherungen `auth-upgrade-9.0.1-20261129T060404Z` (Schlüssel getrennt), `upgrade-9.0.1-20261129T060453Z`, `kunde-upgrade-9.0.1-20261129T060530Z`; keine Host-Updates ausstehend.

@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.0.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.0.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.0.3: Ausführlicher Refactoring- und Test-Härtungsplan für Version 9.1 hinterlegt (siehe [Planung 9.1](docs/Planung-9.1.md); keine Änderung am Laufzeitcode).
 
 Version 9.0.1: Eine erfolgreiche Anmeldung bei Google, Microsoft oder Notion – über Inboxstride, direkt
 mit eigenen Clientdaten oder per Kommandozeile – wird sofort für das gewählte Zielprofil oder Postfach
