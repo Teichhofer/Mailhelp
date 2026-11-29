@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from threading import RLock
+from typing import Any
 
 from .. import state_names
 from ..config import WriteVerificationSettings
@@ -71,6 +73,20 @@ class _DialogResponsePersistence:
             self.controller.outbox.queued_proposals())
 
 
+@dataclass(frozen=True)
+class TelegramDialogOptions:
+    """Bundled retry, queue and verification options for ``TelegramDialogController`` (Planung 9.1)."""
+
+    interpretation_attempts: int = 3
+    interpretation_backoff_seconds: int = 60
+    revision_attempts: int = 3
+    revision_backoff_seconds: int = 60
+    sequential_questions: bool = True
+    inbox: TelegramInbox | None = None
+    commands: CommandInbox | None = None
+    write_verification: WriteVerificationSettings | None = None
+
+
 class TelegramDialogController:
     """Validate updates, persist offsets, and enforce version-bound decisions."""
 
@@ -87,23 +103,16 @@ class TelegramDialogController:
         test_mode: bool = False,
         configured_timezone: str = "UTC",
         revision_service: ProposalRevisionService | None = None,
-        *,
-        interpretation_attempts: int = 3,
-        interpretation_backoff_seconds: int = 60,
-        revision_attempts: int = 3,
-        revision_backoff_seconds: int = 60,
-        sequential_questions: bool = True,
-        inbox: TelegramInbox | None = None,
-        commands: CommandInbox | None = None,
-        write_verification: WriteVerificationSettings | None = None,
+        **kwargs: Any,
     ) -> None:
+        opt: TelegramDialogOptions = kwargs.pop("options", None) or TelegramDialogOptions(**kwargs)
         self.store, self.telegram, self.user_id, self.chat_id, self.logger = (
             store, telegram, user_id, chat_id, logger)
         # With an inbox, a receiver thread fetches updates; this controller
         # only processes them (see poll_once).
-        self.inbox = inbox
+        self.inbox = opt.inbox
         # Web commands, executed here like Telegram updates.
-        self.commands = commands
+        self.commands = opt.commands
         # The mail loop (notifications) and the operator thread (poll_once) both
         # reach this controller; it serves one of them at a time (3.6.4).
         self.lock = RLock()
@@ -117,13 +126,13 @@ class TelegramDialogController:
         self.locale = Locale.DE
         self.configured_timezone = configured_timezone
         self.revision_service = revision_service
-        self.interpretation_attempts = interpretation_attempts
-        self.interpretation_backoff_seconds = interpretation_backoff_seconds
-        self.revision_attempts = revision_attempts
-        self.revision_backoff_seconds = revision_backoff_seconds
-        self.write_verification = write_verification
+        self.interpretation_attempts = opt.interpretation_attempts
+        self.interpretation_backoff_seconds = opt.interpretation_backoff_seconds
+        self.revision_attempts = opt.revision_attempts
+        self.revision_backoff_seconds = opt.revision_backoff_seconds
+        self.write_verification = opt.write_verification
         self.updates = TelegramUpdateHandler(self)
-        self._compose(sequential_questions)
+        self._compose(opt.sequential_questions)
 
     def _compose(self, sequential_questions: bool) -> None:
         """Wire the services that share this dialog's state and transport."""

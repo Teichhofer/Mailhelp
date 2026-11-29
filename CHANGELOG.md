@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.19 – `TelegramDialogOptions` in `telegram/dialog.py` eingeführt (18 → 10 Parameter, Planung 9.1)
+
+- `TelegramDialogOptions`-Dataclass in `src/mailhelp/telegram/dialog.py` eingeführt; `TelegramDialogController.__init__` bleibt voll abwärtskompatibel und fällt unter das 10-Parameter-Limit.
+- Ausnahme `("telegram/dialog.py", "__init__")` aus `tests/unit/test_limits.py` entfernt; 34 Tests, Ruff & Mypy grün.
+
 ## 9.1.18 – `OrchestratorOptions` in `processing/orchestrator.py` eingeführt (19 → 10 Parameter, Planung 9.1)
 
 - `OrchestratorOptions`-Dataclass in `src/mailhelp/processing/orchestrator.py` eingeführt; `Orchestrator.__init__` bleibt voll abwärtskompatibel und fällt unter das 10-Parameter-Limit.
