@@ -1,6 +1,6 @@
 # Kalender und Aufgaben verbinden
 
-Geprüft für Mailhelp 8.1; Anbieterunterlagen am 11. und 16. November 2026 abgeglichen. Ein **Zielprofil** legt fest, in welchen Kalender und welche Aufgabenliste
+Geprüft für Mailhelp 9.0; Anbieterunterlagen am 11. und 16. November 2026 abgeglichen. Ein **Zielprofil** legt fest, in welchen Kalender und welche Aufgabenliste
 bestätigte Vorschläge eines Postfachs eingetragen werden. Profil 1 ist der Abschnitt `targets`
 aus der Ersteinrichtung; weitere Profile verwaltet **Einstellungen → Zielprofile**. Ein
 **Konto** ist der Zugang beim Anbieter (Zugangsdaten in `.env`), die Kalender- bzw.
@@ -31,19 +31,20 @@ abgelehnt. Solche Einträge bitte beim Anbieter bearbeiten.
 ## Google Kalender
 
 Bei gehostetem Inboxstride **Mit Google verbinden** im Assistenten oder Zielprofil
-wählen. Nach der Rückkehr einen Kalender mit Schreibrecht auswählen und
-**Verbindung übernehmen** bestätigen. Clientdaten und Tokens verwaltet der Betreiber.
+wählen. Nach der Rückkehr mit **Sicher fortsetzen** abschließen: Seit 9.0 wird der geprüfte
+Zugang sofort für das Zielprofil verwendet, ohne Übernahmeschritt oder Neustart. Nur bei mehreren
+Kalendern oder einem anderen Konto folgt **Ziel auswählen**. Clientdaten und Tokens verwaltet der Betreiber.
 **Anderen Kalender wählen** verwendet den bestehenden Zugang. **Verbindung trennen**
 beendet dessen Tokenausgabe; Termine bleiben erhalten. Postfachzugriff ist eine eigene
 Freigabe. In einer Kundeninstanz (seit 8.8.1) führen diese Schritte auch für Kunden zurück zu
-**Zielprofile**; dort den Entwurf mit **Entwurf übernehmen** bestätigen. Für direkten Selbstbetrieb mit eigenen Clientdaten gilt:
+**Zielprofile**; eine Entwurfsübernahme ist für die Anmeldung nicht mehr nötig. Für direkten Selbstbetrieb mit eigenen Clientdaten gilt:
 
 1. Unter **Einstellungen → Zugangsdaten** Client-ID und Client-Geheimnis des
    Webanwendungs-Clients hinterlegen; die **Google-Rückleitungsadresse (Webanwendungs-Client)**
    muss in der Google-Cloud-Konsole eingetragen sein.
-2. **Google verbinden** wählen, im Google-Fenster zustimmen und **Google-Anmeldung abschließen**.
-3. **Google-Kalender auswählen** und den gewünschten Kalender übernehmen.
-4. **Zugriffe prüfen**.
+2. **Google verbinden** wählen, im Google-Fenster zustimmen und mit **Sicher fortsetzen** zurückkehren.
+   Der Zugang wird geprüft und sofort verwendet; er liegt privat unter `.oauth-grants/`, nicht in `.env`.
+3. Nur wenn die Statusseite „Angemeldet – Ziel auswählen“ zeigt: **Ziel auswählen** und den Kalender wählen.
 
 Alternativ ohne Webanwendungs-Client: [Google: OAuth-Playground-Anleitung](Google-OAuth-Playground.md).
 
@@ -86,8 +87,8 @@ richtest du selbst ein; Mailhelp legt weder Datenquellen noch Eigenschaften an.
 3. Den Token als `NOTION_TOKEN` hinterlegen (weitere Profile: `NOTION_2_TOKEN` usw.).
    Alternativ eine öffentliche Verbindung: `NOTION_CLIENT_ID` und `NOTION_CLIENT_SECRET` hinterlegen,
    die Rücksprungadresse `web.notion_redirect_uri` bei Notion eintragen und unter **Einstellungen →
-   Zielprofile** **Notion verbinden** wählen. Mailhelp speichert die rotierenden Tokens in
-   `notion-token.json` neben `.env` und bleibt an den gewählten Arbeitsbereich gebunden.
+   Zielprofile** **Notion verbinden** wählen. Mailhelp speichert die rotierenden Tokens seit 9.0 privat
+   unter `.oauth-grants/` (zuvor `notion-token.json`) und bleibt an den gewählten Arbeitsbereich gebunden.
 4. Unter **Einstellungen → Zielprofile** **Notion-Datenquelle auswählen**; angezeigt werden die
    für die Verbindung freigegebenen Datenquellen. Danach **Notion-Eigenschaften zuordnen**: je Feld
    eine Eigenschaft des passenden Typs und optional das Statusfeld mit der Option für neue Seiten

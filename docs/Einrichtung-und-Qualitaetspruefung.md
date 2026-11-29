@@ -1,6 +1,6 @@
 # Einrichtung und Qualitätsprüfung
 
-Geprüft für Mailhelp 8.9.6. Die Einrichtungshinweise gelten
+Geprüft für Mailhelp 9.0. Die Einrichtungshinweise gelten
 für den aktuellen Stand. Datierte Qualitätsberichte weiter unten dokumentieren
 jeweils den damaligen Code und die damals geprüften Modelle.
 

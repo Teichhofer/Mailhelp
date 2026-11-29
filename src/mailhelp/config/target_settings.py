@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import (
     Field,
@@ -67,6 +67,11 @@ class TargetSettings(ConfigModel):
     google_connection: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
     microsoft_connection: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
     notion_connection: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
+    # Checked OAuth metadata only; account hashes bind proposals without publishing identities.
+    oauth_accounts: dict[str, Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]] = Field(default_factory=dict)
+    oauth_bindings: dict[str, Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]] = Field(default_factory=dict)
+    oauth_grants: dict[str, Annotated[str, Field(pattern=r"^[a-f0-9]{32,64}$")]] = Field(default_factory=dict)
+    oauth_pending: list[Literal["calendar", "tasks"]] = Field(default_factory=list)
     caldav_calendar_url: str = Field(default="", max_length=2000)
     caldav_task_url: str = Field(default="", max_length=2000)
     outlook_calendar: str = Field(default="default", min_length=1, max_length=500, pattern=r"^[A-Za-z0-9=_+/-]+$")
@@ -86,7 +91,7 @@ class TargetSettings(ConfigModel):
 
     @model_validator(mode="after")
     def provider_targets(self) -> TargetSettings:
-        if self.calendar_provider == "google" and not self.google_calendar:
+        if self.calendar_provider == "google" and not self.google_calendar and "calendar" not in self.oauth_pending:
             raise ValueError("google_calendar wird für calendar_provider google benötigt")
         if self.google_connection and (self.calendar_provider != "google" or self.task_provider == "google_tasks"):
             # 8.0: the hosted access grants calendar scopes only; Google Tasks stays in the direct mode.
@@ -97,7 +102,7 @@ class TargetSettings(ConfigModel):
             raise ValueError("caldav_calendar_url muss eine https-Adresse sein")
         if self.task_provider in {"caldav", "apple_reminders"} and not _dav_url(self.caldav_task_url):
             raise ValueError("caldav_task_url muss eine https-Adresse sein")
-        if self.task_provider == "notion":
+        if self.task_provider == "notion" and "tasks" not in self.oauth_pending:
             missing = [name for name in NOTION_REQUIRED if not getattr(self.notion_properties, name)]
             if not self.notion_data_source_id or missing:
                 raise ValueError("Notion benötigt notion_data_source_id und die Eigenschaften "
@@ -128,11 +133,25 @@ class TargetSettings(ConfigModel):
         A changed connection (another Google account with the same calendar id ``primary``) therefore
         never lets an earlier confirmation write into the new account.
         """
+        provider = "microsoft" if self.calendar_provider == "outlook" else self.calendar_provider
+        if provider in self.oauth_bindings:
+            return self.calendar_provider + "-" + self.oauth_bindings[provider][:16]
+        if provider in self.oauth_accounts:
+            return self.calendar_provider + "-" + self.oauth_accounts[provider][:16]
         if self.google_connection and self.calendar_provider == "google":
             return "google-" + self.google_connection[:16]
         if self.microsoft_connection and self.calendar_provider == "outlook":
             return "outlook-" + self.microsoft_connection[:16]
         return self.calendar_provider
+
+    @property
+    def task_binding(self) -> str:
+        provider = {"microsoft_todo": "microsoft", "google_tasks": "google"}.get(self.task_provider, self.task_provider)
+        if provider in self.oauth_bindings:
+            return self.task_provider + "-" + self.oauth_bindings[provider][:16]
+        if provider in self.oauth_accounts:
+            return self.task_provider + "-" + self.oauth_accounts[provider][:16]
+        return self.task_provider
 
     @property
     def uses_microsoft(self) -> bool:

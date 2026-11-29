@@ -248,6 +248,9 @@ mutants/
 
 # Lokale OAuth-Clientdateien und weitere Geheimnisse
 /.secrets/
+/.oauth-grants/
+/.oauth-admin-key
+/.oauth-callbacks/
 
 # Screenshots of the manual landing page checks (ui_tests/landing)
 landing/.checks/

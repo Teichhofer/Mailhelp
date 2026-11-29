@@ -65,7 +65,7 @@ OwnAddress = Annotated[str, Field(min_length=3, max_length=254,
 
 # Fields of one mailbox; before 3.1 they were written directly below ``imap``.
 MAILBOX_FIELDS = ("host", "port", "folders", "primary_folder", "connection_mode", "historical_start",
-                  "drafts_folder", "auth_method", "oauth_connection")
+                  "drafts_folder", "auth_method", "oauth_connection", "oauth_username", "oauth_pending")
 
 MAX_MAILBOXES = 10
 
@@ -82,6 +82,8 @@ class MailboxSettings(ConfigModel):
     connection_mode: ConnectionMode = "ssl"
     auth_method: Literal["password", "gmail", "microsoft"] = "password"
     oauth_connection: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
+    oauth_username: str = Field(default="", max_length=254, pattern=r"^[^\x00-\x1f\x7f]*$")
+    oauth_pending: bool = False
     historical_start: datetime | None = None
     drafts_folder: DraftsFolder = "Drafts"
     target_profile: int = Field(default=1, ge=1, le=99)
@@ -153,6 +155,8 @@ class ImapSettings(ConfigModel):
     connection_mode: ConnectionMode | None = None
     auth_method: Literal["password", "gmail", "microsoft"] | None = None
     oauth_connection: str | None = Field(default=None, pattern=r"^([a-f0-9]{32})?$")
+    oauth_username: str | None = Field(default=None, max_length=254, pattern=r"^[^\x00-\x1f\x7f]*$")
+    oauth_pending: bool | None = None
     historical_start: datetime | None = None
     drafts_folder: DraftsFolder | None = None
 

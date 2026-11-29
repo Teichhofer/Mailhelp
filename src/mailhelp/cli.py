@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets as token_secrets
 import shutil
 import signal
 import subprocess
@@ -17,11 +18,13 @@ from typing import Any, NoReturn
 from .app import bootstrap, demo
 from .app.composition import build_application, build_logger
 from .app.instance_check import check_instance
+from .app.oauth_local_runtime import local_runtime
 from .config import LOCAL_NUM_CTX, MailboxSettings, PromptConfig, Secrets, Settings, Topic, load_all, read_yaml
 from .config.loader import MissingConfiguration
 from .external import providers
 from .external.contracts import OAuthTokenError
 from .external.oauth import google_scopes
+from .external.oauth_grants import grant_path, save_grant
 from .i18n import LOCALE, Locale, stored, tr, use_locale
 from .llm.decision_test import run_decision_test
 from .llm.decisions import load_relevance_prompts
@@ -33,6 +36,9 @@ from .paths import runtime_path
 from .persistence.storage import AlreadyRunning, JsonStore
 from .processing.write_verification import prepare_rollback
 from .runtime import google_login
+from .runtime.oauth_cli import CliActivationResult
+from .runtime.oauth_cli import order as oauth_order
+from .runtime.oauth_cli import submit as submit_oauth
 from .runtime.web_password import WebPassword
 from .usage.operator_cli import set_valuation
 from .web.local_pairing import request_local_code
@@ -527,7 +533,13 @@ def _clear(args: argparse.Namespace, settings: Settings) -> int:
 
 def _microsoft_login(settings: Settings, secrets: Secrets, directory: Path, profile_id: int = 1) -> int:
     """Device-code sign-in; the terminal shows only the code and address, never a token."""
-    settings = settings.model_copy(update={"targets": target_profiles(settings)[profile_id]})
+    original = settings
+    identity = token_secrets.token_hex(16)
+    signed = oauth_order(directory, original, "microsoft", profile_id, identity)
+    target = target_profiles(settings)[profile_id]
+    target = target.model_copy(update={"oauth_grants": {**target.oauth_grants, "microsoft": identity},
+                                       "microsoft_connection": ""})
+    settings = settings.model_copy(update={"targets": target})
     secrets = secrets.for_profile(profile_id)
     if not secrets.microsoft_client_id.get_secret_value():
         print(tr("MICROSOFT_CLIENT_ID fehlt in .env oder der Prozessumgebung."), file=sys.stderr)
@@ -537,12 +549,47 @@ def _microsoft_login(settings: Settings, secrets: Secrets, directory: Path, prof
                                        **options)
     try:
         tokens.device_login(print)
+        if not grant_path(directory, identity).exists():
+            raise OAuthTokenError("Microsoft lieferte keinen dauerhaft gespeicherten Zugang.")
     except OAuthTokenError as exc:
         print(tr("FEHLER: {error}", error=exc), file=sys.stderr)
         return 1
     finally:
         tokens.close()
-    return 0
+    return _oauth_result(submit_oauth(directory, original, signed, runtime_factory=local_runtime))
+
+
+def _oauth_result(result: CliActivationResult) -> int:
+    if result.status in {"active", "needs_target"}:
+        print(tr("Zugang aktiviert.") if result.status == "active" else tr("Angemeldet – bitte Ziel auswählen."))
+        if not result.running:
+            print(tr("Keine Mailhelp-Instanz läuft. Der Zugang ist dauerhaft gespeichert."))
+        return 0
+    print(tr("Aktivierung noch nicht bestätigt. Den Verbindungsstand prüfen; keinen alten Zugang überschreiben."))
+    return 1
+
+
+def _google_login(settings: Settings, credentials: Secrets, directory: Path, profile: int) -> int:
+    scopes = google_scopes(target_profiles(settings)[profile])
+    if not scopes:
+        print(tr("FEHLER: Profil {number} verwendet weder Google Kalender noch Google Tasks.", number=profile),
+              file=sys.stderr)
+        return 2
+    identity = token_secrets.token_hex(16)
+    signed = oauth_order(directory, settings, "google", profile, identity)
+    results: list[CliActivationResult] = []
+
+    def activate(refresh: str) -> None:
+        save_grant(directory, identity, {"refresh_token": refresh})
+        results.append(submit_oauth(directory, settings, signed, runtime_factory=local_runtime))
+
+    try:
+        google_login.login(credentials.for_profile(profile), directory, profile, scopes=scopes + " openid",
+                           activate=activate)
+    except OAuthTokenError as exc:
+        print(tr("FEHLER: {error}", error=exc), file=sys.stderr)
+        return 1
+    return _oauth_result(results[0]) if results else 1
 
 
 def _log_start(logger: JsonlLogger, args: argparse.Namespace, local_llm: LocalLlm | None) -> None:
@@ -673,18 +720,7 @@ def _configured_main(
         if number not in target_profiles(settings):
             parser.error(tr("Zielprofil ist nicht konfiguriert"))
     if args.google_auth:
-        scopes = google_scopes(target_profiles(settings)[number], calendar_list=False)
-        if not scopes:
-            print(tr("FEHLER: Profil {number} verwendet weder Google Kalender noch Google Tasks.", number=number),
-                  file=sys.stderr)
-            return 2
-        try:
-            google_login.login(secrets.for_profile(number), args.config_directory, number, scopes=scopes)
-        except OAuthTokenError as exc:
-            print(tr("FEHLER: {error}", error=exc), file=sys.stderr)
-            return 1
-        print(tr("Google-Anmeldung für Profil {p0} gespeichert.", p0=f"{number}"))
-        return 0
+        return _google_login(settings, secrets, args.config_directory, number)
     if args.microsoft_login:
         return (_microsoft_login(settings, secrets, args.config_directory, args.profile)
                 if args.profile is not None else _microsoft_login(settings, secrets, args.config_directory))

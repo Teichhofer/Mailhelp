@@ -27,6 +27,7 @@ from .auth import WebSession
 from .forms import post_form, select
 from .http import CONTENT_SECURITY_POLICY, Request, Response
 from .login_site import SESSION_COOKIE
+from .oauth_activation_site import OAuthActivationSite
 from .pages import e, error_page, layout
 
 PENDING = "hosted-google"
@@ -44,6 +45,7 @@ class HostedProfiles:
     draft: Callable[[int], tuple[str, int]]
     save: Callable[[str, int, dict[str, str], int, str], None]
     target: Callable[[int], str]
+    activation: Any = None
 
 
 def session_reference(session: WebSession) -> str:
@@ -56,6 +58,9 @@ class HostedGoogleSite:
                  profiles: HostedProfiles, setup_path: str, *, transport: httpx.BaseTransport | None = None,
                  clock: Callable[[], datetime] = lambda: datetime.now(UTC), navigation: bool = True) -> None:
         """*navigation* is off in the initial setup, whose server has no other pages yet."""
+        if profiles.activation is not None:
+            OAuthActivationSite(site, profiles.activation, "google", setup_path)
+            return
         self.navigation = navigation
         self.site, self.store, self.client = site, store, client
         self.draft, self.save, self.target = profiles.draft, profiles.save, profiles.target

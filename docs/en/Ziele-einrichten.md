@@ -1,11 +1,12 @@
 # Connect Calendar and Tasks <!-- mailhelp-id:ziele-einrichten/kalender-und-aufgaben-verbinden -->
 
-Hosted Inboxstride instances use **Connect with Google**, then select a calendar
-with write access and explicitly **Adopt connection**. The operator manages client
+Hosted Inboxstride instances use **Connect with Google** and finish with **Continue securely**: since 9.0
+the checked access is used for the target profile immediately, without an adoption step or restart. Only
+with several calendars or a different account does **Select target** follow. The operator manages client
 credentials centrally. Changing only the calendar uses the existing grant;
 disconnecting stops token issuance without deleting events. Mailbox access requires
 its own grant. In a customer instance (since 8.8.1) these steps lead customers back to
-**Target profiles**; confirm the draft there with **Apply draft**. The direct self-hosted calendar setup below remains supported.
+**Target profiles**; applying a draft is no longer needed for the sign-in. The direct self-hosted calendar setup below remains supported.
 
 Verified for Mailhelp 8.1; provider documentation compared on 11 and 16 November 2026. A **target profile** determines into which calendar and which task list
 confirmed proposals of a mailbox are entered. Profile 1 is the `targets` section
@@ -40,9 +41,9 @@ rejected. Please edit such entries at the provider.
 1. Under **Settings → Credentials**, store the Client ID and Client Secret of the
    web application client; the **Google redirect URI (web application client)**
    must be entered in the Google Cloud Console.
-2. Select **Connect Google**, consent in the Google window, and **Complete Google sign-in**.
-3. **Select Google Calendar** and take the desired calendar.
-4. **Check accesses**.
+2. Select **Connect Google**, consent in the Google window and return with **Continue securely**.
+   The access is checked and used immediately; it is kept privately under `.oauth-grants/`, not in `.env`.
+3. Only if the status page shows “Signed in – select target”: **Select target** and choose the calendar.
 
 Alternatively without a web application client: [Google: OAuth Playground guide](../Google-OAuth-Playground.md).
 
@@ -74,7 +75,7 @@ Mailhelp creates a page in a Notion data source for each confirmed task. You set
 
 1. In Notion, create a database with these properties: Title, Description (Text), Deadline (Date), Source (URL), Process (Text), and optionally Status (Status, Select, or Checkbox).
 2. In Notion, create an internal connection with the capabilities Read content and Insert content, and share the database with this connection.
-3. Store the token as `NOTION_TOKEN` (additional profiles: `NOTION_2_TOKEN`, etc.). Alternatively, a public connection: store `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET`, enter the redirect URI `web.notion_redirect_uri` in Notion, and under **Settings → Target profiles** select **Connect Notion**. Mailhelp stores the rotating tokens in `notion-token.json` next to `.env` and remains bound to the selected workspace.
+3. Store the token as `NOTION_TOKEN` (additional profiles: `NOTION_2_TOKEN`, etc.). Alternatively, a public connection: store `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET`, enter the redirect URI `web.notion_redirect_uri` in Notion, and under **Settings → Target profiles** select **Connect Notion**. Since 9.0 Mailhelp stores the rotating tokens privately under `.oauth-grants/` (previously `notion-token.json`) and remains bound to the selected workspace.
 4. Under **Settings → Target profiles**, select **Select Notion data source**; the data sources shared for the connection are displayed. Then **Map Notion properties**: for each field, a property of the matching type and optionally the status field with the option for new pages and the options that count as done. Both are saved as a draft and applied like any settings change. Then set the task service to Notion. Alternatively, the IDs can be entered directly in `config.yaml` (see `config.example.yaml`).
 5. **Check access**: Mailhelp reads the schema and reports a missing property or an incorrect type. Mailhelp does not create a test page.
 

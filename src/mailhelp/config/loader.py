@@ -86,7 +86,9 @@ def provider_secret_names(targets: TargetSettings) -> list[str]:
         names += ["TODOIST_TOKEN"]
     if targets.uses_google and not targets.google_connection:
         # 8.0: a hosted Google connection needs no secrets in the instance.
-        names += ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"]
+        names += ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"]
+        if "google" not in targets.oauth_grants:
+            names.append("GOOGLE_OAUTH_REFRESH_TOKEN")
     if targets.uses_caldav:
         names += ["CALDAV_USERNAME", "CALDAV_PASSWORD"]
     if targets.uses_microsoft and not targets.microsoft_connection:
@@ -116,6 +118,9 @@ def imap_secret_values(imap: ImapSettings, env: dict[str, str]
     """Credentials of every enabled mailbox and the names that are missing."""
     credentials, missing = {}, []
     for mailbox in imap.enabled_mailboxes():
+        if mailbox.auth_method != "password" and mailbox.oauth_username:
+            credentials[mailbox.id] = {"username": mailbox.oauth_username, "password": ""}
+            continue
         user, password = imap_secret_names(mailbox, env, imap.legacy_format)
         required = (user, password) if mailbox.auth_method == "password" else (user,)
         absent = [name for name in required if not env.get(name)]

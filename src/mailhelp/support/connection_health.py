@@ -21,7 +21,7 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 STATE = "connection-health"
 OAUTH = {"google_oauth": "Google-Anmeldung", "microsoft_oauth": "Microsoft-Anmeldung",
@@ -55,11 +55,17 @@ class ConnectionProblem(BaseModel):
 
 class ConnectionHealth(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     sequence: int = Field(default=0, ge=0)
     problems: dict[str, ConnectionProblem] = Field(default_factory=dict)
     # Last successful contact of every connection, also without a problem (for late results).
     successes: dict[str, datetime] = Field(default_factory=dict)
+    bindings: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def upgrade(cls, value: Any) -> Any:
+        return {**value, "schema_version": 2} if isinstance(value, dict) and value.get("schema_version") == 1 else value
 
 
 def _int(value: Any) -> int | None:
@@ -70,19 +76,26 @@ def classify(event: str, context: dict[str, Any]) -> tuple[str, str, int | None,
     """(key, service, number, code) of a sign-in outcome; code None is a success; None is unrelated."""
     service = str(context.get("service", ""))
     error = str(context.get("error", ""))
+    profile = _int(context.get("profile"))
+    bound = bool(context.get("binding_generation")) and profile is not None
+    service_key = f"{service}:profile-{profile}" if bound else service
+    mailbox = _int(context.get("mailbox"))
+    if context.get("binding_generation") and mailbox is not None and service in OAUTH:
+        service_key, profile, bound = f"{service}:mailbox-{mailbox}", mailbox, True
     if service in OAUTH:
         if event == "token_refresh_denied":
-            return service, service, None, "refresh_denied"
-        return (service, service, None, None) if event == "token_credentials_accepted" else None
+            return service_key, service, profile if bound else None, "refresh_denied"
+        return ((service_key, service, profile if bound else None, None)
+                if event == "token_credentials_accepted" else None)
     if service in WRITERS:
         number = _int(context.get("profile"))
         failed: dict[str, Code] = {"authentication_failed": "login_rejected",
                                    "target_access_failed": "permission_denied"}
         if event in failed:
-            return service, service, number, failed[event]
+            return service_key, service, number, failed[event]
         if event == "access_check_failed" and error.startswith("AuthenticationError"):
-            return service, service, number, "login_rejected"
-        return (service, service, number, None) if event in _SUCCESS else None
+            return service_key, service, number, "login_rejected"
+        return (service_key, service, number, None) if event in _SUCCESS else None
     if service == "imap":
         account = str(context.get("account_id") or "")
         if not account:
@@ -126,16 +139,28 @@ class ConnectionHealthRecorder:
         self._cache = health
 
     def observe(self, event: str, context: dict[str, Any]) -> None:
-        outcome = classify(event, context)
+        proof = event in {"binding_activated", "binding_selected"}
+        service = context.get("service", "")
+        proof_event = "token_credentials_accepted" if service in OAUTH else "access_confirmed"
+        outcome = classify(proof_event if proof else event, context)
         if outcome is None:
             return
         key, service, number, code = outcome
         now = self.clock()
         with self.store.locked():
             health = self.load()
-            changed = self._apply(health, key, service, number, code, now)
+            generation = context.get("binding_generation", "")
+            if proof:
+                if not isinstance(generation, str) or not generation:
+                    return
+                health = health.model_copy(update={"bindings": {**health.bindings, key: generation}})
+            elif health.bindings.get(key) and health.bindings[key] != generation:
+                return  # A retired client must not clear or recreate the new generation's warning.
+            changed = self._apply(health, key, service, number, code, now) if event != "binding_selected" else None
             if changed is not None:
                 self._save(changed)
+            elif proof:
+                self._save(health)
 
     @staticmethod
     def _apply(health: ConnectionHealth, key: str, service: str, number: int | None, code: Code | None,

@@ -16,7 +16,7 @@ def configured(web, tmp_path):
     cfg.web.enabled = True
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(cfg.model_dump(mode="json")), encoding="utf-8")
     app = NS(settings=cfg, store=web.store, dialog=web.dialog, logger=web.logger, telegram=web.telegram,
-             calendar=NS(check_access=lambda: None), todoist=NS(check_access=lambda: None),
+             calendar=NS(check_access=lambda: None), todoist=NS(check_access=lambda: None), mailbox_runtime=NS(),
              analyzer=NS(prompts=prompt_config()), openrouter=NS(
                  complete=lambda *args, **kw: None, check_access=lambda:None))
     app.telegram.check_access = lambda: None

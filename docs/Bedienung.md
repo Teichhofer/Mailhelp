@@ -1,6 +1,6 @@
 # Alltagsbedienung
 
-Geprüft für Mailhelp 8.1. Was im Alltag zu tun ist: Vorschläge prüfen und entscheiden, Mails
+Geprüft für Mailhelp 9.0. Was im Alltag zu tun ist: Vorschläge prüfen und entscheiden, Mails
 nachlesen, Rückfragen beantworten und den Stand von Eintragungen verfolgen.
 
 ## Offene Entscheidungen
@@ -444,11 +444,16 @@ Mailhelp prüft verbundene Dienste beim Start und danach alle 15 Minuten rein le
 In einer gehosteten Inboxstride-Instanz verbindest du den Google Kalender ohne eigene Client-Daten
 oder Tokens. In der Ersteinrichtung (Schritt „Kalender und Aufgaben“) und unter
 **Einstellungen → Zielprofile** führt **Mit Google verbinden** zu Google. Dort wählst du dein Konto
-und erlaubst den Kalenderzugriff. Zurück bei Inboxstride setzt du mit **Kalender auswählen** fort,
-wählst einen Kalender mit Schreibrecht und bestätigst mit **Verbindung übernehmen**. Erst dann gilt
-die neue Verbindung; vorher bleibt eine bisherige unverändert, auch bei Abbruch oder Fehler.
-Wirksam wird sie wie jede Verbindungsänderung erst, wenn du in der Einrichtung **Verbindungen prüfen**
-ausführst und danach die Einstellungen übernimmst; fehlt die Prüfung, nennt die Einrichtung das.
+und erlaubst den Kalenderzugriff. Seit 9.0 wird der Zugang nach erfolgreicher Anmeldung sofort für
+dieses Zielprofil verwendet: Zurück bei Inboxstride setzt du mit **Sicher fortsetzen** fort; Mailhelp
+prüft Kontokennung und Kalender lesend, speichert den Zugang und übernimmt ihn ohne Neustart.
+Ein eigener Übernahmeschritt, **Verbindungen prüfen** oder ein Neustart sind dafür nicht nötig.
+Die Seite zeigt „Zugang wird aktiviert“, dann „Verbunden“. Hat das Konto mehrere passende Kalender oder
+ist es ein anderes Konto als bisher, erscheint „Angemeldet – Ziel auswählen“: Erst nach
+**Ziel auswählen** schreibt das Profil wieder in den Kalender. Bei „Aktivierung fehlgeschlagen“ setzt
+**Sicher fortsetzen** denselben Vorgang fort; bis zum Wechsel bleibt ein bisheriger Zugang nutzbar.
+Dasselbe gilt für Microsoft und Notion über Inboxstride, für Postfächer (Ordnerwahl statt Kalender)
+und für die direkte Anmeldung.
 
 Die Verbindung selbst legt keine Termine an. Bei einem Wechsel des Kontos brauchen offene Vorschläge
 dieses Profils eine neue Bestätigung. Lehnt Google den Zugang später ab, führt der Hinweis
@@ -457,7 +462,7 @@ Einrichtung mit Google-Client vorbehalten.
 
 Besteht schon eine Verbindung, bietet dieselbe Seite **Anderen Kalender wählen**: Inboxstride liest
 mit dem vorhandenen Zugang die Kalender mit Schreibrecht, ohne neue Google-Anmeldung, und
-**Kalender übernehmen** speichert die Wahl. **Verbindung trennen** beendet die Tokenausgabe für
+**Ziel auswählen** macht die Wahl sofort wirksam. **Verbindung trennen** beendet die Tokenausgabe für
 dieses Profil sofort, auch für einen noch zwischengespeicherten Zugang. Bereits angelegte Termine
 bleiben, andere Profile bleiben verbunden, und die Freigabe bei Google selbst wird nicht widerrufen;
 das kannst du bei Bedarf in den Sicherheitseinstellungen deines Google-Kontos tun. Danach führt

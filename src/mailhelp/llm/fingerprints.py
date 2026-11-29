@@ -62,6 +62,8 @@ EXPERIENCE_FIELDS = (("imap", "drafts_folder"), ("telegram", "enabled"), ("reten
                                                       # 8.0 / 8.2: hosted connection references.
                                                       "google_connection", "microsoft_connection",
                                                       "notion_connection",
+                                                      "oauth_accounts", "oauth_bindings", "oauth_grants",
+                                                      "oauth_pending",
                                                       # 8.4: calendar reminder settings.
                                                       "calendar_reminder_enabled",
                                                       "calendar_reminder_minutes")),
@@ -88,7 +90,8 @@ def _imap_before_3_1(settings: Settings) -> dict[str, Any] | None:
     mailbox = settings.imap.mailbox(1)
     if mailbox is None:
         return None
-    return {**mailbox.model_dump(mode="json", include=set(MAILBOX_FIELDS) - {"auth_method", "oauth_connection"}),
+    oauth = {"auth_method", "oauth_connection", "oauth_username", "oauth_pending"}
+    return {**mailbox.model_dump(mode="json", include=set(MAILBOX_FIELDS) - oauth),
             "batch_size": settings.imap.batch_size, "global_newest_first": settings.imap.global_newest_first}
 
 

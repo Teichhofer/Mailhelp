@@ -140,7 +140,7 @@ def test_the_writers_obtain_google_access_by_mode(tmp_path):
     provider = google_tokens(hosted, secrets, 15, None, None)
     assert isinstance(provider, HostedTokenProvider) and provider.connection == CONNECTION
     provider.close()
-    direct = SimpleNamespace(targets=SimpleNamespace(google_connection="", uses_google=True))
+    direct = SimpleNamespace(targets=SimpleNamespace(google_connection="", uses_google=True, oauth_grants={}))
     token = google_tokens(direct, secrets, 15, None, None)
     assert isinstance(token, GoogleOAuthTokenProvider)
     token.close()

@@ -1,6 +1,6 @@
 # Architektur
 
-Geprüft für Mailhelp 8.9.6 (Stand 28. November 2026)
+Geprüft für Mailhelp 9.0 (Stand 28. November 2026)
 Dieses Dokument beschreibt den Aufbau der Pakete `mailhelp` und `inboxstride_auth`, den Weg einer Mail, den
 Bestätigungsweg für externe Schreibzugriffe, das Rollen- und Betriebsmodell sowie die gespeicherten Zustände. Es ersetzt die
 früheren Dokumente `Architektur-1.6`, `-2.1`, `-2.4` und `Paketstruktur` (jetzt im

@@ -15,6 +15,8 @@ import httpx
 
 from ..config import NotionProperties
 from ..external.notion import TYPES, DataSource, check_mapping, options
+from ..external.notion_oauth import NotionTokenFile
+from ..external.oauth_grants import grant_path
 from ..i18n import msg, tr
 from ..runtime.notion_sources import data_sources, notion_token, schema
 from .auth import WebSession
@@ -32,7 +34,7 @@ LABELS = {
 }
 # The current targets of a profile and the draft version; and saving a patch of target fields.
 Context = Callable[[int], tuple[Any, int]]
-Save = Callable[[str, int, dict[str, Any], int, str], None]
+Save = Callable[[str, int, dict[str, Any], int, str], Any]
 
 
 class NotionSite:
@@ -68,6 +70,12 @@ class NotionSite:
         )
 
     def _token(self, profile: int) -> str:
+        target, _version = self.context(profile)
+        if "notion" in target.oauth_grants:
+            grant = NotionTokenFile(grant_path(self.directory, target.oauth_grants["notion"])).load()
+            if grant is None:
+                raise ValueError("Notion-Zugang fehlt")
+            return grant.access_token
         return self.hosted_token(profile) or notion_token(self.directory, profile)
 
     def sources(self, request: Request, session: WebSession) -> Response:
@@ -95,11 +103,12 @@ class NotionSite:
             profile = int(form["profile"])
             if form["source"] not in dict(data_sources(self._token(profile), self.transport)):
                 raise ValueError("Datenquelle nicht verfügbar.")
-            self.save("web:" + session.id, profile, {"notion_data_source_id": form["source"]},
-                      int(form["version"]), form["key"])
+            operation = self.save("web:" + session.id, profile, {"notion_data_source_id": form["source"]},
+                                  int(form["version"]), form["key"])
         except Exception:
             return self.failed()
-        return Response.redirect('/notion/zuordnung?profile={p0}'.format(p0=f'{profile}'))
+        return Response.redirect("/notion/ziele?auftrag=" + operation.id if operation is not None else
+                                 f"/notion/zuordnung?profile={profile}")
 
     def _schema(self, profile: int, targets: Any) -> DataSource:
         if not targets.notion_data_source_id:
@@ -162,7 +171,7 @@ class NotionSite:
             done = done if fields.status else []
             # The same check as before every write: ids, types and status options of this source.
             check_mapping(source, fields, open_status, frozenset(done))
-            self.save("web:" + session.id, profile, {"notion_properties": fields.model_dump(),
+            operation = self.save("web:" + session.id, profile, {"notion_properties": fields.model_dump(),
                                                       "notion_open_status": open_status,
                                                       "notion_done_statuses": done},
                       int(form["version"]), form["key"])
@@ -170,4 +179,5 @@ class NotionSite:
             return self.failed()
         # 8.7.7: the setup page is the operator's; customers continue with their target profiles.
         operator = self.site.auth.is_operator(session)
-        return Response.redirect(self.setup_path if operator else "/einstellungen/zielprofile")
+        return Response.redirect("/notion/ziele?auftrag=" + operation.id if operation is not None else
+                                 self.setup_path if operator else "/einstellungen/zielprofile")

@@ -60,6 +60,7 @@ def before_2_0(dump: dict, settings) -> dict:
                  "google_tasks_list", "notion_data_source_id", "notion_properties",
                  "notion_open_status", "notion_done_statuses", "google_connection",
                  "microsoft_connection", "notion_connection",
+                 "oauth_accounts", "oauth_bindings", "oauth_grants", "oauth_pending",
                  "calendar_reminder_enabled", "calendar_reminder_minutes"):
         dump["targets"].pop(name)
     # 7.2: Google Tasks as a task target and its timeouts.
@@ -206,6 +207,9 @@ def fingerprint_3_0(settings, prompts, topics) -> str:
                  "notion_open_status", "notion_done_statuses", "google_connection",
                  "microsoft_connection", "notion_connection",
                  "calendar_reminder_enabled", "calendar_reminder_minutes"):
+        # OAuth activation metadata did not exist in the historical release.
+        dump["targets"].pop(name)
+    for name in ("oauth_accounts", "oauth_bindings", "oauth_grants", "oauth_pending"):
         dump["targets"].pop(name)
     step_prompts = prompts.model_dump(exclude={"prompts": {"vision_ocr", "draft_reply", "activity_relevance",
                                                            "activity_events", "diagnostic_test",

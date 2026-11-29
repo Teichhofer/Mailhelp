@@ -67,27 +67,25 @@ def test_mailbox_first_connection_and_replacement(https_browser, tmp_path, monke
         previous = None
         for _ in range(2):
             page.goto(origin + f"/postfach/oauth?provider={purpose}&mailbox=1")
-            page.get_by_role("textbox").fill("user@example.test")
+            page.get_by_role("textbox", name="Mailbox email address" if locale == "en" else
+                             "E-Mail-Adresse des Postfachs", exact=True).fill("user@example.test")
+            if page.get_by_role("textbox", name="Retrieval start" if locale == "en" else "Abrufbeginn").count():
+                page.get_by_role("checkbox").check()
             page.get_by_role("button", name="Sign in with provider" if locale == "en" else
                              "Beim Anbieter anmelden").click()
             page.get_by_role("link", name="Synthetic consent").click()
-            page.wait_for_url(origin + "/einrichtung/postfach/abschluss?*")
-            page.get_by_role("link", name="Check mailbox" if locale == "en" else "Postfach prüfen").click()
-            page.get_by_role("button", name="Check mailbox" if locale == "en" else "Postfach prüfen").click()
-            expect(page.get_by_role("combobox", name="Inbox" if locale == "en" else "Posteingang",
-                                    exact=True)).to_be_visible()
-            if previous:
-                assert central.service.state.read().connections[previous].status == "active"
-            page.get_by_role("button", name="Adopt mailbox connection" if locale == "en" else
-                             "Postfachverbindung übernehmen").click()
-            expect(page.page).to_have_url(origin + "/einrichtung/start")
+            # 9.0: the return continues by itself (same-origin POST) and activates the checked access at once.
+            page.wait_for_url(origin + "/postfach/oauth/ordner?auftrag=*")
+            expect(page.locator("p[role=status]").first).to_have_text(
+                "Connected" if locale == "en" else "Verbunden")
             current = harness.setup.state().config["imap"]["oauth_connection"]
             assert central.service.state.read().connections[current].status == "active"
             if previous:
                 assert current != previous
                 assert central.service.state.read().connections[previous].status == "disconnected"
             previous = current
-        assert harness.setup.environment()["IMAP_USERNAME"] == "user@example.test"
+        assert harness.setup.state().config["imap"]["oauth_username"] == "user@example.test"
+        assert "IMAP_PASSWORD" not in harness.setup.environment()
         assert not (harness.directory / "config.yaml").exists()
         other = central.client("bert")
         try:

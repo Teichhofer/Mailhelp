@@ -822,3 +822,22 @@ An email that exceeds one of these limits is not evaluated: it appears with the 
 | `web.allowed_hosts` | Allowed host specifications in the browser call (protection against DNS rebinding), 1–20 entries; default `127.0.0.1:8765`, `localhost:8765`. | File |
 | `web.google_redirect_uri` | Redirect URI of the Google sign-in; must be entered in the Google Cloud Console. Default `http://localhost:8765/auth/google/callback`. | File |
 | `web.notion_redirect_uri` | Redirect URI of the Notion sign-in (7.2.5); must be entered exactly like this in the public Notion connection. HTTPS or localhost, path `/auth/notion/callback`. Default `http://localhost:8765/auth/notion/callback`. | File |
+
+## Automatic OAuth activation from 9.0 <!-- mailhelp-id:web-einstellungen/oauth-aktivierung -->
+
+Sign-in activates checked access for exactly the selected profile or mailbox. Any required target or Notion property selection remains separate. This flow requires neither adopting a general settings draft nor a manual restart. Mailhelp manages the following metadata automatically; it is not a credential editor. Tokens remain in separate private files.
+
+| Key | Default | Meaning | Change |
+| --- | --- | --- | --- |
+| `imap.mailboxes[].oauth_pending` | `false` | Functions or folders awaiting an explicit target selection; external operations remain blocked. | Automatically through protected sign-in or target selection |
+| `imap.mailboxes[].oauth_username` | `leer` | Mailbox login name verified by the sign-in; no password. | Automatically through protected sign-in or target selection |
+| `imap.oauth_pending` | `false` | Functions or folders awaiting an explicit target selection; external operations remain blocked. | Automatically through protected sign-in or target selection |
+| `imap.oauth_username` | `leer` | Mailbox login name verified by the sign-in; no password. | Automatically through protected sign-in or target selection |
+| `targets.oauth_accounts` | `{}` | SHA-256 identifiers of verified provider accounts. | Automatically through protected sign-in or target selection |
+| `targets.oauth_bindings` | `{}` | Binding of identity and verified target access; previous proposal consent does not authorize a changed binding. | Automatically through protected sign-in or target selection |
+| `targets.oauth_grants` | `{}` | References to private local credential generations; no tokens. | Automatically through protected sign-in or target selection |
+| `targets.oauth_pending` | `[]` | Functions or folders awaiting an explicit target selection; external operations remain blocked. | Automatically through protected sign-in or target selection |
+| `target_profiles[].oauth_accounts` | `{}` | SHA-256 identifiers of verified provider accounts. | Automatically through protected sign-in or target selection |
+| `target_profiles[].oauth_bindings` | `{}` | Binding of identity and verified target access; previous proposal consent does not authorize a changed binding. | Automatically through protected sign-in or target selection |
+| `target_profiles[].oauth_grants` | `{}` | References to private local credential generations; no tokens. | Automatically through protected sign-in or target selection |
+| `target_profiles[].oauth_pending` | `[]` | Functions or folders awaiting an explicit target selection; external operations remain blocked. | Automatically through protected sign-in or target selection |

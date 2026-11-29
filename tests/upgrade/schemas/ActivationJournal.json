@@ -1,0 +1,172 @@
+{
+  "$defs": {
+    "ActivationOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Actor",
+          "type": "string"
+        },
+        "attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "candidate": {
+          "default": "",
+          "title": "Candidate",
+          "type": "string"
+        },
+        "error": {
+          "default": "",
+          "enum": [
+            "",
+            "authorization_required",
+            "activation_failed"
+          ],
+          "title": "Error",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{32,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "job_version": {
+          "default": 0,
+          "title": "Job Version",
+          "type": "integer"
+        },
+        "key": {
+          "pattern": "^[A-Za-z0-9_-]{8,80}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "default": "sign_in",
+          "enum": [
+            "sign_in",
+            "selection"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mode": {
+          "default": "hosted",
+          "enum": [
+            "hosted",
+            "direct"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "order": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "prepared": {
+          "additionalProperties": true,
+          "title": "Prepared",
+          "type": "object"
+        },
+        "previous": {
+          "default": "",
+          "title": "Previous",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "google",
+            "microsoft",
+            "notion",
+            "gmail",
+            "microsoft_mail"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "revision": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Revision",
+          "type": "string"
+        },
+        "sequence": {
+          "default": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session": {
+          "default": "",
+          "title": "Session",
+          "type": "string"
+        },
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "validated",
+            "prepared",
+            "committing",
+            "installing",
+            "active",
+            "needs_target",
+            "failed",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^(profile|mailbox):[1-9][0-9]?$",
+          "title": "Target",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "actor",
+        "provider",
+        "target",
+        "key",
+        "revision",
+        "version"
+      ],
+      "title": "ActivationOperation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "operations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ActivationOperation"
+      },
+      "title": "Operations",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "ActivationJournal",
+  "type": "object"
+}

@@ -1,6 +1,7 @@
 """First-run and OAuth routes exercise the same authentication and CSRF boundaries as review."""
 import json
 import re
+from dataclasses import replace
 from urllib.parse import parse_qs
 
 import httpx
@@ -13,9 +14,18 @@ from mailhelp.web import oauth_site as module
 from mailhelp.web.http import Request
 from mailhelp.web.local_pairing import signature
 from mailhelp.web.login_site import PAIR_COOKIE
-from tests.fakes.initial_harness import initial
+from tests.fakes.initial_harness import initial as initial_90
 from tests.fakes.initial_harness import request as initial_request
 from tests.fakes.shared_web_auth import Browser
+
+
+@pytest.fixture
+def initial(initial_90):
+    """Retain the pre-9.0 handlers' compatibility tests; production activation is tested in test_direct_activation_90."""
+    initial_90.oauth.activation = None
+    config = initial_90.oauth.config
+    initial_90.oauth.config = lambda *args: replace(config(*args), context="")
+    return initial_90
 
 
 def browser(h,signed=True):

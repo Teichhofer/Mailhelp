@@ -100,6 +100,8 @@ class HostedTokenProvider:
         self._logger = logger or NullLogger()
         self._token: str | None = None
         self._until = 0.0
+        self.service = "notion_oauth" if purpose == "notion" else (
+            "microsoft_oauth" if purpose in {"microsoft", "microsoft_targets"} else "google_oauth")
 
     def access_token(self) -> str:
         if self.connection in _disconnected:
@@ -108,7 +110,7 @@ class HostedTokenProvider:
             raise OAuthTokenError("Google-Verbindung über Inboxstride getrennt; Google erneut verbinden.")
         if self._token is not None and self.clock() < self._until:
             return self._token
-        self._logger.event("INFO", "google_oauth", "token_refresh_started", mode="hosted")
+        self._logger.event("INFO", self.service, "token_refresh_started", mode="hosted", purpose=self.purpose)
         try:
             data = {"connection": self.connection}
             if self.purpose != "calendar":
@@ -116,13 +118,14 @@ class HostedTokenProvider:
             answer = self.client.post("/intern/token", data)
         except HostedRefused as exc:
             # The same event as a refused direct renewal: the warning of 7.9.2 names Google sign-in.
-            self._logger.event("ERROR", "google_oauth", "token_refresh_denied", mode="hosted", reason=exc.code)
+            self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=exc.code,
+                               purpose=self.purpose)
             raise OAuthTokenError("Google-Zugang über Inboxstride nicht nutzbar; Google erneut verbinden.") from None
         token, valid = answer.get("access_token"), answer.get("expires_in")
         if not isinstance(token, str) or not token or not isinstance(valid, int) or valid <= 0:
             raise HostedUnavailable("Antwort des Anmeldedienstes unvollständig")
         self._token, self._until = token, self.clock() + max(0, valid - MARGIN_SECONDS)
-        self._logger.event("INFO", "google_oauth", "token_credentials_accepted", mode="hosted")
+        self._logger.event("INFO", self.service, "token_credentials_accepted", mode="hosted", purpose=self.purpose)
         return token
 
     def invalidate(self) -> None:

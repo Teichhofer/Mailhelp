@@ -276,11 +276,15 @@ def test_cli_microsoft_login(monkeypatch, tmp_path, capsys):
 
     def device_login(self, show):
         logins.append(self._tokens.path)
+        self._tokens.save("synthetic-new-refresh")
         show("Öffne https://microsoft.com/devicelogin und gib den Code X ein.")
 
     monkeypatch.setattr(MicrosoftTokenProvider, "device_login", device_login)
+    monkeypatch.setattr("mailhelp.cli.submit_oauth", lambda *a, **kw:
+        __import__("mailhelp.runtime.oauth_cli", fromlist=["CliActivationResult"]).CliActivationResult("active", False))
     assert run_cli(monkeypatch, tmp_path, SECRETS) == 0
-    assert logins == [tmp_path / "microsoft-token.json"] and "Code X" in capsys.readouterr().out
+    assert len(logins) == 1 and logins[0].parent == tmp_path / ".oauth-grants"
+    assert "Code X" in capsys.readouterr().out
 
     def refused(self, show):
         raise OAuthTokenError("Microsoft-Anmeldung nicht abgeschlossen")

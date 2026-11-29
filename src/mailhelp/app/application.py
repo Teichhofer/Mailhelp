@@ -71,6 +71,7 @@ class Application:
     mailbox_runtime: MailboxRuntime | None = None
     resources: Any = None
     reload: Any = None
+    oauth_activation: Any = None
     web_site: Any = None
     # 8.7: the usage ledger of this instance (records once the operator set a valuation).
     usage_meter: Any = None

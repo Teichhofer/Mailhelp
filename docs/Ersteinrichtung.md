@@ -12,7 +12,7 @@ danach zu lesender Ordnerprüfung und ausdrücklicher Übernahme. Der Betreiber 
 zuvor die jeweilige App registrieren und freischalten. Kalenderfreigaben ersetzen
 diesen Zugang nicht. Ohne Registrierung ist der Ablauf kontrolliert gesperrt.
 
-Geprüft für Mailhelp 8.1. Diese Anleitung führt von einem leeren Verzeichnis bis zum ersten
+Geprüft für Mailhelp 9.0. Diese Anleitung führt von einem leeren Verzeichnis bis zum ersten
 geprüften Vorschlag. Sie gilt für Windows 11 und Linux; Abweichungen für Docker sind markiert.
 
 **Ziel:** Mailhelp läuft, ist im Browser erreichbar, liest ein Postfach, hat eine KI-Anbindung

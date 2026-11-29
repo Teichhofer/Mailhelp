@@ -34,4 +34,18 @@ class MicrosoftTokens(GoogleTokens):
             "prompt": "select_account"})
 
     def _post(self, data: dict[str, str]) -> TokenAnswer:
-        return super()._post({**data, "scope": " ".join((*self.scopes, "offline_access"))})
+        answer = super()._post({"scope": " ".join((*self.scopes, "offline_access")), **data})
+        known = {"Calendars.ReadWrite", "Tasks.ReadWrite", "User.Read"}
+        scopes = [("https://graph.microsoft.com/" + scope if scope in known else
+                   "https://outlook.office.com/IMAP.AccessAsUser.All" if scope == "IMAP.AccessAsUser.All" else scope)
+                  for scope in answer.scope.split()]
+        return answer.model_copy(update={"scope": " ".join(scopes)})
+
+    def exchange_scoped(self, code: str, verifier: str, scopes: tuple[str, ...]) -> TokenAnswer:
+        from .google import TemporaryFailure, UnclearResult
+
+        try:
+            return self._post({"grant_type": "authorization_code", "code": code, "code_verifier": verifier,
+                               "redirect_uri": self.client.redirect, "scope": " ".join((*scopes, "offline_access"))})
+        except TemporaryFailure:
+            raise UnclearResult("Code-Tausch ohne lesbare Antwort") from None

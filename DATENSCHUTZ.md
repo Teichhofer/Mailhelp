@@ -11,7 +11,7 @@ Hinweise für Betreibende (vor Veröffentlichung entfernen):
 
 # Datenschutzerklärung für Mailhelp
 
-Stand: 16. November 2026 · Geprüft für Mailhelp 8.1
+Stand: 28. November 2026 · Geprüft für Mailhelp 9.0
 
 ## 1. Worum es geht
 
@@ -164,6 +164,11 @@ Mailhelp greift mit OAuth und den folgenden Berechtigungen auf Google Kalender z
 - Im zentralen Anmeldeablauf zusätzlich
   `https://www.googleapis.com/auth/calendar.calendarlist.readonly`: zugängliche
   Kalender zur ausdrücklichen Auswahl des Zielkalenders anzeigen.
+- Seit 9.0 zusätzlich `openid`: Mailhelp liest nach der Anmeldung nur die stabile
+  Kontokennung (`sub`), um zu erkennen, ob dasselbe Google-Konto erneut verbunden wurde.
+  Gespeichert wird davon nur ein SHA-256-Wert im Zielprofil; Name, E-Mail-Adresse oder
+  Profilbild werden nicht abgefragt. Für Microsoft-Ziele dient `User.Read` entsprechend
+  nur der Kontokennung.
 
 Die Nutzung und Übertragung von Informationen, die Mailhelp von Google-APIs erhält,
 hält die [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy)
@@ -244,7 +249,9 @@ gekoppelte Geräte sollten daher geschützt und nicht mehr genutzte Sitzungen ab
 
 - Zugangsdaten (Postfach, OpenRouter, Telegram, Todoist, Google) liegen nur in
   Umgebungsvariablen beziehungsweise einer lokalen `.env`-Datei, nicht im Code, und
-  werden nicht protokolliert.
+  werden nicht protokolliert. Seit 9.0 legt eine Anmeldung in Mailhelp ihren Zugang als
+  private Datei unter `.oauth-grants/` neben `.env` ab; Konfiguration und
+  Aktivierungsjournal enthalten nur Referenzen, nie Tokens.
 - Cloud-Adapter verwenden TLS. IMAP sollte mit `ssl` oder `starttls` betrieben werden;
   eine ausdrücklich konfigurierte `plain`-Verbindung ist unverschlüsselt. Ein lokaler
   Ollama-Server kann über HTTP angesprochen werden und gehört in ein vertrauenswürdiges Netz.

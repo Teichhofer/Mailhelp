@@ -24,6 +24,7 @@ STATIC_FILES = {
     "settings.js": "text/javascript; charset=utf-8",
     "help.js": "text/javascript; charset=utf-8",
     "setup.js": "text/javascript; charset=utf-8",
+    "oauth.js": "text/javascript; charset=utf-8",
     "topics.js": "text/javascript; charset=utf-8",
     "learning.js": "text/javascript; charset=utf-8",
     "icon-192.png": "image/png",

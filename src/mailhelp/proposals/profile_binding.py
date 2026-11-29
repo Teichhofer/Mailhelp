@@ -9,6 +9,7 @@ from typing import Any
 from ..config import Settings
 from ..domain.proposal import Proposal, ProposalStatus, invalidate_creation_permissions, required_revision_questions
 from ..external.contracts import TargetWriter
+from ..external.pending_target import PendingTarget
 from ..external.providers import CALENDAR_LABELS, TASK_LABELS
 from ..external.roles import provider_key, writer_for
 from ..mailbox.mailbox_settings import profile_label, target_profiles
@@ -16,11 +17,12 @@ from .target_profiles import UnavailableWriter
 
 
 def available(settings: Settings, writers: Mapping[str, Any], proposal: Proposal) -> bool:
-    if not settings.target_profiles and proposal.target_profile == 1:
+    if (not settings.target_profiles and proposal.target_profile == 1 and not settings.targets.oauth_pending
+            and not settings.targets.oauth_bindings):
         return True
     writer = writer_for(writers, proposal)
     target = target_profiles(settings).get(proposal.target_profile)
-    if writer is None or target is None or isinstance(writer, UnavailableWriter):
+    if writer is None or target is None or isinstance(writer, (UnavailableWriter, PendingTarget)):
         return False
     configured = target.task_target if proposal.kind == "task" else target.calendar_target
     return proposal.target == configured and (
@@ -68,7 +70,7 @@ def choices(settings: Settings, proposal: Proposal) -> list[tuple[int, str, str]
     result: list[tuple[int, str, str]] = []
     for number, target in target_profiles(settings).items():
         value = target.task_target if proposal.kind == "task" else target.calendar_target
-        provider = target.task_provider if proposal.kind == "task" else target.calendar_provider
+        provider = target.task_binding if proposal.kind == "task" else target.calendar_binding
         if (number, value, provider) != (proposal.target_profile, proposal.target, proposal.target_provider):
             result.append((number, profile_label(settings, number), digest))
     return result
@@ -83,7 +85,7 @@ def retarget(settings: Settings, proposal: Proposal, number: int, digest: str) -
             "version": proposal.version + 1,
             "target_profile": number,
             "target": target.task_target if proposal.kind == "task" else target.calendar_target,
-            "target_provider": target.task_provider if proposal.kind == "task" else target.calendar_provider,
+            "target_provider": target.task_binding if proposal.kind == "task" else target.calendar_binding,
             "target_event_id": None,
             "duplicate_match": None,
             "time_changes": [],

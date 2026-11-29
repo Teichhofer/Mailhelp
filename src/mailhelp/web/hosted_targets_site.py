@@ -18,6 +18,7 @@ from .auth import WebSession
 from .forms import field, post_form, select
 from .hosted_google_site import session_reference
 from .http import CONTENT_SECURITY_POLICY, Request, Response
+from .oauth_activation_site import OAuthActivationSite
 from .pages import e, error_page, layout
 
 PENDING = "hosted-targets"
@@ -34,12 +35,17 @@ class HostedTargetContext:
     read: Callable[[int, str], tuple[str, int]]
     save: Callable[[str, int, dict[str, Any], int, str], None]
     target: Callable[[int], str]
+    activation: Any = None
 
 
 class HostedTargetsSite:
     def __init__(self, site: Any, store: JsonStore, client: Callable[[], HostedAuthClient | None],
                  context: HostedTargetContext, setup_path: str, *, transport: httpx.BaseTransport | None = None,
                  clock: Callable[[], datetime] = lambda: datetime.now(UTC), navigation: bool = True) -> None:
+        if context.activation is not None:
+            for provider in PROVIDERS:
+                OAuthActivationSite(site, context.activation, provider, setup_path)
+            return
         self.site, self.store, self.client, self.context = site, store, client, context
         self.setup_path, self.transport, self.clock, self.navigation = setup_path, transport, clock, navigation
         for provider in PROVIDERS:

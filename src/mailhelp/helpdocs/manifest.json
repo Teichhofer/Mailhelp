@@ -1,36 +1,36 @@
 {
- "app_version": "8.9.8",
- "revision": "f0e01a8b929c44440abe1f86f2c7e950b8d7e12518e15c22b1e8ce6cf14c51c4",
+ "app_version": "9.0.1",
+ "revision": "97104cb47e5b614a9900db0054f06fc1ce4b4e92bc111fe9ffac7ed462df5eb0",
  "schema_version": 1,
- "sections": 141,
+ "sections": 142,
  "sources": [
   {
    "path": "docs/Web-Einstellungen.md",
-   "sha256": "4f3ac0d42d85e2a79bb3349a8802ec1d46ee1e49cbd745e48790c8feb6f4a6ae"
+   "sha256": "628097f91c74fbc724e971db922e2d25c9d9e3785f8c81fa1a1db015c2f3b8a1"
   },
   {
    "path": "docs/Ersteinrichtung.md",
-   "sha256": "e2a35c7bfbe7ae5a317ea8da34c6e12476f51c767ccfe653380484e78b65c700"
+   "sha256": "03eca95a5cf0bc9507ce50e3b750bb70ecbcda0b92888e4f483c85827a74ed67"
   },
   {
    "path": "docs/Konten-verwalten.md",
-   "sha256": "e778ae4b10a65c27b6f67a1e7d390caff2e058e5c20e2c195d18a49480f7ceee"
+   "sha256": "8df58b60143806a7dbd364f7ff5e4723ad3c81b8918e031b7d88b85fa9ccba85"
   },
   {
    "path": "docs/Ziele-einrichten.md",
-   "sha256": "b45a87d8864ea4f92f11d3d2350c082d4fcac968db9cf1e027ffc3eb4328aa39"
+   "sha256": "c1e8ec7e171ba8656ce129547cc38cda83855cb403a503fc3b1a6c32e72de957"
   },
   {
    "path": "docs/Bedienung.md",
-   "sha256": "3010cb00c1ac3509c44ed4b916c779be193446224b7f16a2d75527c7acf2c5a1"
+   "sha256": "58297e87c68b98c3ea40053f4dba2623d379bba2af8736834687a68b08731cc8"
   },
   {
    "path": "docs/Fehlerbehebung.md",
-   "sha256": "8a16e1dbf023913f7d5d3ed981808e91e928549ed9ebe377e3e79fb2102c11da"
+   "sha256": "3ba635d03c2288bfcffac3bffa3585b3dafe94e7647b45de76b0edc7a6ec8e83"
   },
   {
    "path": "docs/Betrieb.md",
-   "sha256": "9993d8a90a94b24df0b18a062abb10687a0494c583f2cc60bf310b2225510610"
+   "sha256": "c59b86c16a0f0b01cd22dcf0e058dc19edb71022232ac42651c8f57bc5f25e05"
   }
  ]
 }

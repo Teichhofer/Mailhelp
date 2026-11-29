@@ -87,6 +87,9 @@ class GoogleTokens:
     def refresh(self, refresh_token: str) -> TokenAnswer:
         return self._post({"grant_type": "refresh_token", "refresh_token": refresh_token})
 
+    def exchange_scoped(self, code: str, verifier: str, scopes: tuple[str, ...]) -> TokenAnswer:
+        return self.exchange(code, verifier)
+
     def _post(self, data: dict[str, str]) -> TokenAnswer:
         try:
             response = self._http.post(self.token_url, data={**data, "client_id": self.client.client_id,

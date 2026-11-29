@@ -22,7 +22,7 @@ def test_account_routes_use_current_credentials_and_versioned_profile_drafts(con
     service=c.app.services.oauth
     assert service.config(2,'google').client_id=='synthetic-client'
     assert not service.authorize('telegram:1:2')
-    monkeypatch.setattr(oauth_site,'google_calendars',lambda *a, **kw:[('chosen','Chosen calendar')])
+    monkeypatch.setattr(c.app.oauth_activation, 'google_choices', lambda *a, **kw:[('chosen','Chosen calendar')])
     for number in [1,2]:
         response=web.browser.request('GET',f'/auth/google/{resource}?profile={number}')
         assert response.status==200

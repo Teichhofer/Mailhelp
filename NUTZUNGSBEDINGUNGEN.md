@@ -7,7 +7,7 @@ Hinweise für Betreibende (vor Veröffentlichung entfernen):
 
 # Nutzungsbedingungen für Mailhelp
 
-Stand: 16. November 2026 · Geprüft für Mailhelp 8.1
+Stand: 28. November 2026 · Geprüft für Mailhelp 9.0
 
 ## 1. Gegenstand
 

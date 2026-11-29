@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlencode
 
 from ..i18n import msg, tr
+from ..mailbox.mailbox_settings import target_profiles
 from ..runtime.google_calendars import google_calendars
 from ..runtime.initial_setup import default_file
 from ..runtime.oauth_web import BrowserOAuth
@@ -15,6 +16,7 @@ from .auth import WebSession
 from .forms import post_form, select
 from .http import Request, Response
 from .login_site import SESSION_COOKIE
+from .oauth_activation_site import activation_title
 from .pages import e, error_page, layout
 
 
@@ -30,6 +32,9 @@ class OAuthSite:
             ("GET", "/hilfe/google-playground", self.guide),
             ("GET", "/auth/google/start", self.google_start),
             ("POST", "/auth/google/start", self.start_google),
+            ("POST", "/auth/google/callback", self.finish_google),
+            ("POST", "/auth/notion/callback", self.finish_notion),
+            ("POST", "/auth/microsoft/callback", self.finish_microsoft),
             ("GET", "/auth/microsoft", self.microsoft_start),
             ("GET", "/auth/notion/start", self.notion_start),
             ("POST", "/auth/notion/start", self.start_notion),
@@ -105,6 +110,10 @@ class OAuthSite:
             profile=profile,
             revision=revision,
         )
+        if self.service.activation is not None:
+            body += tr("<p>Nach erfolgreicher Anmeldung wird dieser Zugang für dieses Profil sofort verwendet. "
+                       "Mailhelp prüft den Zugang und die Kontokennung automatisch. Eine notwendige Zielauswahl "
+                       "bleibt erhalten.</p>")
         return Response.html(200, layout(tr("Konto verbinden"), body))
 
     def google_start(self, request: Request, session: WebSession) -> Response:
@@ -149,6 +158,8 @@ class OAuthSite:
             identity = query["state"][0]
             if not re.fullmatch(r"[a-f0-9]{64}", identity) or "error" in query:
                 return self.failed()
+            if self.service.activation is not None:
+                return self._activation_callback_page(request, provider, identity, query)
             code = query["code"][0]
             if not 1 <= len(code) <= 4096:
                 return self.failed()
@@ -174,11 +185,52 @@ class OAuthSite:
                 )
             finish = self.service.google_callback if provider == "google" else self.service.notion_callback
             job = finish(identity, "web:" + session.id, code)
-        except (ValueError, KeyError, PermissionError, LookupError):
+        except (ValueError, KeyError, PermissionError, LookupError, OSError):
             return self.failed()
         return Response.redirect("/auth/status/" + job.id)
 
+    def _activation_callback_page(self, request: Request, provider: str, identity: str,
+                                  query: dict[str, list[str]]) -> Response:
+        receipt = query.get("beleg", [""])[0]
+        if not receipt:
+            receipt = self.service.defer_callback(identity, provider, query["code"][0])
+        session = self.site.auth.authenticate(request.cookies().get(SESSION_COOKIE))
+        if session is None:
+            href = f"/auth/{provider}/callback?" + urlencode({"state": identity, "beleg": receipt})
+            body = tr('<h1>Anmeldung zurückgekehrt</h1><p><a data-oauth-return href="{href}">'
+                      'Sicher fortsetzen</a></p>', href=e(href))
+        else:
+            body = post_form(f"/auth/{provider}/callback", self.site.auth.csrf_token(session.id), "",
+                             msg("Sicher fortsetzen"), state=identity, receipt=receipt)
+            body = body.replace('<form ', '<form data-oauth-continue ')
+        response = Response.html(200, layout(tr("Konto verbinden"), body, signed_in=session is not None,
+                                            after='<script src="/static/oauth.js" defer></script>'))
+        response.headers.update({"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        return response
+
+    def finish_google(self, _request: Request, session: WebSession, form: dict[str, str]) -> Response:
+        return self._finish_callback(session, form, "google")
+
+    def finish_notion(self, _request: Request, session: WebSession, form: dict[str, str]) -> Response:
+        return self._finish_callback(session, form, "notion")
+
+    def finish_microsoft(self, _request: Request, session: WebSession, form: dict[str, str]) -> Response:
+        return self._finish_callback(session, form, "microsoft")
+
+    def _finish_callback(self, session: WebSession, form: dict[str, str], provider: str) -> Response:
+        try:
+            if "resume" in form and self.service.activation is not None:
+                operation = self.service.activation.resume("web:" + session.id, provider, form["resume"])
+                return Response.redirect("/auth/status/" + operation.id)
+            # Only an escrowed callback with its completion receipt can finish; without it nothing is exchanged.
+            job = self.service.finish_callback(form["state"], "web:" + session.id, provider, form["receipt"])
+            return Response.redirect("/auth/status/" + job.id)
+        except (ValueError, KeyError, PermissionError, LookupError, OSError):
+            return self.failed()
+
     def progress(self, request: Request, session: WebSession, identity: str = "") -> Response:
+        if self.service.activation is not None:
+            return self._activation_progress(request, session, identity)
         try:
             if not identity:
                 identity = parse_qs(request.query, max_num_fields=2)["id"][0]
@@ -230,6 +282,53 @@ class OAuthSite:
         return Response.html(200, layout("Anmeldestatus", body, refresh=2 if pending else None,
             after='<script src="/static/setup.js" defer></script>'))
 
+    def _activation_progress(self, request: Request, session: WebSession, identity: str) -> Response:
+        try:
+            identity = identity or parse_qs(request.query, max_num_fields=2)["id"][0]
+            runtime = self.service.activation
+            operation = runtime.engine.operation(identity)
+            operation = runtime.pending("web:" + session.id, operation.provider, identity)
+            if operation.status == "pending" and operation.actor == "web:" + session.id:
+                # Device-code information is private to the original authenticated session.
+                job = self.service.job(identity, "web:" + session.id)
+                status = tr("Anmeldung läuft")
+                body = f'<h1>{e(status)}</h1><p role="status">{e(status)}</p>'
+                if job.provider == "microsoft" and job.uri:
+                    body += tr(
+                        (
+                            '<section role="dialog" aria-modal="false" '
+                            'aria-label="Microsoft-Anmeldung"><p>Code: '
+                            '<strong>{p0}</strong></p><button type="button" '
+                            'data-copy-code="{p1}">Code kopieren</button><p><a href="{p2}" '
+                            'target="_blank" rel="noreferrer">Bei Microsoft '
+                            "anmelden</a></p></section>"
+                        ),
+                        p0=e(job.user_code),
+                        p1=e(job.user_code),
+                        p2=e(job.uri),
+                    )
+            else:
+                status = activation_title(operation)
+                body = f'<h1>{e(status)}</h1><p role="status">{e(status)}</p>'
+            if operation.error or operation.actor != "web:" + session.id:
+                body += post_form(f"/auth/{operation.provider}/callback", self.site.auth.csrf_token(session.id), "",
+                                  msg("Sicher fortsetzen"), resume=identity)
+            profile = operation.target.split(":")[1]
+            if operation.status == "needs_target":
+                target = target_profiles(runtime.settings())[int(profile)]
+                notion_step = "zuordnung" if target.notion_data_source_id else "datenquelle"
+                google_step = "kalender" if "calendar" in target.oauth_pending else "aufgabenlisten"
+                path = (f"/notion/{notion_step}?profile={profile}" if operation.provider == "notion" else
+                        f"/auth/google/{google_step}?profile={profile}" if operation.provider == "google" else
+                        f"/microsoft/ziele?auftrag={identity}")
+                body += f'<p><a href="{e(path)}">{e(tr("Ziel auswählen"))}</a></p>'
+            body += f'<p><a href="{e(self.setup_path)}">{e(tr("Zur Einrichtung"))}</a></p>'
+            pending = operation.status not in {"active", "needs_target", "failed", "superseded"}
+            return Response.html(200, layout(tr("Anmeldestatus"), body, refresh=1 if pending else None,
+                                             after='<script src="/static/setup.js" defer></script>'))
+        except (ValueError, KeyError, PermissionError):
+            return self.failed()
+
     def calendars(self, request: Request, session: WebSession) -> Response:
         return self._targets(request, session, tasks=False)
 
@@ -242,16 +341,20 @@ class OAuthSite:
         path = "/auth/google/aufgabenlisten" if tasks else "/auth/google/kalender"
         try:
             profile = self._profile(request)
-            choices = google_calendars(self.service.directory, profile, self.service.config(profile, "google"),
-                                       self.service.transport, tasks=tasks)
+            choices = (self.service.activation.google_choices(profile, tasks) if self.service.activation is not None
+                       else google_calendars(self.service.directory, profile, self.service.config(profile, "google"),
+                                             self.service.transport, tasks=tasks))
             current, version = self.calendar_context(profile, field)
+            # Only a checked sign-in makes the choice effective at once; otherwise it stays a settings draft.
+            immediate = self.service.activation is not None and "google" in target_profiles(
+                self.service.activation.settings())[profile].oauth_accounts
         except Exception:
             return self.failed()
         body = tr("<h1>{p0} auswählen</h1>", p0=label) + post_form(
             path,
             self.site.auth.csrf_token(session.id),
             select("calendar", label, current, choices),
-            msg("Als Entwurf speichern"),
+            msg("Ziel auswählen") if immediate else msg("Als Entwurf speichern"),
             profile=profile,
             version=version,
             revision=self.service.revision(profile, "google"),
@@ -269,8 +372,9 @@ class OAuthSite:
             profile = int(form["profile"])
             if self.service.revision(profile, "google") != form["revision"]:
                 raise ValueError("Zugangsdaten geändert.")
-            choices = google_calendars(self.service.directory, profile, self.service.config(profile, "google"),
-                                       self.service.transport, tasks=tasks)
+            choices = (self.service.activation.google_choices(profile, tasks) if self.service.activation is not None
+                       else google_calendars(self.service.directory, profile, self.service.config(profile, "google"),
+                                             self.service.transport, tasks=tasks))
             if form["calendar"] not in dict(choices):
                 raise ValueError("Kalender nicht verfügbar.")
             self.save_calendar("web:" + session.id, profile, form["calendar"], int(form["version"]), form["key"],

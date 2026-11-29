@@ -82,11 +82,13 @@ class AuthJob(StrictModel):
     target: str = Field(pattern=r"^(profile:[1-9][0-9]?|draft:[a-f0-9]{32}|mailbox:[1-9][0-9]?)$")
     purpose: Purpose = "calendar"
     operation: Literal["connect", "reauthorize", "replace"]
+    activation_protocol: Literal[1, 2] = 1
     client_revision: int = Field(ge=1)
     state: JobState = "registered"
     # SHA-256 of the OAuth state parameter; the value itself is only in the Google redirect.
     state_hash: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     receipt_hash: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    redeemed_receipt_hash: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     receipt_expires: datetime | None = None
     candidate: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
     error: str | None = Field(default=None, pattern=r"^[a-z_]{3,40}$")
@@ -146,21 +148,33 @@ class Connection(StrictModel):
         return self
 
 
+class Activation(StrictModel):
+    """Protocol 2: an old access survives until the local runtime acknowledges its replacement."""
+
+    job: str = Field(pattern=r"^[a-f0-9]{32}$")
+    request_version: int = Field(ge=1)
+    candidate: str = Field(pattern=r"^[a-f0-9]{32}$")
+    previous: str = Field(default="", pattern=r"^([a-f0-9]{32})?$")
+    generation: int = Field(ge=1)
+    status: Literal["prepared", "committed", "active", "aborted"] = "prepared"
+
+
 class AuthState(StrictModel):
     """The whole readable state; ``revision`` is the compare-and-swap counter of every write."""
 
-    schema_version: Literal[2] = 2
+    schema_version: Literal[3] = 3
     revision: int = Field(default=0, ge=0)
     client_revision: int = Field(default=1, ge=1)
     instances: dict[str, Instance] = Field(default_factory=dict)
     jobs: dict[str, AuthJob] = Field(default_factory=dict)
     connections: dict[str, Connection] = Field(default_factory=dict)
+    activations: dict[str, Activation] = Field(default_factory=dict)
 
     @model_validator(mode="before")
     @classmethod
     def upgrade_calendar_state(cls, value: object) -> object:
-        if isinstance(value, dict) and value.get("schema_version") == 1:
-            return {**value, "schema_version": 2}
+        if isinstance(value, dict) and value.get("schema_version") in {1, 2}:
+            return {**value, "schema_version": 3}
         return value
 
     @model_validator(mode="after")
@@ -173,6 +187,19 @@ class AuthState(StrictModel):
         owners = [item.instance for item in self.jobs.values()] + [item.instance for item in self.connections.values()]
         if any(owner not in self.instances for owner in owners):
             raise ValueError("Unbekannte Instanz")
+        for key, activation in self.activations.items():
+            if (key != activation.job or key not in self.jobs or activation.candidate not in self.connections
+                    or activation.previous and activation.previous not in self.connections):
+                raise ValueError("Unbekannter Aktivierungsbezug")
+            job = self.jobs[key]
+            candidate = self.connections[activation.candidate]
+            related = [candidate]
+            if activation.previous:
+                related.append(self.connections[activation.previous])
+            if (job.activation_protocol != 2 or job.candidate != candidate.id
+                    or any((item.instance, item.target, item.purpose) != (job.instance, job.target, job.purpose)
+                           for item in related) or activation.previous == candidate.id):
+                raise ValueError("Fremde Aktivierungsbindung")
         return self
 
 

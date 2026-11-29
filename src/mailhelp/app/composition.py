@@ -11,6 +11,7 @@ from typing import Any
 
 from ..config import MailboxSettings, PromptConfig, Secrets, Settings, Topic
 from ..config.configuration import ConfigurationService, effective_models
+from ..external.connection_logger import MailboxConnectionLogger
 from ..external.providers import build_writers, provider_services
 from ..external.roles import writer_for
 from ..helpdocs.chat import HelpChat, redactor, secret_values
@@ -38,6 +39,7 @@ from ..mailbox.iserv import IServRunService
 from ..mailbox.iserv_runtime import IServRuntime
 from ..mailbox.mailbox_run import MailboxSource
 from ..mailbox.mailbox_runtime import MailboxRuntime
+from ..mailbox.pending_reader import PendingMailboxReader
 from ..mailbox.sources import build_iserv_sources, mailbox_labels
 from ..notifications.notification_runtime import NotificationRuntime
 from ..paths import runtime_path
@@ -71,6 +73,7 @@ from ..web.reanalysis_site import ReanalysisSite
 from ..web.reload_site import ReloadSite
 from .application import Application
 from .browser_accounts import attach_accounts
+from .oauth_local_runtime import local_runtime
 from .setup_runtime import SetupRuntime
 
 
@@ -155,10 +158,13 @@ def _attach_metrics(logger: JsonlLogger, settings: Settings, base_directory: Pat
 def _build_imap(mailbox: MailboxSettings, settings: Settings, secrets: Secrets, policy: Callable[[str], RetryPolicy],
                 logger: JsonlLogger, access_diagnostics: bool, stack: ExitStack) -> Any:
     credentials = secrets.imap_credentials(mailbox.id)
+    if mailbox.oauth_pending:
+        return PendingMailboxReader(mailbox_account_id(mailbox, credentials))
     address, options = reader_arguments(mailbox, credentials, settings.hosted_auth)
     try:
         imap = ImapReader(*address, settings.timeouts.imap.timeout_seconds, **options,
-                          policy=policy("imap"), logger=logger, batch_size=settings.imap.batch_size)
+                          policy=policy("imap"), logger=MailboxConnectionLogger(logger, mailbox,
+                              mailbox_account_id(mailbox, credentials)), batch_size=settings.imap.batch_size)
     except Exception as exc:
         if not access_diagnostics and not settings.web.enabled:
             raise
@@ -536,8 +542,11 @@ def _attach_interfaces(application: Application, settings: Settings, secrets: Se
         application.reload = reload_service or ReloadService(
             application, base_directory, secrets, local_llm, use_jev_relevance)
         ReloadSite(application.web_site, application.reload)
+        stack.callback(application.oauth_activation.close)
     elif not access_diagnostics:
         application.notifications = NotificationRuntime.without_web(application)
+        application.oauth_activation = local_runtime(base_directory, application.store, application)
+        stack.callback(application.oauth_activation.close)
 
 
 @contextmanager

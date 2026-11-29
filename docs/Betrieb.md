@@ -1,6 +1,6 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 8.1.
+Geprüft für Mailhelp 9.0.
 
 Für Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):
 Nach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten

@@ -1,7 +1,9 @@
 """Attach OAuth and calendar-selection drafts to an already configured application."""
 from __future__ import annotations
 
+import json
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -17,26 +19,35 @@ from ..web.notion_site import NotionSite
 from ..web.oauth_site import OAuthSite
 from ..web.onboarding_site import OnboardingSite
 from .mailbox_accounts import attach_running_mailbox
+from .oauth_profile_runtime import ProfileOAuthRuntime
 
 
 def attach_accounts(app: Any, site: Any, directory: Path) -> None:
+    activation = ProfileOAuthRuntime(site, site.setup_page.runtime.setup, directory, app.store, app)
+    app.oauth_activation = activation
     def saved() -> Settings:
         return Settings.model_validate(read_yaml(directory / "config.yaml"))
 
     def config(profile: int, provider: str) -> OAuthConfig:
-        return oauth_config(saved(), {**_dotenv(directory / ".env"), **os.environ}, profile, provider)
+        cfg = oauth_config(saved(), {**_dotenv(directory / ".env"), **os.environ}, profile, provider)
+        cfg = replace(cfg, context=json.dumps(target_profiles(saved())[profile].model_dump(), sort_keys=True))
+        return replace(cfg, scopes=cfg.scopes + " openid") if provider == "google" else cfg
 
     def authorize(actor: str) -> bool:
         return actor.startswith("web:") and site.auth.active(actor.removeprefix("web:"))
 
     service = BrowserOAuth(directory, app.store, authorize, config,
                            lambda value: site.auth._mac("oauth", value))
+    service.activation, activation.direct = activation, service
 
     def calendar_context(profile: int, field: str = "google_calendar") -> tuple[str, int]:
         setup = site.setup_page.runtime.setup
         return getattr(target_profiles(setup.draft_settings())[profile], field), setup.state().version
 
-    def save_targets(actor: str, profile: int, values: dict[str, Any], version: int, key: str) -> None:
+    def save_targets(actor: str, profile: int, values: dict[str, Any], version: int, key: str) -> Any:
+        operation = activation.save_choice(actor, profile, values, version, key)
+        if operation:
+            return operation
         setup = site.setup_page.runtime.setup
         cfg = setup.draft_settings()
         patch: dict[str, Any]
@@ -76,10 +87,10 @@ def attach_accounts(app: Any, site: Any, directory: Path) -> None:
     NotionSite(site, directory, targets_context, save_targets, hosted_token=hosted_notion_token)
     # 8.0 / 8.2: central Inboxstride OAuth for Google, Microsoft and Notion targets, plus guided onboarding.
     HostedGoogleSite(site, app.store, client,
-                     HostedProfiles(hosted_draft, save_targets, hosted_target), "/einrichtung")
+                     HostedProfiles(hosted_draft, save_targets, hosted_target, activation), "/einrichtung")
     HostedTargetsSite(site, app.store, client,
-                      HostedTargetContext(calendar_context, save_targets, hosted_target), "/einrichtung")
+                      HostedTargetContext(calendar_context, save_targets, hosted_target, activation), "/einrichtung")
     OnboardingSite(site, OnboardingService(directory, app.store, authorize,
                                            lambda value: site.auth._mac("onboarding", value)), "/einrichtung")
-    attach_running_mailbox(app, site, saved)
+    attach_running_mailbox(app, site, saved, activation)
     app.services.oauth = service

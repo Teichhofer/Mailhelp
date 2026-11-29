@@ -1,15 +1,18 @@
 """Add activated IMAP mailboxes between mail cycles (3.5); running mailboxes stay untouched."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import ExitStack
 from typing import Any
 
-from ..config import ImapSettings, Secrets
+from ..config import ImapSettings, MailboxSettings, Secrets
+from ..external.connection_logger import MailboxConnectionLogger
 from ..llm.adapter import RetryPolicy
 from . import imap as imap_module
 from .connection_runtime import Pending, PendingConnections
 from .imap import mailbox_account_id, reader_arguments
 from .mailbox_run import MailboxSource
+from .pending_reader import PendingMailboxReader
 from .sources import mailbox_labels
 
 
@@ -20,6 +23,7 @@ class MailboxRuntime(PendingConnections):
         super().__init__(app, resources)
         # The credentials shared with diagnostics, drafts and activity reports of this process.
         self.secrets = secrets
+        self.authorize_mailbox: Callable[[MailboxSettings], bool] = lambda mailbox: True
 
     def _apply(self, pending: Pending) -> None:
         configured, secrets = pending
@@ -46,10 +50,15 @@ class MailboxRuntime(PendingConnections):
                 policy = RetryPolicy(timeouts.retries, timeouts.initial_backoff_seconds,
                                      timeouts.max_backoff_seconds, app.stop_event.wait)
                 # Connects and signs in here; a failure leaves the running mailboxes as they are.
-                reader = imap_module.ImapReader(*address, timeouts.timeout_seconds, **options, policy=policy,
-                                    logger=app.logger, batch_size=imap.batch_size)
+                reader = (PendingMailboxReader(mailbox_account_id(mailbox, credentials)) if mailbox.oauth_pending else
+                          imap_module.ImapReader(*address, timeouts.timeout_seconds, **options, policy=policy,
+                                                logger=MailboxConnectionLogger(app.logger, mailbox,
+                                                    mailbox_account_id(mailbox, credentials)),
+                                                batch_size=imap.batch_size))
                 resources.callback(reader.close)
                 sources.append(MailboxSource(mailbox, reader))
+            if any(not self.authorize_mailbox(box) for box in added):
+                raise PermissionError("Sitzung vor Postfachübernahme abgelaufen")
             numbers = {**app.orchestrator.mailbox_numbers,
                        **{source.account_id: source.mailbox.id for source in sources}}
             app.orchestrator.configure_mailboxes(settings, app.orchestrator.mailbox_prompts, numbers,

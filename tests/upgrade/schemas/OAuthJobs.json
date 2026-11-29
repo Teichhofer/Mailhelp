@@ -11,6 +11,12 @@
           "title": "Binding",
           "type": "string"
         },
+        "callback_receipt_hash": {
+          "default": "",
+          "pattern": "^([a-f0-9]{64})?$",
+          "title": "Callback Receipt Hash",
+          "type": "string"
+        },
         "device_code": {
           "default": "",
           "title": "Device Code",
@@ -108,8 +114,8 @@
       "type": "array"
     },
     "schema_version": {
-      "const": 1,
-      "default": 1,
+      "const": 2,
+      "default": 2,
       "title": "Schema Version",
       "type": "integer"
     }

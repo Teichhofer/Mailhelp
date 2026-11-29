@@ -30,11 +30,13 @@ from ..review.series_offers import SeriesOffer
 from ..runtime.diagnostics import DiagnosticsState
 from ..runtime.initial_setup import InitialDraft
 from ..runtime.learning_jobs import LearningJob
+from ..runtime.oauth_activation import ActivationJournal
 from ..runtime.oauth_web import OAuthJobs
 from ..runtime.setup import SetupState
 from ..runtime.web_password import PasswordState
 
 __all__ = [
+    "ActivationJournal",
     "ActivityReport",
     "ActionLedger",
     "DuplicateIndex",

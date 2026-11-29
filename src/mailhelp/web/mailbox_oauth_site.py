@@ -16,6 +16,7 @@ from .auth import WebSession
 from .forms import field, post_form, select
 from .hosted_google_site import session_reference
 from .http import CONTENT_SECURITY_POLICY, Request, Response
+from .oauth_mailbox_activation_site import MailboxActivationSite
 from .pages import e, layout
 
 PENDING = "mailbox-oauth"
@@ -29,11 +30,15 @@ class MailboxOAuthContext:
     read: Callable[[int], tuple[MailboxSettings, int, str]]
     save: Callable[[str, MailboxSettings, str, int, str, str], None]
     probe: Callable[[MailboxSettings, str], list[tuple[str, str | None]]]
+    activation: Any = None
 
 
 class MailboxOAuthSite:
     def __init__(self, site: Any, store: JsonStore, client: Callable[[], HostedAuthClient | None],
                  context: MailboxOAuthContext, back: str) -> None:
+        if context.activation is not None:
+            MailboxActivationSite(site, context.activation, back)
+            return
         self.site, self.store, self.client, self.context, self.back = site, store, client, context, back
         for method, path, handler in (("GET", BASE, self.offer), ("POST", BASE, self.start),
                                       ("POST", RETURN, self.redeem), ("GET", BASE + "/ordner", self.folders),

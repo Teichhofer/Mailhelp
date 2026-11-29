@@ -230,7 +230,7 @@ class MailPipeline:
             classification="new", title=("Nachricht manuell prüfen: " + _prepared(state).headers.subject)[:500],
             description=description, evidence="Anhang überschreitet die konfigurierte Texterkennungsgrenze.",
             source_mail_id=state.id, target=targets.task_target,
-            target_profile=profile, target_provider=targets.task_provider)
+            target_profile=profile, target_provider=targets.task_binding)
         proposal = self.o.reconciliation.save(proposal)
         state.proposals = [proposal]
         state.proposal_notifications = [ProposalNotification(

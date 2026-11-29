@@ -1,6 +1,6 @@
 # Einstellungen der Weboberfläche
 
-Geprüft für Mailhelp 8.1; Inventur aller Schlüssel: [Prüfbericht 7.0](Pruefung-Dokumentation-7.0.md).
+Geprüft für Mailhelp 9.0; Inventur aller Schlüssel: [Prüfbericht 7.0](Pruefung-Dokumentation-7.0.md).
 
 ## Themenübersicht
 
@@ -836,3 +836,22 @@ reichen für gewöhnliche Mails; erhöhen nur bei wiederholt betroffenen, vertra
 | `web.allowed_hosts` | Erlaubte Host-Angaben im Browseraufruf (Schutz vor DNS-Rebinding), 1–20 Einträge; Standard `127.0.0.1:8765`, `localhost:8765`. | Datei |
 | `web.google_redirect_uri` | Rücksprungadresse der Google-Anmeldung; muss in der Google-Cloud-Konsole eingetragen sein. Standard `http://localhost:8765/auth/google/callback`. | Datei |
 | `web.notion_redirect_uri` | Rücksprungadresse der Notion-Anmeldung (7.2.5); muss bei der öffentlichen Notion-Verbindung genau so eingetragen sein. HTTPS oder localhost, Pfad `/auth/notion/callback`. Standard `http://localhost:8765/auth/notion/callback`. | Datei |
+
+## Automatische OAuth-Aktivierung ab 9.0 <!-- mailhelp-id:web-einstellungen/oauth-aktivierung -->
+
+Anmelden aktiviert den geprüften Zugang für genau das gewählte Profil oder Postfach. Eine nötige Ziel- oder Notion-Eigenschaftsauswahl bleibt separat; eine allgemeine Entwurfsübernahme und ein manueller Neustart sind dafür nicht erforderlich. Die folgenden Metadaten verwaltet Mailhelp automatisch. Sie sind keine frei editierbaren Anmeldefelder. Zugangsdaten bleiben in getrennten privaten Dateien.
+
+| Schlüssel | Standard | Bedeutung | Änderung |
+| --- | --- | --- | --- |
+| `imap.mailboxes[].oauth_pending` | `false` | Ordnerauswahl noch offen; der Reader ruft keine Mails ab. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `imap.mailboxes[].oauth_username` | `leer` | Durch die Anmeldung geprüfter Postfachname; kein Passwort. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `imap.oauth_pending` | `false` | Entsprechender Status für das frühere Einzelpostfachformat. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `imap.oauth_username` | `leer` | Entsprechender Postfachname im Einzelpostfachformat. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `targets.oauth_accounts` | `{}` | SHA-256-Kontokennungen der geprüften Anbieter. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `targets.oauth_bindings` | `{}` | Bindung von Identität und geprüftem Zielzugriff; alte Vorschlagsfreigaben gelten dafür nicht. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `targets.oauth_grants` | `{}` | Referenzen auf private lokale Zugangsgenerationen; keine Tokens. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `targets.oauth_pending` | `[]` | Funktionen calendar/tasks mit noch offener Zielauswahl; externe Aktionen bleiben gesperrt. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `target_profiles[].oauth_accounts` | `{}` | SHA-256-Kontokennungen der geprüften Anbieter. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `target_profiles[].oauth_bindings` | `{}` | Bindung von Identität und geprüftem Zielzugriff; alte Vorschlagsfreigaben gelten dafür nicht. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `target_profiles[].oauth_grants` | `{}` | Referenzen auf private lokale Zugangsgenerationen; keine Tokens. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |
+| `target_profiles[].oauth_pending` | `[]` | Funktionen calendar/tasks mit noch offener Zielauswahl; externe Aktionen bleiben gesperrt. | Automatisch durch die geschützte Anmeldung oder Zielauswahl |

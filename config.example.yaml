@@ -1,4 +1,4 @@
-# Geprüft für Mailhelp 8.1.
+# Geprüft für Mailhelp 9.0.
 # Mobile Navigation und Wischgesten passen sich automatisch an Bildschirm und Eingabegerät an.
 # Erläuterungen aller Web-Einstellungen: docs/Web-Einstellungen.md (auch als Info-Blasen in der Weboberfläche).
 # 3.7: Ohne config.yaml öffnet der Start die Ersteinrichtung; Einmalcode steht im Terminal.
@@ -556,3 +556,12 @@ web:
   # Zugriff im eigenen WLAN über die IP-Adresse des PCs (unverschlüsseltes HTTP).
   # Benötigt host: 0.0.0.0; /web nutzt die aktuelle IP, wenn keine Domain eingetragen ist.
   lan_access: false
+
+# 9.0: OAuth-Anmeldung aktiviert ausschließlich den geprüften Zugang sofort.
+# Zielauswahl/Notion-Mapping bleiben separat; kein manueller Neustart erforderlich.
+# Automatisch verwaltete Metadaten (nicht manuell bearbeiten):
+# oauth_accounts: {}  # SHA-256-Kontokennungen im Zielprofil
+# oauth_bindings: {}  # Bindung von Konto, Rechten und Zielwahl
+# oauth_grants: {}    # private Generationen unter .oauth-grants/, keine Tokens
+# oauth_pending: []   # Zielprofil: calendar/tasks; Postfach: false/true
+# oauth_username: ""  # verifizierter Postfachname bei OAuth

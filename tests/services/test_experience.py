@@ -782,6 +782,7 @@ def test_experience_settings_preserve_16_analysis_fingerprint(tmp_path):
                  "google_tasks_list", "notion_data_source_id", "notion_properties",
                  "notion_open_status", "notion_done_statuses", "google_connection",
                  "microsoft_connection", "notion_connection",
+                 "oauth_accounts", "oauth_bindings", "oauth_grants", "oauth_pending",
                  "calendar_reminder_enabled", "calendar_reminder_minutes"):
         legacy["targets"].pop(name)
     legacy.pop("llm", None)

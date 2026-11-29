@@ -89,6 +89,26 @@ def test_install_preserves_running_sources_and_connects_all_consumers(reloadable
     assert source.reader.closed and not ctx.original_sources[0].reader.closed
 
 
+def test_revoked_authorization_during_reader_creation_cannot_install_or_retry_unguarded(reloadable, monkeypatch):
+    ctx = reloadable
+    authorized = [True]
+    original = Reader.__init__
+    def revoke(reader, *args, **kwargs):
+        original(reader, *args, **kwargs)
+        authorized[0] = False
+    monkeypatch.setattr(Reader, "__init__", revoke)
+    ctx.controller.authorize_mailbox = lambda mailbox: authorized[0]
+    ctx.controller.request(ctx.new_settings, ctx.keys)
+    ctx.controller.apply_pending()
+    assert ctx.app.sources == ctx.original_sources and Reader.instances[-1].closed
+    ctx.controller.apply_pending()
+    assert ctx.app.sources == ctx.original_sources and Reader.instances[-1].closed
+    monkeypatch.setattr(Reader, "__init__", original)
+    authorized[0] = True
+    ctx.controller.apply_pending()
+    assert len(ctx.app.sources) == 3 and not Reader.instances[-1].closed
+
+
 def test_failed_connection_closes_new_readers_and_retries_without_partial_install(reloadable):
     ctx = reloadable
     fourth = ctx.new_settings.imap.mailbox(3).model_copy(update={"id": 4, "host": "fail.example.test"})

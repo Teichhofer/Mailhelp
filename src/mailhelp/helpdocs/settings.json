@@ -391,6 +391,26 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "`false`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:imap.mailboxes[].oauth_pending",
+  "key": "imap.mailboxes[].oauth_pending",
+  "label": "imap.mailboxes[].oauth_pending",
+  "path": "Datei",
+  "summary": "Datei: `false`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`leer`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:imap.mailboxes[].oauth_username",
+  "key": "imap.mailboxes[].oauth_username",
+  "label": "imap.mailboxes[].oauth_username",
+  "path": "Datei",
+  "summary": "Datei: `leer`"
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Weitere eigene Absenderadressen (Aliase), höchstens 20; der IMAP-Benutzername zählt bereits. Mails von diesen Adressen gelten als eigene Notiz oder Weiterleitung.",
   "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
   "id": "setting:imap.mailboxes[].own_addresses",
@@ -468,6 +488,26 @@
   "label": "imap.oauth_connection",
   "path": "Datei",
   "summary": "Datei: Altes Einpostfachformat: eigene Postfach-Verbindungsreferenz, keine Kalenderreferenz."
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`false`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:imap.oauth_pending",
+  "key": "imap.oauth_pending",
+  "label": "imap.oauth_pending",
+  "path": "Datei",
+  "summary": "Datei: `false`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`leer`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:imap.oauth_username",
+  "key": "imap.oauth_username",
+  "label": "imap.oauth_username",
+  "path": "Datei",
+  "summary": "Datei: `leer`"
  },
  {
   "area": "Weitere Einstellungen",
@@ -1401,6 +1441,46 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:target_profiles[].oauth_accounts",
+  "key": "target_profiles[].oauth_accounts",
+  "label": "target_profiles[].oauth_accounts",
+  "path": "Zielprofilseite",
+  "summary": "Zielprofilseite: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:target_profiles[].oauth_bindings",
+  "key": "target_profiles[].oauth_bindings",
+  "label": "target_profiles[].oauth_bindings",
+  "path": "Zielprofilseite",
+  "summary": "Zielprofilseite: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:target_profiles[].oauth_grants",
+  "key": "target_profiles[].oauth_grants",
+  "label": "target_profiles[].oauth_grants",
+  "path": "Zielprofilseite",
+  "summary": "Zielprofilseite: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`[]`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:target_profiles[].oauth_pending",
+  "key": "target_profiles[].oauth_pending",
+  "label": "target_profiles[].oauth_pending",
+  "path": "Zielprofilseite",
+  "summary": "Zielprofilseite: `[]`"
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Outlook-Kalender, Standard `default`.",
   "href": "/hilfe/dokumentation/web-einstellungen/weitere-zielprofile-targetprofiles",
   "id": "setting:target_profiles[].outlook_calendar",
@@ -1558,6 +1638,46 @@
   "label": "targets.notion_properties.title",
   "path": "Datei",
   "summary": "Datei: ID der Titeleigenschaft (Typ Titel)."
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:targets.oauth_accounts",
+  "key": "targets.oauth_accounts",
+  "label": "targets.oauth_accounts",
+  "path": "Datei",
+  "summary": "Datei: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:targets.oauth_bindings",
+  "key": "targets.oauth_bindings",
+  "label": "targets.oauth_bindings",
+  "path": "Datei",
+  "summary": "Datei: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`{}`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:targets.oauth_grants",
+  "key": "targets.oauth_grants",
+  "label": "targets.oauth_grants",
+  "path": "Datei",
+  "summary": "Datei: `{}`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`[]`",
+  "href": "/hilfe/dokumentation/web-einstellungen/oauth-aktivierung",
+  "id": "setting:targets.oauth_pending",
+  "key": "targets.oauth_pending",
+  "label": "targets.oauth_pending",
+  "path": "Datei",
+  "summary": "Datei: `[]`"
  },
  {
   "area": "Weitere Einstellungen",

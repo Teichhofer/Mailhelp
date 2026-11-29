@@ -174,7 +174,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **297 Einstellungen**, davon **297** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **309 Einstellungen**, davon **309** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -244,6 +244,8 @@ Erzeugt mit `python -m devtools.inventory`: **297 Einstellungen**, davon **297**
 | `imap.mailboxes[].notifications.quiet_hours.end` | str (optional) | – |  | Postfachseite | ja |
 | `imap.mailboxes[].notifications.quiet_hours.start` | str (optional) | – |  | Postfachseite | ja |
 | `imap.mailboxes[].oauth_connection` | str | '' |  | Datei | ja |
+| `imap.mailboxes[].oauth_pending` | bool | False |  | Datei | ja |
+| `imap.mailboxes[].oauth_username` | str | '' | Länge ≤ 254 | Datei | ja |
 | `imap.mailboxes[].own_addresses` | list[str] | [] | Länge ≤ 20 | Datei | ja |
 | `imap.mailboxes[].personal_info` | str (optional) | – | Länge ≤ 2000 | Postfachseite | ja |
 | `imap.mailboxes[].port` | int | Pflicht | ≥ 1, ≤ 65535 | Postfachseite | ja |
@@ -252,6 +254,8 @@ Erzeugt mit `python -m devtools.inventory`: **297 Einstellungen**, davon **297**
 | `imap.mailboxes[].smart_reply` | bool (optional) | – |  | Postfachseite | ja |
 | `imap.mailboxes[].target_profile` | int | 1 | ≥ 1, ≤ 99 | Postfachseite | ja |
 | `imap.oauth_connection` | str (optional) | – |  | Datei | ja |
+| `imap.oauth_pending` | bool (optional) | – |  | Datei | ja |
+| `imap.oauth_username` | str (optional) | – | Länge ≤ 254 | Datei | ja |
 | `imap.port` | int (optional) | – | ≥ 1, ≤ 65535 | Einrichtung | ja |
 | `imap.primary_folder` | str (optional) | – |  | Einrichtung | ja |
 | `iserv.accounts[].enabled` | bool | True |  | IServ-Seite | ja |
@@ -384,6 +388,10 @@ Erzeugt mit `python -m devtools.inventory`: **297 Einstellungen**, davon **297**
 | `target_profiles[].notion_properties.source` | str | '' | Länge ≤ 100 | Zielprofilseite | ja |
 | `target_profiles[].notion_properties.status` | str | '' | Länge ≤ 100 | Zielprofilseite | ja |
 | `target_profiles[].notion_properties.title` | str | '' | Länge ≤ 100 | Zielprofilseite | ja |
+| `target_profiles[].oauth_accounts` | dict[str, str] | {} |  | Zielprofilseite | ja |
+| `target_profiles[].oauth_bindings` | dict[str, str] | {} |  | Zielprofilseite | ja |
+| `target_profiles[].oauth_grants` | dict[str, str] | {} |  | Zielprofilseite | ja |
+| `target_profiles[].oauth_pending` | list[Auswahl: calendar, tasks] | [] |  | Zielprofilseite | ja |
 | `target_profiles[].outlook_calendar` | str | 'default' | Länge ≥ 1, Länge ≤ 500 | Zielprofilseite | ja |
 | `target_profiles[].removal_window_minutes` | int | 10 | ≥ 1, ≤ 1440 | Zielprofilseite | ja |
 | `target_profiles[].task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion | 'todoist' |  | Zielprofilseite | ja |
@@ -409,6 +417,10 @@ Erzeugt mit `python -m devtools.inventory`: **297 Einstellungen**, davon **297**
 | `targets.notion_properties.source` | str | '' | Länge ≤ 100 | Datei | ja |
 | `targets.notion_properties.status` | str | '' | Länge ≤ 100 | Datei | ja |
 | `targets.notion_properties.title` | str | '' | Länge ≤ 100 | Datei | ja |
+| `targets.oauth_accounts` | dict[str, str] | {} |  | Datei | ja |
+| `targets.oauth_bindings` | dict[str, str] | {} |  | Datei | ja |
+| `targets.oauth_grants` | dict[str, str] | {} |  | Datei | ja |
+| `targets.oauth_pending` | list[Auswahl: calendar, tasks] | [] |  | Datei | ja |
 | `targets.outlook_calendar` | str | 'default' | Länge ≥ 1, Länge ≤ 500 | Weboberfläche | ja |
 | `targets.removal_window_minutes` | int | 10 | ≥ 1, ≤ 1440 | Datei | ja |
 | `targets.task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion | 'todoist' |  | Weboberfläche | ja |

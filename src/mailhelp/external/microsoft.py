@@ -56,6 +56,7 @@ class MicrosoftTokenResponse(IntegrationModel):
     expires_in: int = Field(gt=0)
     token_type: str
     refresh_token: str | None = None
+    scope: str = ""
 
 
 class DeviceCodeResponse(IntegrationModel):
@@ -97,9 +98,10 @@ class MicrosoftTokenProvider(AccessTokenProvider):
         self._expires_at = 0.0
         self._client = httpx.Client(base_url=f"{LOGIN}/{tenant}/oauth2/v2.0", timeout=timeout, transport=transport)
         self._logger = logger or NullLogger()
+        self.scope = SCOPES
 
     def _form(self, **values: str) -> dict[str, str]:
-        form = {"client_id": self._client_id, "scope": SCOPES, **values}
+        form = {"client_id": self._client_id, "scope": self.scope, **values}
         if self._client_secret:
             form["client_secret"] = self._client_secret
         return form

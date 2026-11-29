@@ -24,6 +24,8 @@ def oauth(tmp_path,monkeypatch):
         if name.startswith(("GOOGLE_","MICROSOFT_","IMAP_","OPENROUTER_","TODOIST_","MAILHELP_WEB_")):
             monkeypatch.delenv(name)
     h=InitialHarness(tmp_path)
+    # Exercise the pre-9.0 credential-commit implementation in isolation; 9.0 activation has its own integration suite.
+    h.oauth.activation = None
     h.advance()
     h.setup.save(h.actor,h.form(4,MICROSOFT_CLIENT_ID='synthetic-microsoft-client'))
     h.time=[1000.0]

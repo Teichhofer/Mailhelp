@@ -72,7 +72,9 @@ def public(service: AuthService, method: str, target: str, log: Callable[[str, d
 
 
 _ROUTES = {"/intern/start", "/intern/redeem", "/intern/activate", "/intern/token", "/intern/disconnect",
-           "/intern/connection", "/intern/providers"}
+           "/intern/connection", "/intern/providers", "/intern/activation/prepare", "/intern/activation/commit",
+           "/intern/activation/finalize", "/intern/activation/status", "/intern/activation/abort", "/intern/job",
+           "/intern/recover"}
 
 
 def internal(service: AuthService, method: str, path: str, body: bytes, peer: str | None,
@@ -103,18 +105,33 @@ def internal(service: AuthService, method: str, path: str, body: bytes, peer: st
 
 def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) -> dict[str, Any]:
     if path == "/intern/providers":
-        return {"providers": sorted(service.mail_providers)}
+        return {"providers": sorted(service.mail_providers), "activation_protocols": [1, 2]}
     if path == "/intern/start":
         job, url = service.start(instance, str(data["session"]), str(data["target"]), data["operation"],
-                                 str(data["key"]), data.get("purpose", "calendar"))
+                                 str(data["key"]), data.get("purpose", "calendar"), data.get("activation_protocol", 1))
         return {"job": job.id, "version": job.version, "url": url}
+    if path == "/intern/job":
+        state = service.state.read()
+        job = service._activation_job(state, instance, str(data["session"]), str(data["job"]))
+        activation = state.activations.get(job.id)
+        return {"job": job.id, "version": activation.request_version if activation else job.version,
+                "connection": job.candidate, "target": job.target, "purpose": job.purpose,
+                "protocol": job.activation_protocol, "state": job.state}
     if path == "/intern/redeem":
         job = service.redeem(instance, str(data["session"]), str(data["receipt"]))
-        return {"job": job.id, "version": job.version, "connection": job.candidate, "target": job.target,
+        activation = service.state.read().activations.get(job.id)
+        return {"job": job.id, "version": activation.request_version if activation else job.version,
+                "connection": job.candidate, "target": job.target,
                 "operation": job.operation, "purpose": job.purpose}
+    if path == "/intern/recover":
+        job = service.recover(instance, str(data["session"]), str(data["job"]), int(data["version"]))
+        return {"job": job.id, "version": job.version, "connection": job.candidate, "target": job.target,
+                "purpose": job.purpose}
     if path == "/intern/activate":
         connection = service.activate(instance, str(data["session"]), str(data["job"]), int(data["version"]))
         return {"connection": connection.id, "generation": connection.generation, "target": connection.target}
+    if path.startswith("/intern/activation/"):
+        return _activation_call(service, instance, path, data)
     if path == "/intern/token":
         token, valid = service.access_token(instance, str(data["connection"]), str(data.get("purpose", "calendar")))
         return {"access_token": token, "expires_in": valid}
@@ -125,6 +142,21 @@ def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) 
     if known is None or known.instance != instance:
         raise Refused("unknown_connection")
     return {"status": known.status, "generation": known.generation, "target": known.target}
+
+
+def _activation_call(service: AuthService, instance: str, path: str, data: dict[str, Any]) -> dict[str, Any]:
+    arguments = (instance, str(data["session"]), str(data["job"]), int(data["version"]))
+    if path.endswith("/prepare"):
+        service.prepare_activation(*arguments, str(data["previous"]))
+    elif path.endswith("/commit"):
+        service.commit_activation(*arguments)
+    elif path.endswith("/finalize"):
+        service.finalize_activation(*arguments, int(data["generation"]))
+    elif path.endswith("/abort"):
+        service.abort_activation(*arguments)
+    activation = service.activation_status(*arguments)
+    return {"protocol": 2, "connection": activation.candidate, "generation": activation.generation,
+            "status": activation.status}
 
 
 def server_context(certificate: str, key: str, ca: str) -> ssl.SSLContext:

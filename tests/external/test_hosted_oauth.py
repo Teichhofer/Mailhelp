@@ -66,11 +66,12 @@ def test_tokens_are_cached_and_a_refusal_raises_the_7_9_warning():
     events, now = Events(), [0.0]
     provider = HostedTokenProvider(HostedAuthClient(settings(), transport), "c" * 32, events, lambda: now[0])
     assert provider.access_token() == "a1" and provider.access_token() == "a1" and len(calls) == 1
-    assert events.items[-1] == ("google_oauth", "token_credentials_accepted", {"mode": "hosted"})
+    assert events.items[-1] == ("google_oauth", "token_credentials_accepted", {"mode": "hosted", "purpose": "calendar"})
     now[0] = 3571  # 30 seconds before expiry the cache ends
     with pytest.raises(OAuthTokenError, match="erneut verbinden"):
         provider.access_token()
-    assert ("google_oauth", "token_refresh_denied", {"mode": "hosted", "reason": "reconnect_required"}) in events.items
+    assert ("google_oauth", "token_refresh_denied", {"mode": "hosted", "reason": "reconnect_required",
+                                                    "purpose": "calendar"}) in events.items
     for _ in range(2):
         with pytest.raises(HostedUnavailable):
             provider.access_token()

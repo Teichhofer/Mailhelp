@@ -210,7 +210,7 @@ class ProposalBuilder:
         questions = self._questions(item, question)
         values: dict[str, Any] = {}
         values.update(meeting_mode=mode, end_origin=origin, default_duration_minutes=applied,
-                      target_provider=self.targets.task_provider if kind == "task" else self.targets.calendar_binding)
+                      target_provider=self.targets.task_binding if kind == "task" else self.targets.calendar_binding)
         if temporal is not None and temporal.resolved:
             if kind == "task":
                 values["due"] = temporal.value

@@ -2,11 +2,13 @@
 from html import escape
 from urllib.parse import parse_qs, urlencode
 
+import httpx
 import pytest
 from playwright.sync_api import expect
 
 from inboxstride_auth.http_api import public
 from mailhelp.app import bootstrap
+from mailhelp.app.oauth_profile_runtime import ProfileOAuthRuntime
 from mailhelp.external.hosted_oauth import HostedRefused
 from mailhelp.web.hosted_google_site import HostedGoogleSite
 from mailhelp.web.http import Response
@@ -27,6 +29,15 @@ def test_initial_google_connection_and_replacement_across_tenants(https_browser,
                         lambda settings: central.transport(settings.instance_id))
     monkeypatch.setattr(bootstrap, "HostedGoogleSite", lambda *args, **kwargs:
         HostedGoogleSite(*args, **kwargs, transport=central.transport("anna")))
+
+    def google(request):
+        # 9.0: the account identifier (OpenID) and the calendar list are read with the new access only.
+        if request.url.host == "openidconnect.googleapis.com":
+            return httpx.Response(200, json={"sub": "synthetic-account"})
+        return central.transport("anna").handle_request(request)
+
+    monkeypatch.setattr(bootstrap, "ProfileOAuthRuntime", lambda *args, **kwargs:
+        ProfileOAuthRuntime(*args, **kwargs, transport=httpx.MockTransport(google)))
     for key, value in {"URL": "https://auth-intern.inboxstride.example:8443", "CERT": "synthetic.pem",
                        "KEY": "synthetic.key", "CA": "synthetic-ca.pem"}.items():
         monkeypatch.setenv("MAILHELP_HOSTED_AUTH_" + key, value)
@@ -70,21 +81,15 @@ def test_initial_google_connection_and_replacement_across_tenants(https_browser,
             page.get_by_role("button", name="Weiter zu Google", exact=True).click()
             expect(page.get_by_role("link", name="Synthetic consent")).to_be_visible()
             page.get_by_role("link", name="Synthetic consent").click()
-            page.wait_for_url(origin + "/einrichtung/google/abschluss?*")
-            expect(page.locator("h1")).to_be_visible()
-            if page.get_by_role("link", name="Fortsetzen", exact=True).count():
-                page.get_by_role("link", name="Fortsetzen", exact=True).click()
-            expect(page.get_by_role("button", name="Kalender auswählen", exact=True)).to_be_visible()
-            page.get_by_role("button", name="Kalender auswählen", exact=True).click()
-            expect(page.get_by_role("combobox", name="Google-Kalender", exact=True)).to_be_visible()
+            # 9.0: the return continues by itself (same-origin POST); the checked access is used at once.
+            page.wait_for_url(origin + "/google/kalender?auftrag=*")
+            expect(page.locator("p[role=status]").first).to_have_text("Verbunden")
 
         anna = harnesses["anna.inboxstride.example"]
         connect()
         assert not (anna.directory / "config.yaml").exists()
-        assert anna.setup.state().config["targets"].get("google_connection", "") == ""
-        page.get_by_role("button", name="Verbindung übernehmen", exact=True).click()
-        expect(page.page).to_have_url(origin + "/einrichtung/start")
         previous = anna.setup.state().config["targets"]["google_connection"]
+        assert anna.setup.state().config["targets"]["google_calendar"] == "familie@group.calendar.google.com"
         assert central.service.state.read().connections[previous].status == "active"
         bert = harnesses["bert.inboxstride.example"]
         assert bert.setup.state().config["targets"].get("google_connection", "") == ""
@@ -97,9 +102,6 @@ def test_initial_google_connection_and_replacement_across_tenants(https_browser,
             response.close()
         if replace_connection:
             connect()
-            assert central.service.state.read().connections[previous].status == "active"
-            page.get_by_role("button", name="Verbindung übernehmen", exact=True).click()
-            expect(page.page).to_have_url(origin + "/einrichtung/start")
             current = anna.setup.state().config["targets"]["google_connection"]
             assert current != previous and central.service.state.read().connections[previous].status == "disconnected"
         assert anna.store.load("action-ledger", {"entries": []})["entries"] == []

@@ -34,7 +34,11 @@ def _service(problem: ConnectionProblem) -> tuple[str, str, str]:
     if problem.service == "iserv":
         return tr("IServ-Konto {number}", number=problem.number), str(_ISERV_EFFECT), "/einstellungen/iserv"
     if problem.service in OAUTH:
-        return tr(OAUTH[problem.service]), str(_SIGN_IN_EFFECT), "/einstellungen/zielprofile"
+        name = tr(OAUTH[problem.service])
+        if problem.number is not None:
+            name = (name + " · " + tr("Postfach {number}", number=problem.number) if ":mailbox-" in problem.key else
+                    tr("{service} (Zielprofil {number})", service=name, number=problem.number))
+        return name, str(_SIGN_IN_EFFECT), "/einstellungen/zielprofile"
     name = tr(WRITERS[problem.service])
     if problem.number is not None and problem.number > 1:
         name = tr("{service} (Zielprofil {number})", service=name, number=problem.number)
@@ -57,10 +61,10 @@ def connection_warnings(problems: Iterable[ConnectionProblem], timezone: str, *,
             link, action = f"/google/verbinden?profile={problem.number or 1}", tr("Google erneut verbinden")
         if hosted_google and problem.service in {"microsoft_oauth", "outlook_calendar", "microsoft_todo"}:
             link, action = f"/microsoft/verbinden?profile={problem.number or 1}", tr("Microsoft erneut verbinden")
-        if hosted_google and problem.service == "notion":
+        if hosted_google and problem.service in {"notion", "notion_oauth"}:
             link, action = f"/notion/verbinden?profile={problem.number or 1}", tr("Notion erneut verbinden")
         method = (mailbox_auth or {}).get(problem.number or 0)
-        if problem.service == "imap" and method in {"gmail", "microsoft"}:
+        if (problem.service == "imap" or ":mailbox-" in problem.key) and method in {"gmail", "microsoft"}:
             link = f"/postfach/oauth?provider={method}&mailbox={problem.number}"
             action = tr("Postfach erneut verbinden")
         when = tr("Zuletzt fehlgeschlagen: {when}.", when=day_time(problem.last_seen.astimezone(zone)))

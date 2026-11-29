@@ -1,6 +1,6 @@
 # Fehler beheben
 
-Geprüft für Mailhelp 8.1. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
+Geprüft für Mailhelp 9.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
 Einträge doppelt an: Mailhelp wiederholt nie eine Anlage, deren Ergebnis unklar ist, sondern
 gleicht sie zuerst mit dem Anbieter ab.
 

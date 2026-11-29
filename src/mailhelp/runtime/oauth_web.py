@@ -10,11 +10,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Event, RLock, Thread
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlencode
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..config import Settings
 from ..config.env_file import EnvFileConflict, file_hash, set_values
@@ -43,6 +43,7 @@ class OAuthConfig:
     redirect: str
     # 7.2: the Google rights this profile needs (calendar, Google Tasks or both).
     scopes: str = ""
+    context: str = ""
 
 
 def oauth_config(settings: Settings, env: dict[str, str], profile: int, provider: str) -> OAuthConfig:
@@ -77,12 +78,18 @@ class OAuthJob(BaseModel):
     user_code: str = ""
     uri: str = ""
     token: str = ""
+    callback_receipt_hash: str = Field(default="", pattern=r"^([a-f0-9]{64})?$")
 
 
 class OAuthJobs(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     jobs: list[OAuthJob] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="before")
+    @classmethod
+    def upgrade(cls, value: Any) -> Any:
+        return {**value, "schema_version": 2} if isinstance(value, dict) and value.get("schema_version") == 1 else value
 
 
 class BrowserOAuth:
@@ -96,6 +103,7 @@ class BrowserOAuth:
         self.stopped, self.wake = stopped or Event(), Event()
         self.lock = RLock()
         self.thread: Thread | None = None
+        self.activation: Any = None
 
     def state(self) -> OAuthJobs:
         return self.store.load_model("web-oauth", OAuthJobs, OAuthJobs())
@@ -120,7 +128,8 @@ class BrowserOAuth:
         return job
 
     def revision(self, profile: int, provider: str) -> str:
-        return self.sign(self._binding(self.config(profile, provider)) + file_hash(self.directory / ".env"))
+        cfg = self.config(profile, provider)
+        return self.sign(self._binding(cfg) + cfg.context + file_hash(self.directory / ".env"))
 
     def start(self, provider: Literal["google", "microsoft", "notion"], actor: str, profile: int, key: str,
               revision: str) -> OAuthJob:
@@ -162,6 +171,8 @@ class BrowserOAuth:
                     "owner": "user", "state": job.id})
             state.jobs.append(job)
             self._save(state)
+            if self.activation is not None:
+                self.activation.start_direct(job)
         self.wake.set()
         return job
 
@@ -176,6 +187,10 @@ class BrowserOAuth:
             self._save(state)
 
     def _finish(self, job: OAuthJob) -> None:
+        if self.activation is not None:
+            if self.activation.finish_direct(job):
+                self._terminal(job, "done")
+            return
         self._authorized(job)
         if self.clock() >= job.expires:
             raise ValueError("Anmeldung abgelaufen.")
@@ -200,6 +215,64 @@ class BrowserOAuth:
                 TokenFile(self.directory / path).save(job.token)
             self.changed(job.actor)
             self._terminal(job, "done")
+
+    def defer_callback(self, identity: str, provider: str, code: str) -> str:
+        """Keep the code in an owner-only escrow; the browser receives only a completion nonce."""
+        with self.lock:
+            job = next((job for job in self.state().jobs if job.id == identity and job.provider == provider), None)
+            if job is None:
+                raise ValueError("Anmeldeauftrag fehlt")
+            if job.status != "pending" or self.clock() >= job.expires or not 1 <= len(code) <= 4096:
+                raise ValueError("Anmeldung nicht offen")
+            self.activation.engine.operation(identity)  # Never reinterpret a sign-in started before activation support.
+            path = self.directory / ".oauth-callbacks" / (identity + ".json")
+            if path.exists():
+                existing = json.loads(path.read_text(encoding="utf-8"))
+                if existing["code"] != code:
+                    raise ValueError("Anmeldecode geändert")
+                job.callback_receipt_hash = hashlib.sha256(existing["receipt"].encode()).hexdigest()
+                self._update(job)
+                return str(existing["receipt"])
+            receipt = secrets.token_urlsafe(32)
+            atomic_replace(path, json.dumps({"code": code, "receipt": receipt}) + "\n")
+            path.chmod(0o600)
+            job.callback_receipt_hash = hashlib.sha256(receipt.encode()).hexdigest()
+            self._update(job)
+            return receipt
+
+    def finish_callback(self, identity: str, actor: str, provider: str, receipt: str) -> OAuthJob:
+        with self.lock:
+            job = next((item for item in self.state().jobs if item.id == identity), None)
+            if job is None:
+                raise PermissionError("Anmeldung nicht verfügbar")
+            if (job.provider != provider or not job.callback_receipt_hash
+                    or not secrets.compare_digest(job.callback_receipt_hash,
+                                                  hashlib.sha256(receipt.encode()).hexdigest())):
+                raise PermissionError("Falscher Abschlussbeleg")
+            if job.actor != actor and self.activation is not None:
+                operation = self.activation.pending(actor, provider, identity)
+                if not self.authorize(actor):
+                    raise PermissionError("Sitzung abgelaufen")
+                self.activation.engine._save(operation, actor=actor, error="")
+                job.actor = actor
+                self._update(job)
+            job = self.job(identity, actor)
+            if job.status in {"done", "committing"}:
+                return job
+            path = self.directory / ".oauth-callbacks" / (identity + ".json")
+            code = json.loads(path.read_text(encoding="utf-8"))["code"]
+            finish = self.google_callback if provider == "google" else self.notion_callback
+            result = finish(identity, actor, code)
+            # The code was presented to the provider once; it is never exchanged again.
+            path.unlink(missing_ok=True)
+            return result
+
+    def _failed_exchange(self, job: OAuthJob) -> None:
+        if self.activation is not None and job.status == "committing" and job.token:
+            operation = self.activation.engine.operation(job.id)
+            self.activation.engine._save(operation, error="authorization_required")
+        else:
+            self._terminal(job, "failed")
 
     def _terminal(self, job: OAuthJob, status: str) -> None:
         job.status = status
@@ -227,11 +300,13 @@ class BrowserOAuth:
                 token = body.get("refresh_token") if isinstance(body, dict) else None
                 if not isinstance(token, str) or not token:
                     raise ValueError("Refresh-Token fehlt.")
+                if self.activation is not None and not set(cfg.scopes.split()) <= set(body.get("scope", "").split()):
+                    raise ValueError("Erforderliche Google-Rechte fehlen.")
                 job.status, job.token = "committing", token
                 self._update(job)
                 self._finish(job)
             except (httpx.HTTPError, ValueError, KeyError, PermissionError, EnvFileConflict):
-                self._terminal(job, "failed")
+                self._failed_exchange(job)
             return job
 
     def notion_callback(self, identity: str, actor: str, code: str) -> OAuthJob:
@@ -256,7 +331,7 @@ class BrowserOAuth:
                 self._update(job)
                 self._finish(job)
             except (httpx.HTTPError, ValueError, PermissionError, OAuthTokenError, ExternalUnavailable):
-                self._terminal(job, "failed")
+                self._failed_exchange(job)
             return job
 
     def tick(self, identity: str) -> None:
@@ -266,7 +341,9 @@ class BrowserOAuth:
                 return
             try:
                 cfg = self._authorized(job)
-                if self.clock() >= job.expires:
+                if self.activation is not None and job.status == "committing":
+                    self._finish(job)
+                elif self.clock() >= job.expires:
                     self._terminal(job, "expired")
                 elif job.status == "committing":
                     self._finish(job)
@@ -276,14 +353,18 @@ class BrowserOAuth:
                 elif job.provider == "microsoft" and self.clock() >= job.next_poll:
                     self._microsoft(job, cfg)
             except PermissionError:
-                self._terminal(job, "blocked")
+                if self.activation is not None and job.status == "committing":
+                    self._failed_exchange(job)
+                else:
+                    self._terminal(job, "blocked")
             except (httpx.HTTPError, ValueError, KeyError, EnvFileConflict):
                 self._terminal(job, "failed")
 
     def _microsoft(self, job: OAuthJob, cfg: OAuthConfig) -> None:
         base = f"https://login.microsoftonline.com/{cfg.tenant}/oauth2/v2.0"
         if job.status == "starting":
-            response = self._request(base + "/devicecode", {"client_id": cfg.client_id, "scope": SCOPES})
+            scopes = SCOPES + " User.Read" if self.activation is not None else SCOPES
+            response = self._request(base + "/devicecode", {"client_id": cfg.client_id, "scope": scopes})
             response.raise_for_status()
             device = DeviceCodeResponse.model_validate(response.json())
             job.device_code, job.user_code, job.uri = device.device_code, device.user_code, device.verification_uri
@@ -301,6 +382,10 @@ class BrowserOAuth:
                 token = MicrosoftTokenResponse.model_validate(response.json())
                 if not token.refresh_token or token.token_type.lower() != "bearer":
                     raise ValueError("Refresh-Token fehlt.")
+                granted_scopes = {value.removeprefix("https://graph.microsoft.com/") for value in token.scope.split()}
+                required_scopes = {"Calendars.ReadWrite", "Tasks.ReadWrite", "User.Read"}
+                if self.activation is not None and not required_scopes <= granted_scopes:
+                    raise ValueError("Erforderliche Microsoft-Rechte fehlen.")
                 job.token, job.status = token.refresh_token, "committing"
                 self._update(job)
                 self._finish(job)

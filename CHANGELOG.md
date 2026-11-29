@@ -1,15 +1,18 @@
 # Änderungen
 
-## Geplant – Version 9.0: Zugänge direkt aktivieren
+## 9.0.1 – Zugänge nach erfolgreicher Anmeldung direkt aktivieren (Planung 9.0)
 
-- Planung 9.0 (`docs/Planung-9.0.md`, noch nicht versioniert) beschreibt die unmittelbare Aktivierung nach
-  erfolgreicher OAuth-Anmeldung für Zielprofile und Postfächer, einschließlich
-  gehosteter und direkter Verfahren. Kein zusätzlicher Entwurfsübernahmeschritt
-  oder manueller Neustart; notwendige Zielauswahl bleibt erhalten.
-- Vorgesehen sind wiederaufnehmbare Aktivierung, verbindungsgenauer Status,
-  sichere Migration sowie Regressionen für den Fall „zentral aktiv, lokal nur
-  Entwurf“. Die Freigabe externer Kalender-/Aufgabenaktionen bleibt unverändert.
-  Nur Planung, noch keine Implementierung oder Änderung der Anwendungsversion.
+- Gemeinsamer Aktivierungsvertrag für gehostete Google-, Microsoft- und Notion-Zielzugänge, Gmail-/Microsoft-Postfächer, direkte Browser- und Device-Code-Anmeldung sowie `--google-auth`/`--microsoft-login`: Journal `state/oauth-activations.json` (geheimnisfrei, wiederaufnehmbar), Prepare/Commit/Install/Finalize mit dem zentralen Protokoll 2, Übernahme durch die laufende Anwendung an der nächsten sicheren Zyklusgrenze. Kein „Verbindung übernehmen“, „Verbindungen prüfen“ oder Neustart mehr für diese Abläufe.
+- Stabile Kontokennung und Zielbindung (`oauth_accounts`, `oauth_bindings`), getrennte Zielauswahl (`oauth_pending`, „Angemeldet – Ziel auswählen“), Postfächer ohne Erweiterung von Ordnern oder Abrufbeginn, deaktivierte Postfächer bleiben deaktiviert. Direkte Zugänge privat unter `.oauth-grants/`; die Browser-Rückkehr tauscht den Code erst nach CSRF-geschütztem Same-Origin-POST; CLI-Aufträge sind signiert.
+- Zentraler Dienst: Aktivierungsprotokoll 2 (`/intern/activation/*`, `/intern/job`, `/intern/recover`), Schema 3 von `auth-state.json`; der alte Zugang bleibt bis zur Laufzeitbestätigung erhalten.
+- Statusseiten zeigen „Aktivierung fehlgeschlagen“ und „Anmeldung abgebrochen“ statt weiterhin „Zugang wird aktiviert“; die neue Anmeldeseite bietet bei bestehender Verbindung wieder **Anderen Kalender wählen** und **Verbindung trennen**.
+- Bugfix (Regressionstest `test_regression_a_disabled_mailbox_gets_the_access_but_stays_disabled_and_its_reader_is_closed`): Die Anmeldung eines deaktivierten Postfachs in der laufenden Anwendung blieb in „installing“ hängen, weil Zugangsdaten nur für aktive Postfächer erzeugt werden.
+- Bugfix (Regressionstest `test_regression_a_running_google_sign_in_shows_no_microsoft_code_dialog`): Die Statusseite einer laufenden Google-Anmeldung zeigte den Microsoft-Codedialog.
+- Bugfix (Regressionstest `test_regression_an_open_google_task_list_choice_links_the_task_list_page`): Bei offener Google-Tasks-Liste verlinkte die Statusseite die Kalenderauswahl.
+- Bugfix: Umlaute in `config.example.yaml` und `docs/Web-Einstellungen.md` waren als „?“ gespeichert.
+- Datenschutz (DATENSCHUTZ.md und Landingpage): zusätzlicher Bereich `openid` (Google) bzw. `User.Read` (Microsoft) nur für die Kontokennung; gespeichert wird ein SHA-256-Wert.
+- Prüfung: `devtools.check full` 6.975 Tests, 100 % Zeilen- und Branch-Abdeckung; Browsersuite 1.013 bestanden.
+- Dokumentation: Spezifikation (Ergänzung 9.0), Bedienung und Ziele einrichten (DE/EN), Web-Einstellungen, Konfigurationsbeispiel, Planung, Inventur und Protokoll 9.0, [Release 9.0](docs/Release-9.0.md). Noch nicht ausgeliefert.
 
 ## 8.9.8 – Hilfe-Manifest und Seitenliste für 8.9.7 nachgezogen
 

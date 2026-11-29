@@ -142,11 +142,11 @@ def test_calendar_state_migrates_without_inventing_mail_permissions(service):
         del item["purpose"]
     service.state.path.write_text(json.dumps(old), encoding="utf-8")
     migrated = service.state.read()
-    assert migrated.schema_version == 2
+    assert migrated.schema_version == 3
     assert {item.purpose for item in migrated.connections.values()} == {"calendar"}
     assert json.loads(service.state.path.read_text())["schema_version"] == 1
     service.state.update(lambda state: state)
-    assert json.loads(service.state.path.read_text())["schema_version"] == 2
+    assert json.loads(service.state.path.read_text())["schema_version"] == 3
 
 
 def test_refresh_cannot_silently_lose_required_scopes(service):

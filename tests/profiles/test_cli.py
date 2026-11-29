@@ -33,15 +33,18 @@ def test_google_login_dispatch_never_prints_tokens_or_builds_application(tmp_pat
         assert kwargs == {"oauth_profile": 2}
         return cfg, creds, TOPICS, [], prompt_config(), "f" * 64
     monkeypatch.setattr(cli, "load_all", load)
-    def login(credentials, directory, number, *, scopes):
+    monkeypatch.setattr(cli, "submit_oauth", lambda *a, **kw: cli.CliActivationResult("active", False))
+    def login(credentials, directory, number, *, scopes, activate):
         calls.append(number)
         # 7.2: the profile's own rights – here its Google calendar and Google Tasks.
         assert scopes == ("https://www.googleapis.com/auth/calendar.events "
                           "https://www.googleapis.com/auth/calendar.calendars.readonly "
-                          "https://www.googleapis.com/auth/tasks")
+                          "https://www.googleapis.com/auth/calendar.calendarlist.readonly "
+                          "https://www.googleapis.com/auth/tasks openid")
         assert credentials.todoist_token.get_secret_value() == ""
         if failed:
             raise OAuthTokenError("Synthetisch fehlgeschlagen")
+        activate("synthetic-new-refresh")
     monkeypatch.setattr("mailhelp.runtime.google_login.login", login)
     assert cli.main() == int(failed) and calls == [2]
     assert "synthetic" not in capsys.readouterr().out
@@ -64,8 +67,15 @@ def test_microsoft_cli_uses_selected_profile_vault(tmp_path, monkeypatch):
     calls = []
     def tokens(cfg, secret, directory, timeout, **kw):
         assert kw == {"profile_id": 2} and cfg.targets.calendar_provider == "outlook"
-        return NS(device_login=lambda _: calls.append("login"), close=lambda: calls.append("close"))
+        def login(show):
+            from mailhelp.external.microsoft import TokenFile
+            from mailhelp.external.oauth_grants import grant_path
+
+            calls.append("login")
+            TokenFile(grant_path(directory, cfg.targets.oauth_grants["microsoft"])).save("synthetic-new-refresh")
+        return NS(device_login=login, close=lambda: calls.append("close"))
     monkeypatch.setattr("mailhelp.external.providers.microsoft_tokens", tokens)
+    monkeypatch.setattr(cli, "submit_oauth", lambda *a, **kw: cli.CliActivationResult("active", False))
     assert cli._microsoft_login(cfg, creds, tmp_path, 2) == 0 and calls == ["login", "close"]
     monkeypatch.setattr(cli, "load_all", lambda *args: (cfg, creds, TOPICS, [], prompt_config(), "f" * 64))
     monkeypatch.setattr(sys, "argv", ["mailhelp", "--microsoft-login", "--profile", "2"])

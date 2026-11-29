@@ -10255,3 +10255,102 @@ EN = {
         ('Operator: check the setup of the customer instance (customer mode, valuation, price assumption, '
          'first setup, operator access); changes nothing'),
 }
+
+# 9.0: immediate, session-bound OAuth activation.
+EN.update({
+    ('<h1>Aktivierung nicht abgeschlossen</h1><p>Bitte Sitzung und Verbindungsstand prüfen. Ein '
+         'bereits gespeicherter Wechsel wird vor einer Wiederholung abgeglichen.</p>'):
+        ('<h1>Activation incomplete</h1><p>Check your session and connection status. A saved change '
+         'is reconciled before retrying.</p>'),
+    ('<h1>Anmeldung abgebrochen</h1><p>Die Anmeldung wurde nicht abgeschlossen.</p>'):
+        ('<h1>Sign-in cancelled</h1><p>Sign-in was not completed.</p>'),
+    ('<h1>Anmeldung läuft</h1><p>Code: <strong>{code}</strong></p><p><a href="{url}" '
+         'rel="noreferrer">Beim Anbieter anmelden</a></p>'):
+        ('<h1>Signing in</h1><p>Code: <strong>{code}</strong></p><p><a href="{url}" '
+         'rel="noreferrer">Sign in with provider</a></p>'),
+    ('<h1>Anmeldung zurückgekehrt</h1><p><a data-oauth-return href="{href}">Sicher '
+         'fortsetzen</a></p>'):
+        ('<h1>Returned from sign-in</h1><p><a data-oauth-return href="{href}">Continue '
+         'securely</a></p>'),
+    ('<h1>Postfach verbinden</h1><p>Nach erfolgreicher Anmeldung wird dieser Zugang für dieses '
+         'Postfach sofort verwendet. Die Ordner werden automatisch lesend geprüft. Ein '
+         'deaktiviertes Postfach bleibt deaktiviert; Abrufumfang und Abrufbeginn werden nicht '
+         'erweitert.</p>'):
+        ('<h1>Connect mailbox</h1><p>After successful sign-in this access is used immediately for '
+         'this mailbox. Folders are checked automatically with read-only requests. Disabled '
+         'mailboxes remain disabled; retrieval scope and start date are preserved.</p>'),
+    ('<h1>Postfachaktivierung nicht abgeschlossen</h1><p>Bitte Sitzung und Postfachzuordnung '
+         'prüfen. Ein unklarer Wechsel wird vor einer Wiederholung abgeglichen.</p>'):
+        ('<h1>Mailbox activation incomplete</h1><p>Check your session and mailbox assignment. An '
+         'uncertain change is reconciled before retrying.</p>'),
+    ('<h1>{provider} verbinden</h1><p>Zielprofil {profile}. Nach erfolgreicher Anmeldung wird '
+         'dieser Zugang für dieses Profil sofort verwendet. Die Anwendung prüft den Zugang '
+         'automatisch. Eine notwendige Zielauswahl bleibt erhalten. Die Anmeldung legt keine '
+         'Einträge an.</p><p>Zur sicheren Kontozuordnung wird auch die Kontokennung lesend '
+         'geprüft.</p>'):
+        ('<h1>Connect {provider}</h1><p>Target profile {profile}. After successful sign-in this '
+         'access is used immediately for this profile. Access is checked automatically. Any '
+         'required target selection remains available. Sign-in creates no entries.</p><p>The '
+         'account identifier is also checked with a read-only request to establish the account '
+         'safely.</p>'),
+    ('<p>Aktivierung nicht abgeschlossen. Bitte erneut anmelden oder den gespeicherten Stand '
+         'prüfen.</p>'):
+        ('<p>Activation incomplete. Sign in again or check the saved state.</p>'),
+    ('<p>Nach erfolgreicher Anmeldung wird dieser Zugang für dieses Profil sofort verwendet. '
+         'Mailhelp prüft den Zugang und die Kontokennung automatisch. Eine notwendige Zielauswahl '
+         'bleibt erhalten.</p>'):
+        ('<p>After successful sign-in this access is used immediately for this profile. Mailhelp '
+         'checks access and the account identifier automatically. Any required target selection '
+         'remains available.</p>'),
+    ('Abrufbeginn'):
+        ('Retrieval start'),
+    ('Aktivierung noch nicht bestätigt. Den Verbindungsstand prüfen; keinen alten Zugang '
+         'überschreiben.'):
+        ('Activation not yet confirmed. Check the connection status; keep the previous access '
+         'intact.'),
+    ('Angemeldet – Postfachordner auswählen'):
+        ('Signed in – select mailbox folders'),
+    ('Angemeldet – Ziel auswählen'):
+        ('Signed in – select target'),
+    ('Angemeldet – bitte Ziel auswählen.'):
+        ('Signed in – please select a target.'),
+    ('Anmeldestatus'):
+        ('Sign-in status'),
+    ('Aufgabenliste'):
+        ('Task list'),
+    ('Keine Mailhelp-Instanz läuft. Der Zugang ist dauerhaft gespeichert.'):
+        ('No Mailhelp instance is running. Access has been saved persistently.'),
+    ('Name des Postfachs'):
+        ('Mailbox name'),
+    ('Notion-Datenquelle auswählen'):
+        ('Select Notion data source'),
+    ('Ordner auswählen'):
+        ('Select folders'),
+    ('Postfach aktivieren'):
+        ('Enable mailbox'),
+    ('Sicher fortsetzen'):
+        ('Continue securely'),
+    ('Verbunden'):
+        ('Connected'),
+    ('Ziel auswählen'):
+        ('Select target'),
+    ('Zugang aktiviert.'):
+        ('Access activated.'),
+    ('Zugang wird aktiviert'):
+        ('Activating access'),
+    ('Zur Einrichtung'):
+        ('Back to setup'),
+    # Visible activation states (9.0)
+    ('Aktivierung fehlgeschlagen'):
+        ('Activation failed'),
+    ('Anmeldung abgebrochen'):
+        ('Sign-in cancelled'),
+    ('Anmeldung läuft'):
+        ('Sign-in in progress'),
+    ('<p><a href="/google/kalender/wechseln?profile={profile}">Anderen Kalender wählen</a></p>'):
+        ('<p><a href="/google/kalender/wechseln?profile={profile}">Choose another calendar</a></p>'),
+    ('<p>Trennen beendet die Tokenausgabe für diese Verbindung. Bereits angelegte Einträge bleiben; '
+         'die Freigabe beim Anbieter selbst wird nicht widerrufen.</p>'):
+        ('<p>Disconnecting stops issuing tokens for this connection. Entries already created stay; '
+         'the grant at the provider itself is not revoked.</p>'),
+})

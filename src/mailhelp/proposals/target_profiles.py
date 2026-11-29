@@ -51,7 +51,7 @@ class ProfileLogger:
                 return re.sub(r"https?://[^\s]+|[^\s<>]+@[^\s<>]+", "[privat]", value)
             return value
 
-        self.logger.event(level, module, event, profile=self.number, **clean(redact(context, self.secrets)))
+        self.logger.event(level, module, event, **{**clean(redact(context, self.secrets)), "profile": self.number})
 
 
 def secret_name(name: str, number: int) -> str:

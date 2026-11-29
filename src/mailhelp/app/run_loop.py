@@ -21,6 +21,9 @@ if TYPE_CHECKING:
 def _idle(app: Application, delay: float) -> None:
     """Wait for the next mail cycle while handling Telegram input as it arrives."""
     getattr(app, "logger", NullLogger()).event("DEBUG", "application", "idle_started", delay_seconds=delay)
+    if app.oauth_activation is not None:
+        app.oauth_activation.wait(delay)
+        return
     # The operator thread handles input; otherwise this loop does between cycles.
     if app.services.receiver is None or app.services.operator is not None:
         app.stop_event.wait(delay)
@@ -184,6 +187,8 @@ def _announce_start(app: Application) -> None:
 def _cycle(app: Application, max_mails: int | None, ignore_historical_start: bool) -> bool:
     """One pass: maintenance, mail, Telegram input and idle time; ``False`` ends the run."""
     app._apply_requested_configuration()
+    if app.oauth_activation is not None:
+        app.oauth_activation.advance()
     for runtime in (app.mailbox_runtime, app.iserv_runtime):
         if runtime is not None:
             runtime.apply_pending()

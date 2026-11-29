@@ -1,7 +1,48 @@
 # Mailhelp – Projektspezifikation
 
-Geprüft für Mailhelp 8.9.6 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
+Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
+
+## Ergänzung 9.0: Zugänge nach erfolgreicher Anmeldung direkt aktivieren (9.0.1)
+
+Plan: [docs/Planung-9.0.md](docs/Planung-9.0.md), Inventur: [docs/OAuth-Inventur-9.0.md](docs/OAuth-Inventur-9.0.md),
+zentrales Protokoll: [docs/OAuth-Aktivierungsprotokoll-9.0.md](docs/OAuth-Aktivierungsprotokoll-9.0.md),
+Stand: [docs/Release-9.0.md](docs/Release-9.0.md). Ersetzt für die Anmeldeabläufe den getrennten Schritt
+„Verbindung übernehmen“/„Entwurf übernehmen“ samt „Verbindungen prüfen“ und Neustart aus 8.0/8.2.
+
+- **Geltungsbereich:** gehostet Google, Microsoft (Kalender und To Do) und Notion je Zielprofil, Gmail- und
+  Microsoft-Postfächer über Inboxstride, direkte Google-/Notion-Browseranmeldung, Microsoft-Device-Code sowie
+  `mailhelp --google-auth` und `--microsoft-login`. Ein erfolgreich angemeldeter, lesend geprüfter Zugang
+  wird für genau dieses Profil oder Postfach wirksam; der Anmeldestart nennt das vorher.
+- **Journal** `state/oauth-activations.json` (Schema 1, geheimnisfrei): je Vorgang Bindung (Akteur,
+  Besitzer, Anbieter, Ziel, Idempotenzschlüssel, Konfigurationsrevision und Entwurfsversion, bisheriger
+  Zugang), Kandidat, Fortschritt `pending → validated → prepared → committing → installing → active` oder
+  `needs_target`, sichere Fehlercodes und Versuche (höchstens fünf je Phase). `superseded` beendet einen
+  offenen, nicht vorbereiteten Vorgang desselben Ziels; ein vorbereiteter blockiert konkurrierende Starts.
+- **Ablauf:** Vorbereiten (Kontokennung per OpenID/`/me`, Rechte, lesende Zielprüfung, beim Dienst
+  `/intern/activation/prepare`), Speichern (Revision und Sitzung erneut geprüft, `config.yaml` atomar,
+  offener Einstellungsentwurf gezielt auf die neue Generation abgeglichen, dann `commit`), Übernahme durch
+  die Laufzeit an der nächsten sicheren Zyklusgrenze (neue Schreiber/Leser, Prüfung der gespeicherten
+  Generation), erst danach `finalize`. Eine Erfolgsmeldung von Anbieter oder Dienst allein ist kein Erfolg.
+  Neustart, Timeout und doppelte Rückkehr setzen denselben Vorgang fort; unklare Schritte werden abgeglichen.
+- **Ziele:** gleiche Kontokennung erhält gültige Ziele; anderes Konto oder mehrere Ziele ergeben
+  `needs_target` („Angemeldet – Ziel auswählen“), die betroffene Funktion ist bis zur Auswahl gesperrt
+  (`oauth_pending`, `PendingTarget`/`PendingMailboxReader`). Kalender und Aufgabenliste werden getrennt
+  geprüft. Ein deaktiviertes Postfach bleibt deaktiviert; Ordner und Abrufbeginn werden nicht erweitert;
+  ein neues Postfach braucht einen ausdrücklich gewählten Abrufbeginn.
+- **Bindung von Vorschlägen:** `oauth_accounts` (SHA-256-Kontokennung) und `oauth_bindings` (Konto, Zweck,
+  Ziel, Notion-Zuordnung) bilden `calendar_binding`/`task_binding`; geänderte Bindung verlangt eine neue
+  versionsbezogene Freigabe. Anmeldung und Prüfung schreiben nie in Kalender oder Aufgabenlisten.
+- **Direkte Zugänge:** Refresh-Tokens liegen als private Generation unter `.oauth-grants/` (nur Referenz
+  in `oauth_grants`), nicht mehr in `.env`. Der Code einer Browser-Rückkehr wird per GET nur in
+  `.oauth-callbacks/` hinterlegt; ausgetauscht wird er erst mit authentifiziertem, CSRF-geschütztem
+  Same-Origin-POST. CLI-Aufträge sind mit `.oauth-admin-key` signiert und werden von einer laufenden
+  Instanz übernommen; die CLI meldet Erfolg erst nach deren Bestätigung.
+- **Status:** Anzeige „Zugang wird aktiviert“, „Verbunden“, „Angemeldet – Ziel auswählen“,
+  „Aktivierung fehlgeschlagen“ (mit **Sicher fortsetzen**) und „Anmeldung abgebrochen“; Warnungen werden
+  je Anbieter, Zweck und Profil/Postfach nach dem ersten erfolgreichen Kontakt der neuen Generation entfernt.
+- **Kompatibilität:** Die Anwendung verlangt beim Dienst `activation_protocols` mit 2 und lehnt einen alten
+  Dienst ab; Vorgänge aus 8.x werden nicht umgedeutet. Der Dienst speichert `auth-state.json` als Schema 3.
 
 ## Ergänzung 8.9: Bewertungsvertrag v5 und Extraktionsqualität (8.9.1)
 

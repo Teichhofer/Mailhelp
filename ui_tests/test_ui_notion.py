@@ -48,7 +48,7 @@ def notion(mailhelp, tmp_path, monkeypatch):
     analyzer = NS(prompts=prompt_config())
     app = NS(settings=cfg, store=mailhelp.store, dialog=mailhelp.dialog, logger=mailhelp.site.logger,
              telegram=NS(check_access=lambda: None), calendar=NS(check_access=lambda: None),
-             todoist=NS(check_access=lambda: None), analyzer=analyzer, services=NS(),
+             todoist=NS(check_access=lambda: None), analyzer=analyzer, services=NS(), mailbox_runtime=NS(),
              openrouter=NS(complete=lambda *args, **kw: None, check_access=lambda: None),
              configuration=mailhelp.site.archive.configuration)
     app.orchestrator = Orchestrator(analyzer, mailhelp.store, object(), 2, [], 1024)

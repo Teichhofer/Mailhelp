@@ -69,7 +69,7 @@ def receive_code(url_builder: Callable[[str, str, str], str], *, opener: Callabl
 
 def login(credentials: Secrets, directory: Path, profile: int = 1, *,
           receiver: Callable[..., tuple[str, str, str]] = receive_code, transport: Any = None,
-          scopes: str = SCOPES) -> None:
+          scopes: str = SCOPES, activate: Callable[[str], None] | None = None) -> None:
     client_id = credentials.google_oauth_client_id.get_secret_value()
     client_secret = credentials.google_oauth_client_secret.get_secret_value()
     if not client_id or not client_secret:
@@ -109,8 +109,13 @@ def login(credentials: Secrets, directory: Path, profile: int = 1, *,
             token = response.json()["refresh_token"]
             if not isinstance(token, str) or not token or len(token) > 16384:
                 raise ValueError("Ungültiges Token")
+            if activate is not None and not set(scopes.split()) <= set(response.json().get("scope", "").split()):
+                raise ValueError("Erforderliche Google-Rechte fehlen")
     except (httpx.HTTPError, ValueError, KeyError):
         raise OAuthTokenError("Google-Anmeldung fehlgeschlagen; kein Refresh-Token gespeichert.") from None
+    if activate is not None:
+        activate(token)
+        return
     name = "GOOGLE_OAUTH_REFRESH_TOKEN" if profile == 1 else secret_name("GOOGLE_OAUTH_REFRESH_TOKEN", profile)
     path = directory / ".env"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []

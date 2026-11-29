@@ -16,7 +16,8 @@ def central(tmp_path):
 
 
 def fields(html, action):
-    block = re.search(rf'<form method="post" action="{re.escape(action)}"[^>]*>(.*?)</form>', html, re.S)[1]
+    block = re.search(rf'<form\b(?=[^>]*\bmethod="post")(?=[^>]*\baction="{re.escape(action)}")'
+                      r'[^>]*>(.*?)</form>', html, re.S)[1]
     return {name: unescape(value) for name, value in re.findall(r'name="([^"]+)" value="([^"]*)"', block)}
 
 

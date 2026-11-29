@@ -8,7 +8,7 @@ Einrichtung durch den Betreiber. Ein geprüfter neuer Zugang ersetzt den bisheri
 Reader zwischen zwei Mailzyklen. Schlägt der Verbindungsaufbau fehl, bleibt der
 bisherige Reader erhalten; andere Postfächer werden nicht neu gestartet.
 
-Geprüft für Mailhelp 8.1. Weitere Postfächer, IServ-Konten und weitere Kalender-/Aufgabenziele in
+Geprüft für Mailhelp 9.0. Weitere Postfächer, IServ-Konten und weitere Kalender-/Aufgabenziele in
 einer bereits eingerichteten Installation hinzufügen, ändern und entfernen.
 
 **Grundsatz:** Zugangsdaten stehen nur in `.env` und werden unter **Einstellungen →
@@ -82,11 +82,12 @@ Profil 1 ist das Ziel aus der Ersteinrichtung (**Standardprofil 1 bearbeiten**).
 1. **Zielprofil hinzufügen**, Bezeichnung, Kalenderdienst (Google, CalDAV, Outlook) und
    Aufgabendienst (Todoist, Microsoft To Do, CalDAV, Apple Erinnerungen) wählen.
 2. Die Kennungen eintragen; bei Google bzw. Microsoft über **Google verbinden** bzw.
-   **Microsoft verbinden** anmelden und bei Google **Google-Kalender auswählen** beziehungsweise
-   **Google-Tasks-Liste auswählen**. Die Zielauswahl wird als Einrichtungsentwurf gespeichert.
-3. **Zugriffe prüfen**: Die Diagnose liest nur und legt nichts an. In einer Kundeninstanz stattdessen
-   **Eigene Verbindungen prüfen** auf der Zielprofilseite wählen (seit 8.8.4).
-4. Den Entwurf prüfen und übernehmen.
+   **Microsoft verbinden** anmelden. Seit 9.0 wird der Zugang nach erfolgreicher Anmeldung geprüft und
+   sofort für dieses Zielprofil verwendet; nur bei mehreren möglichen Zielen folgt **Ziel auswählen**.
+3. Andere Kennungen (etwa CalDAV oder Todoist) mit **Zugriffe prüfen** testen: Die Diagnose liest nur und
+   legt nichts an. In einer Kundeninstanz stattdessen **Eigene Verbindungen prüfen** auf der
+   Zielprofilseite wählen (seit 8.8.4).
+4. Solche Änderungen ohne Anmeldung als Entwurf prüfen und übernehmen.
 
 ## Ändern, deaktivieren und entfernen
 
