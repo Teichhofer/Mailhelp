@@ -37,16 +37,17 @@ class Preview(lead_service.LeadHandler, SimpleHTTPRequestHandler):
 def check_content(page, language):
     assert page.locator("html").get_attribute("lang") == language
     assert "mailhelp" not in page.content().lower()
-    story = page.locator(".story-picture img")
-    assert "/assets/workspace-screen-v2." in story.get_attribute("src")
-    assert "/assets/workspace-screen-v2-small." in story.get_attribute("srcset")
-    assert page.locator(f'a.demo-link[href="https://demo.inboxstride.de/{language}/"]').count() == 3
+    preview = page.locator(".hero-product img")
+    assert "/assets/demo-" + language + "." in preview.get_attribute("src")
+    assert page.locator("#example article").count() == 4
+    assert page.locator("#connections dt").count() == 3
+    assert page.locator(f'a.demo-link[href="https://demo.inboxstride.de/{language}/"]').count() == 4
     demo = "Demo ausprobieren" if language == "de" else "Try the live demo"
     assert page.locator(".hero-actions .demo-link").inner_text().strip() == demo
     assert page.locator(".everyday-item").count() == 4
-    assert page.locator(".faq-list details").count() == 7
+    assert page.locator(".faq-list details").count() == 6
     expect(page.locator(".everyday")).to_contain_text(
-        "Für den Start vorgesehen" if language == "de" else "Planned for launch")
+        "Du behältst die Entscheidung" if language == "de" else "You stay in control")
     expect(page.get_by_role("heading", level=1)).to_be_visible()
     hero_box = page.locator(".hero-image").bounding_box()
     assert hero_box["height"] <= hero_box["width"] * 1.05
@@ -57,6 +58,7 @@ def check_form(page, store, email, language):
     expect(page.locator("#email")).to_be_in_viewport()
     page.locator("#email").fill(email)
     page.locator('input[name="consent"]').check()
+    page.locator('input[name="transfer"]').check()
     with page.expect_response("**/api/interest") as response:
         page.locator('button[type="submit"]').click()
     assert response.value.status == 200
@@ -94,7 +96,7 @@ def check_page(browser, origin, store, screenshots, case, path):
     check_form(page, store, f"{engine}-{width}-{language}@example.test", language)
     assert not external and not errors, (external, errors)
     # Get screenshots of fully loaded imagery at both responsive sizes.
-    page.locator(".story-picture").scroll_into_view_if_needed()
+    page.locator(".hero-product").scroll_into_view_if_needed()
     page.wait_for_function("() => [...document.images].every(i=>i.complete && i.naturalWidth>0)")
     page.evaluate("scrollTo({top:0,behavior:'instant'})")
     page.screenshot(path=str(screenshots / f"{engine}-{width}-{language}.png"), full_page=True)
@@ -125,6 +127,7 @@ def check_failures(browser, origin):
         page.route("**/api/interest", failing_route(mode))
         page.locator("#email").fill("retry@example.test")
         page.locator('input[name="consent"]').check()
+        page.locator('input[name="transfer"]').check()
         page.locator('button[type="submit"]').click()
         expect(page.locator(".form-status.error")).to_be_visible()
         expect(page.locator("#email")).to_have_value("retry@example.test")
@@ -141,6 +144,8 @@ def check_without_javascript(browser, origin, engine):
     page.locator("#email").fill(f"{engine}-nojs@example.test")
     page.locator('input[name="consent"]').press("Space")
     expect(page.locator('input[name="consent"]')).to_be_checked()
+    page.locator('input[name="transfer"]').press("Space")
+    expect(page.locator('input[name="transfer"]')).to_be_checked()
     page.locator('button[type="submit"]').press("Enter")
     page.wait_for_url(origin + "/danke/")
     expect(page.get_by_role("heading", level=1)).to_contain_text("Danke")

@@ -13,7 +13,19 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.33 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.2.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.2.1 (Planung 9.2): Landingpage aus Kundensicht überarbeitet: konkrete Hauptaussage, ein durchgehendes
+Beispiel, echte Demo-Screenshots, Verbindungstabelle und sechs Häufige Fragen. Die Demo erscheint als
+„inboxstride Demo“. Neu ist eine optionale, einwilligungsabhängige Demo-Statistik (`demo_analytics`, Standard aus);
+auf der Landingpage werden Demo-Klicks und Testanträge nur nach Zustimmung gemessen. Nicht veröffentlicht
+(`docs/Release-9.2.md`).
+
+Version 9.1.34: Kostenlose Testaccounts für Inboxstride vorbereitet. Die Landingpage wirbt mit „Kostenlos testen“
+und sagt die Bereitstellung innerhalb von 24 Stunden zu. Neu sind die Testvereinbarung (`/testvereinbarung/`), eine
+Datenschutzerklärung mit OpenRouter, Modellanbietern, Drittlandübermittlung per ausdrücklicher Einwilligung,
+Dropbox-Sicherung und Löschablauf sowie `devtools/trial_instance.py` zum Anlegen und Abbauen der Testinstanzen.
+Auf dem Server ist das noch nicht eingerichtet (`docs/Betrieb.md`, „Kostenlose Testaccounts“).
 
 Version 9.1.32 (Planung 9.1): Code-Hygiene, Entflechtung und Test-Härtung abgeschlossen (Patches 9.1.1–9.1.32, Late-Import-Limit auf 14 gesenkt, neue Browser- und Property-Tests, siehe `docs/Release-9.1.md`).
 

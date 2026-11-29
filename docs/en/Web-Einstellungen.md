@@ -841,3 +841,12 @@ Sign-in activates checked access for exactly the selected profile or mailbox. An
 | `target_profiles[].oauth_bindings` | `{}` | Binding of identity and verified target access; previous proposal consent does not authorize a changed binding. | Automatically through protected sign-in or target selection |
 | `target_profiles[].oauth_grants` | `{}` | References to private local credential generations; no tokens. | Automatically through protected sign-in or target selection |
 | `target_profiles[].oauth_pending` | `[]` | Functions or folders awaiting an explicit target selection; external operations remain blocked. | Automatically through protected sign-in or target selection |
+
+## Public demo analytics <!-- mailhelp-id:web-einstellungen/demo-statistik -->
+
+These file settings apply only to the public demo. Customer instances and local normal mode never load analytics. Restart the demo after changes. Missing or invalid configuration keeps it available without tracking. Before enabling, verify the dedicated demo stream: disable automatic page views, Enhanced Measurement and user-provided data collection. A valid ID does not replace that check.
+
+| Key | Default | Meaning | Change |
+| --- | --- | --- | --- |
+| `demo_analytics.enabled` | `false` | Optional demo-only GA4 integration, additionally requiring each visitor's consent. | File |
+| `demo_analytics.measurement_id` | empty | Verified public demo measurement ID in G- format; empty disables measurement. | File |

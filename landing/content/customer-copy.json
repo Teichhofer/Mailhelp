@@ -1,0 +1,240 @@
+{
+  "de": {
+    "title": "inboxstride – Aus E-Mails werden Aufgaben und Termine",
+    "hero": "Aus deinen E-Mails werden<br><span>Aufgaben und Termine.</span>",
+    "intro": "inboxstride fasst wichtige Nachrichten zusammen, erkennt Aufgaben, Fristen und Termine und bereitet passende Vorschläge vor. Du prüfst die Angaben und entscheidest, was in deinen Kalender oder deine Aufgabenliste übernommen wird.",
+    "micro": [
+      "Übernahme erst mit deiner Freigabe",
+      "Im Browser – auch unterwegs"
+    ],
+    "benefitTitle": "Weniger übertragen.<br>Mehr Überblick.",
+    "benefitIntro": "Was bedeutet die Nachricht für dich? Sieh die wichtigen Informationen und die nächsten Schritte zusammen.",
+    "benefits": [
+      [
+        "Schneller verstehen, was wichtig ist.",
+        "Zusammenfassungen bringen lange Nachrichten auf den Punkt. Du erkennst, wo eine Entscheidung ansteht."
+      ],
+      [
+        "Aufgaben ohne erneutes Abtippen.",
+        "Aufgaben und Fristen werden vorbereitet. Du prüfst den Vorschlag und bestätigst die Übernahme in deine verbundene Liste."
+      ],
+      [
+        "Termine mit nachvollziehbaren Angaben.",
+        "Zeit, Ort und der Bezug zur Nachricht bleiben zusammen. So kannst du Angaben prüfen und korrigieren, bevor du einen Termin übernimmst."
+      ]
+    ],
+    "stepsTitle": "Von der Nachricht<br>bis in dein Werkzeug.",
+    "steps": [
+      [
+        "Postfach und Ziele verbinden",
+        "Verbinde dein Postfach und wähle einen verfügbaren Kalender und eine Aufgabenliste. Die Verbindung allein legt noch nichts an."
+      ],
+      [
+        "Nachrichten überblicken",
+        "Sieh Zusammenfassungen und Vorschläge für Aufgaben, Fristen und Termine."
+      ],
+      [
+        "Prüfen und entscheiden",
+        "Prüfe die Quelle, korrigiere Angaben und bestätige oder verwirf den Vorschlag. Unklare Angaben können Rückfragen erfordern."
+      ],
+      [
+        "Im eigenen Werkzeug weiterarbeiten",
+        "Bestätigte Aufgaben und Termine erscheinen im verbundenen Ziel. In der Demo wird dieser Schritt ausschließlich simuliert."
+      ]
+    ],
+    "demoTitle": "Probiere deinen nächsten Schritt aus.",
+    "demoText": "Öffne eine Beispielmail, prüfe den Vorschlag und übernimm ihn testweise. Du verbindest kein Postfach und es werden keine echten Termine oder Aufgaben angelegt.",
+    "needsLabel": "Du behältst die Entscheidung",
+    "needsTitle": "Vorbereitet von inboxstride.<br>Geprüft von dir.",
+    "needsIntro": "KI kann Fehler machen. Bearbeiten allein löst keine Anlage aus; du gibst die jeweilige Aktion ausdrücklich frei.",
+    "faqTitle": "Deine Fragen vor dem Start",
+    "exampleTitle": "Eine Nachricht. Zwei Dinge weniger abtippen.",
+    "exampleMail": "Unser Workshop findet am 18. Dezember 2026 von 14 bis 16 Uhr im Seminarraum statt. Bitte melde dich bis zum 11. Dezember an.",
+    "exampleSummary": "Workshop am 18. Dezember; Anmeldung bis 11. Dezember erforderlich.",
+    "exampleTask": "Zum Workshop anmelden · fällig am 11. Dezember 2026",
+    "exampleEvent": "Workshop · 18. Dezember 2026, 14–16 Uhr · Seminarraum",
+    "exampleNote": "Erklärbeispiel mit erfundenen Daten. Vorschlag → von dir geprüft → nach deiner Bestätigung übernommen. Die Anmeldeaufgabe versendet keine Anmeldung.",
+    "connectionsTitle": "Weiterarbeiten mit deinen Werkzeugen",
+    "connectionsNote": "Diese Anbindungen sind im Produkt vorhanden. Welche davon in deinem kostenlosen Test freigeschaltet sind und welche Voraussetzungen gelten, erfährst du mit deinen Zugangsdaten. Nicht alle Anbieter unterstützen dieselben Funktionen.",
+    "connections": [
+      [
+        "Postfach",
+        "IMAP; Gmail und Microsoft mit entsprechender Anmeldung"
+      ],
+      [
+        "Kalender",
+        "Google Kalender, Outlook, CalDAV"
+      ],
+      [
+        "Aufgaben",
+        "Google Tasks, Microsoft To Do, Todoist, Notion, CalDAV und Apple Erinnerungen"
+      ]
+    ],
+    "productTitle": "So sieht die Demo aus",
+    "productCaption": "Echte Demo-Oberfläche mit synthetischen Beispieldaten. Alle Aktionen werden simuliert.",
+    "navLinks": [
+      [
+        "vorteile",
+        "So hilft es dir"
+      ],
+      [
+        "ablauf",
+        "So funktioniert es"
+      ],
+      [
+        "connections",
+        "Verbindungen"
+      ],
+      [
+        "questions",
+        "Fragen"
+      ]
+    ],
+    "exampleCta": "Beispiel in der Demo ansehen",
+    "faq": [
+      [
+        "Wird automatisch etwas eingetragen?",
+        "Nein. inboxstride bereitet Vorschläge vor. Ein Termin oder eine Aufgabe wird erst angelegt, wenn du genau diesen Vorschlag ausdrücklich bestätigst. Bearbeiten oder Speichern allein legt nichts an, und die Verbindung eines Kontos ist keine pauschale Schreibfreigabe."
+      ],
+      [
+        "Muss ich mein Mailprogramm ersetzen?",
+        "Nein. inboxstride liest dein Postfach mit und verändert dabei weder Nachrichten noch Ordner oder Lesestatus. Du schreibst und beantwortest Mails weiter in deinem gewohnten Mailprogramm."
+      ],
+      [
+        "Welche Dienste passen?",
+        "Postfächer per IMAP, Gmail und Microsoft mit eigener Anmeldung. Kalender: Google Kalender, Outlook und CalDAV. Aufgaben: Google Tasks, Microsoft To Do, Todoist, Notion, CalDAV und Apple Erinnerungen. Welche davon in deinem kostenlosen Test freigeschaltet sind, erfährst du mit deinen Zugangsdaten."
+      ],
+      [
+        "Was geschieht mit meinen Daten?",
+        "Dein Testaccount läuft als eigene Instanz auf unserem Server bei centron in Deutschland. Zur KI-Auswertung gehen Mailinhalte an OpenRouter und Modellanbieter außerhalb der EU, vor allem in den USA – nur mit deiner ausdrücklichen Einwilligung. Nach dem Testende löschen wir die Instanz vollständig; Testaccounts sind von unseren Sicherungen ausgenommen. Details stehen in der Datenschutzerklärung."
+      ],
+      [
+        "Was kann die Demo?",
+        "Die Demo zeigt 30 Beispielmails auf Deutsch oder Englisch. Du prüfst Vorschläge, übernimmst oder verwirfst sie testweise und kannst alles zurücksetzen. Es wird kein Postfach verbunden und kein echter Termin oder keine echte Aufgabe angelegt. Dein Demo-Bereich gilt zwei Stunden; die Demo läuft auch auf dem Smartphone."
+      ],
+      [
+        "Wie erhalte ich Zugang?",
+        "Trag unten deine E-Mail-Adresse ein. Innerhalb von 24 Stunden stellen wir deinen kostenlosen Testaccount bereit und senden dir den Zugang per E-Mail. Der Test läuft 30 Tage, braucht keine Zahlungsdaten und endet automatisch."
+      ]
+    ]
+  },
+  "en": {
+    "title": "inboxstride – Turn emails into tasks and events",
+    "hero": "Turn your emails into<br><span>tasks and events.</span>",
+    "intro": "inboxstride summarises important messages, identifies tasks, deadlines and events, and prepares suggestions. You review the details and decide what goes into your calendar or task list.",
+    "micro": [
+      "Nothing added without your approval",
+      "In your browser – at your desk or on the go"
+    ],
+    "benefitTitle": "Less copying.<br>A clearer overview.",
+    "benefitIntro": "What does this message mean for you? See the important information alongside your next steps.",
+    "benefits": [
+      [
+        "Understand what matters sooner.",
+        "Summaries bring long messages into focus. See where a decision is needed."
+      ],
+      [
+        "Tasks without typing everything again.",
+        "Tasks and deadlines are prepared for you. Review the suggestion and approve adding it to your connected list."
+      ],
+      [
+        "Events with details you can check.",
+        "Time, place and the source message stay together. Check and correct the details before adding an event."
+      ]
+    ],
+    "stepsTitle": "From a message<br>to your everyday tools.",
+    "steps": [
+      [
+        "Connect your inbox and destinations",
+        "Connect your inbox and choose an available calendar and task list. Connecting an account does not create any entries."
+      ],
+      [
+        "See what matters",
+        "Review summaries and suggestions for tasks, deadlines and events."
+      ],
+      [
+        "Review and decide",
+        "Check the source, correct details, and approve or reject the suggestion. Unclear information may require clarification."
+      ],
+      [
+        "Continue in your own tools",
+        "Approved tasks and events appear in the connected destination. This step is only simulated in the demo."
+      ]
+    ],
+    "demoTitle": "Try your next step for yourself.",
+    "demoText": "Open a sample email, review its suggestion and try adding it. No inbox connection is needed and no real tasks or events are created.",
+    "needsLabel": "You stay in control",
+    "needsTitle": "Prepared by inboxstride.<br>Reviewed by you.",
+    "needsIntro": "AI can make mistakes. Editing alone creates no entry; you explicitly approve each action.",
+    "faqTitle": "Questions before you start",
+    "exampleTitle": "One message. Two things you don't have to retype.",
+    "exampleMail": "Our workshop takes place on 18 December 2026 from 2 to 4 pm in the seminar room. Please register by 11 December.",
+    "exampleSummary": "Workshop on 18 December; registration required by 11 December.",
+    "exampleTask": "Register for the workshop · due 11 December 2026",
+    "exampleEvent": "Workshop · 18 December 2026, 2–4 pm · seminar room",
+    "exampleNote": "Illustrative example with fictional data. Suggestion → reviewed by you → added after your approval. The registration task does not send a registration.",
+    "connectionsTitle": "Keep using your everyday tools",
+    "connectionsNote": "These integrations exist in the product. Your access details explain which are enabled for your free trial and what they require. Features differ between providers.",
+    "connections": [
+      [
+        "Inbox",
+        "IMAP; Gmail and Microsoft with the corresponding sign-in"
+      ],
+      [
+        "Calendar",
+        "Google Calendar, Outlook, CalDAV"
+      ],
+      [
+        "Tasks",
+        "Google Tasks, Microsoft To Do, Todoist, Notion, CalDAV and Apple Reminders"
+      ]
+    ],
+    "productTitle": "See the actual demo",
+    "productCaption": "Real demo interface with synthetic sample data. All actions are simulated.",
+    "navLinks": [
+      [
+        "benefits",
+        "How it helps"
+      ],
+      [
+        "how-it-works",
+        "How it works"
+      ],
+      [
+        "connections",
+        "Connections"
+      ],
+      [
+        "questions",
+        "Questions"
+      ]
+    ],
+    "exampleCta": "See the example in the demo",
+    "faq": [
+      [
+        "Is anything added automatically?",
+        "No. inboxstride prepares suggestions. An event or task is only created when you explicitly confirm that exact suggestion. Editing or saving alone creates nothing, and connecting an account is not a blanket permission to write."
+      ],
+      [
+        "Do I have to replace my email app?",
+        "No. inboxstride reads your inbox alongside it and does not change messages, folders or read status. You keep writing and answering emails in the app you already use."
+      ],
+      [
+        "Which services fit?",
+        "Inboxes via IMAP, Gmail and Microsoft with their own sign-in. Calendars: Google Calendar, Outlook and CalDAV. Tasks: Google Tasks, Microsoft To Do, Todoist, Notion, CalDAV and Apple Reminders. Your access details tell you which of them are enabled in your free trial."
+      ],
+      [
+        "What happens to my data?",
+        "Your trial account runs as a separate instance on our server at centron in Germany. For AI analysis, email content is sent to OpenRouter and model providers outside the EU, mainly in the United States – only with your explicit consent. When the trial ends we delete the instance completely; trial accounts are excluded from our backups. See the privacy policy for details."
+      ],
+      [
+        "What can the demo do?",
+        "The demo shows 30 sample emails in English or German. Review suggestions, accept or reject them as a test and reset everything. No inbox is connected and no real event or task is created. Your demo workspace lasts two hours; the demo also works on your phone."
+      ],
+      [
+        "How do I get access?",
+        "Enter your email address below. Within 24 hours we set up your free trial account and send you access details by email. The trial lasts 30 days, needs no payment details and ends automatically."
+      ]
+    ]
+  }
+}

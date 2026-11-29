@@ -1,7 +1,15 @@
 """Requests and visitor starts against the demo site (synthetic only)."""
 import re
+import shutil
+from types import SimpleNamespace
 from urllib.parse import urlencode
 
+import pytest
+
+from mailhelp.app import demo
+from mailhelp.config import WebSettings
+from mailhelp.persistence.storage import JsonStore
+from mailhelp.runtime.demo_dataset import packaged
 from mailhelp.web.http import Request
 
 HOST = "localhost:8765"
@@ -48,3 +56,16 @@ def start(site, jar=None):
     response = site(request("POST", "/demo/starten", jar, {"csrf": csrf, "key": key}))
     cookies_of(response, jar)
     return response, jar
+
+
+@pytest.fixture
+def instance(tmp_path):
+    """A prepared demo on a private dataset copy (shared by the demo site and demo analytics tests)."""
+    shutil.copytree(packaged(), tmp_path / "dataset")
+    with JsonStore(tmp_path / "data" / "demo") as store:
+        settings = WebSettings(enabled=True, allowed_hosts=[HOST])
+        logger = Log()
+        server, runtimes = demo.create_demo(tmp_path, store, settings, "s" * 40, logger)
+        runtimes.visitors.dataset = tmp_path / "dataset"
+        yield SimpleNamespace(site=server.handler, runtimes=runtimes, logger=logger, store=store, tmp=tmp_path)
+        runtimes.close()

@@ -22,6 +22,7 @@ from threading import Event, RLock, Thread
 from typing import Any, NoReturn
 
 from ..config import WebSettings
+from ..config.demo_analytics import demo_measurement_id
 from ..domain.proposal import Proposal
 from ..external.roles import CALENDAR_SLOT, TASK_SLOT
 from ..i18n import Locale, current, stored, tr
@@ -316,6 +317,7 @@ def create_demo(directory: Path, store: JsonStore, settings: WebSettings, secret
 
     hooks = DemoHooks(start, runtimes.app, visitors.full, runtimes.reset, dataset_locale, runtimes.prepared, generation)
     site = DemoSite(public, auth, logger, hooks, revisions.prepared(), trust_proxy=trust_proxy)
+    site.measurement_id = demo_measurement_id(directory)
     site.lock = runtimes.lock
     return WebServer(settings.host, settings.port, site, logger), runtimes
 

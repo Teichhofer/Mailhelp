@@ -20,7 +20,7 @@ EXPERIENCE = frozenset({"push", "daily_briefing", "smart_reply", "auto_draft", "
                         # 7.5: the interface language never changes an analysis.
                         "language",
                         # 8.0: how a Google access is obtained never changes an analysis.
-                        "hosted_auth"})
+                        "hosted_auth", "demo_analytics"})
 EXPERIENCE_FIELDS = (("imap", "drafts_folder"), ("telegram", "enabled"), ("retention", "activity_report_days"),
                      # 3.5.3: learning records of manual decisions.
                      ("retention", "decision_learning_days"), ("learning", "decision_llm_content"),

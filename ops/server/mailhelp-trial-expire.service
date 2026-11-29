@@ -1,0 +1,12 @@
+# Mailhelp 9.1.34: abgelaufene kostenlose Testaccounts löschen (Testvereinbarung Nr. 6, Datenschutz „Löschung“).
+# Ziel: /etc/systemd/system/mailhelp-trial-expire.service; Skript: install -m 0755 devtools/trial_instance.py
+# /usr/local/sbin/mailhelp-trial. Ausgabe nur Instanznamen und Zähler, keine Adressen.
+[Unit]
+Description=Remove expired Inboxstride trial accounts
+After=docker.service network-online.target nginx.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/mailhelp-trial remove-expired --yes

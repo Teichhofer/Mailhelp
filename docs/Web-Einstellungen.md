@@ -837,6 +837,15 @@ reichen für gewöhnliche Mails; erhöhen nur bei wiederholt betroffenen, vertra
 | `web.google_redirect_uri` | Rücksprungadresse der Google-Anmeldung; muss in der Google-Cloud-Konsole eingetragen sein. Standard `http://localhost:8765/auth/google/callback`. | Datei |
 | `web.notion_redirect_uri` | Rücksprungadresse der Notion-Anmeldung (7.2.5); muss bei der öffentlichen Notion-Verbindung genau so eingetragen sein. HTTPS oder localhost, Pfad `/auth/notion/callback`. Standard `http://localhost:8765/auth/notion/callback`. | Datei |
 
+## Statistik der öffentlichen Demo <!-- mailhelp-id:web-einstellungen/demo-statistik -->
+
+Diese Dateieinstellungen gelten ausschließlich beim Start der öffentlichen Demo. Kundeninstanzen und lokaler Normalbetrieb laden damit keine Statistik. Nach einer Änderung die Demo neu starten. Eine fehlende oder ungültige Konfiguration lässt die Demo ohne Statistik weiterlaufen. Vor Aktivierung den eigenen Demo-Datenstrom prüfen: automatische Seitenaufrufe, Enhanced Measurement und Erfassung nutzerbereitgestellter Daten ausschalten. Eine gültige Kennung ersetzt diese Prüfung nicht.
+
+| Schlüssel | Standard | Bedeutung | Änderung |
+| --- | --- | --- | --- |
+| `demo_analytics.enabled` | `false` | Optionale GA4-Einbindung nur für die Demo; zusätzlich ist die Einwilligung jedes Besuchers erforderlich. | Datei |
+| `demo_analytics.measurement_id` | `leer` | Geprüfte öffentliche Demo-Mess-ID im Format G-…; leer deaktiviert die Messung. | Datei |
+
 ## Automatische OAuth-Aktivierung ab 9.0 <!-- mailhelp-id:web-einstellungen/oauth-aktivierung -->
 
 Anmelden aktiviert den geprüften Zugang für genau das gewählte Profil oder Postfach. Eine nötige Ziel- oder Notion-Eigenschaftsauswahl bleibt separat; eine allgemeine Entwurfsübernahme und ein manueller Neustart sind dafür nicht erforderlich. Die folgenden Metadaten verwaltet Mailhelp automatisch. Sie sind keine frei editierbaren Anmeldefelder. Zugangsdaten bleiben in getrennten privaten Dateien.

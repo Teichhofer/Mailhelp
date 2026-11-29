@@ -21,19 +21,7 @@ from mailhelp.web.auth import WebAuth
 from mailhelp.web.demo_site import DEMO_NOTICE, SESSION_SECONDS, DemoSite
 from mailhelp.web.http import Request, Response
 from tests.fakes.demo_questions import asked_dataset
-from tests.fakes.demo_web import FORM, HOST, Log, cookies_of, open_login, request, start
-
-
-@pytest.fixture
-def instance(tmp_path):
-    shutil.copytree(packaged(), tmp_path / "dataset")
-    with JsonStore(tmp_path / "data" / "demo") as store:
-        settings = WebSettings(enabled=True, allowed_hosts=[HOST])
-        logger = Log()
-        server, runtimes = demo.create_demo(tmp_path, store, settings, "s" * 40, logger)
-        runtimes.visitors.dataset = tmp_path / "dataset"
-        yield SimpleNamespace(site=server.handler, runtimes=runtimes, logger=logger, store=store, tmp=tmp_path)
-        runtimes.close()
+from tests.fakes.demo_web import FORM, HOST, Log, cookies_of, instance, open_login, request, start  # noqa: F401
 
 
 @pytest.fixture

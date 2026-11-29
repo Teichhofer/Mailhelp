@@ -1,5 +1,46 @@
 # Änderungen
 
+## 9.2.1 – Landingpage aus Kundensicht und Demo-Analytics (Planung 9.2)
+
+- Landingpage (DE/EN): Hauptaussage „Aus deinen E-Mails werden Aufgaben und Termine.“, Navigation „So hilft es dir ·
+  So funktioniert es · Verbindungen · Fragen“, durchgehendes Workshop-Beispiel (Mail, Zusammenfassung, Aufgabe,
+  Termin) mit Demo-Link, drei Nutzenblöcke, „Du behältst die Entscheidung“, Ablauf in vier Schritten,
+  Verbindungstabelle, sechs Häufige Fragen; Texte in `landing/content/customer-copy.json`. Die Testaccount-Zusage
+  aus 9.1.34 bleibt (Abweichung vom Plan, siehe `docs/Release-9.2.md`).
+- Echte Demo-Screenshots mit synthetischen Daten als Hauptbild; feste Bildmaße je Sprache (Fehler im Zwischenstand:
+  das englische Bild war mit den deutschen Maßen ausgezeichnet, jetzt durch einen Test abgesichert).
+- Demo: Marke „inboxstride Demo“ in Titel, Kopf und App-Name, Rückweg zur Landingpage; optionale GA4-Messung nur bei
+  `demo_analytics.enabled` mit gültiger `measurement_id` und Zustimmung des Besuchers (eigenes Consent-Cookie,
+  CSP-Ausnahmen nur dann, feste Ereignisse nach bestätigten Ergebnissen, keine Kennungen oder Inhalte).
+- Landingpage-Messung nach Zustimmung: `demo_cta_click` (Positionen header/hero/example/footer) und
+  `lead_submit_success` (einmal, ohne Adresse).
+- Datenschutzerklärung DE/EN um Landingpage-Ereignisse und „Statistik in der Demo“ ergänzt; Browserprüfungen der
+  Landingpage um Messfälle erweitert; Leistungsmatrix und Nachweise in `docs/Release-9.2.md`.
+- Testpflege: gemeinsame Demo-Hilfen nach `tests/fakes/demo_web.py` (Fixture `instance`) und `ui_tests/demo_server.py`
+  verschoben (Regel „Hilfen nur über Fakes“); Dokumentationsinventur neu erzeugt; der Hypothesis-Test des
+  Verbrauchsbuchs schreibt Dateien und läuft ohne Zeitgrenze (FlakyFailure bei 262 ms unter Volllast).
+
+## 9.1.34 – Kostenlose Testaccounts: Landingpage, Testvereinbarung, Datenschutz und Instanzskript
+
+- Landingpage auf „Kostenlos testen“ umgestellt (DE/EN): Hero, Hinweis, FAQ, Formular und Dankseite sagen zu, dass
+  der kostenlose Testaccount innerhalb von 24 Stunden nach der Eintragung bereitgestellt wird (30 Tage, keine
+  Zahlungsdaten, endet automatisch).
+- Neue Unterseite Testvereinbarung `/testvereinbarung/` bzw. `/en/trial-agreement/` (`landing/content/trial-*.html`),
+  verlinkt im Fußbereich jeder Seite, im Formular, im Impressum, in Nutzungsbedingungen, Datenschutz und Sitemap.
+- Datenschutzerklärung ergänzt: OpenRouter, Inc. (USA), fest eingestellte Modellanbieter (CoreWeave, Parasail),
+  Google für Bildanhänge, frei geroutete Schritte; Drittlandübermittlung nur mit ausdrücklicher Einwilligung nach
+  Art. 49 Abs. 1 lit. a DSGVO samt Risiken und Widerruf; tägliche Sicherung bei Dropbox (Testaccounts ausgenommen);
+  Abschnitt „Testanträge“ statt „Interessentenanfragen“; vollständiger Löschablauf am Tag nach Testende.
+- Formulardienst `landing/lead_service.py` 1.1.0: zwei Pflichterklärungen (Testantrag mit Testvereinbarung,
+  Drittlandeinwilligung), Zweck `inboxstride_free_trial`, Fassung `2026-11-29-trial-v1`; neue Befehle `pending`
+  (offene Anträge mit 24-Stunden-Frist und `overdue`) und `provisioned`.
+- `devtools/trial_instance.py` (`mailhelp-trial`): `create`, `list`, `remove`, `remove-expired`, `set-image` für eine
+  Kundeninstanz je Tester mit zufälligem Namen, eigenem Port, nginx, Zertifikat, Bewertungsstand, Rückbau bei
+  Fehlern und Löschnachweis ohne personenbezogene Daten; Vorlagen `ops/server/mailhelp-trial-expire.{service,timer}`.
+- Betrieb und Serverhandbuch: Einrichtung, 24-Stunden-Ablauf, Löschablauf und Deployment der Testaccounts
+  (geplant, auf dem Server noch nicht eingerichtet); englische Hilfe um den 9.1.32-Abschnitt und die Testaccounts
+  ergänzt, Hilfeindex neu erzeugt.
+
 ## 9.1.33 – Serverhandbuch & Betriebsnachweis für Deployment 9.1.32 nachgeführt
 
 - `docs/Serverhandbuch.md` und `docs/Betrieb.md` auf den verifizierten Produktiv-, Demo-, Kunden- (`kunde`), Auth- und Landingpage-Stand vom 29.11.2026 (`9.1.32-9ffee69` / `20261129T130410Z-9ffee69`) aktualisiert und geheimnisfreie Kopie unter `/opt/mailhelp/server-docs` synchronisiert.

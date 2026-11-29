@@ -174,7 +174,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **309 Einstellungen**, davon **309** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **311 Einstellungen**, davon **311** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -198,6 +198,8 @@ Erzeugt mit `python -m devtools.inventory`: **309 Einstellungen**, davon **309**
 | `daily_briefing.include_tasks` | bool | True |  | Weboberfläche | ja |
 | `daily_briefing.time` | str | '07:30' |  | Einrichtung | ja |
 | `data_directory` | Path | Pflicht |  | Datei | ja |
+| `demo_analytics.enabled` | bool | False |  | Datei | ja |
+| `demo_analytics.measurement_id` | str | '' |  | Datei | ja |
 | `drafts.enabled` | bool | True |  | Weboberfläche | ja |
 | `drafts.folder` | str (optional) | – |  | Weboberfläche | ja |
 | `event_defaults.in_person_duration_minutes` | int | 180 | ≥ 1, ≤ 1440 | Weboberfläche | ja |

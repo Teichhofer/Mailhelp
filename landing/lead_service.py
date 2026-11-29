@@ -14,19 +14,32 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
-VERSION = "1.0.0"
-CONSENT_VERSION = "2026-11-15-v1"
+VERSION = "1.1.0"
+# 9.1.34: trial requests replace launch updates. Both statements are required; the second one is the
+# explicit consent to the transfer to the United States (Art. 49(1)(a) GDPR, see the privacy policy).
+CONSENT_VERSION = "2026-11-29-trial-v1"
 CONSENT = {
-    "de": ("Ich möchte per E-Mail zum Start von Inboxstride kontaktiert werden. "
-           "Ich kann meine Einwilligung jederzeit widerrufen."),
-    "en": "I would like to be contacted by email when Inboxstride launches. I can withdraw my consent at any time.",
+    "de": ("Ich beantrage einen kostenlosen Testaccount und akzeptiere die Testvereinbarung. "
+           "Ihr dürft mich dazu per E-Mail kontaktieren."),
+    "en": "I request a free trial account and accept the trial agreement. You may contact me about it by email.",
 }
+TRANSFER = {
+    "de": ("Ich willige ausdrücklich ein, dass Inhalte meiner E-Mails zur KI-Auswertung an OpenRouter in den USA "
+           "und an Modellanbieter außerhalb der EU übermittelt werden, obwohl dort kein der EU gleichwertiges "
+           "Datenschutzniveau garantiert ist. Ich kann die Einwilligung jederzeit widerrufen; dann endet der Test."),
+    "en": ("I expressly consent to the content of my emails being transferred for AI analysis to OpenRouter in the "
+           "United States and to model providers outside the EU, although an EU-equivalent level of data protection "
+           "is not guaranteed there. I can withdraw this consent at any time; the trial then ends."),
+}
+PROVISIONING_HOURS = 24
 MESSAGES = {
-    "de": {"success": "Danke! Dein Interesse ist vorgemerkt.",
-           "invalid": "Bitte gib eine gültige E-Mail-Adresse ein und bestätige deine Einwilligung.",
+    "de": {"success": "Danke! Dein kostenloser Testaccount wird innerhalb von 24 Stunden bereitgestellt. "
+                      "Den Zugang erhältst du per E-Mail.",
+           "invalid": "Bitte gib eine gültige E-Mail-Adresse ein und bestätige beide Erklärungen.",
            "error": "Das hat gerade nicht geklappt. Bitte versuche es später erneut.", "back": "Zurück zur Anmeldung"},
-    "en": {"success": "Thank you! Your interest has been registered.",
-           "invalid": "Please enter a valid email address and confirm your consent.",
+    "en": {"success": "Thank you! Your free trial account will be ready within 24 hours. "
+                      "We will send you access details by email.",
+           "invalid": "Please enter a valid email address and confirm both statements.",
            "error": "Something went wrong. Please try again later.", "back": "Back to the form"},
 }
 
@@ -52,25 +65,51 @@ class LeadStore:
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.lock = threading.Lock()
 
+    def _path(self, email: str) -> Path:
+        return self.directory / (hashlib.sha256(email.encode()).hexdigest() + ".json")
+
+    def _write(self, target: Path, record: dict) -> None:
+        descriptor, name = tempfile.mkstemp(prefix=".pending-", dir=self.directory)
+        pending = Path(name)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                json.dump(record, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(pending, target)
+        finally:
+            pending.unlink(missing_ok=True)
+
     def add(self, email: str, language: str) -> None:
-        target = self.directory / (hashlib.sha256(email.encode()).hexdigest() + ".json")
+        target = self._path(email)
         with self.lock:
             if target.exists():
                 return
-            record = {"email": email, "created_at": datetime.now(UTC).isoformat(), "language": language,
-                      "consent_version": CONSENT_VERSION, "consent_text": CONSENT[language],
-                      "purpose": "inboxstride_launch_contact", "address_verified": False}
-            descriptor, name = tempfile.mkstemp(prefix=".pending-", dir=self.directory)
-            pending = Path(name)
-            try:
-                with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-                    json.dump(record, stream, ensure_ascii=False, indent=2)
-                    stream.write("\n")
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.replace(pending, target)
-            finally:
-                pending.unlink(missing_ok=True)
+            self._write(target, {"email": email, "created_at": datetime.now(UTC).isoformat(), "language": language,
+                                 "consent_version": CONSENT_VERSION, "consent_text": CONSENT[language],
+                                 "transfer_consent_text": TRANSFER[language], "purpose": "inboxstride_free_trial",
+                                 "address_verified": False})
+
+    def mark_provisioned(self, email: str, instance: str, now: datetime) -> None:
+        """The operator handed out the trial account; the request leaves the pending list."""
+        target = self._path(email)
+        with self.lock:
+            if not target.exists():
+                raise ValueError("unknown_request")
+            record = json.loads(target.read_text(encoding="utf-8"))
+            record.update(provisioned_at=now.isoformat(), instance=instance)
+            self._write(target, record)
+
+    def pending(self, now: datetime) -> list[dict]:
+        """Trial requests without an account, oldest first, with the promised provisioning deadline."""
+        result = []
+        for _path, record in self.records():
+            if record.get("purpose") == "inboxstride_free_trial" and "provisioned_at" not in record:
+                due = datetime.fromisoformat(record["created_at"]) + timedelta(hours=PROVISIONING_HOURS)
+                result.append({"email": record["email"], "created_at": record["created_at"],
+                               "language": record["language"], "due_at": due.isoformat(), "overdue": due <= now})
+        return sorted(result, key=lambda item: item["created_at"])
 
     def records(self) -> list[tuple[Path, dict]]:
         result = []
@@ -93,7 +132,7 @@ class LeadStore:
         return len(expired)
 
     def remove(self, email: str) -> None:
-        target = self.directory / (hashlib.sha256(email.encode()).hexdigest() + ".json")
+        target = self._path(email)
         with self.lock:
             target.unlink(missing_ok=True)
 
@@ -185,7 +224,7 @@ class LeadHandler(BaseHTTPRequestHandler):
             return
         try:
             email = normalize_email(fields.get("email", [""])[0])
-            if fields.get("consent") != ["yes"]:
+            if fields.get("consent") != ["yes"] or fields.get("transfer") != ["yes"]:
                 raise ValueError("consent_required")
         except ValueError:
             self.respond(400, "invalid", language)
@@ -200,10 +239,11 @@ class LeadHandler(BaseHTTPRequestHandler):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["serve", "export", "prune", "delete"])
+    parser.add_argument("command", choices=["serve", "export", "prune", "delete", "pending", "provisioned"])
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8877)
-    parser.add_argument("--email", help="Address to delete with the delete command")
+    parser.add_argument("--email", help="Address for the delete and provisioned commands")
+    parser.add_argument("--instance", help="Trial account name for the provisioned command")
     parser.add_argument("--allow-origin", action="append", default=["https://inboxstride.de", "https://www.inboxstride.de"])
     args = parser.parse_args(argv)
     store = LeadStore(args.data_dir)
@@ -217,6 +257,14 @@ def main(argv=None):
             parser.error("delete requires --email")
         store.remove(normalize_email(args.email))
         print(json.dumps({"deleted": True}))
+    elif args.command == "pending":
+        for item in store.pending(datetime.now(UTC)):
+            print(json.dumps(item, ensure_ascii=False))
+    elif args.command == "provisioned":
+        if not args.email or not args.instance:
+            parser.error("provisioned requires --email and --instance")
+        store.mark_provisioned(normalize_email(args.email), args.instance, datetime.now(UTC))
+        print(json.dumps({"provisioned": True}))
     else:
         with LeadServer(("127.0.0.1", args.port), store, set(args.allow_origin)) as server:
             server.serve_forever(poll_interval=1)

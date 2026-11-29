@@ -14,6 +14,7 @@ from ..review.incoming import requires_ack
 from ..review.results import ResultStatus
 from ..review.views import ProposalView, RelevanceView
 from .actions import _button_form, needs_choice, proposal_actions, reject_reason_block, relevance_actions, result_kind
+from .demo_analytics import outcome_attributes
 from .pages import e, notice
 
 
@@ -36,7 +37,8 @@ def feedback(entry: CommandEntry, csrf: str, refresh: str) -> str:
                 f'{tr("Wird verarbeitet …")}</div><noscript>'
                 f'<meta http-equiv="refresh" content="1; url={e(refresh)}"></noscript>')
     assert entry.result is not None
-    content = '<div data-command-result>' + notice(entry.result.message, result_kind(entry.result.status)) + '</div>'
+    content = ('<div data-command-result' + outcome_attributes(entry) + '>'
+               + notice(entry.result.message, result_kind(entry.result.status)) + '</div>')
     if requires_ack(entry):
         content = '<div role="alert">' + content + (
             f'<form method="post" action="/aktion/{entry.id}/gesehen">'

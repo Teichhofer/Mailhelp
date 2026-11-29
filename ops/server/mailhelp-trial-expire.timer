@@ -1,0 +1,11 @@
+# Mailhelp 9.1.34: täglich 03:15 Europe/Berlin – vor dem Serverbackup; Persistent holt verpasste Läufe nach.
+[Unit]
+Description=Remove expired Inboxstride trial accounts daily
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 Europe/Berlin
+Persistent=true
+Unit=mailhelp-trial-expire.service
+
+[Install]
+WantedBy=timers.target

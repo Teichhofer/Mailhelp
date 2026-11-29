@@ -17,6 +17,7 @@ from pydantic import (
 
 from ..support.metrics import MetricsSettings
 from .base import ConfigModel
+from .demo_analytics import DemoAnalyticsSettings
 from .mail_settings import DraftSettings, ImapSettings, IServSettings
 from .notifications import NotificationSettings
 from .policies import profile_secrets, validate_policies
@@ -51,6 +52,7 @@ from .target_settings import (
 
 
 class Settings(ConfigModel):
+    demo_analytics: DemoAnalyticsSettings = Field(default_factory=DemoAnalyticsSettings)
     llm: LlmConnection = Field(default_factory=LlmConnection)
     notifications: NotificationSettings | None = None
     timezone: str

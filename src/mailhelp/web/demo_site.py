@@ -19,6 +19,7 @@ from typing import Any
 from ..i18n import COOKIE, Locale, current, msg, negotiate, stored, tr, use_locale
 from .app import WebApp
 from .auth import WebAuth
+from .demo_analytics import DEMO_ANALYTICS, present_demo
 from .http import Request, Response, rejected
 from .login_site import PAIR_COOKIE, PAIR_COOKIE_SECONDS, SESSION_COOKIE, cookie
 from .pages import CUSTOMER_VIEW, e, error_page, filter_links, layout, notice
@@ -202,6 +203,7 @@ class DemoSite:
                  prepared: Prepared | None = None, *, trust_proxy: bool = False,
                  limits: StartLimits | None = None) -> None:
         self.lock = RLock()
+        self.measurement_id = ""
         self.public, self.auth, self.logger = public, auth, logger
         self.prepared = prepared or {}
         self.start, self.visitor_app, self.full = hooks.start, hooks.visitor_app, hooks.full
@@ -215,7 +217,17 @@ class DemoSite:
     def __call__(self, request: Request) -> Response:
         locale = negotiate(request.cookies().get(COOKIE), request.header("accept-language"), self.public.default_locale)
         with self.lock, use_locale(locale, wording=DEMO_TEXTS | DEMO_LABELS):
-            return self.dispatch(request)
+            token = DEMO_ANALYTICS.set(bool(self.measurement_id))
+            try:
+                response = self.dispatch(request)
+                if response.content_type.startswith("text/html"):
+                    session = self.auth.authenticate(request.cookies().get(SESSION_COOKIE))
+                    stage = str(self.generation(session.id)) if session is not None else "0"
+                    response.body = response.body.replace(b'<main id="inhalt"',
+                                                         f'<main data-demo-stage="{stage}" id="inhalt"'.encode())
+                return present_demo(response, self.measurement_id)
+            finally:
+                DEMO_ANALYTICS.reset(token)
 
     def dispatch(self, request: Request) -> Response:
         rejection = rejected(request, self.public.allowed_hosts, self.public.lan_port)

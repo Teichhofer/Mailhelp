@@ -3,6 +3,27 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.2: Demo-Marke und einwilligungsabhängige Demo-Statistik (9.2.1)
+
+- **Marke.** Die öffentliche Demo zeigt in Seitentitel, Kopf und App-Name „inboxstride Demo“ und im Fuß einen Link
+  zur Landingpage (`web/demo_analytics.present_demo`). Nur exakte Rahmenauszeichnungen werden ersetzt, nie Inhalte.
+- **Konfiguration.** `demo_analytics.enabled` (Standard `false`) und `demo_analytics.measurement_id` (`G-…` oder
+  leer) werden ausschließlich beim Start der Demo gelesen. Fehlende, unlesbare oder ungültige Werte schalten die
+  Messung ab, ohne die Demo zu verhindern. Kundeninstanzen, lokaler Betrieb und Produktion rendern keine Statistik.
+  Der Abschnitt gehört zu den Erfahrungsfeldern und ändert keinen Analyse-Fingerabdruck.
+- **Einwilligung.** Bei aktivierter Messung erhält jede HTML-Antwort der Demo einen Einstellungsdialog
+  (`static/demo-analytics.js`) mit gleichwertigem „Nur notwendige“ und „Statistik erlauben“. Die Wahl liegt im
+  hostgebundenen Cookie `inboxstride_demo_consent` (Fassung `9.2-v1`, 180 Tage). Die Zustimmung der Landingpage
+  wird nicht übernommen. Ohne gültige Zustimmung wird kein Google-Skript geladen. Die CSP erweitert `script-src`
+  um `https://www.googletagmanager.com` und `connect-src` um `https://*.google-analytics.com`, nur wenn die Messung
+  aktiviert ist. Widerruf deaktiviert die Messung, entfernt `_ga`-Cookies und lädt die Seite neu.
+- **Ereignisse.** `demo_entry_view`, `demo_start`, `demo_reset` (aus der Besuchergeneration), `demo_proposal_view`
+  sowie `demo_action_success` und `demo_action_reject`, Letztere nur aus dem bestätigten Ergebnis eines Befehls
+  (`WRITTEN` bzw. `DONE`). Jedes Ereignis wird je Dokument und Sitzung höchstens einmal gesendet. Ergebnisse vor
+  der Zustimmung werden nicht nachgemeldet. Übermittelt werden nur Ereignisname, `surface=demo`, Sprache und eine
+  feste Seitenangabe; automatische Seitenaufrufe sind aus. Die lokale Doppelzählungssperre verwendet die
+  Befehlskennung nur im Browser.
+
 ## Ergänzung 9.0: Zugänge nach erfolgreicher Anmeldung direkt aktivieren (9.0.1)
 
 Plan: [docs/Planung-9.0.md](docs/Planung-9.0.md), Inventur: [docs/OAuth-Inventur-9.0.md](docs/OAuth-Inventur-9.0.md),

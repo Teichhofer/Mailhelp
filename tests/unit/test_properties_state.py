@@ -36,7 +36,9 @@ def test_property_reminder_roundtrip_and_provider_facts(enabled: bool, minutes: 
     assert reminder_fact_from_microsoft(enabled, minutes) == expected
 
 
-@settings(max_examples=30)
+# 9.2.1: each example writes ledger files; under a full parallel run one example took 262 ms (deadline 200 ms)
+# and Hypothesis reported a FlakyFailure. Disk timing is not a property of the ledger, so no deadline here.
+@settings(max_examples=30, deadline=None)
 @given(
     ops=st.lists(
         st.tuples(

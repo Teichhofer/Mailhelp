@@ -45,6 +45,8 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 
 | Dokument | Inhalt |
 | :--- | :--- |
+| [Release 9.2](Release-9.2.md) | Umsetzung von Planung 9.2: Leistungsmatrix, Stand der Arbeitspakete, Aktivierung der Demo-Statistik, Prüfnachweise |
+| [Planung 9.2](Planung-9.2.md) | Landingpage aus Kundensicht überarbeiten, Google Analytics für die Demo ergänzen; Seitenstruktur, Texte, Umsetzung und Abnahme |
 | [Planung 7.0](Planung-7.0.md) | Umbau des Codes und Prüfung der Dokumentation |
 | [Release 7.0](Release-7.0.md) | Stand und Nachweise der Patches von 7.0 |
 | [Lernmodus reparieren](Planung-Lernen.md) | Offener Plan zum Lernmodus in der Weboberfläche |

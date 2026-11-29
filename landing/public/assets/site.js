@@ -21,6 +21,7 @@ document.querySelectorAll("form[data-interest]").forEach(function (form) {
       }
       output.textContent = result.message;
       output.classList.add("success");
+      if (window.inboxstrideMeasure) window.inboxstrideMeasure("lead_submit_success");
       form.reset();
     } catch (error) {
       output.textContent = form.dataset.error;

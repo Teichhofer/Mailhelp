@@ -31,6 +31,26 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "`false`",
+  "href": "/hilfe/dokumentation/web-einstellungen/demo-statistik",
+  "id": "setting:demo_analytics.enabled",
+  "key": "demo_analytics.enabled",
+  "label": "demo_analytics.enabled",
+  "path": "Datei",
+  "summary": "Datei: `false`"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "`leer`",
+  "href": "/hilfe/dokumentation/web-einstellungen/demo-statistik",
+  "id": "setting:demo_analytics.measurement_id",
+  "key": "demo_analytics.measurement_id",
+  "label": "demo_analytics.measurement_id",
+  "path": "Datei",
+  "summary": "Datei: `leer`"
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Pfad zum CA-Zertifikat, mit dem der Dienst geprüft wird.",
   "href": "/hilfe/dokumentation/web-einstellungen/gehostete-google-anmeldung-80",
   "id": "setting:hosted_auth.ca",

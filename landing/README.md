@@ -19,7 +19,17 @@ Deutsch und Englisch unter `https://inboxstride.de/` und `/en/`.
 - Ein systemd-Dienst startet den Formularprozess mit 64 MB Speicherobergrenze und 20 % CPU-Limit.
 - Impressum und Datenschutz verwenden die vom Betreiber übermittelten Angaben der Hartmann GbR mit Stefan Hartmann als vertretungsberechtigter Person.
 
-## Interessenten
+## Testanträge (seit 9.1.34) und Interessenten
+
+Seit 9.1.34 beantragt das Formular einen kostenlosen Testaccount. Beide Häkchen sind Pflicht: der Testantrag mit
+der Testvereinbarung (`content/trial-de.html`, `/testvereinbarung/`) und die ausdrückliche Einwilligung in die
+Übermittlung an OpenRouter und Modellanbieter außerhalb der EU. Der Datensatz enthält zusätzlich
+`transfer_consent_text`, den Zweck `inboxstride_free_trial` und nach der Bereitstellung `provisioned_at` und
+`instance`. Die Seite sagt die Bereitstellung innerhalb von 24 Stunden zu; offene Anträge zeigt
+`lead_service.py pending` mit Frist (`due_at`) und `overdue`, `lead_service.py provisioned --email … --instance …`
+schließt sie ab. Ablauf und Löschung: `docs/Betrieb.md`, Abschnitt „Kostenlose Testaccounts“. Ältere Einträge
+(`inboxstride_launch_contact`) bleiben gültig und erscheinen nicht in `pending`. Ein Test prüft, dass der
+Formulartext auf der Seite wortgleich mit dem gespeicherten Text ist.
 
 Der Dienst speichert je normalisierter E-Mail-Adresse eine private JSON-Datei in
 `/var/lib/inboxstride/leads/`. Sie enthält E-Mail-Adresse, UTC-Zeitpunkt, Sprache,
@@ -149,4 +159,18 @@ Rechtliche Grundlagen und technische Referenzen:
 
 ## Live-Demo (16. November 2026)
 
-`https://demo.inboxstride.de/` ist als Hauptaktion im Hero, im Header und in einem eigenen hervorgehobenen Abschnitt auf Deutsch und Englisch verlinkt. Der gehostete Dienst für echte Postfächer bleibt als in Vorbereitung gekennzeichnet. Die Demo zeigt 30 synthetische Mails, simulierte Aktionen und getrennte zweistündige Besucherbereiche. Die Demo-Oberfläche ist derzeit deutschsprachig. Die Datenschutzhinweise beschreiben die notwendigen Demo-Cookies und die Trennung von Analytics.
+`https://demo.inboxstride.de/` ist als Hauptaktion im Hero, im Header und in einem eigenen hervorgehobenen Abschnitt auf Deutsch und Englisch verlinkt. Der gehostete Dienst für echte Postfächer bleibt als in Vorbereitung gekennzeichnet. Die Demo zeigt 30 synthetische Mails, simulierte Aktionen und getrennte zweistündige Besucherbereiche. Die Demo ist auf Deutsch und Englisch verfügbar und erscheint seit 9.2 als „inboxstride Demo“. Die Datenschutzhinweise beschreiben die notwendigen Demo-Cookies und die Trennung von Analytics.
+
+## Kundensicht und Messung (9.2)
+
+Die Startseite folgt [Planung 9.2](../docs/Planung-9.2.md): Hauptaussage, Workshop-Beispiel, Nutzen, Kontrolle, Ablauf,
+Verbindungen, Video, Demo, Häufige Fragen und Testantrag. Die kundennahen Texte liegen in
+`content/customer-copy.json` und überschreiben die Grundtexte in `build_site.py`. Die Hauptbilder `demo-de.png`
+und `demo-en.png` sind echte Demo-Karten; ihre Maße stehen in `SCREENSHOT_SIZE`, und ein Test vergleicht sie mit
+den Dateien.
+
+Nach Statistik-Zustimmung meldet `consent.js` über `window.inboxstrideMeasure` zwei Ereignisse: `demo_cta_click`
+für Links mit `data-cta-position` (`header`, `hero`, `example`, `footer`) und `lead_submit_success` (einmal je Seite,
+ohne Adresse). Andere Namen und Positionen werden verworfen. `landing_consent_video_check.py` prüft das mit
+simuliertem Google-Tag. Die Demo hat eine eigene Einwilligung und Konfiguration (`demo_analytics`, siehe
+`docs/Web-Einstellungen.md` und `docs/Release-9.2.md`).

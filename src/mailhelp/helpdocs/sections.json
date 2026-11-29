@@ -843,6 +843,20 @@
   "title": "Pfade, Protokolle und Webserver"
  },
  {
+  "id": "web-einstellungen/demo-statistik",
+  "path": [
+   "Einstellungen der Weboberfläche",
+   "Statistik der öffentlichen Demo"
+  ],
+  "setting_ids": [
+   "demo_analytics.enabled",
+   "demo_analytics.measurement_id"
+  ],
+  "source": "docs/Web-Einstellungen.md",
+  "text": "Diese Dateieinstellungen gelten ausschließlich beim Start der öffentlichen Demo. Kundeninstanzen und lokaler Normalbetrieb laden damit keine Statistik. Nach einer Änderung die Demo neu starten. Eine fehlende oder ungültige Konfiguration lässt die Demo ohne Statistik weiterlaufen. Vor Aktivierung den eigenen Demo-Datenstrom prüfen: automatische Seitenaufrufe, Enhanced Measurement und Erfassung nutzerbereitgestellter Daten ausschalten. Eine gültige Kennung ersetzt diese Prüfung nicht.\n\n| Schlüssel | Standard | Bedeutung | Änderung |\n| --- | --- | --- | --- |\n| `demo_analytics.enabled` | `false` | Optionale GA4-Einbindung nur für die Demo; zusätzlich ist die Einwilligung jedes Besuchers erforderlich. | Datei |\n| `demo_analytics.measurement_id` | `leer` | Geprüfte öffentliche Demo-Mess-ID im Format G-…; leer deaktiviert die Messung. | Datei |",
+  "title": "Statistik der öffentlichen Demo"
+ },
+ {
   "id": "web-einstellungen/oauth-aktivierung",
   "path": [
    "Einstellungen der Weboberfläche",
@@ -1606,7 +1620,7 @@
   ],
   "setting_ids": [],
   "source": "docs/Betrieb.md",
-  "text": "Geprüft für Mailhelp 9.0.\n\nFür Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):\nNach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten\nIstzustand, reproduzierbare Schritte, betroffene Versionen, Prüfungen und das\nRückkehrverfahren vor Abschluss der Arbeit nachführen. Das gilt auch für DNS, nginx,\nTLS, Container, systemd, Firewall, Dateirechte, Sicherung und OAuth-Konfiguration.\nFehlversuche und zurückgenommene Änderungen als solche kennzeichnen, nicht als\ngültige Einrichtung übernehmen. Geheimnisse bleiben außerhalb von Git.\n\n[Serverhandbuch](Serverhandbuch.md) und geheimnisfreie Vorlagen unter `ops/server/`\nführen den bestätigten Bestand und die Neuaufbau-/Wiederherstellungsanleitung zusammen.\nDer dokumentierte Ablauf ersetzt keine durchgeführte Wiederherstellungsprobe;\nhier bleiben die historischen Betriebsnachweise erhalten. Lokale Notizen oder nur\nauf dem Server gespeicherte Konfigurationen ersetzen keine Git-Sicherung.",
+  "text": "Geprüft für Mailhelp 9.1.\n\nFür Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):\nNach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten\nIstzustand, reproduzierbare Schritte, betroffene Versionen, Prüfungen und das\nRückkehrverfahren vor Abschluss der Arbeit nachführen. Das gilt auch für DNS, nginx,\nTLS, Container, systemd, Firewall, Dateirechte, Sicherung und OAuth-Konfiguration.\nFehlversuche und zurückgenommene Änderungen als solche kennzeichnen, nicht als\ngültige Einrichtung übernehmen. Geheimnisse bleiben außerhalb von Git.\n\n[Serverhandbuch](Serverhandbuch.md) und geheimnisfreie Vorlagen unter `ops/server/`\nführen den bestätigten Bestand und die Neuaufbau-/Wiederherstellungsanleitung zusammen.\nDer dokumentierte Ablauf ersetzt keine durchgeführte Wiederherstellungsprobe;\nhier bleiben die historischen Betriebsnachweise erhalten. Lokale Notizen oder nur\nauf dem Server gespeicherte Konfigurationen ersetzen keine Git-Sicherung.",
   "title": "Betrieb und Update"
  },
  {
@@ -1989,5 +2003,75 @@
   "source": "docs/Betrieb.md",
   "text": "Auf Anweisung des Betreibers vom 29.11.2026. Abgleich des aktiven Releases `brand-legal-20261118T210536Z` mit\n`landing/` in Git (Commit `c52a983`): abweichend waren die Datenschutzseiten (`content/service-privacy-de.html`,\n`-en.html`, `public/datenschutz/index.html`, `public/en/privacy/index.html`, Bereich `openid` aus 9.0.1) sowie\n`README.md`, `ASSETS.md`, `build_site.py` und `lead_service.py` (nur Zeilenumbrüche, kein geändertes Verhalten);\nalle übrigen ausgelieferten Seiten identisch. Release `20261129T063031Z-privacy-c52a983` aus den committeten\nDateien (68 Dateien) gebaut und mit `devtools/landing_install.py` installiert: Sicherung\n`/opt/inboxstride/backups/pre-20261129T063049Z`, `current` umgeschaltet, Formulardienst aktiv (`NRestarts=0`,\nHealth 200), Zertifikat unverändert gültig, `nginx -t` erfolgreich, Mailhelp-Container unverändert.\n\nPrüfungen: `https://inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/`, `/nutzungsbedingungen/` 200,\n`www.` 308; beide Datenschutzseiten nennen `openid`. Rückkehr: `/opt/inboxstride/current` auf\n`releases/brand-legal-20261118T210536Z` zurückstellen und `systemctl restart inboxstride`.\n\nSeit 9.0.4 gehört dieser Abgleich zu jedem Deployment (AGENTS.md, Serverhandbuch); Werkzeug\n`devtools/landing_release.py`.",
   "title": "Landingpage: Datenschutzseiten veröffentlicht (29.11.2026)"
+ },
+ {
+  "id": "betrieb/update-aller-instanzen-des-anmeldedienstes-und-der-landingpage-auf-9132-29112026",
+  "path": [
+   "Betrieb und Update",
+   "Update aller Instanzen, des Anmeldedienstes und der Landingpage auf 9.1.32 (29.11.2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Auf Anweisung des Betreibers vom 29.11.2026 (Push und Auslieferung nach Abschluss von Planung 9.1):\nProduktion, Demo, Kundeninstanz `kunde` und zentraler Anmeldedienst `inboxstride-auth` auf `9.1.32-9ffee69`\n(Commit `9ffee699`) sowie Landingpage-Abgleich.\n\nHost-Pakete und Grundprüfung:\n- `apt-get update && apt-get upgrade -y`: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`.\n- `nginx`: Version `1.28.3 (Ubuntu)`, `nginx -t` erfolgreich, `systemctl is-active nginx` = `active`, laufendes Binary `/usr/sbin/nginx` (kein `(deleted)`).\n- `/var/run/reboot-required`: nicht vorhanden.\n\nLandingpage:\n- Abgleich gegen `/opt/inboxstride/current` (`20261129T063031Z-privacy-c52a983`) per `python -m devtools.landing_release compare` meldete Abweichung (geänderte `README.md`, Veröffentlichung erforderlich).\n- Neues Release `20261129T130410Z-9ffee69` per `devtools.landing_release build` gebaut und mit `devtools/landing_install.py` installiert: HTTPS installiert (`20261129T130410Z-9ffee69`), Mailhelp-Container unverändert, `inboxstride`-Dienst `active` (`NRestarts=0`), `http://127.0.0.1:8877/health` 200.\n\nMailhelp und Anmeldedienst:\n- Quellarchiv `git archive 9ffee699 Dockerfile README.md pyproject.toml requirements.lock src ops` nach `/opt/mailhelp/uploads/mailhelp-9.1.32-9ffee69.tar.gz` übertragen; SHA-256 `7cafddf6a7bd76b5fcdb8ddae841d59f0e6beeab832d0f591fa4373c7f1d82d2` lokal und auf dem Server identisch.\n- Entpackt nach `/opt/mailhelp/releases/9.1.32-9ffee69`, gebaut `mailhelp-production:9.1.32-9ffee69` (`mailhelp.__version__ == 9.1.32`) und `inboxstride-auth:9.1.32-9ffee69` (Module `service`, `activation`, `tokens` geprüft); ungenutzter Build-Cache danach entfernt (`243,6 MB`).\n- Offline-Vorprüfungen ohne Netz: `--check` gegen Kopie von `/opt/mailhelp/runtime` („Konfiguration ist gültig.“) sowie Auth-Zustandsleseprobe gegen Kopie von `/opt/inboxstride-auth/state` (`instances=1`, `connections=3`, Schema 3 unverändert).\n- Anmeldedienst (`inboxstride-auth`): Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z` (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide `0600`), `AUTH_IMAGE_TAG=9.1.32-9ffee69` in `/opt/inboxstride-auth/.env`, `config --quiet`, `up -d`: `healthy`, `https://auth.inboxstride.de/health` 200 (`{\"status\": \"ok\"}`).\n- Produktion und Demo: via `/opt/mailhelp/uploads/deploy_mailhelp_9132.py 9.1.32-9ffee69` mit konsistenter Sicherung `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (gestoppte Container); beide Container gesund und Version `9.1.32` bestätigt.\n- Kundeninstanz `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.1.32-20261129T130915Z/mailhelp-kunde.tar.gz`, Vorzustand `compose.yaml.before-9.1.32`, `config --quiet`, `up -d`: gesund und Version `9.1.32` bestätigt.\n\nPrüfungen nach dem Wechsel:\n- Alle vier Container laufen auf `9.1.32-9ffee69`.\n- HTTPS 200: `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`, `auth.inboxstride.de/health`, `inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/`, `/nutzungsbedingungen/`; fremder Host an Demo ergibt `421`.\n- Neue Demo-Besuchersitzung: Start `200`, `/`, `/mails`, `/verbrauch` (`has_usd=False`), `/einstellungen` `200`; `/status` und `/hilfe` `403`.\n- Produktion seit Neustart: `llm`, `telegram`, `todoist` und `iserv` jeweils `access_confirmed`; einzige Fehler bleiben die seit 25.11.2026 bekannte Google-Ablehnung (`google_oauth token_refresh_denied`).\n- Hinweis Speicherplatz: Root-Dateisystem nach Deployment bei `97 %` (`582 MB` frei) durch über 20 historische Docker-Images ab `7.7.6`; unbenutzte Alt-Images wurden nicht ohne Rücksprache gelöscht.\n\nRückkehrverfahren:\n- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (Image `mailhelp-production:9.0.1-85352be`) und `up -d --no-build --no-deps`.\n- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.1.32` (Image `mailhelp-production:9.0.1-85352be`) und `up -d --no-build --no-deps`.\n- `inboxstride-auth`: `AUTH_IMAGE_TAG=9.0.1-85352be` in `/opt/inboxstride-auth/.env` (Schema 3 unverändert; volle Sicherung liegt zusätzlich in `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z`) und `up -d --no-build --no-deps auth`.\n- Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T063031Z-privacy-c52a983` zurückstellen und `systemctl restart inboxstride`.",
+  "title": "Update aller Instanzen, des Anmeldedienstes und der Landingpage auf 9.1.32 (29.11.2026)"
+ },
+ {
+  "id": "betrieb/kostenlose-testaccounts-bereitstellung-und-loeschablauf-9134-geplant",
+  "path": [
+   "Betrieb und Update",
+   "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Stand: Im Repository vorbereitet, auf dem Server noch nicht eingerichtet. Weder Skript noch Timer sind\ninstalliert, es gibt noch keinen Testaccount. Grundlage sind die Testvereinbarung (`/testvereinbarung/`) und die\nDatenschutzhinweise der Landingpage mit den Abschnitten zur Drittlandübermittlung (`#drittland`) und zur Löschung (`#loeschung`). Jeder Tester\nbekommt eine eigene Kundeninstanz wie `kunde`, aber mit zufälligem Namen (`t` und sechs Zeichen, z. B. `t4k9x2q`),\nohne personenbezogene Daten in Hostnamen, Zertifikaten oder nginx-Dateien und ohne Serverbackup. Werkzeug ist\n`devtools/trial_instance.py`, ein Python-Skript nur mit Standardbibliothek.\n\n| Bestandteil | Ort |\n| --- | --- |\n| Skript | `/usr/local/sbin/mailhelp-trial` (Kopie von `devtools/trial_instance.py`, root, 0755) |\n| Instanzen | `/opt/mailhelp-trials/<name>/` mit `trial.json` (0600, enthält die E-Mail-Adresse), `compose.yaml` (0600), `operator.yaml` (0644, `customer_mode: true`) und `runtime/` (65532, 0700) |\n| Container, Netz, Port | Projekt `mailhelp-<name>`, Netz `mailhelp-<name>`, `127.0.0.1:8800–8899`, 512 MB, 0,5 CPU |\n| nginx | `mailhelp-<name>-http` (ACME/Umleitung) und `mailhelp-<name>-https`, wie `ops/server/nginx-kunde.example.conf` |\n| TLS | Let's Encrypt `<name>.inboxstride.de`, Erneuerung über `mailhelp-cert-renew@<domain>.timer` |\n| Bewertung | wie `kunde`: 1 USD je EUR, Aufschlag 900 %, Preisannahme Lernläufe `1.2` |\n| Ablauf | `mailhelp-trial-expire.timer` täglich 03:15 Europe/Berlin, vor dem Serverbackup um 03:30 |\n| Löschnachweis | `/opt/mailhelp-trials/deletions.jsonl`: Name, Testende, Löschzeitpunkt; keine Adresse |",
+  "title": "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)"
+ },
+ {
+  "id": "betrieb/einmalige-einrichtung-vor-dem-ersten-testaccount",
+  "path": [
+   "Betrieb und Update",
+   "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)",
+   "Einmalige Einrichtung (vor dem ersten Testaccount)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "1. DNS: Platzhalter-A-Eintrag `*.inboxstride.de` auf die Server-IP. Das Skript bricht ab, solange\n   `<name>.inboxstride.de` nicht auf dieselbe Adresse wie `inboxstride.de` zeigt. Ohne Platzhalter\n   muss der Betreiber für jeden Tester einen eigenen A-Eintrag anlegen, dann ist die 24-Stunden-Frist schwer zu halten.\n2. `install -m 0755 devtools/trial_instance.py /usr/local/sbin/mailhelp-trial`, danach\n   `ops/server/mailhelp-trial-expire.{service,timer}` nach `/etc/systemd/system`, `systemctl daemon-reload`,\n   `systemctl enable --now mailhelp-trial-expire.timer`. Die Zertifikatsvorlagen `mailhelp-cert-renew@.{service,timer}`\n   legt das Skript selbst an, falls sie fehlen.\n3. `/opt/mailhelp-trials` nicht in `/etc/mailhelp-backup/config.yaml` aufnehmen. Testaccounts sind laut\n   Testvereinbarung von der Sicherung ausgenommen. Nur so ist die Löschung mit dem Abbau abgeschlossen; sonst lägen\n   Kopien noch bis zu 14 Tage unverschlüsselt bei Dropbox.\n4. OpenRouter: Für jeden Tester einen eigenen API-Schlüssel mit Kreditlimit anlegen (Key limit in USD, z. B. 5 USD\n   ohne Rücksetzung). Das ist die Verbrauchsgrenze aus der Testvereinbarung Nr. 4. In den OpenRouter-Datenschutzeinstellungen\n   prüfen, dass Prompt-Protokollierung und die Nutzung von Ein- und Ausgaben durch OpenRouter ausgeschaltet sind. Davon gehen die Datenschutzhinweise aus.\n5. Speicherplatz: Vor dem ersten Testaccount Platz schaffen (zuletzt 97 % belegt). Jede Instanz teilt das Image,\n   braucht aber Laufzeitdaten und Containerprotokolle (höchstens 15 MB).",
+  "title": "Einmalige Einrichtung (vor dem ersten Testaccount)"
+ },
+ {
+  "id": "betrieb/bereitstellung-innerhalb-von-24-stunden",
+  "path": [
+   "Betrieb und Update",
+   "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)",
+   "Bereitstellung innerhalb von 24 Stunden"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Mindestens einmal täglich offene Anträge prüfen; `overdue: true` heißt, die zugesagte Frist ist überschritten:\n\n```sh\nsudo -u inboxstride /usr/bin/python3 /opt/inboxstride/current/lead_service.py pending --data-dir /var/lib/inboxstride/leads\n```\n\nFür jeden Antrag:\n\n1. `mailhelp-trial create --email <adresse>` legt Verzeichnis, Bewertungsstand, nginx, Zertifikat und Container an\n   und wartet, bis `https://<name>.inboxstride.de/anmelden` antwortet. Bei einem Fehler baut das Skript alles bereits\n   Angelegte wieder ab (`ROLLBACK <name>`). Meldet es einen unvollständigen Rückbau, den angegebenen `remove`-Befehl ausführen.\n2. Ersteinrichtung wie bei `kunde`: Code aus `docker logs --tail 5 mailhelp-<name>-mailhelp-1` unter\n   `https://<name>.inboxstride.de/anmelden` eingeben, den OpenRouter-Schlüssel des Testers aus Schritt 4 und ein\n   synthetisches Platzhalterpostfach eintragen. Der Tester ersetzt es später in seiner Kundensitzung unter\n   Einstellungen durch das eigene Postfach (Vorschau und ausdrückliche Bestätigung).\n3. Betreiberzugang `docker exec mailhelp-<name>-mailhelp-1 mailhelp --pair --operator --config-directory /config`,\n   danach `mailhelp --check-instance --config-directory /config` (erwartet „Bereit für die Abnahme.“) und einen\n   Kundencode mit `mailhelp --pair --config-directory /config`.\n4. Dem Tester per E-Mail schicken: Adresse, Kundencode und dessen Gültigkeit, Hinweis auf App-Passwort/IMAP, Testende\n   (`ends_at` aus `mailhelp-trial list`), verfügbare Anbindungen und den Link zur Testvereinbarung.\n5. `… lead_service.py provisioned --data-dir /var/lib/inboxstride/leads --email <adresse> --instance <name>`;\n   damit verschwindet der Antrag aus `pending`.\n\nKann ein Antrag nicht angenommen werden (alle Plätze belegt), dem Antragsteller innerhalb der 24 Stunden absagen und\nden Antrag mit `lead_service.py delete … --email <adresse>` löschen.",
+  "title": "Bereitstellung innerhalb von 24 Stunden"
+ },
+ {
+  "id": "betrieb/loeschablauf",
+  "path": [
+   "Betrieb und Update",
+   "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)",
+   "Löschablauf"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Ein Testaccount endet nach 30 Tagen (`--days`, höchstens 90), auf Wunsch des Testers oder mit dem Widerruf seiner\nEinwilligung in die Drittlandübermittlung. Am Testende löscht der Timer die Instanz in der folgenden Nacht\n(`remove-expired --yes`). Bei vorzeitigem Ende oder Widerruf löscht der Betreiber sie sofort:\n\n```sh\nmailhelp-trial remove <name> --confirm <name>\n```\n\nDas Skript entfernt in dieser Reihenfolge: Container, Netz und Containerprotokolle (`compose down --volumes`), den\nErneuerungs-Timer, beide nginx-Sites (danach `nginx -t` und reload), das Zertifikat (`certbot delete`), den Testantrag\nim Formularspeicher, lokale Update-Sicherungen `/opt/mailhelp/backups/<name>-*` und das Instanzverzeichnis mit\nLaufzeitdaten, Inhaltsprotokollen, Lernbestand und `.env`. Zum Schluss prüft es, dass weder Container noch Verzeichnis\nübrig sind, und schreibt den Löschnachweis. Bleibt etwas übrig, endet der Befehl mit `FEHLER` und Exitcode 1; dann\ndie Ursache beheben und denselben Befehl wiederholen. Jeder Schritt verträgt bereits entfernte Teile.\n\nDanach von Hand: den OpenRouter-Schlüssel des Testers löschen und den Tester per E-Mail über die Löschung informieren.\nSeine Mails im Postfach und bestätigte Einträge bei Kalender- und Aufgabenanbietern bleiben bestehen. Er sollte das\nApp-Passwort widerrufen. Nicht mehr benötigte DNS-Einträge (nur ohne Platzhalter) entfernen.",
+  "title": "Löschablauf"
+ },
+ {
+  "id": "betrieb/deployment",
+  "path": [
+   "Betrieb und Update",
+   "Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)",
+   "Deployment"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Testaccounts laufen mit demselben Image wie Produktion, Demo und `kunde`. Nach deren Update\n`mailhelp-trial set-image mailhelp-production:<version>` ausführen: Compose-Datei umstellen, `up -d`, Bereitschaft prüfen.\nLaufzeitdaten bleiben erhalten. Rückkehr: denselben Befehl mit dem vorherigen Image.",
+  "title": "Deployment"
  }
 ]

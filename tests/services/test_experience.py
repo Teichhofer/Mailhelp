@@ -777,6 +777,7 @@ def test_experience_settings_preserve_16_analysis_fingerprint(tmp_path):
     legacy.pop("event_defaults")
     legacy.pop("proposal_reconciliation")
     legacy.pop("hosted_auth")  # 8.0
+    legacy.pop("demo_analytics")  # 9.2 did not exist in 1.6
     for name in ("calendar_provider", "task_provider", "caldav_calendar_url", "caldav_task_url",
                  "outlook_calendar", "microsoft_todo_list", "microsoft_tenant", "removal_window_minutes",
                  "google_tasks_list", "notion_data_source_id", "notion_properties",

@@ -565,3 +565,8 @@ web:
 # oauth_grants: {}    # private Generationen unter .oauth-grants/, keine Tokens
 # oauth_pending: []   # Zielprofil: calendar/tasks; Postfach: false/true
 # oauth_username: ""  # verifizierter Postfachname bei OAuth
+# Nur öffentliche Demo: eigene geprüfte GA4-Kennung; Kundeninstanzen ignorieren diesen Abschnitt.
+demo_analytics:
+  enabled: false
+  measurement_id: ""
+

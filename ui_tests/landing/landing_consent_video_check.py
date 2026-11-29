@@ -110,6 +110,41 @@ def check_consent(browser, origin, engine, lang, path, width):
     context.close()
 
 
+EVENTS = ('window.dataLayer.filter(x => x.length !== undefined && x[0] === "event")'
+          '.map(x => [x[1], JSON.stringify(x[2])])')
+
+
+def check_measurement(browser, origin):
+    """9.2 (AP7): demo clicks and trial requests are measured only after consent, once, without addresses."""
+    context = browser.new_context()
+    context.route(GTM, lambda route: route.fulfill(status=200, content_type='application/javascript',
+                                                   body='window.mockGtmLoads=(window.mockGtmLoads||0)+1;'))
+    page = context.new_page()
+    page.goto(origin + '/?email=synthetic%40example.test&utm_source=check#interesse')
+    page.evaluate('document.querySelectorAll("[data-cta-position]").forEach('
+                  'a => a.addEventListener("click", e => e.preventDefault()))')
+    page.locator('[data-consent-reject]').click()
+    page.locator('.hero-actions .demo-link').click()
+    page.evaluate('window.inboxstrideMeasure("lead_submit_success")')
+    assert page.evaluate(EVENTS) == []
+    page.locator('[data-consent-settings]').click()
+    page.locator('[data-consent-accept]').click()
+    page.wait_for_function('() => window.mockGtmLoads===1')
+    for position in ['header', 'hero', 'example', 'footer']:
+        page.locator(f'[data-cta-position="{position}"]').click()
+    page.evaluate('window.inboxstrideMeasure("demo_cta_click", "evil")')
+    page.evaluate('window.inboxstrideMeasure("other_event", "hero")')
+    page.evaluate('window.inboxstrideMeasure("lead_submit_success"); window.inboxstrideMeasure("lead_submit_success")')
+    events = page.evaluate(EVENTS)
+    assert [name for name, _ in events] == ['demo_cta_click'] * 4 + ['lead_submit_success'], events
+    payloads = [json.loads(values) for _, values in events]
+    assert [item['cta_position'] for item in payloads] == ['header', 'hero', 'example', 'footer', 'form']
+    assert all(item['surface'] == 'landing' and item['language'] == 'de' for item in payloads)
+    text = json.dumps(payloads)
+    assert '@' not in text and 'synthetic' not in text and 'utm_source' not in text and '#' not in text
+    context.close()
+
+
 def check_invalid_choices(browser, origin):
     """Invalid/obsolete choices must never start Google."""
     for value in ['broken-json', quote(json.dumps({'revision': 'old', 'choice': 'analytics', 'at': 1}))]:
@@ -147,13 +182,14 @@ def main():
                     for width in [320, 1440]:
                         check_consent(browser, origin, engine, lang, path, width)
                 check_invalid_choices(browser, origin)
+                check_measurement(browser, origin)
                 check_without_javascript(browser, origin)
                 browser.close()
     finally:
         server.shutdown()
         server.server_close()
     print('CONSENT_VIDEO_OK: Chromium/WebKit, DE/EN, mobile/desktop, opt-in, refusal, reload, withdrawal, '
-          'invalid consent, no-JS; Chromium MP4 playback.')
+          'invalid consent, no-JS, measurement only after consent; Chromium MP4 playback.')
 
 
 if __name__ == '__main__':

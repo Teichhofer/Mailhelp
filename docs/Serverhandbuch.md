@@ -62,7 +62,10 @@ Dateirückdownload und Archivprüfsummen wurden dagegen geprüft, siehe Backup-A
    Kundeninstanzen (8.7) aus `ops/server/kunde.compose.example.yaml` mit eigenem Verzeichnis,
    schreibgeschützt eingebundener `operator.yaml` und eigenem Bewertungsstand
    (`--set-valuation` vor der Ersteinrichtung) einrichten und mit `mailhelp --check-instance` prüfen,
-   siehe [Betrieb](Betrieb.md).
+   siehe [Betrieb](Betrieb.md). Kostenlose Testaccounts (9.1.34, noch nicht eingerichtet) legt
+   `mailhelp-trial create` (`devtools/trial_instance.py`) als Kundeninstanzen unter `/opt/mailhelp-trials`
+   an. Sie werden nicht wiederhergestellt, sondern nach einem Neuaufbau neu bereitgestellt (Testvereinbarung:
+   keine Datensicherung). Ablauf in [Betrieb](Betrieb.md), Abschnitt „Kostenlose Testaccounts“.
 8. Landingpage aus `landing/` bauen; Quell-README und `devtools/landing_install.py`
    für die Installation verwenden. Formulardaten außerhalb der Releases wiederherstellen.
 9. DNS, nginx und TLS wie unten einrichten. Erst nach internen Gesundheitsprüfungen
@@ -147,6 +150,9 @@ und ohne zusätzliche Archivverschlüsselung auf Wunsch des Betreibers. Die akti
 Ablage enthält heute plus 13 vorangehende Berliner Kalendertage. Erst nach erfolgreichem
 Upload und Prüfung werden ältere eigene Archive samt Prüfsumme gelöscht. Dropbox-
 Papierkorb/Versionshistorie können darüber hinaus bestehen.
+Kostenlose Testaccounts (`/opt/mailhelp-trials`) gehören ausdrücklich **nicht** in die
+Sicherung. Die Landingpage-Datenschutzhinweise sagen das zu, damit der Abbau eines Testaccounts
+alle Kopien sofort löscht. Den Pfad nicht in `required_paths` oder `optional_paths` aufnehmen.
 
 Backup-Konfiguration `/etc/mailhelp-backup/config.yaml`, rclone-Zugang
 `/etc/mailhelp-backup/rclone.conf`, Werkzeug `/opt/mailhelp-backup/server_backup.py`;
@@ -171,6 +177,10 @@ wieder gültig. Vertragsende: Daten binnen 14 Tagen löschen, soweit keine geset
 Aufbewahrungspflichten bestehen; Dropbox-Historie und zentrale Geheimnisse einbeziehen.
 
 ## Update, Prüfung und Rückkehr
+
+Bestehen kostenlose Testaccounts, nach dem Update von Produktion, Demo und `kunde` auch
+`mailhelp-trial set-image mailhelp-production:<version>` ausführen und das Ergebnis (`IMAGE_UPDATED <n>`)
+im Betriebsnachweis festhalten.
 
 Bei jedem Deployment einer neuen Mailhelp-Version auf dem Server ist verpflichtend
 auch ein Update aller installierten Host-Programme und Systempakete durchzuführen:

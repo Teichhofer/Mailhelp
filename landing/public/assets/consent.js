@@ -2,6 +2,7 @@
 (function () {
   var cookieName = "inboxstride_consent", revision = "2026-11-16-v1", lifetime = 15552000;
   var measurementId = "G-ZQP60GV6NS", loaded = false, current = null, channel = null;
+  var submitted = false;
   var panel = document.querySelector("[data-consent-panel]");
   if (!panel) return;
   window.dataLayer = window.dataLayer || [];
@@ -67,6 +68,19 @@
     script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-55C4ZT5N";
     document.head.appendChild(script);
   }
+  window.inboxstrideMeasure = function (name, position) {
+    if (!loaded || !current || current.choice !== "analytics") return;
+    if (name === "lead_submit_success") {
+      if (submitted) return;
+      submitted = true;
+    } else if (name !== "demo_cta_click" || !["header", "hero", "example", "footer"].includes(position)) return;
+    window.gtag("event", name, {surface: "landing", language: document.documentElement.lang === "en" ? "en" : "de",
+      cta_position: position || "form", page_location: location.origin + location.pathname,
+      page_referrer: cleanReferrer(document.referrer)});
+  };
+  document.querySelectorAll("[data-cta-position]").forEach(function (link) {
+    link.addEventListener("click", function () { window.inboxstrideMeasure("demo_cta_click", link.dataset.ctaPosition); });
+  });
   function show() {
     panel.hidden = false;
     panel.querySelector("[data-consent-close]").hidden = !current;

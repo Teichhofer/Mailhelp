@@ -43,3 +43,12 @@ Quelle: `gemini_generated_video_fa6be3aa.mp4`, vom Auftraggeber zur Einbindung b
 `design/workspace-screen-v2.png` ist die vom Auftraggeber ausgewählte korrigierte Compositing-Fassung. Das eingebaute Bildwerkzeug hat das ursprüngliche Foto mit einem Screenshot der echten laufenden Demo (synthetische Daten) kombiniert. Der vollständige Bearbeitungsprompt steht in `design/workspace-screen-v2-prompt.txt`.
 
 Für die Website werden `workspace-screen-v2.webp` (1080×810) und `workspace-screen-v2-small.webp` (640×480) verwendet. Nur Größe und Format wurden für die Auslieferung optimiert. Beide Sprachfassungen und die Vorschau-Metadaten verweisen auf diese neuen, beim Build mit Inhaltsprüfsummen versehenen Dateien.
+
+## Demo-Screenshots (9.2)
+
+`public/assets/demo-de.png` (322×297) und `public/assets/demo-en.png` (322×245) sind Bildschirmausschnitte einer
+Vorschlagskarte der öffentlichen Demo, kein generiertes Bild. Sie zeigen die synthetische Beispielmail
+„Vorspielnachmittag der Geigenklasse“ (`src/mailhelp/defaults/demo/standard-v1/mails/07-vorspiel.eml`) bzw.
+„Violin recital“ (`standard-en-v1/mails/07-violin-recital.eml`). Es sind keine echten Personen, Adressen oder
+Konten zu sehen. Nach Änderungen an Demo-Oberfläche oder Datensatz neu aufnehmen und die Maße in
+`build_site.py` (`SCREENSHOT_SIZE`) anpassen; der Build-Test prüft sie.

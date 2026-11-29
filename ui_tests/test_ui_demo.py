@@ -2,17 +2,13 @@
 from __future__ import annotations
 
 import re
-import socket
-import threading
 import time
-from types import SimpleNamespace
 
 import pytest
 from playwright.sync_api import expect
 
+from demo_server import serve
 from mailhelp.app import demo
-from mailhelp.config import WebSettings
-from mailhelp.persistence.storage import JsonStore
 from mailhelp.web.demo_site import DEMO_NOTICE
 from pages import MASTER, DetailPane
 from tests.fakes.demo_questions import asked_dataset
@@ -43,11 +39,6 @@ def test78_demo_confirmation_works_without_javascript(browser, instance, locale)
         context.close()
 
 
-class Log:
-    def event(self, *args, **kwargs):
-        return None
-
-
 @pytest.fixture
 def instance(tmp_path):
     yield from serve(tmp_path)
@@ -59,26 +50,6 @@ def asked(tmp_path, monkeypatch):
     dataset = asked_dataset(tmp_path / "dataset")
     monkeypatch.setattr(demo, "packaged", lambda: dataset)
     yield from serve(tmp_path)
-
-
-def serve(tmp_path):
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
-    settings = WebSettings(enabled=True, host="127.0.0.1", port=port, allowed_hosts=[f"127.0.0.1:{port}"])
-    stopped = threading.Event()
-    with JsonStore(tmp_path / "data" / "demo") as store:
-        server, runtimes = demo.create_demo(tmp_path, store, settings, "s" * 40, Log())
-        worker = threading.Thread(target=demo._work, args=(runtimes, stopped), daemon=True)
-        server.start()
-        worker.start()
-        try:
-            yield SimpleNamespace(url=f"http://127.0.0.1:{port}", runtimes=runtimes)
-        finally:
-            stopped.set()
-            worker.join(timeout=5)
-            server.stop()
-            runtimes.close()
 
 
 def start_demo(page, instance):

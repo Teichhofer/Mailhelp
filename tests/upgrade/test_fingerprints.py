@@ -39,7 +39,7 @@ def before_2_0(dump: dict, settings) -> dict:
     dump.pop("llm", None)
     # 4.8: auto_draft did not exist before 2.0 either.
     for name in ("push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info", "activity_report",
-                 "notifications", "target_profiles", "language", "hosted_auth"):
+                 "notifications", "target_profiles", "language", "hosted_auth", "demo_analytics"):
         dump.pop(name, None)
     dump["imap"].pop("drafts_folder")
     dump.get("retention", {}).pop("activity_report_days", None)
@@ -194,7 +194,7 @@ def fingerprint_3_0(settings, prompts, topics) -> str:
     operational = {"web", "metrics", "retention", "logging", "learning", "poll_interval_seconds", "timeouts",
                    "retries", "vision", "attachments", "push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info",
                    "activity_report", "notifications", "event_defaults", "proposal_reconciliation", "target_profiles",
-                   "iserv", "language", "hosted_auth"}
+                   "iserv", "language", "hosted_auth", "demo_analytics"}
     dump = settings.model_dump(mode="json", exclude=operational)
     dump.pop("llm", None)
     dump["imap"] = imap_before_3_1(settings)
@@ -242,7 +242,7 @@ def configuration_3_1(settings, prompts):
     excluded = {"web", "metrics", "retention", "logging", "learning", "poll_interval_seconds", "timeouts",
                 "retries", "vision", "attachments", "push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info",
                 "activity_report", "notifications", "event_defaults", "proposal_reconciliation", "target_profiles",
-                "imap", "iserv", "language", "hosted_auth"}
+                "imap", "iserv", "language", "hosted_auth", "demo_analytics"}
     dump = settings.model_dump(mode="json", exclude=excluded)
     dump.pop("llm", None)
     dump["telegram"].pop("enabled")

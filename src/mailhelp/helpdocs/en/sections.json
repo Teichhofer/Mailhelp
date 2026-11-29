@@ -867,6 +867,20 @@
   "title": "Automatic OAuth activation from 9.0"
  },
  {
+  "id": "web-einstellungen/demo-statistik",
+  "path": [
+   "Web interface settings",
+   "Public demo analytics"
+  ],
+  "setting_ids": [
+   "demo_analytics.enabled",
+   "demo_analytics.measurement_id"
+  ],
+  "source": "docs/en/Web-Einstellungen.md",
+  "text": "These file settings apply only to the public demo. Customer instances and local normal mode never load analytics. Restart the demo after changes. Missing or invalid configuration keeps it available without tracking. Before enabling, verify the dedicated demo stream: disable automatic page views, Enhanced Measurement and user-provided data collection. A valid ID does not replace that check.\n\n| Key | Default | Meaning | Change |\n| --- | --- | --- | --- |\n| `demo_analytics.enabled` | `false` | Optional demo-only GA4 integration, additionally requiring each visitor's consent. | File |\n| `demo_analytics.measurement_id` | empty | Verified public demo measurement ID in G- format; empty disables measurement. | File |",
+  "title": "Public demo analytics"
+ },
+ {
   "id": "ersteinrichtung/ersteinrichtung",
   "path": [
    "Initial setup"
@@ -1989,5 +2003,75 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction of 29 Nov 2026, the published release `brand-legal-20261118T210536Z` was compared with `landing/` in Git: the privacy pages (scope `openid` from 9.0.1) differed, as did `README.md`, `ASSETS.md`, `build_site.py` and `lead_service.py` (line wrapping only). Release `20261129T063031Z-privacy-c52a983`, built from the committed files, was installed with `devtools/landing_install.py` (backup `pre-20261129T063049Z`; form service healthy, certificate unchanged, Mailhelp container unchanged). Checks: home page DE/EN, both privacy pages (with `openid`) and the terms 200, `www.` 308. Rollback: point `/opt/inboxstride/current` back to `brand-legal-20261118T210536Z` and restart `inboxstride`. Since 9.0.4 every deployment includes this comparison (`devtools/landing_release.py`).",
   "title": "Landing page: privacy pages published (29 Nov 2026)"
+ },
+ {
+  "id": "betrieb/update-aller-instanzen-des-anmeldedienstes-und-der-landingpage-auf-9132-29112026",
+  "path": [
+   "Operation and updates",
+   "Update of all instances, the sign-in service and the landing page to 9.1.32 (29 Nov 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction of 29 Nov 2026, production, demo, the customer instance `kunde` and the central sign-in service `inboxstride-auth` were updated to `9.1.32-9ffee69`, host packages were checked (nothing pending, no reboot required, nginx 1.28.3 running from `/usr/sbin/nginx`), and the landing page was compared and republished as release `20261129T130410Z-9ffee69`. All four containers run 9.1.32; HTTPS checks and a new demo session passed. The root file system is at 97 % because of older images, which were not removed without consent. Rollback: compose files from the backups named in the German section (image `9.0.1-85352be`), `AUTH_IMAGE_TAG=9.0.1-85352be` for the sign-in service and the previous landing release.",
+  "title": "Update of all instances, the sign-in service and the landing page to 9.1.32 (29 Nov 2026)"
+ },
+ {
+  "id": "betrieb/kostenlose-testaccounts-bereitstellung-und-loeschablauf-9134-geplant",
+  "path": [
+   "Operation and updates",
+   "Free trial accounts: provisioning and deletion (9.1.34, planned)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Status: prepared in the repository, not yet set up on the server; no script, timer or trial account exists yet. The trial agreement (`/en/trial-agreement/`) and the landing page privacy policy (“Transfers outside the EU”, deletion) are the basis. Every tester gets a customer instance like `kunde`, with a random name (`t` plus six characters), no personal data in host names, certificates or nginx files, and no server backup. The tool is `devtools/trial_instance.py`, installed as `/usr/local/sbin/mailhelp-trial`. Instances live in `/opt/mailhelp-trials/<name>/` (`trial.json` with the email address, `compose.yaml`, `operator.yaml` with `customer_mode: true`, `runtime/`), use loopback ports 8800–8899, nginx sites `mailhelp-<name>-http/-https`, a Let's Encrypt certificate renewed by `mailhelp-cert-renew@<domain>.timer`, the same valuation as `kunde`, and `mailhelp-trial-expire.timer` (daily 03:15 Europe/Berlin). Deletions are recorded without addresses in `deletions.jsonl`.",
+  "title": "Free trial accounts: provisioning and deletion (9.1.34, planned)"
+ },
+ {
+  "id": "betrieb/einmalige-einrichtung-vor-dem-ersten-testaccount",
+  "path": [
+   "Operation and updates",
+   "Free trial accounts: provisioning and deletion (9.1.34, planned)",
+   "One-time setup (before the first trial account)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Create a wildcard A record `*.inboxstride.de`; install the script and the `mailhelp-trial-expire` service and timer from `ops/server/`; never add `/opt/mailhelp-trials` to the backup configuration; create one OpenRouter API key with a credit limit per tester and make sure prompt logging and OpenRouter's use of inputs and outputs are off; free disk space first.",
+  "title": "One-time setup (before the first trial account)"
+ },
+ {
+  "id": "betrieb/bereitstellung-innerhalb-von-24-stunden",
+  "path": [
+   "Operation and updates",
+   "Free trial accounts: provisioning and deletion (9.1.34, planned)",
+   "Provisioning within 24 hours"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Check open requests at least daily with `lead_service.py pending` (`overdue: true` means the promised deadline has passed). For each request: `mailhelp-trial create --email <address>` (rolls back everything on failure), finish the first setup with the tester's OpenRouter key and a synthetic placeholder inbox, pair an operator access, run `mailhelp --check-instance`, create a customer code, email the tester address, code, end date and available connections, then mark the request with `lead_service.py provisioned --email <address> --instance <name>`. Decline requests that cannot be accepted within 24 hours and delete them.",
+  "title": "Provisioning within 24 hours"
+ },
+ {
+  "id": "betrieb/loeschablauf",
+  "path": [
+   "Operation and updates",
+   "Free trial accounts: provisioning and deletion (9.1.34, planned)",
+   "Deletion"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "A trial ends after 30 days (`--days`, at most 90), on the tester's request or when the tester withdraws consent to transfers outside the EU. The timer removes expired trials the following night; early ends are removed at once with `mailhelp-trial remove <name> --confirm <name>`. The script removes the container with network and logs, the renewal timer, both nginx sites, the certificate, the trial request, local update backups `/opt/mailhelp/backups/<name>-*` and the instance directory, verifies that nothing is left (otherwise `FEHLER`, exit code 1, safe to repeat) and writes the deletion record. Afterwards delete the tester's OpenRouter key and inform the tester.",
+  "title": "Deletion"
+ },
+ {
+  "id": "betrieb/deployment",
+  "path": [
+   "Operation and updates",
+   "Free trial accounts: provisioning and deletion (9.1.34, planned)",
+   "Deployment"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "After updating production, demo and `kunde`, run `mailhelp-trial set-image mailhelp-production:<version>`; runtime data stays. Rollback: the same command with the previous image.",
+  "title": "Deployment"
  }
 ]

@@ -901,9 +901,9 @@ Mailhelp und Anmeldedienst:
 - Quellarchiv `git archive 9ffee699 Dockerfile README.md pyproject.toml requirements.lock src ops` nach `/opt/mailhelp/uploads/mailhelp-9.1.32-9ffee69.tar.gz` übertragen; SHA-256 `7cafddf6a7bd76b5fcdb8ddae841d59f0e6beeab832d0f591fa4373c7f1d82d2` lokal und auf dem Server identisch.
 - Entpackt nach `/opt/mailhelp/releases/9.1.32-9ffee69`, gebaut `mailhelp-production:9.1.32-9ffee69` (`mailhelp.__version__ == 9.1.32`) und `inboxstride-auth:9.1.32-9ffee69` (Module `service`, `activation`, `tokens` geprüft); ungenutzter Build-Cache danach entfernt (`243,6 MB`).
 - Offline-Vorprüfungen ohne Netz: `--check` gegen Kopie von `/opt/mailhelp/runtime` („Konfiguration ist gültig.“) sowie Auth-Zustandsleseprobe gegen Kopie von `/opt/inboxstride-auth/state` (`instances=1`, `connections=3`, Schema 3 unverändert).
-- **Anmeldedienst (`inboxstride-auth`)**: Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z` (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide `0600`), `AUTH_IMAGE_TAG=9.1.32-9ffee69` in `/opt/inboxstride-auth/.env`, `config --quiet`, `up -d`: `healthy`, `https://auth.inboxstride.de/health` 200 (`{"status": "ok"}`).
-- **Produktion und Demo**: via `/opt/mailhelp/uploads/deploy_mailhelp_9132.py 9.1.32-9ffee69` mit konsistenter Sicherung `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (gestoppte Container); beide Container gesund und Version `9.1.32` bestätigt.
-- **Kundeninstanz `kunde`**: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.1.32-20261129T130915Z/mailhelp-kunde.tar.gz`, Vorzustand `compose.yaml.before-9.1.32`, `config --quiet`, `up -d`: gesund und Version `9.1.32` bestätigt.
+- Anmeldedienst (`inboxstride-auth`): Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z` (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide `0600`), `AUTH_IMAGE_TAG=9.1.32-9ffee69` in `/opt/inboxstride-auth/.env`, `config --quiet`, `up -d`: `healthy`, `https://auth.inboxstride.de/health` 200 (`{"status": "ok"}`).
+- Produktion und Demo: via `/opt/mailhelp/uploads/deploy_mailhelp_9132.py 9.1.32-9ffee69` mit konsistenter Sicherung `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (gestoppte Container); beide Container gesund und Version `9.1.32` bestätigt.
+- Kundeninstanz `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.1.32-20261129T130915Z/mailhelp-kunde.tar.gz`, Vorzustand `compose.yaml.before-9.1.32`, `config --quiet`, `up -d`: gesund und Version `9.1.32` bestätigt.
 
 Prüfungen nach dem Wechsel:
 - Alle vier Container laufen auf `9.1.32-9ffee69`.
@@ -917,3 +917,96 @@ Rückkehrverfahren:
 - `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.1.32` (Image `mailhelp-production:9.0.1-85352be`) und `up -d --no-build --no-deps`.
 - `inboxstride-auth`: `AUTH_IMAGE_TAG=9.0.1-85352be` in `/opt/inboxstride-auth/.env` (Schema 3 unverändert; volle Sicherung liegt zusätzlich in `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z`) und `up -d --no-build --no-deps auth`.
 - Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T063031Z-privacy-c52a983` zurückstellen und `systemctl restart inboxstride`.
+
+## Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)
+
+Stand: Im Repository vorbereitet, auf dem Server noch nicht eingerichtet. Weder Skript noch Timer sind
+installiert, es gibt noch keinen Testaccount. Grundlage sind die Testvereinbarung (`/testvereinbarung/`) und die
+Datenschutzhinweise der Landingpage mit den Abschnitten zur Drittlandübermittlung (`#drittland`) und zur Löschung (`#loeschung`). Jeder Tester
+bekommt eine eigene Kundeninstanz wie `kunde`, aber mit zufälligem Namen (`t` und sechs Zeichen, z. B. `t4k9x2q`),
+ohne personenbezogene Daten in Hostnamen, Zertifikaten oder nginx-Dateien und ohne Serverbackup. Werkzeug ist
+`devtools/trial_instance.py`, ein Python-Skript nur mit Standardbibliothek.
+
+| Bestandteil | Ort |
+| --- | --- |
+| Skript | `/usr/local/sbin/mailhelp-trial` (Kopie von `devtools/trial_instance.py`, root, 0755) |
+| Instanzen | `/opt/mailhelp-trials/<name>/` mit `trial.json` (0600, enthält die E-Mail-Adresse), `compose.yaml` (0600), `operator.yaml` (0644, `customer_mode: true`) und `runtime/` (65532, 0700) |
+| Container, Netz, Port | Projekt `mailhelp-<name>`, Netz `mailhelp-<name>`, `127.0.0.1:8800–8899`, 512 MB, 0,5 CPU |
+| nginx | `mailhelp-<name>-http` (ACME/Umleitung) und `mailhelp-<name>-https`, wie `ops/server/nginx-kunde.example.conf` |
+| TLS | Let's Encrypt `<name>.inboxstride.de`, Erneuerung über `mailhelp-cert-renew@<domain>.timer` |
+| Bewertung | wie `kunde`: 1 USD je EUR, Aufschlag 900 %, Preisannahme Lernläufe `1.2` |
+| Ablauf | `mailhelp-trial-expire.timer` täglich 03:15 Europe/Berlin, vor dem Serverbackup um 03:30 |
+| Löschnachweis | `/opt/mailhelp-trials/deletions.jsonl`: Name, Testende, Löschzeitpunkt; keine Adresse |
+
+### Einmalige Einrichtung (vor dem ersten Testaccount)
+
+1. DNS: Platzhalter-A-Eintrag `*.inboxstride.de` auf die Server-IP. Das Skript bricht ab, solange
+   `<name>.inboxstride.de` nicht auf dieselbe Adresse wie `inboxstride.de` zeigt. Ohne Platzhalter
+   muss der Betreiber für jeden Tester einen eigenen A-Eintrag anlegen, dann ist die 24-Stunden-Frist schwer zu halten.
+2. `install -m 0755 devtools/trial_instance.py /usr/local/sbin/mailhelp-trial`, danach
+   `ops/server/mailhelp-trial-expire.{service,timer}` nach `/etc/systemd/system`, `systemctl daemon-reload`,
+   `systemctl enable --now mailhelp-trial-expire.timer`. Die Zertifikatsvorlagen `mailhelp-cert-renew@.{service,timer}`
+   legt das Skript selbst an, falls sie fehlen.
+3. `/opt/mailhelp-trials` nicht in `/etc/mailhelp-backup/config.yaml` aufnehmen. Testaccounts sind laut
+   Testvereinbarung von der Sicherung ausgenommen. Nur so ist die Löschung mit dem Abbau abgeschlossen; sonst lägen
+   Kopien noch bis zu 14 Tage unverschlüsselt bei Dropbox.
+4. OpenRouter: Für jeden Tester einen eigenen API-Schlüssel mit Kreditlimit anlegen (Key limit in USD, z. B. 5 USD
+   ohne Rücksetzung). Das ist die Verbrauchsgrenze aus der Testvereinbarung Nr. 4. In den OpenRouter-Datenschutzeinstellungen
+   prüfen, dass Prompt-Protokollierung und die Nutzung von Ein- und Ausgaben durch OpenRouter ausgeschaltet sind. Davon gehen die Datenschutzhinweise aus.
+5. Speicherplatz: Vor dem ersten Testaccount Platz schaffen (zuletzt 97 % belegt). Jede Instanz teilt das Image,
+   braucht aber Laufzeitdaten und Containerprotokolle (höchstens 15 MB).
+
+### Bereitstellung innerhalb von 24 Stunden
+
+Mindestens einmal täglich offene Anträge prüfen; `overdue: true` heißt, die zugesagte Frist ist überschritten:
+
+```sh
+sudo -u inboxstride /usr/bin/python3 /opt/inboxstride/current/lead_service.py pending --data-dir /var/lib/inboxstride/leads
+```
+
+Für jeden Antrag:
+
+1. `mailhelp-trial create --email <adresse>` legt Verzeichnis, Bewertungsstand, nginx, Zertifikat und Container an
+   und wartet, bis `https://<name>.inboxstride.de/anmelden` antwortet. Bei einem Fehler baut das Skript alles bereits
+   Angelegte wieder ab (`ROLLBACK <name>`). Meldet es einen unvollständigen Rückbau, den angegebenen `remove`-Befehl ausführen.
+2. Ersteinrichtung wie bei `kunde`: Code aus `docker logs --tail 5 mailhelp-<name>-mailhelp-1` unter
+   `https://<name>.inboxstride.de/anmelden` eingeben, den OpenRouter-Schlüssel des Testers aus Schritt 4 und ein
+   synthetisches Platzhalterpostfach eintragen. Der Tester ersetzt es später in seiner Kundensitzung unter
+   Einstellungen durch das eigene Postfach (Vorschau und ausdrückliche Bestätigung).
+3. Betreiberzugang `docker exec mailhelp-<name>-mailhelp-1 mailhelp --pair --operator --config-directory /config`,
+   danach `mailhelp --check-instance --config-directory /config` (erwartet „Bereit für die Abnahme.“) und einen
+   Kundencode mit `mailhelp --pair --config-directory /config`.
+4. Dem Tester per E-Mail schicken: Adresse, Kundencode und dessen Gültigkeit, Hinweis auf App-Passwort/IMAP, Testende
+   (`ends_at` aus `mailhelp-trial list`), verfügbare Anbindungen und den Link zur Testvereinbarung.
+5. `… lead_service.py provisioned --data-dir /var/lib/inboxstride/leads --email <adresse> --instance <name>`;
+   damit verschwindet der Antrag aus `pending`.
+
+Kann ein Antrag nicht angenommen werden (alle Plätze belegt), dem Antragsteller innerhalb der 24 Stunden absagen und
+den Antrag mit `lead_service.py delete … --email <adresse>` löschen.
+
+### Löschablauf
+
+Ein Testaccount endet nach 30 Tagen (`--days`, höchstens 90), auf Wunsch des Testers oder mit dem Widerruf seiner
+Einwilligung in die Drittlandübermittlung. Am Testende löscht der Timer die Instanz in der folgenden Nacht
+(`remove-expired --yes`). Bei vorzeitigem Ende oder Widerruf löscht der Betreiber sie sofort:
+
+```sh
+mailhelp-trial remove <name> --confirm <name>
+```
+
+Das Skript entfernt in dieser Reihenfolge: Container, Netz und Containerprotokolle (`compose down --volumes`), den
+Erneuerungs-Timer, beide nginx-Sites (danach `nginx -t` und reload), das Zertifikat (`certbot delete`), den Testantrag
+im Formularspeicher, lokale Update-Sicherungen `/opt/mailhelp/backups/<name>-*` und das Instanzverzeichnis mit
+Laufzeitdaten, Inhaltsprotokollen, Lernbestand und `.env`. Zum Schluss prüft es, dass weder Container noch Verzeichnis
+übrig sind, und schreibt den Löschnachweis. Bleibt etwas übrig, endet der Befehl mit `FEHLER` und Exitcode 1; dann
+die Ursache beheben und denselben Befehl wiederholen. Jeder Schritt verträgt bereits entfernte Teile.
+
+Danach von Hand: den OpenRouter-Schlüssel des Testers löschen und den Tester per E-Mail über die Löschung informieren.
+Seine Mails im Postfach und bestätigte Einträge bei Kalender- und Aufgabenanbietern bleiben bestehen. Er sollte das
+App-Passwort widerrufen. Nicht mehr benötigte DNS-Einträge (nur ohne Platzhalter) entfernen.
+
+### Deployment
+
+Testaccounts laufen mit demselben Image wie Produktion, Demo und `kunde`. Nach deren Update
+`mailhelp-trial set-image mailhelp-production:<version>` ausführen: Compose-Datei umstellen, `up -d`, Bereitschaft prüfen.
+Laufzeitdaten bleiben erhalten. Rückkehr: denselben Befehl mit dem vorherigen Image.
