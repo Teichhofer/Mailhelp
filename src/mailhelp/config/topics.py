@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import yaml
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -55,3 +56,9 @@ class IrrelevantTopicsConfig(ConfigModel):
         if len(identifiers) != len(set(identifiers)):
             raise ValueError("Themen-IDs dürfen nicht doppelt vorkommen")
         return self
+
+
+def topics_document(topics: list[Topic]) -> str:
+    """The one serialization of topic files, shared by learning mode and web."""
+    return yaml.safe_dump({"topics": [topic.model_dump(exclude_none=True) for topic in topics]}, allow_unicode=True,
+                          sort_keys=False, default_flow_style=False)

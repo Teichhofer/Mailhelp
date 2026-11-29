@@ -14,9 +14,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..domain.relevance import IrrelevantSenders, list_key
+from ..domain.review_types import CommandSource, ResultStatus, ReviewResult
 from ..i18n import de
-from ..llm.learning import topics_document
-from ..mailbox.sender_filter import (
+from ..persistence.sender_filter import (
     change_irrelevant_senders,
     change_list_exception,
     drop_rule,
@@ -29,8 +29,6 @@ from ..mailbox.sender_filter import (
     switch_rule,
 )
 from ..persistence.storage import JsonStore, atomic_replace
-from ..review.commands import CommandSource
-from ..review.results import ResultStatus, ReviewResult
 from ..support.yaml_edit import YamlEditError, replace_block, set_list, set_scalars
 from . import (
     MAILBOX_FIELDS,
@@ -41,6 +39,8 @@ from . import (
     TopicsConfig,
     read_yaml,
 )
+from .profile_usage import profile_references
+from .topics import topics_document
 
 
 class ConfigurationConflict(ValueError):
@@ -567,8 +567,6 @@ class ConfigurationService:
         if command.kind in {AdminKind.SETTINGS, AdminKind.SETUP}:
             candidate = apply_settings(raw, command.patch, command.acknowledged, setup=command.kind == AdminKind.SETUP)
             if "target_profiles" in command.patch:
-                # Late: against the layer direction, named in tests/unit/test_layers.py.
-                from ..proposals.profile_usage import profile_references
                 proposed = {item["id"] for item in candidate["target_profiles"]}
                 for profile in raw.get("target_profiles", []):
                     if profile["id"] not in proposed and profile_references(self.store, self.active, profile["id"]):
@@ -697,16 +695,20 @@ class ConfigurationService:
                                 message="Konfiguration nicht übernommen: ungültig, geändert oder nicht schreibbar.")
 
     def clear_local_draft(self, command: AdminCommand) -> None:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..runtime.setup import SetupState
-        draft = self.store.load_model("setup-state", SetupState)
+        draft = self.store.load("setup-state")
         # Setup drafts (mailboxes, IServ accounts, profiles) share kind "settings"; once approved they
         # are part of config.yaml, and a stale draft on the old file would block every later change.
-        if (draft is not None and draft.patch == command.patch
-                and (draft.kind != "settings" or command.kind == AdminKind.SETUP)):
-            draft.kind, draft.patch, draft.base_hash, draft.configuration_hash = "settings", {}, "", ""
-            draft.version += 1
-            self.store.save("setup-state", draft.model_dump(mode="json"))
+        if (isinstance(draft, dict) and draft.get("patch") == command.patch
+                and (draft.get("kind") != "settings" or command.kind == AdminKind.SETUP)):
+            updated = {
+                **draft,
+                "kind": "settings",
+                "patch": {},
+                "base_hash": "",
+                "configuration_hash": "",
+                "version": int(draft.get("version", 0)) + 1,
+            }
+            self.store.save("setup-state", updated)
 
     def reconcile(self, command: AdminCommand) -> ReviewResult:
         if command.kind == AdminKind.SENDERS:

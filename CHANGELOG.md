@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.1.10 – `config/configuration.py` von allen 6 Schicht-Ausnahmen und 2 Late-Imports befreit (Planung 9.1)
+
+- `CommandSource`, `ResultStatus`, `REJECTED_STATUSES` und `ReviewResult` nach `src/mailhelp/domain/review_types.py` (Re-Exports in `review/commands.py` und `review/results.py`), `topics_document` nach `src/mailhelp/config/topics.py` (Re-Export in `llm/learning.py`), `profile_references` nach `src/mailhelp/config/profile_usage.py` (Re-Export in `proposals/profile_usage.py`) und `sender_filter` nach `src/mailhelp/persistence/sender_filter.py` (Re-Exports in `mailbox/sender_filter.py`) verlagert.
+- `clear_local_draft()` liest und aktualisiert `"setup-state"` direkt ohne `runtime.setup`-Import; damit sind alle 13 `config/*`-Ausnahmen aus `tests/unit/test_layers.py` und 10 Late-Imports abgebaut.
+- Prüfung: 153 Konfigurations-, Einstellungs- und Absendertests, Ruff & Mypy grün.
+
 ## 9.1.9 – `config/loader.py` von allen 6 Late-Imports und 4 Schicht-Ausnahmen befreit (Planung 9.1)
 
 - `config_fingerprint` und Verwandte nach `src/mailhelp/config/fingerprints.py` (Re-Exports in `llm/fingerprints.py`), `account_id` nach `src/mailhelp/config/policies.py` (Re-Export in `mailbox/imap.py`) und `load_profile_secrets` nach `src/mailhelp/config/loader.py` (Re-Export in `proposals/target_profiles.py`) verlagert.

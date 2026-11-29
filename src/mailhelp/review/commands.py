@@ -13,13 +13,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..domain.proposal_sources import ProposalReference
+from ..domain.review_types import CommandSource as CommandSource
 from .editing import ProposalEditPatch
 from .reject_reasons import REJECT_REASONS
-
-
-class CommandSource(StrEnum):
-    TELEGRAM = "telegram"
-    WEB = "web"
 
 
 class CommandKind(StrEnum):

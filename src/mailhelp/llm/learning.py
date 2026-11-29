@@ -13,6 +13,7 @@ from typing import Any, cast
 import yaml
 
 from ..config import IrrelevantTopicsConfig, Topic, TopicsConfig
+from ..config.topics import topics_document as topics_document
 from ..domain.extraction import LearnedCategory, MailClassification
 from ..domain.relevance import IrrelevantSenders, ListSignals
 from ..mailbox.imap import FetchedMail, FolderNotReadable, ImapReader, MailCandidate
@@ -61,12 +62,6 @@ def save_topics(path: Path, existing: list[Topic], accepted: list[LearnedCategor
     result = model(topics=[*existing, *additions]).topics
     atomic_replace(path, topics_document(result))
     return result
-
-
-def topics_document(topics: list[Topic]) -> str:
-    """The one serialization of topic files, shared by learning mode and web."""
-    return yaml.safe_dump({"topics": [topic.model_dump(exclude_none=True) for topic in topics]}, allow_unicode=True,
-                          sort_keys=False, default_flow_style=False)
 
 
 def add_discovered_folders(path: Path, configured: list[str], discovered: list[str],

@@ -41,12 +41,6 @@ CONFIG_RULES = "Validierung der Einstellungen nutzt die Fachregel dieses Bereich
 EDITING = "Konfigurationsänderungen laufen als bestätigte Befehle mit demselben Ergebnisformat"
 MAIL_RUN = "Der Abruf übergibt jede Mail der Verarbeitung und wertet deren Ergebnis aus"
 EXCEPTIONS = {
-    ("mailhelp.config.configuration", "mailhelp.llm.learning"): "Themenänderungen schreiben das Lernformat",
-    ("mailhelp.config.configuration", "mailhelp.mailbox.sender_filter"): "Absenderliste wird über den Filter gespeichert",
-    ("mailhelp.config.configuration", "mailhelp.proposals.profile_usage"): "Zielprofile nur löschen, wenn unbenutzt",
-    ("mailhelp.config.configuration", "mailhelp.review.commands"): EDITING,
-    ("mailhelp.config.configuration", "mailhelp.review.results"): EDITING,
-    ("mailhelp.config.configuration", "mailhelp.runtime.setup"): "Einrichtungsstand nach Änderungen fortschreiben",
     ("mailhelp.mailbox.connection_activation", "mailhelp.review.results"): EDITING,
     ("mailhelp.mailbox.iserv", "mailhelp.processing.orchestrator"): MAIL_RUN,
     ("mailhelp.mailbox.mailbox_activation", "mailhelp.runtime.experience"): "neues Postfach mit dem laufenden Leser prüfen",
