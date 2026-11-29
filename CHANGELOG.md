@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.21 – `app/composition.py` aufgeteilt & `ApplicationBuildOptions` eingeführt (Planung 9.1)
+
+- Web-, Worker- und Instanzmodus-Verdrahtung aus `src/mailhelp/app/composition.py` nach `src/mailhelp/app/composition_web.py` ausgelagert.
+- `ApplicationBuildOptions`-Dataclass eingeführt (`build_application` 13 → 8 Parameter) und Ausnahme `("app/composition.py", "build_application")` aus `tests/unit/test_limits.py` entfernt; 34 Tests, Ruff & Mypy grün.
+
 ## 9.1.20 – `DecisionTestOptions` & `DecisionRunOptions` in `llm/decision_test.py` (Planung 9.1)
 
 - `DecisionTestOptions` und `DecisionRunOptions` in `src/mailhelp/llm/decision_test.py` eingeführt (`__init__` 16 → 9, `run_decision_test` 14 → 9, `_initial_report` 12 → 9 Parameter).

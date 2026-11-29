@@ -26,7 +26,6 @@ ENTRY = "Einstiegspunkt, den Tests und der Zusammenbau mit Schlüsselwörtern au
 PARAMETER_EXCEPTIONS = {
     ("web/site.py", "__init__"): DEPENDENCIES,
     ("telegram/revisions.py", "__init__"): DEPENDENCIES,
-    ("app/composition.py", "build_application"): ENTRY,
     ("cli.py", "_run"): ENTRY,
     ("helpdocs/chat.py", "__init__"): DEPENDENCIES,
     ("mailbox/imap.py", "__init__"): DEPENDENCIES,
