@@ -114,8 +114,8 @@ def test_imports_follow_the_layers_except_the_named_cases():
     assert all(reason for reason in EXCEPTIONS.values())
 
 
-# 7.0 (R4): imports inside functions are the exception. Each one names its reason on the line above.
-LATE_IMPORT_LIMIT = 25
+# 7.0 (R4) / 9.1.32: imports inside functions are the exception. Each one names its reason on the line above.
+LATE_IMPORT_LIMIT = 14
 
 
 def late_imports() -> list[tuple[str, int, str]]:

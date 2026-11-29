@@ -51,11 +51,15 @@ from .settings_fields import (
     _input as _input,
 )
 from .settings_fields import (
-    _lookup,
+    _lookup as _lookup,
+)
+from .settings_fields import (
     _models_table,
-    _section,
     _setting_row,
     _shown,
+)
+from .settings_fields import (
+    _section as _section,
 )
 from .settings_fields import (
     default_value as default_value,

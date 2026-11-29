@@ -1,6 +1,6 @@
 # Mailhelp 9.1 – Code-Hygiene, Entflechtung und Test-Härtung
 
-**Stand:** 29. November 2026. **Status:** Geplant (noch nicht begonnen; keine Änderung an Anwendungscode oder Serverinstanzen).
+**Stand:** 29. November 2026. **Status:** Abgeschlossen mit `9.1.32` (alle 32 Einzelpatches `9.1.1` bis `9.1.32` umgesetzt und geprüft; siehe [Release 9.1](Release-9.1.md)).
 
 **Zielversion:** 9.1, schrittweise Umsetzung in einzelnen Patches `9.1.1` bis `9.1.32` gemäß [Entwicklungsregeln](../AGENTS.md). Die Anwendungsversion wird durch diesen Plan noch nicht erhöht.
 

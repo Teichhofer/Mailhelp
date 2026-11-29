@@ -10,7 +10,9 @@ from ..mailbox.mailbox_settings import target_profiles
 from .forms import post_form, select
 from .http import CONTENT_SECURITY_POLICY, Request, Response
 from .oauth_activation_common import (
-    activation_title,
+    activation_title as activation_title,
+)
+from .oauth_activation_common import (
     oauth_page,
     receipt_continue_page,
     returned_page,

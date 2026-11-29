@@ -272,8 +272,13 @@ def test_the_decision_test_reads_the_selected_mailboxes(tmp_path, monkeypatch):
     assert opened == [("b.test", 143, "b")]
 
     def report(selected, ignore=False):
-        return _initial_report(cfg, [], prompt_config(), 1, type("P", (), {"model_dump": lambda self, **k: {}})(),
-                               LocalLlm("localhost", 11434, "lokal"), None, None, False, ignore, None, selected)
+        from mailhelp.llm.decision_test import DecisionRunOptions
+
+        return _initial_report(
+            cfg, [], prompt_config(), 1, type("P", (), {"model_dump": lambda self, **k: {}})(),
+            LocalLlm("localhost", 11434, "lokal"), None, selected,
+            DecisionRunOptions(ignore_historical_start=ignore, mailboxes=selected),
+        )
     assert report([second])["historical_start"] is None and report([second])["mailboxes"] == [2]
     assert report([first, second])["historical_start"] == {"1": first.historical_start.isoformat(), "2": None}
     assert report([first, second], ignore=True)["historical_start"] == {"1": None, "2": None}

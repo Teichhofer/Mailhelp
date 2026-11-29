@@ -56,7 +56,14 @@ from ..telegram import TelegramClient, TelegramDialogController
 from ..telegram.receiver import TelegramInbox
 from ..usage.valuations import USAGE_DIRECTORY, UsageMeter
 from .application import Application
-from .composition_web import _attach_interfaces, _FailedAccessAdapter, _InterfaceOptions
+from .composition_web import (
+    _apply_instance_mode as _apply_instance_mode,
+)
+from .composition_web import (
+    _attach_interfaces,
+    _FailedAccessAdapter,
+    _InterfaceOptions,
+)
 
 
 def _state_directory(settings: Settings, base_directory: Path) -> Path:

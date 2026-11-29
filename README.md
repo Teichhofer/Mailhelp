@@ -13,9 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.31 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.32 · **Python:** 3.12.x · **Lizenz:** MIT
 
-Version 9.1.31 (Planung 9.1): `external/calendar.py` in `calendar_matching.py` und `CalendarOperations` aufgeteilt (Phase E abgeschlossen).
+Version 9.1.32 (Planung 9.1): Code-Hygiene, Entflechtung und Test-Härtung abgeschlossen (Patches 9.1.1–9.1.32, Late-Import-Limit auf 14 gesenkt, neue Browser- und Property-Tests, siehe `docs/Release-9.1.md`).
+
+Version 9.1.28 (Planung 9.1): `external/calendar.py` in `calendar_matching.py` und `CalendarOperations` aufgeteilt (Phase E abgeschlossen).
 
 Version 9.1.27 (Planung 9.1): `external/microsoft.py` in `microsoft_auth.py`, `microsoft_graph.py`, `microsoft_calendar.py` und `microsoft_todo.py` aufgeteilt.
 
@@ -43,7 +45,7 @@ Version 9.1.16 (Planung 9.1): `processing/analysis.py` in `analysis_validation.p
 
 Version 9.1.15 (Planung 9.1): `OpenRouterOptions` und `CompletionRequest` in `llm/openrouter.py` eingeführt (beide Parameter-Ausnahmen abgebaut).
 
-Version 9.1.14 (Planung 9.1): `LoggingConfig` in `logging.py` eingeführt (32-Parameter-Ausnahme abgebaut).
+Version 9.1.14 (Planung 9.1): `LoggingConfig` in `mailhelp/logging.py` eingeführt (32-Parameter-Ausnahme abgebaut).
 
 Version 9.1.13 (Planung 9.1): `i18n/en.py` (10.356 Zeilen) verlustfrei in 7 Fachkataloge unter `i18n/en_catalog/` aufgeteilt.
 

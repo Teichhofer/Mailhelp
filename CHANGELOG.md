@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.1.32 – Gate-Verschärfung, Architekturdokumentation & Gesamtabnahme Mailhelp 9.1 (Planung 9.1)
+
+- `LATE_IMPORT_LIMIT` in `tests/unit/test_layers.py` von 25 auf 14 gesenkt; alle 13 `config/*`-Schichtausnahmen und 14 Parameter-Ausnahmen aus `tests/unit/test_limits.py` dauerhaft abgebaut.
+- Explizite Re-Exports in `web/oauth_activation_site.py` und `web/settings_pages.py` für strenges Mypy ergänzt.
+- `docs/Architektur.md`, `docs/Planung-9.1.md`, `docs/README.md` aktualisiert und `docs/Release-9.1.md` erstellt.
+- Gesamtabnahme: `python -m devtools.check full --workers 12` (100 % Zeilen- & Branch-Abdeckung) und `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` nacheinander vollständig geprüft.
+
 ## 9.1.31 – 8.4-Neustart-Persistenztest & Hypothesis-Property-Tests (Planung 9.1)
 
 - End-to-End-Neustart-/Reload-Test für 8.4-Kalendererinnerungen (Persistenz, Hash-Wechsel, Google-/ICS-Payloads) in `tests/external/test_calendar_reminders_84.py` ergänzt.
