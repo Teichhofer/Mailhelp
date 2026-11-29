@@ -25,7 +25,6 @@ PROVIDER_CALL = "Aufruf eines KI-Anbieters mit allen Parametern einer Stufe aus 
 ENTRY = "Einstiegspunkt, den Tests und der Zusammenbau mit Schlüsselwörtern aufrufen"
 PARAMETER_EXCEPTIONS = {
     ("telegram/revisions.py", "__init__"): DEPENDENCIES,
-    ("cli.py", "_run"): ENTRY,
     ("helpdocs/chat.py", "__init__"): DEPENDENCIES,
     ("mailbox/imap.py", "__init__"): DEPENDENCIES,
     ("notifications/drafts.py", "__init__"): DEPENDENCIES,

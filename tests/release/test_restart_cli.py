@@ -42,7 +42,7 @@ def test_run_returns_restart_only_after_clean_shutdown(monkeypatch, restart):
     monkeypatch.setattr(cli, "build_application", build)
     args = SimpleNamespace(config_directory=Path("synthetic-config"), check_access=False, learn=None,
                            ignore_historical_start=False, max_mails=None)
-    result = cli._run(args, None, None, [], [], None, "fingerprint", None, None, cli._SignalShutdown())
+    result = cli._run(args, (None, None, [], [], None, "fingerprint"), None, None, cli._SignalShutdown())
     assert result == (cli.RESTART_EXIT_CODE if restart else 0)
     assert events[-1] == "closed"
 

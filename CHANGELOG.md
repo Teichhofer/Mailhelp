@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.24 – `cli.py` aufgeteilt & `_run` entschlackt (11 → 6 Parameter, Planung 9.1)
+
+- Argument-Parsing und Optionsprüfungen (`LanguageParser`, `_parser`, `_add_*_arguments`, `_check_*_options`) aus `src/mailhelp/cli.py` (zuvor 755 Zeilen) nach `src/mailhelp/app/cli_parser.py` ausgelagert.
+- `_run()` übernimmt das geladene Konfigurationstupel direkt (11 → 6 Parameter) und entfernt Ausnahme `("cli.py", "_run")` aus `tests/unit/test_limits.py`; 102 CLI- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.23 – `review/views.py` in `view_models.py` und `ReviewViews` aufgeteilt (Planung 9.1)
 
 - Read-Model-DTOs (`ProposalView`, `RelevanceView`, `MailView`, `ErrorView`, `SystemStatus`, `RunStatus`, `Overview`, `ConflictChoice`) und Formatierungshelfer aus `src/mailhelp/review/views.py` (zuvor 764 Zeilen) nach `src/mailhelp/review/view_models.py` ausgelagert (Re-Exports in `views.py` erhalten).
