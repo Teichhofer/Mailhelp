@@ -33,7 +33,7 @@ from ..llm.fingerprints import (
 )
 from ..llm.ollama import LocalLlm, OllamaClient
 from ..llm.openrouter import OpenRouterClient
-from ..logging import JsonlLogger
+from ..logging import JsonlLogger, LoggingConfig
 from ..mailbox.imap import ImapReader, mailbox_account_id, reader_arguments
 from ..mailbox.iserv import IServRunService
 from ..mailbox.iserv_runtime import IServRuntime
@@ -116,28 +116,38 @@ def build_logger(
     known_secrets = secrets.known_values()
     log = settings.logging
     return JsonlLogger(
-        log_dir, log.llm.include_requests, log.llm.include_responses,
-        "DEBUG" if access_diagnostics else log.file.level,
-        {} if access_diagnostics else log.modules,
-        known_secrets,
-        verbose=access_diagnostics or log.verbose,
-        file_enabled=access_diagnostics or log.file.enabled, file_name=log.file.filename,
-        file_format=log.file.format, file_max_bytes=log.file.max_bytes,
-        file_backup_count=log.file.backup_count, file_retention_days=log.file.retention_days,
-        console_enabled=access_diagnostics or log.console.enabled,
-        console_level="DEBUG" if access_diagnostics else log.console.level,
-        console_format=log.console.format,
-        llm_enabled=log.llm.enabled, llm_level=log.llm.level,
-        llm_name=log.llm.filename, llm_format=log.llm.format,
-        llm_max_bytes=log.llm.max_bytes, llm_backup_count=log.llm.backup_count,
-        llm_retention_days=log.llm.retention_days,
-        telegram_enabled=log.telegram.enabled,
-        telegram_level=log.telegram.level,
-        telegram_name=log.telegram.filename,
-        telegram_format=log.telegram.format,
-        telegram_max_bytes=log.telegram.max_bytes,
-        telegram_backup_count=log.telegram.backup_count,
-        telegram_retention_days=log.telegram.retention_days,
+        log_dir,
+        config=LoggingConfig(
+            include_llm_requests=log.llm.include_requests,
+            include_llm_responses=log.llm.include_responses,
+            level="DEBUG" if access_diagnostics else log.file.level,
+            module_levels={} if access_diagnostics else log.modules,
+            secrets=known_secrets,
+            verbose=access_diagnostics or log.verbose,
+            file_enabled=access_diagnostics or log.file.enabled,
+            file_name=log.file.filename,
+            file_format=log.file.format,
+            file_max_bytes=log.file.max_bytes,
+            file_backup_count=log.file.backup_count,
+            file_retention_days=log.file.retention_days,
+            console_enabled=access_diagnostics or log.console.enabled,
+            console_level="DEBUG" if access_diagnostics else log.console.level,
+            console_format=log.console.format,
+            llm_enabled=log.llm.enabled,
+            llm_level=log.llm.level,
+            llm_name=log.llm.filename,
+            llm_format=log.llm.format,
+            llm_max_bytes=log.llm.max_bytes,
+            llm_backup_count=log.llm.backup_count,
+            llm_retention_days=log.llm.retention_days,
+            telegram_enabled=log.telegram.enabled,
+            telegram_level=log.telegram.level,
+            telegram_name=log.telegram.filename,
+            telegram_format=log.telegram.format,
+            telegram_max_bytes=log.telegram.max_bytes,
+            telegram_backup_count=log.telegram.backup_count,
+            telegram_retention_days=log.telegram.retention_days,
+        ),
     )
 
 

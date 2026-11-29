@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.14 – `LoggingConfig` in `logging.py` eingeführt (32 → 8 Parameter, Planung 9.1)
+
+- `LoggingConfig`-Dataclass in `src/mailhelp/logging.py` eingeführt und in `src/mailhelp/app/composition.py` verwendet; `JsonlLogger.__init__` bleibt für bestehende Aufrufer abwärtskompatibel und fällt unter das 10-Parameter-Limit.
+- Ausnahme `("logging.py", "__init__")` aus `tests/unit/test_limits.py` entfernt; Tests, Ruff & Mypy grün.
+
 ## 9.1.13 – `i18n/en.py` (10.356 Zeilen) in 7 Fachkataloge aufgeteilt (Planung 9.1)
 
 - Monolithisches `src/mailhelp/i18n/en.py` verlustfrei in `src/mailhelp/i18n/en_catalog/{common,settings,review,setup,oauth,help,telegram}.py` aufgeteilt und über `en.py` (16 Zeilen) bei unveränderter `EN`-API zusammengeführt.

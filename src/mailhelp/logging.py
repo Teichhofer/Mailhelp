@@ -7,6 +7,7 @@ import re
 import sys
 import time
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import RLock
@@ -85,6 +86,42 @@ def _sensitive_key(key: str) -> bool:
     return normalized.endswith("_token") and normalized not in {"input_token", "output_token"}
 
 
+@dataclass(frozen=True)
+class LoggingConfig:
+    """Bundled configuration for ``JsonlLogger`` (Planung 9.1)."""
+
+    include_llm_requests: bool = False
+    include_llm_responses: bool = False
+    level: str = "DEBUG"
+    module_levels: Mapping[str, str] | None = None
+    secrets: tuple[str, ...] | list[str] | set[str] = ()
+    verbose: bool = False
+    file_enabled: bool = True
+    file_name: Path | str = "application.jsonl"
+    file_format: str = "jsonl"
+    file_max_bytes: int = 10_000_000
+    file_backup_count: int = 5
+    file_retention_days: int = 30
+    console_enabled: bool = False
+    console_level: str = "INFO"
+    console_format: str = "text"
+    console: TextIO | None = None
+    llm_enabled: bool = True
+    llm_level: str | None = None
+    llm_name: Path | str = "llm/requests.jsonl"
+    llm_format: str = "jsonl"
+    llm_max_bytes: int = 10_000_000
+    llm_backup_count: int = 5
+    llm_retention_days: int = 30
+    telegram_enabled: bool = True
+    telegram_level: str = "INFO"
+    telegram_name: Path | str = "telegram/messages.jsonl"
+    telegram_format: str = "jsonl"
+    telegram_max_bytes: int = 10_000_000
+    telegram_backup_count: int = 5
+    telegram_retention_days: int = 30
+
+
 class JsonlLogger:
     def __init__(
         self,
@@ -95,65 +132,50 @@ class JsonlLogger:
         module_levels: Mapping[str, str] | None = None,
         secrets: tuple[str, ...] | list[str] | set[str] = (),
         *,
-        verbose: bool = False,
-        file_enabled: bool = True,
-        file_name: Path | str = "application.jsonl",
-        file_format: str = "jsonl",
-        file_max_bytes: int = 10_000_000,
-        file_backup_count: int = 5,
-        file_retention_days: int = 30,
-        console_enabled: bool = False,
-        console_level: str = "INFO",
-        console_format: str = "text",
-        console: TextIO | None = None,
-        llm_enabled: bool = True,
-        llm_level: str | None = None,
-        llm_name: Path | str = "llm/requests.jsonl",
-        llm_format: str = "jsonl",
-        llm_max_bytes: int = 10_000_000,
-        llm_backup_count: int = 5,
-        llm_retention_days: int = 30,
-        telegram_enabled: bool = True,
-        telegram_level: str = "INFO",
-        telegram_name: Path | str = "telegram/messages.jsonl",
-        telegram_format: str = "jsonl",
-        telegram_max_bytes: int = 10_000_000,
-        telegram_backup_count: int = 5,
-        telegram_retention_days: int = 30,
+        config: LoggingConfig | None = None,
+        **options: Any,
     ) -> None:
+        cfg = config or LoggingConfig(
+            include_llm_requests=include_llm_requests,
+            include_llm_responses=include_llm_responses,
+            level=level,
+            module_levels=module_levels,
+            secrets=secrets,
+            **options,
+        )
         # The Telegram receiver thread logs concurrently with the main thread;
         # rotation and appends must not interleave.
         self._lock = RLock()
         self.reduction = LogReduction()
-        self.verbose = verbose
-        self.app = directory / file_name
-        self.llm = directory / llm_name
-        self.telegram = directory / telegram_name
-        self.include_requests, self.include_responses = include_llm_requests, include_llm_responses
+        self.verbose = cfg.verbose
+        self.app = directory / cfg.file_name
+        self.llm = directory / cfg.llm_name
+        self.telegram = directory / cfg.telegram_name
+        self.include_requests, self.include_responses = cfg.include_llm_requests, cfg.include_llm_responses
         self.metrics: MetricsRecorder | None = None
-        self.level = _validate_level(level)
-        self.module_levels = {str(module): _validate_level(item) for module, item in (module_levels or {}).items()}
-        self.secrets = tuple(secret for secret in secrets if secret)
-        self.file_enabled, self.llm_enabled = file_enabled, llm_enabled
-        self.telegram_enabled = telegram_enabled
-        self.console_enabled = console_enabled
-        self.console_level = _validate_level(console_level)
-        self.llm_level = _validate_level(llm_level or level)
-        self.telegram_level = _validate_level(telegram_level)
-        self.console_format = _validate_format(console_format)
-        self.file_format = _validate_format(file_format)
-        self.llm_format = _validate_format(llm_format)
-        self.telegram_format = _validate_format(telegram_format)
-        self.console = console or sys.stderr
-        self.file_policy = (file_max_bytes, file_backup_count, file_retention_days)
-        self.llm_policy = (llm_max_bytes, llm_backup_count, llm_retention_days)
-        self.telegram_policy = (telegram_max_bytes, telegram_backup_count, telegram_retention_days)
+        self.level = _validate_level(cfg.level)
+        self.module_levels = {str(module): _validate_level(item) for module, item in (cfg.module_levels or {}).items()}
+        self.secrets = tuple(secret for secret in cfg.secrets if secret)
+        self.file_enabled, self.llm_enabled = cfg.file_enabled, cfg.llm_enabled
+        self.telegram_enabled = cfg.telegram_enabled
+        self.console_enabled = cfg.console_enabled
+        self.console_level = _validate_level(cfg.console_level)
+        self.llm_level = _validate_level(cfg.llm_level or cfg.level)
+        self.telegram_level = _validate_level(cfg.telegram_level)
+        self.console_format = _validate_format(cfg.console_format)
+        self.file_format = _validate_format(cfg.file_format)
+        self.llm_format = _validate_format(cfg.llm_format)
+        self.telegram_format = _validate_format(cfg.telegram_format)
+        self.console = cfg.console or sys.stderr
+        self.file_policy = (cfg.file_max_bytes, cfg.file_backup_count, cfg.file_retention_days)
+        self.llm_policy = (cfg.llm_max_bytes, cfg.llm_backup_count, cfg.llm_retention_days)
+        self.telegram_policy = (cfg.telegram_max_bytes, cfg.telegram_backup_count, cfg.telegram_retention_days)
         for size, backups, days in (self.file_policy, self.llm_policy, self.telegram_policy):
             if size <= 0 or backups < 0 or days <= 0:
                 raise ValueError("Loggröße und Aufbewahrung müssen positiv, Backup-Anzahl darf null sein")
-        self._prune(self.app, file_retention_days)
-        self._prune(self.llm, llm_retention_days)
-        self._prune(self.telegram, telegram_retention_days)
+        self._prune(self.app, cfg.file_retention_days)
+        self._prune(self.llm, cfg.llm_retention_days)
+        self._prune(self.telegram, cfg.telegram_retention_days)
 
     def enabled(self, level: str, module: str) -> bool:
         configured = self.level

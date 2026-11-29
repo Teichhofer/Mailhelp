@@ -24,7 +24,6 @@ DEPENDENCIES = "Konstruktor, dem der Zusammenbau jede Abhängigkeit einzeln übe
 PROVIDER_CALL = "Aufruf eines KI-Anbieters mit allen Parametern einer Stufe aus prompts.yaml"
 ENTRY = "Einstiegspunkt, den Tests und der Zusammenbau mit Schlüsselwörtern aufrufen"
 PARAMETER_EXCEPTIONS = {
-    ("logging.py", "__init__"): "Jede Protokolleinstellung einzeln, damit config.yaml sie ohne Umweg setzt",
     ("llm/learning.py", "__init__"): DEPENDENCIES,
     ("processing/orchestrator.py", "__init__"): DEPENDENCIES,
     ("telegram/dialog.py", "__init__"): DEPENDENCIES,
