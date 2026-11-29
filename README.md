@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.4 (Planung 9.1): `oauth_activation_site.py` nutzt gemeinsame Helfer aus `oauth_activation_common.py` und öffentliche Runtime-Methoden.
 
 Version 9.1.3 (Planung 9.1): `test_limits.py` prüft nun auch `src/inboxstride_auth/` und `devtools/`.
 

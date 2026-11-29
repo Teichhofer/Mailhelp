@@ -1,32 +1,28 @@
 """Hosted OAuth without an additional adoption step; GET callbacks never change configuration."""
 from __future__ import annotations
 
-import re
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs
 
 from ..external.hosted_oauth import forget_locally
 from ..i18n import msg, tr
 from ..mailbox.mailbox_settings import target_profiles
 from .forms import post_form, select
 from .http import CONTENT_SECURITY_POLICY, Request, Response
-from .pages import e, layout
+from .oauth_activation_common import (
+    activation_title,
+    oauth_page,
+    receipt_continue_page,
+    returned_page,
+    validate_redirect_url,
+)
+from .pages import e
 
 HOSTS = {"google": "accounts.google.com", "microsoft": "login.microsoftonline.com", "notion": "api.notion.com"}
 
 
-def activation_title(operation: Any, selection: str = "Angemeldet – Ziel auswählen") -> str:
-    """One visible state per activation: failed and replaced orders never read as "activating"."""
-    if operation.error:
-        return tr("Aktivierung fehlgeschlagen")
-    if operation.status == "superseded":
-        return tr("Anmeldung abgebrochen")
-    if operation.status == "needs_target":
-        return tr(selection)
-    return tr("Verbunden") if operation.status == "active" else tr("Zugang wird aktiviert")
-
-
 class OAuthActivationSite:
+    page = staticmethod(oauth_page)
     def __init__(self, site: Any, runtime: Any, provider: str, back: str) -> None:
         self.site, self.runtime, self.provider, self.back = site, runtime, provider, back
         self.base = "/" + provider
@@ -43,13 +39,6 @@ class OAuthActivationSite:
         if provider == "google":
             site.app.route("GET", "/google/kalender/wechseln", site.signed_in(self.calendars))
             site.app.route("POST", "/google/kalender/wechseln", site.signed_in(self.choose))
-
-    @staticmethod
-    def page(body: str, status: int = 200, refresh: int | None = None) -> Response:
-        answer = Response.html(status, layout(tr("Konto verbinden"), body, refresh=refresh,
-                                             after='<script src="/static/oauth.js" defer></script>'))
-        answer.headers.update({"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
-        return answer
 
     def failed(self) -> Response:
         return self.page(tr("<h1>Aktivierung nicht abgeschlossen</h1><p>Bitte Sitzung und Verbindungsstand prüfen. "
@@ -91,22 +80,12 @@ class OAuthActivationSite:
         try:
             url = self.runtime.start("web:" + session.id, self.provider, int(form["profile"]), int(form["version"]),
                                      form["revision"], form["key"])
-            parsed = urlsplit(url)
-            if not url.startswith(self.progress_path + "?") and (parsed.scheme, parsed.netloc) != (
-                    "https", HOSTS[self.provider]):
-                raise ValueError("Falsche Anbieteradresse")
-            return Response(303, headers={"Location": url, "Cache-Control": "no-store"})
+            return validate_redirect_url(url, self.progress_path, {HOSTS[self.provider]}, "Falsche Anbieteradresse")
         except Exception:
             return self.failed()
 
     def returned(self, request: Request) -> Response:
-        query = parse_qs(request.query, max_num_fields=5)
-        receipt = query.get("beleg", [""])[0]
-        if not re.fullmatch(r"[A-Za-z0-9_-]{16,200}", receipt):
-            return self.page(tr("<h1>Anmeldung abgebrochen</h1><p>Die Anmeldung wurde nicht abgeschlossen.</p>"))
-        href = self.progress_path + "?beleg=" + receipt
-        return self.page(tr('<h1>Anmeldung zurückgekehrt</h1><p><a data-oauth-return href="{href}">'
-                            'Sicher fortsetzen</a></p>', href=e(href)))
+        return returned_page(request, self.progress_path)
 
     def complete(self, _request: Request, session: Any, form: dict[str, str]) -> Response:
         try:
@@ -121,9 +100,7 @@ class OAuthActivationSite:
     def progress(self, request: Request, session: Any) -> Response:
         query = parse_qs(request.query, max_num_fields=5)
         if "beleg" in query:
-            body = post_form(self.callback_path, self.site.auth.csrf_token(session.id), "", msg("Sicher fortsetzen"),
-                             receipt=query["beleg"][0]).replace('<form ', '<form data-oauth-continue ')
-            return self.page(body)
+            return receipt_continue_page(self.callback_path, self.site.auth.csrf_token(session.id), query["beleg"][0])
         try:
             operation = self.runtime.pending("web:" + session.id, self.provider, query.get("auftrag", [""])[0])
         except (ValueError, PermissionError):
@@ -182,7 +159,7 @@ class OAuthActivationSite:
             connection, version, _revision = self.runtime.snapshot(int(form["profile"]), self.provider)
             if not connection or version != int(form["version"]) or not form["key"]:
                 raise ValueError("Verbindung geändert")
-            self.runtime._client().post("/intern/disconnect", {"connection": connection})
+            self.runtime.disconnect_connection(connection)
             forget_locally(connection)
             return Response.redirect(self.site.setup_return(session, self.back))
         except Exception:

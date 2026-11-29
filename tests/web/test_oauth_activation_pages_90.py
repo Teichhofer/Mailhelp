@@ -66,6 +66,9 @@ class Runtime:
     def _client(self):
         return NS(post=lambda path, data: self.posted.append((path, data)) or {})
 
+    def disconnect_connection(self, connection):
+        self.posted.append(("/intern/disconnect", {"connection": connection}))
+
 
 @pytest.fixture
 def pages(configured):
@@ -184,6 +187,15 @@ def test_disconnect_needs_an_unchanged_connection_and_forgets_it_at_once(pages, 
     answer = p.post("/microsoft/trennen", {"profile": "1", "version": "3"})
     assert answer.status == 303
     assert p.runtime.posted == [("/intern/disconnect", {"connection": "c" * 32})] and forgotten == ["c" * 32]
+
+
+def test_profile_runtime_disconnect_connection_posts_to_central_service():
+    from mailhelp.app.oauth_profile_runtime import ProfileOAuthRuntime
+
+    posted = []
+    stub = NS(_client=lambda: NS(post=lambda path, data: posted.append((path, data)) or {}))
+    ProfileOAuthRuntime.disconnect_connection(stub, "conn-123")
+    assert posted == [("/intern/disconnect", {"connection": "conn-123"})]
 
 
 @pytest.mark.parametrize("provider", ["google", "microsoft"])

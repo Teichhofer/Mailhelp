@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.4 – Gemeinsamer OAuth-Aktivierungs-Helfer für `oauth_activation_site.py` (Planung 9.1)
+
+- Gemeinsame Hilfsfunktionen (`activation_title`, `oauth_page`, `returned_page`, `receipt_continue_page`, `validate_redirect_url`) nach `src/mailhelp/web/oauth_activation_common.py` ausgelagert und in `src/mailhelp/web/oauth_activation_site.py` verwendet.
+- Direkten Zugriff auf privates `runtime._client()` beim Trennen durch die öffentliche Methode `ProfileOAuthRuntime.disconnect_connection()` abgelöst; 100 % Zeilen- und Branch-Abdeckung.
+
 ## 9.1.3 – Funktions- und Parameter-Gate auf `inboxstride_auth` und `devtools` ausgeweitet (Planung 9.1)
 
 - `tests/unit/test_limits.py` prüft das Funktionslängen-Limit (80 Zeilen) und Parameter-Limit (10 Parameter) nun zusätzlich für `src/inboxstride_auth/` und `devtools/` (0 neue Ausnahmen).

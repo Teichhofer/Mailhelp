@@ -127,6 +127,9 @@ class ProfileOAuthRuntime:
         result = self._client().post("/intern/redeem", {"session": session, "receipt": receipt})
         return self._adopt_reply(actor, provider, result)
 
+    def disconnect_connection(self, connection: str) -> None:
+        self._client().post("/intern/disconnect", {"connection": connection})
+
     def _adopt_reply(self, actor: str, provider: str, result: dict[str, Any]) -> ActivationOperation:
         operation = self.pending(actor, provider, result["job"])
         if (result["job"], result["target"], result["purpose"]) != (
