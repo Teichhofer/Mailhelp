@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.23 – `review/views.py` in `view_models.py` und `ReviewViews` aufgeteilt (Planung 9.1)
+
+- Read-Model-DTOs (`ProposalView`, `RelevanceView`, `MailView`, `ErrorView`, `SystemStatus`, `RunStatus`, `Overview`, `ConflictChoice`) und Formatierungshelfer aus `src/mailhelp/review/views.py` (zuvor 764 Zeilen) nach `src/mailhelp/review/view_models.py` ausgelagert (Re-Exports in `views.py` erhalten).
+- Prüfung: 113 Review- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.22 – `WebSiteOptions` & `site_registry.py` für `web/site.py` (Planung 9.1)
 
 - Kernrouten-Registrierung (`register_core_routes`) und `WebSiteOptions`-Dataclass nach `src/mailhelp/web/site_registry.py` ausgelagert (`MailhelpSite.__init__` 15 → 9 Parameter).
