@@ -155,11 +155,11 @@ def test_the_default_of_every_setting_is_found_or_marked_as_required():
 def test_the_default_walk_reads_values_below_a_plain_dictionary(monkeypatch):
     from pydantic import BaseModel
 
-    from mailhelp.web import settings_pages
+    from mailhelp.web import settings_fields, settings_pages
 
     class Model(BaseModel):
         table: dict = {"a": {"b": 2}}
-    monkeypatch.setattr(settings_pages, "Settings", Model)
+    monkeypatch.setattr(settings_fields, "Settings", Model)
     assert default_value("table.a.b") == 2 and default_value("table.x") is NO_DEFAULT
 
 

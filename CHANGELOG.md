@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.12 – `web/settings_pages.py` in Metadaten, Feld-Renderer und Seiten-Layout aufgeteilt (Planung 9.1)
+
+- `src/mailhelp/web/settings_pages.py` (zuvor 793 Zeilen) in `setting_metadata.py` (Labels, Gruppen, Auswahloptionen, `SETTINGS_REGISTRY`), `settings_fields.py` (Feld-, Zeilen- und Abschnitts-HTML) und das Seiten-Layout in `settings_pages.py` getrennt (alle öffentlichen Symbole als Re-Exports erhalten).
+- Prüfung: 81 Einstellungs- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.11 – `web/setting_help.py` modularisiert & `SettingSpec`-Registry eingeführt (Planung 9.1)
 
 - `src/mailhelp/web/setting_help.py` (zuvor 786 Zeilen) in die Fachkataloge `src/mailhelp/web/setting_help_catalog/{general,targets,operations}.py` aufgeteilt und als 37-Zeilen-Fassade erhalten.
