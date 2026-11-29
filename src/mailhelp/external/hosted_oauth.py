@@ -7,6 +7,7 @@ central service. Access tokens are kept in memory for their short lifetime and n
 from __future__ import annotations
 
 import ssl
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -20,11 +21,26 @@ from .contracts import ExternalUnavailable, OAuthTokenError
 MARGIN_SECONDS = 30
 # Connections disconnected in this process; the central service refuses them anyway after a restart.
 _disconnected: set[str] = set()
+_disconnected_lock = threading.RLock()
 
 
 def forget_locally(connection: str) -> None:
     """Every provider of this process stops using *connection*, even with a token still cached."""
-    _disconnected.add(connection)
+    with _disconnected_lock:
+        _disconnected.add(connection)
+
+
+def _is_disconnected(connection: str) -> bool:
+    with _disconnected_lock:
+        return connection in _disconnected
+
+
+def _provider_label(purpose: str) -> str:
+    if purpose == "notion":
+        return "Notion"
+    if purpose in {"microsoft", "microsoft_targets"}:
+        return "Microsoft"
+    return "Google"
 
 
 class HostedRefused(RuntimeError):
@@ -50,86 +66,116 @@ class HostedAuthClient:
                  timeout: float = 15) -> None:
         self._http = httpx.Client(base_url=settings.service_url, timeout=timeout, trust_env=False,
                                   transport=transport or mtls_transport(settings))
+        self._lock = threading.RLock()
+        self._in_flight = 0
+        self._close_requested = False
+        self._closed = False
+
+    def _finish_close(self) -> None:
+        if self._close_requested and self._in_flight == 0 and not self._closed:
+            self._closed = True
+            self._http.close()
 
     def post(self, path: str, data: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            self._in_flight += 1
         try:
-            response = self._http.post(path, json=data)
-        except httpx.HTTPError:
-            raise HostedUnavailable("Inboxstride-Anmeldedienst nicht erreichbar") from None
-        try:
-            body = response.json()
-        except ValueError:
-            raise HostedUnavailable("Antwort des Anmeldedienstes nicht lesbar") from None
-        if response.status_code == 200 and isinstance(body, dict):
-            return body
-        error = body.get("error") if isinstance(body, dict) else None
-        if response.status_code in {403, 409} and isinstance(error, str):
-            raise HostedRefused(error)
-        raise HostedUnavailable("Anmeldedienst antwortete unerwartet")
+            try:
+                response = self._http.post(path, json=data)
+            except httpx.HTTPError:
+                raise HostedUnavailable("Inboxstride-Anmeldedienst nicht erreichbar") from None
+            try:
+                body = response.json()
+            except ValueError:
+                raise HostedUnavailable("Antwort des Anmeldedienstes nicht lesbar") from None
+            if response.status_code == 200 and isinstance(body, dict):
+                return body
+            error = body.get("error") if isinstance(body, dict) else None
+            if response.status_code in {403, 409} and isinstance(error, str):
+                raise HostedRefused(error)
+            raise HostedUnavailable("Anmeldedienst antwortete unerwartet")
+        finally:
+            with self._lock:
+                self._in_flight -= 1
+                self._finish_close()
 
     def close(self) -> None:
-        self._http.close()
+        with self._lock:
+            self._close_requested = True
+            self._finish_close()
 
 
 def cached_client(read: Callable[[], HostedAuthSettings],
                   transport: httpx.BaseTransport | None = None) -> Callable[[], HostedAuthClient | None]:
     """One client per effective settings; None while the hosted sign-in is not configured."""
     cache: dict[str, Any] = {}
+    lock = threading.RLock()
 
     def client() -> HostedAuthClient | None:
         settings = read()
         if not settings.enabled:
             return None
         key = settings.model_dump_json()
-        if cache.get("key") != key:
-            if "client" in cache:
-                cache["client"].close()
-            cache.update(key=key, client=HostedAuthClient(settings, transport))
-        result: HostedAuthClient = cache["client"]
+        stale: HostedAuthClient | None = None
+        with lock:
+            if cache.get("key") != key:
+                stale = cache.get("client")
+                cache.update(key=key, client=HostedAuthClient(settings, transport))
+            result: HostedAuthClient = cache["client"]
+        if stale is not None:
+            stale.close()
         return result
     return client
 
 
 class HostedTokenProvider:
-    """``AccessTokenProvider`` for a hosted Google connection; reports sign-in outcomes like Google's."""
+    """``AccessTokenProvider`` for a hosted OAuth connection; reports sign-in outcomes per provider."""
 
     def __init__(self, client: HostedAuthClient, connection: str, logger: EventLogger | None = None,
                  clock: Callable[[], float] = time.monotonic, purpose: str = "calendar") -> None:
         self.client, self.connection, self.clock = client, connection, clock
         self.purpose = purpose
         self._logger = logger or NullLogger()
+        self._lock = threading.RLock()
         self._token: str | None = None
         self._until = 0.0
+        self._label = _provider_label(purpose)
         self.service = "notion_oauth" if purpose == "notion" else (
             "microsoft_oauth" if purpose in {"microsoft", "microsoft_targets"} else "google_oauth")
 
     def access_token(self) -> str:
-        if self.connection in _disconnected:
-            # Planung 8.0, section 6: a disconnect also ends the local use of a token still cached.
-            self.invalidate()
-            raise OAuthTokenError("Google-Verbindung über Inboxstride getrennt; Google erneut verbinden.")
-        if self._token is not None and self.clock() < self._until:
-            return self._token
-        self._logger.event("INFO", self.service, "token_refresh_started", mode="hosted", purpose=self.purpose)
-        try:
-            data = {"connection": self.connection}
-            if self.purpose != "calendar":
-                data["purpose"] = self.purpose
-            answer = self.client.post("/intern/token", data)
-        except HostedRefused as exc:
-            # The same event as a refused direct renewal: the warning of 7.9.2 names Google sign-in.
-            self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=exc.code,
-                               purpose=self.purpose)
-            raise OAuthTokenError("Google-Zugang über Inboxstride nicht nutzbar; Google erneut verbinden.") from None
-        token, valid = answer.get("access_token"), answer.get("expires_in")
-        if not isinstance(token, str) or not token or not isinstance(valid, int) or valid <= 0:
-            raise HostedUnavailable("Antwort des Anmeldedienstes unvollständig")
-        self._token, self._until = token, self.clock() + max(0, valid - MARGIN_SECONDS)
-        self._logger.event("INFO", self.service, "token_credentials_accepted", mode="hosted", purpose=self.purpose)
-        return token
+        with self._lock:
+            if _is_disconnected(self.connection):
+                # Planung 8.0, section 6: a disconnect also ends the local use of a token still cached.
+                self.invalidate()
+                raise OAuthTokenError(
+                    f"{self._label}-Verbindung über Inboxstride getrennt; {self._label} erneut verbinden."
+                )
+            if self._token is not None and self.clock() < self._until:
+                return self._token
+            self._logger.event("INFO", self.service, "token_refresh_started", mode="hosted", purpose=self.purpose)
+            try:
+                data = {"connection": self.connection}
+                if self.purpose != "calendar":
+                    data["purpose"] = self.purpose
+                answer = self.client.post("/intern/token", data)
+            except HostedRefused as exc:
+                # The same event as a refused direct renewal: the warning of 7.9.2 names the provider sign-in.
+                self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=exc.code,
+                                   purpose=self.purpose)
+                raise OAuthTokenError(
+                    f"{self._label}-Zugang über Inboxstride nicht nutzbar; {self._label} erneut verbinden."
+                ) from None
+            token, valid = answer.get("access_token"), answer.get("expires_in")
+            if not isinstance(token, str) or not token or not isinstance(valid, int) or valid <= 0:
+                raise HostedUnavailable("Antwort des Anmeldedienstes unvollständig")
+            self._token, self._until = token, self.clock() + max(0, valid - MARGIN_SECONDS)
+            self._logger.event("INFO", self.service, "token_credentials_accepted", mode="hosted", purpose=self.purpose)
+            return token
 
     def invalidate(self) -> None:
-        self._token, self._until = None, 0.0
+        with self._lock:
+            self._token, self._until = None, 0.0
 
     def close(self) -> None:
         self.client.close()

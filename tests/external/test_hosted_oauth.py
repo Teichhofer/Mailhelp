@@ -1,4 +1,5 @@
 """8.0: the instance's client of the central service and its token provider (synthetic only)."""
+import threading
 from types import SimpleNamespace
 
 import httpx
@@ -113,3 +114,93 @@ def test_the_mtls_transport_uses_the_instance_certificate(tmp_path):
     transport = mtls_transport(configured)
     assert isinstance(transport, httpx.HTTPTransport)
     transport.close()
+
+
+@pytest.mark.parametrize(("purpose", "label"), [
+    ("microsoft", "Microsoft"),
+    ("microsoft_targets", "Microsoft"),
+    ("notion", "Notion"),
+])
+def test_regression_hosted_errors_name_the_actual_provider_not_google(purpose, label):
+    transport, _ = answering(httpx.Response(409, json={"error": "reconnect_required"}))
+    client = HostedAuthClient(settings(), transport)
+    refused_provider = HostedTokenProvider(client, f"refused-{purpose}", purpose=purpose)
+    with pytest.raises(OAuthTokenError) as refused:
+        refused_provider.access_token()
+    assert label in str(refused.value) and "Google" not in str(refused.value)
+
+    gone_id = f"gone-{purpose}"
+    gone_provider = HostedTokenProvider(client, gone_id, purpose=purpose)
+    forget_locally(gone_id)
+    with pytest.raises(OAuthTokenError) as disconnected:
+        gone_provider.access_token()
+    assert label in str(disconnected.value) and "Google" not in str(disconnected.value)
+    client.close()
+
+
+def test_regression_concurrent_access_token_refresh_calls_service_once():
+    entered = threading.Event()
+    release = threading.Event()
+    calls = 0
+
+    def handle(_request):
+        nonlocal calls
+        calls += 1
+        entered.set()
+        release.wait(timeout=2)
+        return httpx.Response(200, json={"access_token": "shared-token", "expires_in": 3600})
+
+    client = HostedAuthClient(settings(), httpx.MockTransport(handle))
+    provider = HostedTokenProvider(client, "concurrent-token")
+    results: list[str] = []
+
+    def worker():
+        results.append(provider.access_token())
+
+    first = threading.Thread(target=worker)
+    second = threading.Thread(target=worker)
+    first.start()
+    assert entered.wait(timeout=2)
+    second.start()
+    release.set()
+    first.join(timeout=2)
+    second.join(timeout=2)
+    assert results == ["shared-token", "shared-token"]
+    assert calls == 1
+    client.close()
+    client.close()
+
+
+def test_regression_cached_client_swap_does_not_close_in_flight_request():
+    entered = threading.Event()
+    release = threading.Event()
+    current = {"value": settings("anna")}
+
+    def handle(_request):
+        entered.set()
+        release.wait(timeout=2)
+        return httpx.Response(200, json={"ok": True})
+
+    factory = cached_client(lambda: current["value"], httpx.MockTransport(handle))
+    first = factory()
+    assert first is not None
+    outcome: dict[str, object] = {}
+
+    def in_flight():
+        try:
+            outcome["body"] = first.post("/intern/token", {"connection": "c"})
+        except Exception as exc:  # pragma: no cover - regression path
+            outcome["error"] = exc
+
+    worker = threading.Thread(target=in_flight)
+    worker.start()
+    assert entered.wait(timeout=2)
+    current["value"] = settings("bert")
+    second = factory()
+    assert second is not None and second is not first
+    assert first._http.is_closed is False
+    release.set()
+    worker.join(timeout=2)
+    assert outcome == {"body": {"ok": True}}
+    assert first._http.is_closed is True
+    second.close()

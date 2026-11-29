@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.1.1 – Thread-Safety und zweckspezifische Fehlermeldungen in `hosted_oauth.py` (Planung 9.1)
+
+- Bugfix in `src/mailhelp/external/hosted_oauth.py`: `_disconnected`, der Token-Cache in `HostedTokenProvider.access_token()` und der Client-Wechsel in `cached_client()` sind nun über `threading.RLock` abgesichert; `HostedAuthClient` schließt seinen `httpx.Client` erst nach Abschluss noch laufender Anfragen.
+- Bugfix: Abgelehnte oder getrennte Verbindungen für `microsoft`, `microsoft_targets` und `notion` nennen nun den jeweiligen Anbieter (`Microsoft` bzw. `Notion`) statt fest verdrahtet `Google`.
+- Regressionstests in `tests/external/test_hosted_oauth.py` (`test_regression_hosted_errors_name_the_actual_provider_not_google`, `test_regression_concurrent_access_token_refresh_calls_service_once`, `test_regression_cached_client_swap_does_not_close_in_flight_request`), 100 % Zeilen- und Branch-Abdeckung.
+
 ## 9.0.4 – Landingpage bei jedem Deployment mitveröffentlichen
 
 - Datenschutzseiten der Landingpage (Bereich `openid`) am 29.11.2026 veröffentlicht: Release `20261129T063031Z-privacy-c52a983` mit `devtools/landing_install.py`, Sicherung `pre-20261129T063049Z`, Formulardienst gesund, Mailhelp-Container unverändert.
