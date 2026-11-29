@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from ..config import Secrets, Settings, provider_secret_names
+from ..config.loader import load_profile_secrets as load_profile_secrets
 from ..config.policies import (
     PROVIDER_FIELDS as PROVIDER_FIELDS,
 )
@@ -45,28 +46,6 @@ class ProfileLogger:
             return value
 
         self.logger.event(level, module, event, **{**clean(redact(context, self.secrets)), "profile": self.number})
-
-
-def load_profile_secrets(settings: Settings, env: dict[str, str]) -> tuple[dict[int, dict[str, str]], list[str]]:
-    profiles: dict[int, dict[str, str]] = {}
-    missing: list[str] = []
-    required_profiles = set(active_profiles(settings))
-    for number, targets in target_profiles(settings).items():
-        if number == 1:
-            continue
-        required = provider_secret_names(targets)
-        values: dict[str, str] = {}
-        for name in (field.upper() for field in PROVIDER_FIELDS):
-            key = secret_name(name, number)
-            value = env.get(key, "")
-            if not value and name.endswith(("_CLIENT_ID", "_CLIENT_SECRET")):
-                value = env.get(name, "")
-            if value:
-                values[name.lower()] = value
-            elif name in required and number in required_profiles:
-                missing.append(key)
-        profiles[number] = values
-    return profiles, missing
 
 
 class UnavailableWriter(TargetWriter):

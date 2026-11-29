@@ -10,8 +10,16 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ValidationError
 
+from .fingerprints import config_fingerprint
 from .mail_settings import ImapSettings, IServSettings, MailboxSettings
 from .models import Secrets, Settings
+from .policies import (
+    PROVIDER_FIELDS,
+    account_id,
+    active_profiles,
+    secret_name,
+    target_profiles,
+)
 from .prompts import PromptConfig
 from .target_settings import TargetSettings
 from .topics import IrrelevantTopicsConfig, Topic, TopicsConfig
@@ -145,10 +153,30 @@ def iserv_secret_values(iserv: IServSettings, env: dict[str, str]
     return credentials, missing
 
 
+def load_profile_secrets(settings: Settings, env: dict[str, str]) -> tuple[dict[int, dict[str, str]], list[str]]:
+    profiles: dict[int, dict[str, str]] = {}
+    missing: list[str] = []
+    required_profiles = set(active_profiles(settings))
+    for number, targets in target_profiles(settings).items():
+        if number == 1:
+            continue
+        required = provider_secret_names(targets)
+        values: dict[str, str] = {}
+        for name in (field.upper() for field in PROVIDER_FIELDS):
+            key = secret_name(name, number)
+            value = env.get(key, "")
+            if not value and name.endswith(("_CLIENT_ID", "_CLIENT_SECRET")):
+                value = env.get(name, "")
+            if value:
+                values[name.lower()] = value
+            elif name in required and number in required_profiles:
+                missing.append(key)
+        profiles[number] = values
+    return profiles, missing
+
+
 def _distinct_accounts(imap: ImapSettings, credentials: dict[int, dict[str, str]]) -> None:
     """Two mailboxes with the same server, port and user would share their whole processing state."""
-    # Late: against the layer direction, named in tests/unit/test_layers.py.
-    from ..mailbox.imap import account_id
     seen: dict[str, int] = {}
     for mailbox in imap.enabled_mailboxes():
         account = account_id(mailbox.host, mailbox.port, credentials[mailbox.id]["username"])
@@ -175,11 +203,6 @@ def load_all(directory: Path, environ: dict[str, str] | None = None, *, oauth_pr
     credentials, missing = imap_secret_values(settings.imap, env)
     iserv, absent_iserv = iserv_secret_values(settings.iserv, env)
     missing += absent_iserv
-    # Late: against the layer direction, named in tests/unit/test_layers.py.
-    from ..mailbox.mailbox_settings import active_profiles
-
-    # Late: against the layer direction, named in tests/unit/test_layers.py.
-    from ..proposals.target_profiles import load_profile_secrets
     used = active_profiles(settings)
     names = [
         *(["OPENROUTER_API_KEY"] if settings.llm.provider == "openrouter" else []),
@@ -190,8 +213,6 @@ def load_all(directory: Path, environ: dict[str, str] | None = None, *, oauth_pr
     missing += absent
     missing += [name for name in names if not env.get(name)]
     if oauth_profile is not None:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..proposals.target_profiles import secret_name
         refresh = ("GOOGLE_OAUTH_REFRESH_TOKEN" if oauth_profile == 1
                    else secret_name("GOOGLE_OAUTH_REFRESH_TOKEN", oauth_profile))
         missing = [name for name in missing if name != refresh]
@@ -206,8 +227,6 @@ def load_all(directory: Path, environ: dict[str, str] | None = None, *, oauth_pr
     values["iserv"] = iserv
     values["profiles"] = profile_values
     _distinct_accounts(settings.imap, credentials)
-    # Late: against the layer direction, named in tests/unit/test_layers.py.
-    from ..proposals.target_profiles import PROVIDER_FIELDS
     values.update({name: env[name.upper()] for name in PROVIDER_FIELDS if env.get(name.upper())})
     if settings.web.enabled:
         web_secret = env.get("MAILHELP_WEB_SECRET", "")
@@ -219,8 +238,6 @@ def load_all(directory: Path, environ: dict[str, str] | None = None, *, oauth_pr
     secrets = Secrets.model_validate(values)
     # Only analysis-relevant settings: operational changes (web, polling, logging,
     # retention, timeouts, metrics) must not hold back mails that are running.
-    # Late: against the layer direction, named in tests/unit/test_layers.py.
-    from ..llm.fingerprints import config_fingerprint
     fingerprint = config_fingerprint(settings, prompts, topics)
     return settings, secrets, topics, irrelevant_topics, prompts, fingerprint
 

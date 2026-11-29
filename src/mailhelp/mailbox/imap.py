@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import hashlib
 import imaplib
 import re
 import time
@@ -13,6 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
 
+from ..config.policies import account_id as account_id
 from ..external.contracts import AccessTokenProvider, OAuthTokenError
 from ..external.hosted_oauth import HostedAuthClient, HostedTokenProvider
 from ..llm.adapter import RetryPolicy
@@ -222,12 +222,6 @@ def _uid_and_date(metadata: bytes) -> tuple[int, datetime]:
     except (UnicodeDecodeError, ValueError) as exc:
         raise RuntimeError("IMAP lieferte ungültigen INTERNALDATE-Datumswert") from exc
     return int(uid_match.group(1)), received_at
-
-
-def account_id(host: str, port: int, username: str) -> str:
-    """Return a stable, non-secret identifier for one configured mailbox."""
-    normalized = f"{host.strip().rstrip('.').lower()}\n{port}\n{username.strip().lower()}"
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:24]
 
 
 def reader_arguments(mailbox: MailboxSettings, credentials: ImapCredentials,

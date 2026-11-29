@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.9 – `config/loader.py` von allen 6 Late-Imports und 4 Schicht-Ausnahmen befreit (Planung 9.1)
+
+- `config_fingerprint` und Verwandte nach `src/mailhelp/config/fingerprints.py` (Re-Exports in `llm/fingerprints.py`), `account_id` nach `src/mailhelp/config/policies.py` (Re-Export in `mailbox/imap.py`) und `load_profile_secrets` nach `src/mailhelp/config/loader.py` (Re-Export in `proposals/target_profiles.py`) verlagert.
+- Alle 6 Late-Imports aus `src/mailhelp/config/loader.py` und alle 4 `mailhelp.config.loader`-Ausnahmen aus `tests/unit/test_layers.py` entfernt; Ruff & Mypy grün.
+
 ## 9.1.8 – `config/runtime_settings.py` von Aufwärts-Import (`llm.ollama`) befreit (Planung 9.1)
 
 - `parse_address()` nach `src/mailhelp/config/runtime_settings.py` verschoben (Re-Export in `src/mailhelp/llm/ollama.py` erhalten); Late-Import und Schicht-Ausnahme für `mailhelp.config.runtime_settings` in `tests/unit/test_layers.py` entfernt.

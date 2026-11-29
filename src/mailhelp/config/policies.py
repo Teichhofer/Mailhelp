@@ -1,6 +1,7 @@
 """Pure configuration policy and profile-secret helpers (config layer, Planung 9.1)."""
 from __future__ import annotations
 
+import hashlib
 from typing import TYPE_CHECKING, Any
 
 from pydantic import SecretStr, ValidationError
@@ -118,6 +119,12 @@ def validate_policies(settings: Settings) -> None:
             raise ValidationError.from_exception_data("Settings", errors) from exc
 
 
+def account_id(host: str, port: int, username: str) -> str:
+    """Return a stable, non-secret identifier for one configured mailbox."""
+    normalized = f"{host.strip().rstrip('.').lower()}\n{port}\n{username.strip().lower()}"
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:24]
+
+
 def secret_name(name: str, number: int) -> str:
     prefix = "GOOGLE_OAUTH" if name.startswith("GOOGLE_OAUTH_") else name.split("_", 1)[0]
     return f"{prefix}_{number}{name[len(prefix) :]}"
@@ -135,6 +142,7 @@ def profile_secrets(secrets: Secrets, number: int) -> Secrets:
 
 __all__ = [
     "PROVIDER_FIELDS",
+    "account_id",
     "active_profiles",
     "effective_settings",
     "merge_policy",
