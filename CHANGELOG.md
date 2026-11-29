@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.28 – `external/calendar.py` in `calendar_matching.py` und `CalendarOperations` aufgeteilt (Planung 9.1)
+
+- Duplikat-Suche, Merge-Payloads und Intervall-Helfer (`CalendarMatchingMixin`, `CalendarEventRead`, `CalendarResource`) aus `src/mailhelp/external/calendar.py` (zuvor 543 Zeilen) nach `src/mailhelp/external/calendar_matching.py` ausgelagert (Re-Exports erhalten; `_input`-Re-Export in `web/settings_pages.py` ergänzt).
+- Prüfung: 40 Kalender- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.27 – `external/microsoft.py` analog zu Google in 4 Fachmodule aufgeteilt (Planung 9.1)
 
 - `src/mailhelp/external/microsoft.py` (zuvor 572 Zeilen) in `microsoft_auth.py` (Token-Provider & TokenFile), `microsoft_graph.py` (`GraphResource` & Wire-Modelle), `microsoft_calendar.py` (`OutlookCalendar`) und `microsoft_todo.py` (`MicrosoftTodo`) aufgeteilt; `microsoft.py` bleibt als Re-Export-Fassade erhalten.

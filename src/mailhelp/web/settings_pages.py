@@ -48,6 +48,9 @@ from .settings_fields import (
     SETTING_PREFIX as SETTING_PREFIX,
 )
 from .settings_fields import (
+    _input as _input,
+)
+from .settings_fields import (
     _lookup,
     _models_table,
     _section,
