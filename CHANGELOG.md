@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.13 – `i18n/en.py` (10.356 Zeilen) in 7 Fachkataloge aufgeteilt (Planung 9.1)
+
+- Monolithisches `src/mailhelp/i18n/en.py` verlustfrei in `src/mailhelp/i18n/en_catalog/{common,settings,review,setup,oauth,help,telegram}.py` aufgeteilt und über `en.py` (16 Zeilen) bei unveränderter `EN`-API zusammengeführt.
+- Duplikat-Schlüssel-Test (`test_en_catalog_shards_have_no_duplicate_keys`) in `tests/unit/test_i18n.py` ergänzt; 55 Lokalisierungs- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.12 – `web/settings_pages.py` in Metadaten, Feld-Renderer und Seiten-Layout aufgeteilt (Planung 9.1)
 
 - `src/mailhelp/web/settings_pages.py` (zuvor 793 Zeilen) in `setting_metadata.py` (Labels, Gruppen, Auswahloptionen, `SETTINGS_REGISTRY`), `settings_fields.py` (Feld-, Zeilen- und Abschnitts-HTML) und das Seiten-Layout in `settings_pages.py` getrennt (alle öffentlichen Symbole als Re-Exports erhalten).

@@ -156,3 +156,14 @@ def test_the_page_frame_and_navigation_switch_language():
     assert "Skip to content" in english and 'aria-label="Main navigation"' in english and ">Workspace<" in english
     assert ">Review<" in english and "1 open decision" in english and ">More<" in english
     assert "Zum Inhalt springen" in german and "1 offene Entscheidung" in german
+
+
+def test_en_catalog_shards_have_no_duplicate_keys():
+    from mailhelp.i18n.en import CATALOGS
+
+    seen: set[str] = set()
+    for catalog in CATALOGS:
+        overlap = seen & set(catalog)
+        assert overlap == set(), f"Duplicate translation keys across shards: {sorted(overlap)[:5]}"
+        seen.update(catalog)
+    assert seen == set(EN)

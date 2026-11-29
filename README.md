@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.12 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.13 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.13 (Planung 9.1): `i18n/en.py` (10.356 Zeilen) verlustfrei in 7 Fachkataloge unter `i18n/en_catalog/` aufgeteilt.
 
 Version 9.1.12 (Planung 9.1): `web/settings_pages.py` in `setting_metadata.py`, `settings_fields.py` und `settings_pages.py` aufgeteilt.
 
