@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.1.8 – `config/runtime_settings.py` von Aufwärts-Import (`llm.ollama`) befreit (Planung 9.1)
+
+- `parse_address()` nach `src/mailhelp/config/runtime_settings.py` verschoben (Re-Export in `src/mailhelp/llm/ollama.py` erhalten); Late-Import und Schicht-Ausnahme für `mailhelp.config.runtime_settings` in `tests/unit/test_layers.py` entfernt.
+
 ## 9.1.7 – `config/models.py` von Aufwärts-Imports und Late-Imports befreit (Planung 9.1)
 
 - Reine Konfigurations- und Profilgeheimnis-Regeln (`merge_policy`, `target_profiles`, `active_profiles`, `effective_settings`, `validate_policies`, `PROVIDER_FIELDS`, `secret_name`, `profile_secrets`) in die Konfigurationsschicht nach `src/mailhelp/config/policies.py` verschoben (Re-Exports in `mailbox/mailbox_settings.py` und `proposals/target_profiles.py` erhalten).

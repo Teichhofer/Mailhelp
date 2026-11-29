@@ -344,6 +344,29 @@ class BriefingSettings(ConfigModel):
         self.times = sorted(self.times)
         return self
 
+_OLLAMA_HOSTNAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
+
+
+def parse_address(value: str) -> tuple[str, int]:
+    """Parse ``HOST:PORT``; IPv6 addresses need brackets, e.g. ``[::1]:11434``."""
+    host, separator, port = value.strip().rpartition(":")
+    if not separator or not host:
+        raise ValueError("Adresse als HOST:PORT angeben, z. B. 192.168.1.20:11434")
+    if host.startswith("[") and host.endswith("]"):
+        host = host[1:-1]
+        try:
+            ipaddress.IPv6Address(host)
+        except ValueError as exc:
+            raise ValueError("ungültige IPv6-Adresse") from exc
+    elif ":" in host:
+        raise ValueError("IPv6-Adressen in eckigen Klammern angeben, z. B. [::1]:11434")
+    elif not _OLLAMA_HOSTNAME.fullmatch(host):
+        raise ValueError("ungültiger Hostname oder ungültige IP-Adresse")
+    if not port.isdigit() or not 1 <= int(port) <= 65535:
+        raise ValueError("Port muss eine Zahl von 1 bis 65535 sein")
+    return host, int(port)
+
+
 class LlmConnection(ConfigModel):
     provider: Literal["openrouter", "ollama"] = "openrouter"
     ollama_address: str = "localhost:11434"
@@ -351,8 +374,6 @@ class LlmConnection(ConfigModel):
     @field_validator("ollama_address")
     @classmethod
     def valid_address(cls, value: str) -> str:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..llm.ollama import parse_address
         value = value.removeprefix("http://").removesuffix("/")
         parse_address(value)
         return value

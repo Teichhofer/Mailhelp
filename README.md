@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.7 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.8 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.8 (Planung 9.1): `config/runtime_settings.py` ohne Aufwärts- oder Late-Import (`parse_address` in die Konfigurationsschicht verlagert).
 
 Version 9.1.7 (Planung 9.1): `config/models.py` ohne Aufwärts- oder Late-Imports (`config/policies.py` eingeführt).
 
