@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.1.3 – Funktions- und Parameter-Gate auf `inboxstride_auth` und `devtools` ausgeweitet (Planung 9.1)
+
+- `tests/unit/test_limits.py` prüft das Funktionslängen-Limit (80 Zeilen) und Parameter-Limit (10 Parameter) nun zusätzlich für `src/inboxstride_auth/` und `devtools/` (0 neue Ausnahmen).
+
 ## 9.1.2 – Geschützte UTF-8-Dekodierung und Nebenläufigkeitstests in `usage/ledger.py` (Planung 9.1)
 
 - Bugfix in `src/mailhelp/usage/ledger.py`: `_read()` teilt nun zuerst auf Byte-Ebene an `\n` und führt `decode("utf-8")` im `try/except`-Block aus, sodass ungültiges UTF-8 in abgeschlossenen Zeilen definiert `UsageCorrupt` statt `UnicodeDecodeError` auslöst.
