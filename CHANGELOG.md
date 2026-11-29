@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.27 – `external/microsoft.py` analog zu Google in 4 Fachmodule aufgeteilt (Planung 9.1)
+
+- `src/mailhelp/external/microsoft.py` (zuvor 572 Zeilen) in `microsoft_auth.py` (Token-Provider & TokenFile), `microsoft_graph.py` (`GraphResource` & Wire-Modelle), `microsoft_calendar.py` (`OutlookCalendar`) und `microsoft_todo.py` (`MicrosoftTodo`) aufgeteilt; `microsoft.py` bleibt als Re-Export-Fassade erhalten.
+- Prüfung: 41 Microsoft- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.26 – `domain/proposal.py` in Werttypen (`proposal_models.py`) und Zustandslogik aufgeteilt (Planung 9.1)
 
 - Enums und Werttypen (`ProposalKind`, `ProposalStatus`, `DuplicateMatchInfo`, `CalendarCandidate`, `KnownTemporalFacts`, `FieldConflict`, `ActionLedger`) aus `src/mailhelp/domain/proposal.py` (zuvor 658 Zeilen) nach `src/mailhelp/domain/proposal_models.py` ausgelagert (Re-Exports erhalten).
