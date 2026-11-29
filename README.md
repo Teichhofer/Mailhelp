@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.15 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.16 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.16 (Planung 9.1): `processing/analysis.py` in `analysis_validation.py` und `Analyzer` aufgeteilt (`Completer.complete`-Ausnahme abgebaut).
 
 Version 9.1.15 (Planung 9.1): `OpenRouterOptions` und `CompletionRequest` in `llm/openrouter.py` eingeführt (beide Parameter-Ausnahmen abgebaut).
 

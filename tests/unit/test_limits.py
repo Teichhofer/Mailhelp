@@ -30,7 +30,6 @@ PARAMETER_EXCEPTIONS = {
     ("llm/decision_test.py", "__init__"): DEPENDENCIES,
     ("web/site.py", "__init__"): DEPENDENCIES,
     ("telegram/revisions.py", "__init__"): DEPENDENCIES,
-    ("processing/analysis.py", "complete"): PROVIDER_CALL,
     ("llm/decision_test.py", "run_decision_test"): ENTRY,
     ("llm/decision_test.py", "_initial_report"): ENTRY,
     ("app/composition.py", "build_application"): ENTRY,

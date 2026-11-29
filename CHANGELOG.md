@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.16 – `processing/analysis.py` aufgeteilt & `Completer.complete` entschlackt (Planung 9.1)
+
+- Fehlerklassen, `Completer`-Protokoll, Revisionsvalidierung und `_StepExecution` aus `src/mailhelp/processing/analysis.py` (zuvor 728 Zeilen) nach `src/mailhelp/processing/analysis_validation.py` ausgelagert (Re-Exports in `analysis.py` erhalten).
+- `Completer.complete` von 16 auf 6 Parameter reduziert und Ausnahme `("processing/analysis.py", "complete")` aus `tests/unit/test_limits.py` entfernt; 108 Tests, Ruff & Mypy grün.
+
 ## 9.1.15 – `OpenRouterOptions` & `CompletionRequest` in `llm/openrouter.py` (Planung 9.1)
 
 - `OpenRouterOptions` und `CompletionRequest` als unveränderliche Dataclasses in `src/mailhelp/llm/openrouter.py` eingeführt (`__init__` 16 → 8 Parameter, `complete` 17 → 6 Parameter, voll abwärtskompatibel).
