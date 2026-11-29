@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.18 – `OrchestratorOptions` in `processing/orchestrator.py` eingeführt (19 → 10 Parameter, Planung 9.1)
+
+- `OrchestratorOptions`-Dataclass in `src/mailhelp/processing/orchestrator.py` eingeführt; `Orchestrator.__init__` bleibt voll abwärtskompatibel und fällt unter das 10-Parameter-Limit.
+- Ausnahme `("processing/orchestrator.py", "__init__")` aus `tests/unit/test_limits.py` entfernt; 56 Tests, Ruff & Mypy grün.
+
 ## 9.1.17 – `LearningOptions` in `llm/learning.py` eingeführt (20 → 10 Parameter, Planung 9.1)
 
 - `LearningOptions`-Dataclass in `src/mailhelp/llm/learning.py` eingeführt; `LearningMode.__init__` bleibt für bestehende Aufrufer abwärtskompatibel und fällt unter das 10-Parameter-Limit.

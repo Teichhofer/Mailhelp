@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from threading import Event
 from typing import Any, Literal, Protocol
@@ -49,38 +50,50 @@ class Notifier(Protocol):
     def awaiting_decision(self) -> bool: ...
 
 
+@dataclass(frozen=True)
+class OrchestratorOptions:
+    """Bundled optional dependencies and settings for ``Orchestrator`` (Planung 9.1)."""
+
+    mime_limits: object | None = None
+    config_fingerprint: str = "0" * 64
+    targets: TargetSettings | None = None
+    user_timezone: str = "UTC"
+    sender_store: JsonStore | None = None
+    precheck: DuplicatePreCheckService | None = None
+    vision: VisionExtractor | None = None
+    event_defaults: EventDefaultsSettings | None = None
+    reconciliation_settings: ProposalReconciliationSettings | None = None
+    proposal_matcher: Matcher | None = None
+
+
 class Orchestrator:
     def __init__(self, analyzer: Analyzer, store: JsonStore, notifier: Notifier, chat_id: int, topics: list[Topic],
-                 max_mail_bytes: int, logger: EventLogger | None = None, clock: Any = time.time,
-                 mime_limits: object | None = None, config_fingerprint: str = "0" * 64,
-                 targets: TargetSettings | None = None, user_timezone: str = "UTC",
-                 sender_store: JsonStore | None = None, precheck: DuplicatePreCheckService | None = None,
-                 vision: VisionExtractor | None = None, event_defaults: EventDefaultsSettings | None = None,
-                 reconciliation_settings: ProposalReconciliationSettings | None = None,
-                 proposal_matcher: Matcher | None = None) -> None:
+                 max_mail_bytes: int, logger: EventLogger | None = None, clock: Any = time.time, *,
+                 options: OrchestratorOptions | None = None, **kwargs: Any) -> None:
+        opt = options or OrchestratorOptions(**kwargs)
         self.analyzer, self.store, self.notifier, self.chat_id = analyzer, store, notifier, chat_id
-        self.topics, self.max_bytes = topics, mime_limits or max_mail_bytes
+        self.topics, self.max_bytes = topics, opt.mime_limits or max_mail_bytes
         self.stop_event = Event()
         self.logger = logger or NullLogger()
         self.clock = clock
-        self.config_fingerprint = config_fingerprint
+        self.config_fingerprint = opt.config_fingerprint
         self.topic_policy: str | None = None
         # Normal application construction always supplies validated settings;
         # these defaults retain the small dependency-injected test surface.
-        self.targets = targets or TargetSettings(todoist_project="inbox", google_calendar="primary")
-        self.user_timezone = user_timezone
+        self.targets = opt.targets or TargetSettings(todoist_project="inbox", google_calendar="primary")
+        self.user_timezone = opt.user_timezone
         # Unlike processing state, the sender filter is configuration shared by
         # test and production mode.
-        self.sender_store = sender_store or store
-        self.precheck = precheck or DuplicatePreCheckService(logger=self.logger)
+        self.sender_store = opt.sender_store or store
+        self.precheck = opt.precheck or DuplicatePreCheckService(logger=self.logger)
         # 4.8: the reply draft service when smart replies are configured (set by the runtime).
         self.drafts: Any = None
-        self.vision = vision
-        self.event_defaults = event_defaults or EventDefaultsSettings()
-        self.reconciliation_settings = reconciliation_settings or ProposalReconciliationSettings()
-        self.proposal_matcher = proposal_matcher
+        self.vision = opt.vision
+        self.event_defaults = opt.event_defaults or EventDefaultsSettings()
+        self.reconciliation_settings = opt.reconciliation_settings or ProposalReconciliationSettings()
+        self.proposal_matcher = opt.proposal_matcher
         self.reconciliation = ProposalReconciliationService(
-            store, proposal_matcher, self.reconciliation_settings.max_semantic_candidates)
+            store, opt.proposal_matcher, self.reconciliation_settings.max_semantic_candidates)
         self.pipeline = MailPipeline(self)
         self.duplicates = DuplicateMailCheck(self)
         self.questions = MailQuestions(self)

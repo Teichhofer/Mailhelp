@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.17 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.18 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.18 (Planung 9.1): `OrchestratorOptions` in `processing/orchestrator.py` eingeführt (19-Parameter-Ausnahme abgebaut).
 
 Version 9.1.17 (Planung 9.1): `LearningOptions` in `llm/learning.py` eingeführt (20-Parameter-Ausnahme abgebaut).
 
