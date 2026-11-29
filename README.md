@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.19 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.20 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.20 (Planung 9.1): `DecisionTestOptions` & `DecisionRunOptions` in `llm/decision_test.py` eingeführt (alle 3 Parameter-Ausnahmen abgebaut).
 
 Version 9.1.19 (Planung 9.1): `TelegramDialogOptions` in `telegram/dialog.py` eingeführt (18-Parameter-Ausnahme abgebaut).
 

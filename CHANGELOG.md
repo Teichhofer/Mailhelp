@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.20 – `DecisionTestOptions` & `DecisionRunOptions` in `llm/decision_test.py` (Planung 9.1)
+
+- `DecisionTestOptions` und `DecisionRunOptions` in `src/mailhelp/llm/decision_test.py` eingeführt (`__init__` 16 → 9, `run_decision_test` 14 → 9, `_initial_report` 12 → 9 Parameter).
+- Alle 3 Parameter-Ausnahmen für `llm/decision_test.py` aus `tests/unit/test_limits.py` entfernt; 59 Tests, Ruff & Mypy grün.
+
 ## 9.1.19 – `TelegramDialogOptions` in `telegram/dialog.py` eingeführt (18 → 10 Parameter, Planung 9.1)
 
 - `TelegramDialogOptions`-Dataclass in `src/mailhelp/telegram/dialog.py` eingeführt; `TelegramDialogController.__init__` bleibt voll abwärtskompatibel und fällt unter das 10-Parameter-Limit.

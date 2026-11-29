@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable
 from contextlib import ExitStack
 from copy import copy
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -103,26 +103,48 @@ class LocalPipeline:
 SAVE_INTERVAL_SECONDS = 60.0
 
 
+@dataclass(frozen=True)
+class DecisionTestOptions:
+    """Bundled runtime options for ``DecisionTestMode`` (Planung 9.1)."""
+
+    ignore_historical_start: bool = False
+    relevance_only: bool = False
+    save_interval: float = SAVE_INTERVAL_SECONDS
+    clock: Callable[[], float] = time.monotonic
+    mailbox: MailboxSettings | None = None
+    sources: list[tuple[MailboxSettings, Any]] | None = None
+    blocked_senders: IrrelevantSenders | None = None
+
+
+@dataclass(frozen=True)
+class DecisionRunOptions:
+    """Bundled optional arguments for ``run_decision_test`` and ``_initial_report`` (Planung 9.1)."""
+
+    ignore_historical_start: bool = False
+    laya: tuple[str, int] | None = None
+    laya_model: str | None = None
+    relevance_only: bool = False
+    irrelevant_topics: list[Topic] | None = None
+    mailboxes: list[MailboxSettings] | None = None
+
+
 class DecisionTestMode:
     def __init__(self, imap: ImapReader, standard: Analyzer, ollama: Analyzer,
                  settings: Settings, topics: list[Topic], report: dict[str, Any],
-                 output: Path, recorder: ComparisonRecorder,
-                 *, ignore_historical_start: bool = False, relevance_only: bool = False,
-                 save_interval: float = SAVE_INTERVAL_SECONDS, clock: Callable[[], float] = time.monotonic,
-                 mailbox: MailboxSettings | None = None,
-                 sources: list[tuple[MailboxSettings, Any]] | None = None,
-                 blocked_senders: IrrelevantSenders | None = None) -> None:
+                 output: Path, recorder: ComparisonRecorder, *,
+                 options: DecisionTestOptions | None = None, **kwargs: Any) -> None:
+        opt = options or DecisionTestOptions(**kwargs)
         self.imap, self.standard, self.ollama = imap, standard, ollama
         self.settings, self.topics = settings, topics
-        self.mailbox = mailbox or settings.imap.enabled_mailboxes()[0]
+        self.mailbox = opt.mailbox or settings.imap.enabled_mailboxes()[0]
         # Several mailboxes form one selection of the newest unique mail (3.1).
-        self.sources = sources or [(self.mailbox, imap)]
+        self.sources = opt.sources or [(self.mailbox, imap)]
         self.report, self.output, self.recorder = report, output, recorder
-        self.ignore_historical_start = ignore_historical_start
-        self.relevance_only = relevance_only
-        self.save_interval, self.clock = save_interval, clock
+        self.ignore_historical_start = opt.ignore_historical_start
+        self.relevance_only = opt.relevance_only
+        self.save_interval, self.clock = opt.save_interval, opt.clock
         self.saved_at: float | None = None
-        self.blocked_senders = blocked_senders
+        self.blocked_senders = opt.blocked_senders
 
     def _save(self, *, force: bool = False) -> None:
         now = self.clock()
@@ -299,24 +321,23 @@ def _pause(delay: float) -> bool:
 
 
 def _initial_report(settings: Settings, topics: list[Topic], prompts: PromptConfig, count: int,
-                    decision_prompts: Any, local_llm: LocalLlm, laya: tuple[str, int] | None,
-                    laya_prompts: Any, relevance_only: bool, ignore_historical_start: bool,
-                    irrelevant_topics: list[Topic] | None, mailboxes: list[MailboxSettings]) -> dict[str, Any]:
+                    decision_prompts: Any, local_llm: LocalLlm, laya_prompts: Any,
+                    mailboxes: list[MailboxSettings], options: DecisionRunOptions) -> dict[str, Any]:
     def start(mailbox: MailboxSettings) -> str | None:
-        if ignore_historical_start or mailbox.historical_start is None:
+        if options.ignore_historical_start or mailbox.historical_start is None:
             return None
         return mailbox.historical_start.isoformat()
     return {"schema_version": 2, "mode": "decision_test",
             "comparison": "standard_vs_ollama",
-            "pipeline_policy": "relevance_only" if relevance_only else "relevant_only",
+            "pipeline_policy": "relevance_only" if options.relevance_only else "relevant_only",
             "ollama": asdict(local_llm),
             "ollama_relevance": (None if laya_prompts is None else {
-                "engine": "laya", "base_url": _laya_url(laya, laya_prompts.model),
+                "engine": "laya", "base_url": _laya_url(options.laya, laya_prompts.model),
                 "model": laya_prompts.model}),
             "laya_prompts": None if laya_prompts is None else laya_prompts.model_dump(mode="json"),
             # Laya builds its questions from these categories as well.
             "laya_irrelevant_topics": (None if laya_prompts is None else
-                                       [topic.model_dump() for topic in irrelevant_topics or []]),
+                                       [topic.model_dump() for topic in options.irrelevant_topics or []]),
             "timeouts": {"openrouter": settings.timeouts.openrouter.model_dump(),
                          "ollama": settings.timeouts.ollama.model_dump()}, "run_id": str(uuid4()),
             "started_at": datetime.now(UTC).isoformat(), "complete": False,
@@ -401,20 +422,17 @@ def _comparison_analyzers(settings: Settings, secrets: Secrets, prompts: PromptC
 def run_decision_test(settings: Settings, secrets: Secrets, topics: list[Topic],
                       prompts: PromptConfig, count: int, directory: Path,
                       output: Path | None = None, *, local_llm: LocalLlm,
-                      ignore_historical_start: bool = False,
-                      laya: tuple[str, int] | None = None, laya_model: str | None = None,
-                      relevance_only: bool = False,
-                      irrelevant_topics: list[Topic] | None = None,
-                      mailboxes: list[MailboxSettings] | None = None) -> int:
+                      options: DecisionRunOptions | None = None, **kwargs: Any) -> int:
     """Construct only read adapters; production stores and write services do not exist here."""
-    mailboxes = mailboxes or settings.imap.enabled_mailboxes()[:1]
+    opt = options or DecisionRunOptions(**kwargs)
+    mailboxes = opt.mailboxes or settings.imap.enabled_mailboxes()[:1]
     decision_prompts = load_relevance_prompts(directory)
     # With Laya, the Ollama path checks relevance with the local decision model.
     laya_prompts = None
-    if laya is not None:
+    if opt.laya is not None:
         laya_prompts = load_laya_prompts(directory)
-        if laya_model:
-            laya_prompts = laya_prompts.model_copy(update={"model": laya_model})
+        if opt.laya_model:
+            laya_prompts = laya_prompts.model_copy(update={"model": opt.laya_model})
     output = _create_output(settings, output, directory)
     log_path = output.with_suffix(output.suffix + ".jsonl")
     with log_path.open("x", encoding="utf-8"):
@@ -426,8 +444,8 @@ def run_decision_test(settings: Settings, secrets: Secrets, topics: list[Topic],
         metrics_directory(runtime_path(settings.logging.directory, directory)) / DECISION_TEST_FILE,
         settings.metrics, "decision_test")
     recorder.metrics = metrics
-    report = _initial_report(settings, topics, prompts, count, decision_prompts, local_llm, laya,
-                             laya_prompts, relevance_only, ignore_historical_start, irrelevant_topics, mailboxes)
+    report = _initial_report(settings, topics, prompts, count, decision_prompts, local_llm,
+                             laya_prompts, mailboxes, opt)
     write_report(output, redact(report, known_secrets))
     print(f"Decision-Testdatei: {output}", flush=True)
     metrics.run_id = report["run_id"]
@@ -436,13 +454,13 @@ def run_decision_test(settings: Settings, secrets: Secrets, topics: list[Topic],
             sources = [(mailbox, _comparison_reader(settings, secrets, recorder, stack, mailbox))
                        for mailbox in mailboxes]
             standard, ollama = _comparison_analyzers(settings, secrets, prompts, decision_prompts, local_llm,
-                                                     laya, laya_prompts, irrelevant_topics, recorder, stack)
+                                                     opt.laya, laya_prompts, opt.irrelevant_topics, recorder, stack)
             sender_file = directory / "irrelevant-senders.json"
             blocked = (IrrelevantSenders.model_validate(json.loads(sender_file.read_text(encoding="utf-8")))
                        if sender_file.exists() else IrrelevantSenders())
             return DecisionTestMode(sources[0][1], standard, ollama, settings, topics, report, output,
-                                    recorder, ignore_historical_start=ignore_historical_start,
-                                    relevance_only=relevance_only, mailbox=mailboxes[0],
+                                    recorder, ignore_historical_start=opt.ignore_historical_start,
+                                    relevance_only=opt.relevance_only, mailbox=mailboxes[0],
                                     sources=sources, blocked_senders=blocked).run(count)
     except BaseException as exc:
         report["error_type"] = type(exc).__name__
