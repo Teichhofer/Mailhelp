@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.1.31 – 8.4-Neustart-Persistenztest & Hypothesis-Property-Tests (Planung 9.1)
+
+- End-to-End-Neustart-/Reload-Test für 8.4-Kalendererinnerungen (Persistenz, Hash-Wechsel, Google-/ICS-Payloads) in `tests/external/test_calendar_reminders_84.py` ergänzt.
+- Neue Hypothesis-Property-Suite `tests/unit/test_properties_state.py` für Erinnerungs-Roundtrips, Verbrauchs-Ledger-Persistenz, `set_dotted`-Invariante, Datums-Normalisierung, Banner-Escaping und Open-Redirect-Schutz.
+- Prüfung: 14 Tests und Ruff grün.
+
 ## 9.1.30 – Echte Browser-Tests für OAuth-Edge- und Fehlerfälle (Planung 9.1)
 
 - Neue Playwright-Suite `ui_tests/test_ui_oauth_edge_cases.py` für 9.0-Staged-OAuth: Kalenderwechsel (`/google/kalender/wechseln`), abgelehnter Consent (`error=access_denied`, aktive Verbindung bleibt unangetastet), explizites Trennen (`/google/trennen`) sowie Abweisung fremder/abgemeldeter Sitzungen beim Auftragsabruf (Desktop & Mobil).

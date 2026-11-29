@@ -497,3 +497,68 @@ def test_web_telegram_previews_and_settings_controls():
         assert "🔔 Reminder: at start" in format_proposal(
             timed_event, "Europe/Berlin", reminder_setting=(True, 0)
         )
+
+
+def test_reminder_setting_persists_across_restart_reload_and_updates_hash_and_payload(tmp_path):
+    """9.1.31: 8.4 reminder settings persist across YAML reload, change policy/config hash, and drive writes."""
+    import hashlib
+
+    import yaml
+
+    from mailhelp.config.models import Settings
+    from mailhelp.external.reminders import (
+        effective_reminder,
+        google_reminders_payload,
+        minutes_from_trigger,
+        reminder_fact_from_google,
+        trigger_for_minutes,
+    )
+    from tests.fakes.shared_application import settings as application_settings
+
+    cfg_path = tmp_path / "config.yaml"
+    initial = application_settings(tmp_path)
+    raw = initial.model_dump(mode="json")
+    raw["targets"]["calendar_reminder_enabled"] = True
+    raw["targets"]["calendar_reminder_minutes"] = 20
+    cfg_path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+
+    # Simulate process restart: load fresh Settings from disk.
+    loaded_raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    reloaded = Settings.model_validate(loaded_raw)
+    hash_before = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+    assert reloaded.targets.calendar_reminder_enabled is True
+    assert reloaded.targets.calendar_reminder_minutes == 20
+    assert effective_reminder(
+        reloaded.targets.calendar_reminder_enabled,
+        reloaded.targets.calendar_reminder_minutes,
+        all_day=False,
+    ) == 20
+    payload = google_reminders_payload(
+        reloaded.targets.calendar_reminder_enabled,
+        reloaded.targets.calendar_reminder_minutes,
+        all_day=False,
+    )
+    assert reminder_fact_from_google(payload) == "20"
+    assert minutes_from_trigger(trigger_for_minutes(reloaded.targets.calendar_reminder_minutes)) == 20
+
+    # Persist updated reminder policy and simulate second restart.
+    loaded_raw["targets"]["calendar_reminder_enabled"] = False
+    loaded_raw["targets"]["calendar_reminder_minutes"] = 45
+    cfg_path.write_text(yaml.safe_dump(loaded_raw), encoding="utf-8")
+    reloaded_after = Settings.model_validate(yaml.safe_load(cfg_path.read_text(encoding="utf-8")))
+    hash_after = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+    assert hash_after != hash_before
+    assert reloaded_after.targets.calendar_reminder_enabled is False
+    assert reloaded_after.targets.calendar_reminder_minutes == 45
+    assert effective_reminder(
+        reloaded_after.targets.calendar_reminder_enabled,
+        reloaded_after.targets.calendar_reminder_minutes,
+        all_day=False,
+    ) is None
+    assert reminder_fact_from_google(
+        google_reminders_payload(
+            reloaded_after.targets.calendar_reminder_enabled,
+            reloaded_after.targets.calendar_reminder_minutes,
+            all_day=False,
+        )
+    ) == "none"
