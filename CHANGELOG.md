@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.11 – `web/setting_help.py` modularisiert & `SettingSpec`-Registry eingeführt (Planung 9.1)
+
+- `src/mailhelp/web/setting_help.py` (zuvor 786 Zeilen) in die Fachkataloge `src/mailhelp/web/setting_help_catalog/{general,targets,operations}.py` aufgeteilt und als 37-Zeilen-Fassade erhalten.
+- Neues Metadaten-Registry `src/mailhelp/web/setting_registry.py` (`SettingSpec`, `build_setting_registry`) mit Konsistenztest `tests/web/test_setting_registry.py` gegen Schlüssel-Drift; 100 % Zeilen- und Branch-Abdeckung, Ruff & Mypy grün.
+
 ## 9.1.10 – `config/configuration.py` von allen 6 Schicht-Ausnahmen und 2 Late-Imports befreit (Planung 9.1)
 
 - `CommandSource`, `ResultStatus`, `REJECTED_STATUSES` und `ReviewResult` nach `src/mailhelp/domain/review_types.py` (Re-Exports in `review/commands.py` und `review/results.py`), `topics_document` nach `src/mailhelp/config/topics.py` (Re-Export in `llm/learning.py`), `profile_references` nach `src/mailhelp/config/profile_usage.py` (Re-Export in `proposals/profile_usage.py`) und `sender_filter` nach `src/mailhelp/persistence/sender_filter.py` (Re-Exports in `mailbox/sender_filter.py`) verlagert.

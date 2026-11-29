@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.10 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.11 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.11 (Planung 9.1): `web/setting_help.py` in Fachkataloge aufgeteilt und deklaratives `SettingSpec`-Registry eingeführt.
 
 Version 9.1.10 (Planung 9.1): Alle 13 `config/*`-Schichtausnahmen und 10 Late-Imports vollständig abgebaut (`config/configuration.py` bereinigt).
 
