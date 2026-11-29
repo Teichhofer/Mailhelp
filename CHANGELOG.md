@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.26 – `domain/proposal.py` in Werttypen (`proposal_models.py`) und Zustandslogik aufgeteilt (Planung 9.1)
+
+- Enums und Werttypen (`ProposalKind`, `ProposalStatus`, `DuplicateMatchInfo`, `CalendarCandidate`, `KnownTemporalFacts`, `FieldConflict`, `ActionLedger`) aus `src/mailhelp/domain/proposal.py` (zuvor 658 Zeilen) nach `src/mailhelp/domain/proposal_models.py` ausgelagert (Re-Exports erhalten).
+- Prüfung: 149 Mutations-, Invarianten- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.25 – `proposals/action_normalization.py` in Datums-Parsing und Aktionsnormalisierung aufgeteilt (Planung 9.1)
 
 - Datums-, Bereichs- und Kontext-Parsing (`MailDateContext`, `NormalizationResult`, `evidence_date_matches`, `_date_ranges`, `resolve_day`, `_parse_date`, `_context_zone`) aus `src/mailhelp/proposals/action_normalization.py` (zuvor 698 Zeilen) nach `src/mailhelp/proposals/date_normalization.py` ausgelagert (Re-Exports erhalten).
