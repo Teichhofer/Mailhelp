@@ -7,6 +7,7 @@ import time
 import traceback
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from threading import Lock
 from typing import Any, cast
@@ -77,6 +78,39 @@ class OpenRouterResponse(BaseModel):
     provider: str | None = None
 
 
+@dataclass(frozen=True)
+class OpenRouterOptions:
+    """Optional transport, retry, budget and logging settings for ``OpenRouterClient``."""
+
+    initial_backoff: float = 1
+    max_backoff: float = 8
+    clock: Callable[[], float] = time.time
+    load_calls: Callable[[], list[float]] | None = None
+    save_calls: Callable[[list[float]], None] | None = None
+    stopped: Callable[[float], bool] | None = None
+    logger: EventLogger | None = None
+    base_url: str = "https://openrouter.ai/api/v1"
+    meter: UsageMeter | None = None
+
+
+@dataclass(frozen=True)
+class CompletionRequest:
+    """Bundled per-call metadata and schema options for ``OpenRouterClient.complete``."""
+
+    stage: str = "unknown"
+    retry_type: str = "initial"
+    retry_number: int = 0
+    provider_preferences: dict[str, Any] | None = None
+    correlation_id: str | None = None
+    attempt_id: str | None = None
+    response_schema: type[BaseModel] | None = None
+    supports_json_schema: bool = True
+    revision_route: str = "standard"
+    images: list[str] | None = None
+    usage: Callable[[dict[str, Any]], None] | None = None
+    before_call: Callable[[], None] | None = None
+
+
 class OpenRouterClient:
     # Overridable protocol details; the retry, budget, logging and JSON
     # validation flow in ``complete`` is shared by every LLM backend.
@@ -85,26 +119,23 @@ class OpenRouterClient:
 
     def __init__(self, key: str, timeout: float, retries: int, calls_per_minute: int,
                  transport: httpx.BaseTransport | None = None, sleep: Callable[[float], None] = time.sleep, *,
-                 initial_backoff: float = 1, max_backoff: float = 8, clock: Callable[[], float] = time.time,
-                 load_calls: Callable[[], list[float]] | None = None,
-                 save_calls: Callable[[list[float]], None] | None = None,
-                 stopped: Callable[[float], bool] | None = None, logger: EventLogger | None = None,
-                 base_url: str = "https://openrouter.ai/api/v1", meter: UsageMeter | None = None) -> None:
+                 options: OpenRouterOptions | None = None, **kwargs: Any) -> None:
+        cfg = options or OpenRouterOptions(**kwargs)
         self.calls: list[float] = []
         # 8.7: the usage ledger of this instance; local backends never get one.
-        self.meter = meter
-        self.key, self.limit, self.clock = key, calls_per_minute, clock
-        self.load_calls = load_calls or (lambda: self.calls)
-        self.save_calls = save_calls or (lambda calls: self.calls.__setitem__(slice(None), calls))
-        self.client = httpx.Client(base_url=base_url, timeout=timeout, transport=transport)
-        self.logger = logger or NullLogger()
+        self.meter = cfg.meter
+        self.key, self.limit, self.clock = key, calls_per_minute, cfg.clock
+        self.load_calls = cfg.load_calls or (lambda: self.calls)
+        self.save_calls = cfg.save_calls or (lambda calls: self.calls.__setitem__(slice(None), calls))
+        self.client = httpx.Client(base_url=cfg.base_url, timeout=timeout, transport=transport)
+        self.logger = cfg.logger or NullLogger()
         self._observations: dict[str, dict[str, Any]] = {}
         self._state_lock = Lock()
         def uninterrupted(delay: float) -> bool:
             sleep(delay)
             return False
-        wait = stopped or uninterrupted
-        self.policy = RetryPolicy(retries, initial_backoff, max_backoff, wait, clock)
+        wait = cfg.stopped or uninterrupted
+        self.policy = RetryPolicy(retries, cfg.initial_backoff, cfg.max_backoff, wait, cfg.clock)
 
     def check_access(self) -> None:
         """Validate the API key using a read-only endpoint without an LLM call."""
@@ -121,42 +152,34 @@ class OpenRouterClient:
             raise ValueError("OpenRouter auth/key: ungültige Antwort am Schlüsselpfad data")
 
     def complete(self, model: str, parameters: dict[str, Any], system: str,
-                 payload: dict[str, Any], *, stage: str = "unknown",
-                 retry_type: str = "initial", retry_number: int = 0,
-                 provider_preferences: dict[str, Any] | None = None,
-                 correlation_id: str | None = None,
-                 attempt_id: str | None = None,
-                 response_schema: type[BaseModel] | None = None,
-                 supports_json_schema: bool = True,
-                 revision_route: str = "standard",
-                 images: list[str] | None = None,
-                 usage: Callable[[dict[str, Any]], None] | None = None,
-                 before_call: Callable[[], None] = lambda: None) -> tuple[str, Any]:
+                 payload: dict[str, Any], *, options: CompletionRequest | None = None,
+                 **kwargs: Any) -> tuple[str, Any]:
         """Run one validated JSON completion; ``images`` are data URLs for vision steps.
 
         ``usage`` receives the provider-reported token usage of the answer, if any
         (the learning budget settles its reservation with it).
         """
+        opt = options or CompletionRequest(**kwargs)
         model = self._resolve_model(model)
         self._reserve_call()
-        correlation_id = correlation_id or str(uuid.uuid4())
-        call_id = attempt_id or str(uuid.uuid4())
-        request, response_format = self._request(model, parameters, system, payload, response_schema,
-                                                 supports_json_schema, provider_preferences, images)
+        correlation_id = opt.correlation_id or str(uuid.uuid4())
+        call_id = opt.attempt_id or str(uuid.uuid4())
+        request, response_format = self._request(model, parameters, system, payload, opt.response_schema,
+                                                 opt.supports_json_schema, opt.provider_preferences, opt.images)
         started = time.perf_counter()
         messages = json.dumps(request["messages"], ensure_ascii=False, sort_keys=True)
         fingerprint = hashlib.sha256(messages.encode()).hexdigest()
         correlation = _correlation(payload)
         attempt = 0
         server = urlsplit(str(getattr(self.client, "base_url", ""))).hostname or "unknown"
-        metadata = dict(stage=stage, model=model, provider=None, call_id=call_id,
+        metadata = dict(stage=opt.stage, model=model, provider=None, call_id=call_id,
                         backend=self.service_name, server=server,
                         correlation_id=correlation_id, attempt_id=call_id,
                         http_status=None, finish_reason=None, content_present=False,
                         content_length=0, json_parse_success=False,
-                        schema_validation_success=None, retry_type=retry_type,
-                        retry_number=retry_number)
-        metadata["revision_route"] = revision_route
+                        schema_validation_success=None, retry_type=opt.retry_type,
+                        retry_number=opt.retry_number)
+        metadata["revision_route"] = opt.revision_route
         metadata["structured_output"] = response_format["type"]
         def begin(number: int) -> None:
             nonlocal attempt
@@ -169,8 +192,9 @@ class OpenRouterClient:
                               error=exc, status=getattr(getattr(exc, "response", None), "status_code", None),
                               **metadata, **correlation)
         def invoke() -> httpx.Response:
-            before_call()
-            response = self._metered_post(f"{call_id}:{attempt}", stage, correlation.get("mail_id"),
+            if opt.before_call is not None:
+                opt.before_call()
+            response = self._metered_post(f"{call_id}:{attempt}", opt.stage, correlation.get("mail_id"),
                                           call_id, request)
             self._raise_for_status(response)
             return response
@@ -186,8 +210,8 @@ class OpenRouterClient:
                                   duration_ms=round((time.perf_counter() - started) * 1000, 3),
                                   status=response.status_code, attempt=attempt, token_usage=token_usage,
                                   reported_cost=raw.get("cost", usage_cost), **metadata, **correlation)
-            if usage is not None and token_usage is not None:
-                usage(token_usage)
+            if opt.usage is not None and token_usage is not None:
+                opt.usage(token_usage)
             return call_id, content
         except Exception as exc:
             if not isinstance(exc, (ProviderResponseInvalid, InvalidJson)):

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.15 – `OpenRouterOptions` & `CompletionRequest` in `llm/openrouter.py` (Planung 9.1)
+
+- `OpenRouterOptions` und `CompletionRequest` als unveränderliche Dataclasses in `src/mailhelp/llm/openrouter.py` eingeführt (`__init__` 16 → 8 Parameter, `complete` 17 → 6 Parameter, voll abwärtskompatibel).
+- Beide Parameter-Ausnahmen für `llm/openrouter.py` aus `tests/unit/test_limits.py` entfernt; 34 Tests, Ruff & Mypy grün.
+
 ## 9.1.14 – `LoggingConfig` in `logging.py` eingeführt (32 → 8 Parameter, Planung 9.1)
 
 - `LoggingConfig`-Dataclass in `src/mailhelp/logging.py` eingeführt und in `src/mailhelp/app/composition.py` verwendet; `JsonlLogger.__init__` bleibt für bestehende Aufrufer abwärtskompatibel und fällt unter das 10-Parameter-Limit.
