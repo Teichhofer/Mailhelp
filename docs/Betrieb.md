@@ -920,8 +920,8 @@ Rückkehrverfahren:
 
 ## Kostenlose Testaccounts: Bereitstellung und Löschablauf (9.1.34, geplant)
 
-Stand: Im Repository vorbereitet, auf dem Server noch nicht eingerichtet. Weder Skript noch Timer sind
-installiert, es gibt noch keinen Testaccount. Grundlage sind die Testvereinbarung (`/testvereinbarung/`) und die
+Stand 29.11.2026: `mailhelp-trial` und `mailhelp-trial-expire.timer` sind installiert und geprüft
+(siehe den Abschnitt zum Update auf 9.2.1 unten). Der DNS-Platzhalter fehlt noch, und es gibt noch keinen Testaccount. Grundlage sind die Testvereinbarung (`/testvereinbarung/`) und die
 Datenschutzhinweise der Landingpage mit den Abschnitten zur Drittlandübermittlung (`#drittland`) und zur Löschung (`#loeschung`). Jeder Tester
 bekommt eine eigene Kundeninstanz wie `kunde`, aber mit zufälligem Namen (`t` und sechs Zeichen, z. B. `t4k9x2q`),
 ohne personenbezogene Daten in Hostnamen, Zertifikaten oder nginx-Dateien und ohne Serverbackup. Werkzeug ist
@@ -1010,3 +1010,71 @@ App-Passwort widerrufen. Nicht mehr benötigte DNS-Einträge (nur ohne Platzhalt
 Testaccounts laufen mit demselben Image wie Produktion, Demo und `kunde`. Nach deren Update
 `mailhelp-trial set-image mailhelp-production:<version>` ausführen: Compose-Datei umstellen, `up -d`, Bereitschaft prüfen.
 Laufzeitdaten bleiben erhalten. Rückkehr: denselben Befehl mit dem vorherigen Image.
+
+## Update aller Instanzen und der Landingpage auf 9.2.1 (29.11.2026)
+
+Auf Anweisung des Betreibers vom 29.11.2026 (Commit, Push und Deployment): Produktion, Demo und `kunde` auf
+`mailhelp-production:9.2.1-988f55b` (Commit `988f55b8`), Landingpage mit Testaccount-Angebot und Planung 9.2,
+Installation des Testaccount-Werkzeugs. Der Anmeldedienst bleibt `inboxstride-auth:9.1.32-9ffee69`, weil
+`src/inboxstride_auth` und `ops/auth` seit 9.1.32 unverändert sind.
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`.
+- nginx 1.28.3, `nginx -t` erfolgreich, aktiv, laufendes Binary `/usr/sbin/nginx`; `/var/run/reboot-required` nicht vorhanden.
+
+Speicherplatz:
+- Vor dem Deployment 584 MB frei, nach dem Image-Build 236 MB. Die Update-Sicherung der Produktion braucht rund 220 MB.
+  Ungenutzter Build-Cache entfernt (9 MB).
+- Mit Freigabe des Betreibers gelöscht: die Update-Sicherungen `upgrade-7.5.5` bis `upgrade-8.5.4` (14 Sätze) sowie
+  `pre-8.4.2-*` (2) und `pre-recover-450553d4-*` unter `/opt/mailhelp/backups`. Erhalten bleiben alle Images und
+  die Sicherungen ab `upgrade-8.8.7`, alle `kunde-upgrade-*`, `auth-upgrade-*` und `pre-6.x`/`pre-7.x`. Danach
+  3,5 GB frei (81 %), nach dem Deployment 3,3 GB (83 %).
+
+Landingpage:
+- `devtools.landing_release compare` gegen `20261129T130410Z-9ffee69` meldete Abweichungen (neue Startseite,
+  Testvereinbarung, Datenschutz, Formulardienst).
+- Release `20261129T193535Z-988f55b` gebaut und mit `landing_install.py` installiert: HTTPS installiert,
+  Mailhelp-Container unverändert, `inboxstride` aktiv (`NRestarts=0`), `/health` 200.
+- HTTPS 200: `/`, `/en/`, `/testvereinbarung/`, `/en/trial-agreement/`, `/datenschutz/`, `/en/privacy/`,
+  `/nutzungsbedingungen/`, `/impressum/`, `/danke/`. Live enthalten sind der Hinweis auf kostenlose Testaccounts mit 24-Stunden-Bereitstellung,
+  das Pflichtfeld `transfer`, der Anker `#drittland` und der Abschnitt zur Statistik in der Demo. Ein POST ohne Drittland-Einwilligung
+  ergibt 400 und speichert nichts.
+
+Mailhelp:
+- `git archive 988f55b8 Dockerfile README.md pyproject.toml requirements.lock src ops devtools/trial_instance.py` nach
+  `/opt/mailhelp/uploads/mailhelp-9.2.1-988f55b.tar.gz` (SHA-256 `908d9c45…5cef2e454`, lokal und auf dem Server
+  gleich), entpackt nach `/opt/mailhelp/releases/9.2.1-988f55b`, Image `mailhelp-production:9.2.1-988f55b`
+  (Version 9.2.1).
+- Offline-`--check` ohne Netz gegen eine Kopie von `/opt/mailhelp/runtime`: „Konfiguration ist gültig.“
+- Produktion und Demo mit `/opt/mailhelp/uploads/deploy_mailhelp_921.py 9.2.1-988f55b` (aus `deploy_mailhelp_9132.py`
+  abgeleitet: alte Version `9.1.32-9ffee69`, Sicherungsname und Versionsprüfung `9.2.1`): konsistente Sicherung
+  `/opt/mailhelp/backups/upgrade-9.2.1-20261129T193943Z`, beide Hosts gesund, Version 9.2.1 in beiden Containern.
+- `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.2.1-20261129T194038Z/mailhelp-kunde.tar.gz`,
+  Vorzustand `compose.yaml.before-9.2.1`, Image umgestellt, `config --quiet`, `up -d`. `/anmelden` 200, Version 9.2.1,
+  `--check-instance` unverändert (Ersteinrichtung und Betreiberzugang offen, Betreiberentscheidung 27.11.2026).
+
+Testaccount-Werkzeug:
+- `install -m 0755 … /usr/local/sbin/mailhelp-trial`, `mailhelp-trial-expire.{service,timer}` nach `/etc/systemd/system`,
+  `daemon-reload`, `enable --now mailhelp-trial-expire.timer` (nächster Lauf 30.11.2026 03:15 CET).
+- **Fehlgeschlagener erster Versuch:** Die Fassung aus 9.2.1 hatte keine Shebang-Zeile und CRLF-Zeilenenden; der
+  Aufruf `mailhelp-trial list` scheiterte mit `$'\r': command not found`. Behoben in 9.2.2 (siehe CHANGELOG). Die
+  LF-Fassung aus dem Index von 9.2.2 ist installiert: `mailhelp-trial list` Exitcode 0, manueller Start des Dienstes
+  meldet null entfernte Testaccounts.
+- `/opt/mailhelp-trials` existiert noch nicht und ist nicht in der Backup-Konfiguration. `*.inboxstride.de` löst nicht
+  auf: Vor dem ersten Testaccount muss der Betreiber den DNS-Platzhalter anlegen.
+
+Prüfungen nach dem Wechsel:
+- HTTPS 200: `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`, `auth.inboxstride.de/health`,
+  `inboxstride.de/`. Die Demo leitet wie bisher weiter (303) und zeigt danach im Seitentitel und im Kopf
+  die Marke inboxstride Demo sowie den Rücklink zur Landingpage. Die CSP der Demo bleibt `script-src 'self'` ohne Google (Statistik aus).
+- Produktion seit Neustart: `iserv`, `llm`, `telegram`, `todoist` `access_confirmed`. Einziger Fehler ist die seit
+  25.11.2026 bekannte Google-Ablehnung (`token_refresh_denied`); der Betreiber muss Google neu verbinden.
+
+Rückkehrverfahren:
+- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.2.1-20261129T193943Z` (Image
+  `mailhelp-production:9.1.32-9ffee69`) zurückkopieren und `up -d --no-build --no-deps`.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.2.1` zurückkopieren und `up -d`.
+- Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T130410Z-9ffee69` zurückstellen und
+  `systemctl restart inboxstride`. Seit 9.2.1 gespeicherte Testanträge bleiben erhalten; die ältere Fassung liest
+  sie (nur `email` und `created_at` sind erforderlich).
+- Testaccount-Werkzeug: `systemctl disable --now mailhelp-trial-expire.timer` und Skript entfernen.

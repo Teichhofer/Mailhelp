@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.2.2 – Auslieferung 9.2.1 und Bugfix für das Testaccount-Skript
+
+- Bugfix: `devtools/trial_instance.py` hatte keine Shebang-Zeile, und `git archive` unter Windows (`core.autocrlf=true`)
+  lieferte es mit CRLF aus; als `/usr/local/sbin/mailhelp-trial` aufgerufen, führte die Shell es aus (`$'\r': command not found`). Shebang ergänzt,
+  `.gitattributes` legt das Skript und alle systemd-Vorlagen unter `ops/server/` auf LF fest; Regressionstest
+  `test_the_script_runs_directly_on_the_server` (vor dem Fix rot).
+- Betrieb und Serverhandbuch: Auslieferung von 9.2.1 an Produktion, Demo, `kunde` und Landingpage, Installation von
+  `mailhelp-trial` und `mailhelp-trial-expire.timer`, freigegebene Löschung alter Update-Sicherungen bis 8.5.4.
+
 ## 9.2.1 – Landingpage aus Kundensicht und Demo-Analytics (Planung 9.2)
 
 - Landingpage (DE/EN): Hauptaussage „Aus deinen E-Mails werden Aufgaben und Termine.“, Navigation „So hilft es dir ·

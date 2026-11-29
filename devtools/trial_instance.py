@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """9.1.34: free Inboxstride trial accounts – create, list, update and remove one instance per tester.
 
 A single stdlib-only file so that it runs as root on the VPS without the Mailhelp package::

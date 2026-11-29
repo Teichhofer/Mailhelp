@@ -285,3 +285,17 @@ def test_embedded_templates_match_the_versioned_server_templates():
     kunde = body("nginx-kunde.example.conf").replace("kunde.inboxstride.de", "{domain}").replace("kunde", "{name}")
     trial = "".join(line for line in app.NGINX_HTTPS.splitlines(keepends=True) if not line.startswith("#"))
     assert trial.replace("{{", "{").replace("}}", "}") == kunde.replace("8766", "{port}")
+
+
+def test_the_script_runs_directly_on_the_server():
+    """9.2.2 regression: installed as /usr/local/sbin/mailhelp-trial and started by systemd, the script needs a
+    shebang and LF line endings; Windows checkouts and git archive (core.autocrlf) produce CRLF, so .gitattributes must pin LF for it and the
+    systemd templates (9.2.1 failed on the VPS with "$'\r': command not found")."""
+    root = Path(__file__).resolve().parents[2]
+    assert (root / "devtools/trial_instance.py").read_text("utf-8").splitlines()[0] == "#!/usr/bin/env python3"
+    for name in ["devtools/trial_instance.py", "ops/server/mailhelp-trial-expire.service",
+                 "ops/server/mailhelp-trial-expire.timer", "ops/server/mailhelp-cert-renew@.service",
+                 "ops/server/mailhelp-cert-renew@.timer"]:
+        result = subprocess.run(["git", "check-attr", "eol", "--", name], cwd=root, capture_output=True, text=True,
+                                check=True)
+        assert result.stdout.strip().endswith("eol: lf"), result.stdout

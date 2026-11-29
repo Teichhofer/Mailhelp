@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.2.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.2.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.2.2: 9.2.1 ist ausgeliefert (Produktion, Demo, `kunde`, Landingpage). `mailhelp-trial` und der tägliche
+Ablauf-Timer sind auf dem Server installiert; Bugfix: das Skript läuft jetzt direkt (Shebang, LF per `.gitattributes`).
 
 Version 9.2.1 (Planung 9.2): Landingpage aus Kundensicht überarbeitet: konkrete Hauptaussage, ein durchgehendes
 Beispiel, echte Demo-Screenshots, Verbindungstabelle und sechs Häufige Fragen. Die Demo erscheint als

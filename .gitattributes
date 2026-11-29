@@ -9,3 +9,7 @@ src/mailhelp/web/static/*.css text eol=lf
 src/mailhelp/web/static/*.js text eol=lf
 src/mailhelp/web/static/*.html text eol=lf
 src/mailhelp/web/static/*.webmanifest text eol=lf
+# 9.2.2: installed and executed directly on the Linux server (shebang, systemd); CRLF breaks both.
+devtools/trial_instance.py text eol=lf
+ops/server/*.service text eol=lf
+ops/server/*.timer text eol=lf

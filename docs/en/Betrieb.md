@@ -242,7 +242,7 @@ On the operator's instruction of 29 Nov 2026, production, demo, the customer ins
 
 ## Free trial accounts: provisioning and deletion (9.1.34, planned) <!-- mailhelp-id:betrieb/kostenlose-testaccounts-bereitstellung-und-loeschablauf-9134-geplant -->
 
-Status: prepared in the repository, not yet set up on the server; no script, timer or trial account exists yet. The trial agreement (`/en/trial-agreement/`) and the landing page privacy policy (“Transfers outside the EU”, deletion) are the basis. Every tester gets a customer instance like `kunde`, with a random name (`t` plus six characters), no personal data in host names, certificates or nginx files, and no server backup. The tool is `devtools/trial_instance.py`, installed as `/usr/local/sbin/mailhelp-trial`. Instances live in `/opt/mailhelp-trials/<name>/` (`trial.json` with the email address, `compose.yaml`, `operator.yaml` with `customer_mode: true`, `runtime/`), use loopback ports 8800–8899, nginx sites `mailhelp-<name>-http/-https`, a Let's Encrypt certificate renewed by `mailhelp-cert-renew@<domain>.timer`, the same valuation as `kunde`, and `mailhelp-trial-expire.timer` (daily 03:15 Europe/Berlin). Deletions are recorded without addresses in `deletions.jsonl`.
+Status 29 Nov 2026: `mailhelp-trial` and `mailhelp-trial-expire.timer` are installed and verified (see the 9.2.1 update below); the wildcard DNS record is still missing and no trial account exists yet. The trial agreement (`/en/trial-agreement/`) and the landing page privacy policy (“Transfers outside the EU”, deletion) are the basis. Every tester gets a customer instance like `kunde`, with a random name (`t` plus six characters), no personal data in host names, certificates or nginx files, and no server backup. The tool is `devtools/trial_instance.py`, installed as `/usr/local/sbin/mailhelp-trial`. Instances live in `/opt/mailhelp-trials/<name>/` (`trial.json` with the email address, `compose.yaml`, `operator.yaml` with `customer_mode: true`, `runtime/`), use loopback ports 8800–8899, nginx sites `mailhelp-<name>-http/-https`, a Let's Encrypt certificate renewed by `mailhelp-cert-renew@<domain>.timer`, the same valuation as `kunde`, and `mailhelp-trial-expire.timer` (daily 03:15 Europe/Berlin). Deletions are recorded without addresses in `deletions.jsonl`.
 
 ### One-time setup (before the first trial account) <!-- mailhelp-id:betrieb/einmalige-einrichtung-vor-dem-ersten-testaccount -->
 
@@ -259,3 +259,15 @@ A trial ends after 30 days (`--days`, at most 90), on the tester's request or wh
 ### Deployment <!-- mailhelp-id:betrieb/deployment -->
 
 After updating production, demo and `kunde`, run `mailhelp-trial set-image mailhelp-production:<version>`; runtime data stays. Rollback: the same command with the previous image.
+
+## Update of all instances and the landing page to 9.2.1 (29 Nov 2026) <!-- mailhelp-id:betrieb/update-aller-instanzen-und-der-landingpage-auf-921-29112026 -->
+
+On the operator's instruction, production, demo and `kunde` were updated to `mailhelp-production:9.2.1-988f55b`. The
+landing page with the trial offer and plan 9.2 was published as release `20261129T193535Z-988f55b`, and the trial tool
+and its daily expiry timer were installed. The sign-in service stays on 9.1.32 because its code is unchanged. Host
+packages were already current. To free disk space, the operator approved deleting the update backups from 7.5.5 to
+8.5.4. All images and later backups were kept. Checks: offline `--check`, health and version of every container,
+HTTPS for all hosts, demo branding without Google in the CSP, landing pages and a rejected form request without
+transfer consent. The first trial tool installation failed (no shebang, CRLF line endings); 9.2.2 fixes this. Rollback:
+compose files from `upgrade-9.2.1-20261129T193943Z` (image `9.1.32-9ffee69`), `compose.yaml.before-9.2.1` for `kunde`,
+the previous landing release, and disabling the expiry timer.
