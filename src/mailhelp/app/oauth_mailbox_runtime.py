@@ -32,6 +32,12 @@ class MailboxOAuthRuntime(ProfileOAuthRuntime):
     def _remote_target(self, operation: ActivationOperation) -> str:
         return operation.target
 
+    def complete_mailbox(self, actor: str, receipt: str) -> ActivationOperation:
+        reference = hashlib.sha256(("mailhelp-session:" + actor.removeprefix("web:")).encode()).hexdigest()
+        result = self._client().post("/intern/redeem", {"session": reference, "receipt": receipt})
+        operation = self.engine.operation(result["job"])
+        return self._adopt_reply(actor, operation.provider, result)
+
     def start_mailbox(self, actor: str, provider: str, number: int, version: int, revision: str, key: str,
                       username: str, options: dict[str, Any]) -> str:
         if not username or len(username) > 254 or any(ord(char) < 32 for char in username):

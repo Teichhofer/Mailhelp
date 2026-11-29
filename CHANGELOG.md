@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.5 – `oauth_mailbox_activation_site.py` auf gemeinsamen Helfer umgestellt (Planung 9.1)
+
+- `src/mailhelp/web/oauth_mailbox_activation_site.py` nutzt nun `oauth_activation_common.py` für Redirect-, Callback- und Beleg-Seiten sowie die neue öffentliche Methode `MailboxOAuthRuntime.complete_mailbox()` statt privater Runtime-Interna (`_client()`, `_adopt_reply()`).
+- Prüfung: 169 OAuth-Tests, 100 % Zeilen- und Branch-Abdeckung, Ruff & Mypy grün.
+
 ## 9.1.4 – Gemeinsamer OAuth-Aktivierungs-Helfer für `oauth_activation_site.py` (Planung 9.1)
 
 - Gemeinsame Hilfsfunktionen (`activation_title`, `oauth_page`, `returned_page`, `receipt_continue_page`, `validate_redirect_url`) nach `src/mailhelp/web/oauth_activation_common.py` ausgelagert und in `src/mailhelp/web/oauth_activation_site.py` verwendet.

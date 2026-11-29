@@ -1,26 +1,31 @@
 """Mailbox consent activates the checked access; only missing folder choices require another form."""
 from __future__ import annotations
 
-import hashlib
-import re
 from datetime import datetime
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs
 from zoneinfo import ZoneInfo
 
 from ..i18n import msg, tr
 from ..mailbox.mailbox_settings import target_profiles
 from .forms import field, post_form, select
 from .http import CONTENT_SECURITY_POLICY, Request, Response
-from .oauth_activation_site import OAuthActivationSite, activation_title
+from .oauth_activation_common import (
+    activation_title,
+    oauth_page,
+    receipt_continue_page,
+    returned_page,
+    validate_redirect_url,
+)
 from .pages import e
 
 BASE = "/postfach/oauth"
 RETURN = "/einrichtung/postfach/abschluss"
+MAILBOX_HOSTS = {"accounts.google.com", "login.microsoftonline.com"}
 
 
 class MailboxActivationSite:
-    page = staticmethod(OAuthActivationSite.page)
+    page = staticmethod(oauth_page)
 
     def __init__(self, site: Any, runtime: Any, back: str) -> None:
         self.site, self.runtime, self.back = site, runtime, back
@@ -71,21 +76,12 @@ class MailboxActivationSite:
                 options["target_profile"] = int(options["target_profile"])
             url = self.runtime.start_mailbox("web:" + session.id, form["provider"], int(form["mailbox"]),
                 int(form["version"]), form["revision"], form["key"], form["username"].strip(), options)
-            destination = urlsplit(url)
-            if not url.startswith(BASE + "/ordner?") and (destination.scheme != "https" or destination.netloc not in {
-                    "accounts.google.com", "login.microsoftonline.com"}):
-                raise ValueError("Ungültige Anbieteradresse")
-            return Response(303, headers={"Location": url, "Cache-Control": "no-store"})
+            return validate_redirect_url(url, BASE + "/ordner", MAILBOX_HOSTS, "Ungültige Anbieteradresse")
         except Exception:
             return self.failed()
 
     def returned(self, request: Request) -> Response:
-        receipt = parse_qs(request.query, max_num_fields=5).get("beleg", [""])[0]
-        if not re.fullmatch(r"[A-Za-z0-9_-]{16,200}", receipt):
-            return self.page(tr("<h1>Anmeldung abgebrochen</h1><p>Die Anmeldung wurde nicht abgeschlossen.</p>"))
-        href = BASE + "/ordner?beleg=" + receipt
-        return self.page(tr('<h1>Anmeldung zurückgekehrt</h1><p><a data-oauth-return href="{href}">'
-                            'Sicher fortsetzen</a></p>', href=e(href)))
+        return returned_page(request, BASE + "/ordner")
 
     def complete(self, _request: Request, session: Any, form: dict[str, str]) -> Response:
         try:
@@ -94,11 +90,7 @@ class MailboxActivationSite:
                 operation = self.runtime.engine.operation(form["resume"])
                 operation = self.runtime.resume(actor, operation.provider, operation.id)
             else:
-                reference = hashlib.sha256(("mailhelp-session:" + session.id).encode()).hexdigest()
-                result = self.runtime._client().post("/intern/redeem", {"session": reference,
-                                                                      "receipt": form["receipt"]})
-                operation = self.runtime.engine.operation(result["job"])
-                operation = self.runtime._adopt_reply(actor, operation.provider, result)
+                operation = self.runtime.complete_mailbox(actor, form["receipt"])
             return Response.redirect(BASE + "/ordner?auftrag=" + operation.id)
         except Exception:
             return self.failed()
@@ -108,8 +100,7 @@ class MailboxActivationSite:
             query = parse_qs(request.query, max_num_fields=5)
             csrf = self.site.auth.csrf_token(session.id)
             if "beleg" in query:
-                form = post_form(RETURN, csrf, "", msg("Sicher fortsetzen"), receipt=query["beleg"][0])
-                return self.page(form.replace('<form ', '<form data-oauth-continue '))
+                return receipt_continue_page(RETURN, csrf, query["beleg"][0])
             operation = self.runtime.engine.operation(query["auftrag"][0])
             operation = self.runtime.pending("web:" + session.id, operation.provider, operation.id)
             title = activation_title(operation, "Angemeldet – Postfachordner auswählen")
