@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.30 – Echte Browser-Tests für OAuth-Edge- und Fehlerfälle (Planung 9.1)
+
+- Neue Playwright-Suite `ui_tests/test_ui_oauth_edge_cases.py` für 9.0-Staged-OAuth: Kalenderwechsel (`/google/kalender/wechseln`), abgelehnter Consent (`error=access_denied`, aktive Verbindung bleibt unangetastet), explizites Trennen (`/google/trennen`) sowie Abweisung fremder/abgemeldeter Sitzungen beim Auftragsabruf (Desktop & Mobil).
+- Prüfung: 3 Playwright-Browsertests und Ruff grün.
+
 ## 9.1.29 – Echte Browser-Tests für Kundenmodus, Demo-Abgleich, Neustart-Banner & 8.4-Erinnerungen (Planung 9.1)
 
 - Echte Browser-Tests für Kundenmodus (`/einstellungen/allgemein`, 8.4-Kalendererinnerungen, seitenübergreifendes Neustart-Banner, `/verbrauch`, Navigationsisolation) in `ui_tests/test_ui_customer_mode.py` sowie Demo-Abgleich in `ui_tests/test_ui_demo.py` ergänzt.
