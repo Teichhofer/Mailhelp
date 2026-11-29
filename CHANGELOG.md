@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.25 – `proposals/action_normalization.py` in Datums-Parsing und Aktionsnormalisierung aufgeteilt (Planung 9.1)
+
+- Datums-, Bereichs- und Kontext-Parsing (`MailDateContext`, `NormalizationResult`, `evidence_date_matches`, `_date_ranges`, `resolve_day`, `_parse_date`, `_context_zone`) aus `src/mailhelp/proposals/action_normalization.py` (zuvor 698 Zeilen) nach `src/mailhelp/proposals/date_normalization.py` ausgelagert (Re-Exports erhalten).
+- Prüfung: 184 Normalisierungs- und Architekturtests, Ruff & Mypy grün.
+
 ## 9.1.24 – `cli.py` aufgeteilt & `_run` entschlackt (11 → 6 Parameter, Planung 9.1)
 
 - Argument-Parsing und Optionsprüfungen (`LanguageParser`, `_parser`, `_add_*_arguments`, `_check_*_options`) aus `src/mailhelp/cli.py` (zuvor 755 Zeilen) nach `src/mailhelp/app/cli_parser.py` ausgelagert.

@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.24 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.25 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.25 (Planung 9.1): `proposals/action_normalization.py` in `date_normalization.py` und Aktionsnormalisierung aufgeteilt.
 
 Version 9.1.24 (Planung 9.1): `cli.py` in `app/cli_parser.py` getrennt und `_run`-Ausnahme abgebaut.
 
