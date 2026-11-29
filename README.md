@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.1.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.1.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.1.2 (Planung 9.1): `usage/ledger.py` behandelt beschädigte UTF-8-Zeilen jetzt definiert als `UsageCorrupt` (inkl. Multi-Thread-Neustarttest).
 
 Version 9.1.1 (Planung 9.1): `hosted_oauth.py` threadsicher gemacht (Token-Cache, Client-Wechsel ohne Abbruch laufender Anfragen) und Fehlermeldungen für Microsoft/Notion korrigiert.
 

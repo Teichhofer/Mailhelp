@@ -1,5 +1,6 @@
 """8.7 §6: the durable usage ledger (Abnahme 9–13, 17, 18); synthetic attempts only."""
 import json
+import threading
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -223,3 +224,47 @@ def test_an_unreadable_valuation_file_stops_recording_loudly(tmp_path):
     valuations = Valuations(tmp_path)
     (tmp_path / "valuations.json").unlink()
     assert valuations.revisions() == []
+
+
+def test_regression_invalid_utf8_in_completed_line_raises_usage_corrupt(tmp_path):
+    path = tmp_path / LEDGER
+    ledger = UsageLedger(path, Clock())
+    ledger.begin("a", "relevance", Purpose.CUSTOMER, valuation())
+    with path.open("ab") as stream:
+        stream.write(b'{"type": "settled", "attempt": "\xc3"}\n')
+    with pytest.raises(UsageCorrupt, match="Zeile 2"):
+        UsageLedger(path, Clock())
+
+
+def test_regression_torn_multibyte_utf8_tail_is_truncated_safely(tmp_path):
+    path = tmp_path / LEDGER
+    ledger = UsageLedger(path, Clock())
+    ledger.begin("a", "relevance", Purpose.CUSTOMER, valuation())
+    with path.open("ab") as stream:
+        stream.write(b'{"type": "settled", "attempt": "a", "note": "\xc3')
+    restarted = UsageLedger(path, Clock())
+    assert len(restarted.attempts()) == 1 and restarted.attempts()[0].settled is None
+    assert (tmp_path / (LEDGER + ".torn")).read_bytes().endswith(b'\xc3\n')
+
+
+def test_concurrent_begin_and_settle_survive_restart_without_loss(tmp_path):
+    path = tmp_path / LEDGER
+    ledger = UsageLedger(path, Clock())
+    val = valuation(markup="0")
+    barrier = threading.Barrier(8)
+
+    def worker(index: int) -> None:
+        barrier.wait(timeout=2)
+        attempt_id = f"thread-{index}:1"
+        ledger.begin(attempt_id, "relevance", Purpose.CUSTOMER, val)
+        ledger.settle(attempt_id, "0.01", f"gen-{index}")
+
+    threads = [threading.Thread(target=worker, args=(idx,)) for idx in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=5)
+    restarted = UsageLedger(path, Clock())
+    attempts = restarted.attempts()
+    assert len(attempts) == 8
+    assert all(item.points == Decimal(8) for item in attempts)

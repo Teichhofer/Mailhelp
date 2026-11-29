@@ -116,10 +116,11 @@ class UsageLedger:
                 stream.truncate(cut)
                 os.fsync(stream.fileno())
             data = data[:cut]
-        for number, line in enumerate(data.decode("utf-8").split("\n")):
-            if not line.strip():
+        for number, raw_line in enumerate(data.split(b"\n")):
+            if not raw_line.strip():
                 continue
             try:
+                line = raw_line.decode("utf-8")
                 raw = json.loads(line)
                 item: Begun | Settled = (Begun if raw.get("type") == "begun" else Settled).model_validate(raw)
             except (ValueError, ValidationError, AttributeError) as exc:

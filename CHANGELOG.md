@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.2 – Geschützte UTF-8-Dekodierung und Nebenläufigkeitstests in `usage/ledger.py` (Planung 9.1)
+
+- Bugfix in `src/mailhelp/usage/ledger.py`: `_read()` teilt nun zuerst auf Byte-Ebene an `\n` und führt `decode("utf-8")` im `try/except`-Block aus, sodass ungültiges UTF-8 in abgeschlossenen Zeilen definiert `UsageCorrupt` statt `UnicodeDecodeError` auslöst.
+- Regressionstests (`test_regression_invalid_utf8_in_completed_line_raises_usage_corrupt`, `test_regression_torn_multibyte_utf8_tail_is_truncated_safely`) und Multi-Thread-`begin`/`settle`-Neustarttest (`test_concurrent_begin_and_settle_survive_restart_without_loss`) in `tests/usage/test_usage_ledger.py`, 100 % Zeilen- und Branch-Abdeckung.
+
 ## 9.1.1 – Thread-Safety und zweckspezifische Fehlermeldungen in `hosted_oauth.py` (Planung 9.1)
 
 - Bugfix in `src/mailhelp/external/hosted_oauth.py`: `_disconnected`, der Token-Cache in `HostedTokenProvider.access_token()` und der Client-Wechsel in `cached_client()` sind nun über `threading.RLock` abgesichert; `HostedAuthClient` schließt seinen `httpx.Client` erst nach Abschluss noch laufender Anfragen.
