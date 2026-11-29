@@ -4,7 +4,8 @@ Seit Mailhelp 7.9.7 liegen die Quellen im Mailhelp-Repository unter `landing/`
 (übernommen aus dem Release `brand-legal-20261118T210536Z`, alle Dateien per SHA-256 gegen
 das Release-Manifest geprüft). Dieses Verzeichnis entspricht dem Release-Verzeichnis auf dem
 Server; Tests und Werkzeuge liegen in den Mailhelp-Ordnern (siehe „Entwicklung und Prüfung“).
-`deployment-manifest.json` stammt aus einem früheren Release und wird beim nächsten Release ersetzt.
+`deployment-manifest.json` ist das historische Manifest des Releases vom 16.11.2026; die Manifeste neuer
+Releases liegen auf dem Server unter `/opt/inboxstride/uploads/manifest-<release>.json`.
 
 Deutsch und Englisch unter `https://inboxstride.de/` und `/en/`.
 `https://www.inboxstride.de/` leitet auf die Hauptadresse um.
@@ -69,7 +70,11 @@ Updates werden in ein neues Verzeichnis unter `/opt/inboxstride/releases/` über
 `/opt/inboxstride/current` zeigt auf das aktive Release. Interessentendaten liegen außerhalb
 des Release-Verzeichnisses. Vor dem Wechsel wird die bisherige Verknüpfung gesichert.
 Die Installation übernimmt `python3 -m devtools.landing_install <archiv> <manifest>` aus dem
-Mailhelp-Repository (bis 7.9.6 `ops/install_server.py` in diesem Ordner).
+Mailhelp-Repository (bis 7.9.6 `ops/install_server.py` in diesem Ordner). Archiv und Manifest baut
+`python -m devtools.landing_release build <ordner>` aus dem committeten Stand. Bei jedem Deployment wird das
+veröffentlichte Release mit `python -m devtools.landing_release compare` abgeglichen; geänderte Seiten
+und Unterseiten (etwa Datenschutz) werden dabei mitveröffentlicht (Ablauf im Serverhandbuch, Abschnitt
+„Update, Prüfung und Rückkehr“).
 
 ## Entwicklung und Prüfung
 

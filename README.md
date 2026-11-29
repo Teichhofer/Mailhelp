@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.0.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.0.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.0.4: Die Datenschutzseiten der Landingpage sind veröffentlicht; bei jedem Deployment werden geänderte Landingpages und Unterseiten jetzt mitveröffentlicht (`devtools/landing_release.py`).
 
 Version 9.0.3: Ausführlicher Refactoring- und Test-Härtungsplan für Version 9.1 hinterlegt (siehe [Planung 9.1](docs/Planung-9.1.md); keine Änderung am Laufzeitcode).
 

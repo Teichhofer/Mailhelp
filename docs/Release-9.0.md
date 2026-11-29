@@ -33,7 +33,7 @@
   neuen Seiten wie bisher vorhanden; die Kalenderauswahl heißt nur dann **Ziel auswählen**, wenn sie
   sofort wirkt, sonst weiterhin **Als Entwurf speichern**.
 - Datenschutzhinweise (Repository und Landingpage) nennen den zusätzlichen Bereich `openid` bzw. `User.Read`
-  zur Kontokennung; die Landingpage ist dafür neu zu veröffentlichen.
+  zur Kontokennung; auf der Landingpage veröffentlicht am 29.11.2026 (9.0.4).
 - Ein nicht erreichbarer Zweig im direkten Abschluss entfiel: Der hinterlegte Code wird nach dem einen
   Austausch immer verworfen; der POST-Abschluss verlangt stets den hinterlegten Beleg.
 - Umlaute in `config.example.yaml` und `docs/Web-Einstellungen.md` korrigiert.
@@ -56,7 +56,7 @@ oder Aufgabenlisten (in den Simulationen durch Zusicherungen auf ausschließlich
 ## Auslieferung (29.11.2026)
 
 Ausgeliefert auf Anweisung des Betreibers in dieser Reihenfolge, Nachweis in [Betrieb](Betrieb.md). Die
-Datenschutzseiten der Landingpage sind noch neu zu veröffentlichen.
+Datenschutzseiten der Landingpage sind seit dem 29.11.2026 veröffentlicht (9.0.4).
 
 Reihenfolge laut [Aktivierungsprotokoll](OAuth-Aktivierungsprotokoll-9.0.md): zuerst den zentralen Dienst
 `inboxstride-auth` mit Protokoll 2 bereitstellen (er bedient Protokoll 1 weiter), danach Produktion, Demo

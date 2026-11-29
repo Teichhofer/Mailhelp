@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.0.4 – Landingpage bei jedem Deployment mitveröffentlichen
+
+- Datenschutzseiten der Landingpage (Bereich `openid`) am 29.11.2026 veröffentlicht: Release `20261129T063031Z-privacy-c52a983` mit `devtools/landing_install.py`, Sicherung `pre-20261129T063049Z`, Formulardienst gesund, Mailhelp-Container unverändert.
+- Neu `devtools/landing_release.py`: baut Archiv und Manifest reproduzierbar aus dem committeten `landing/` und vergleicht den Git-Stand mit dem veröffentlichten Release (`compare`, Exitcode 1 bei Abweichung); Regressionstest `test_regression_an_unpublished_privacy_page_is_reported`.
+- Regel in AGENTS.md, Serverhandbuch (Update-Ablauf Schritt 4), `landing/README.md` und Betriebsnachweis: Bei jedem Deployment werden geänderte Landingpages und Unterseiten mitveröffentlicht.
+- Bugfix: `docs/Planung-9.1.md` (9.0.3) fehlte im Dokumentenindex `docs/README.md`; `test_the_archive_holds_the_finished_plans_and_reports` schlug fehl.
+- Prüfung: `devtools.check full` 6.979 Tests, 100 % Zeilen- und Branch-Abdeckung (danach nur der Indexeintrag ergänzt, Doku- und Landingtests erneut grün).
+
 ## 9.0.3 – Planung 9.1 (Code-Hygiene, Entflechtung und Test-Härtung)
 
 - Neuer ausführlicher Plan [Planung 9.1](docs/Planung-9.1.md) mit 32 Einzelpatches (`9.1.1` bis `9.1.32`, strikt 1 refaktorierte Datei = 1 Patch) für die beiden gefundenen Fehlerpfade (`hosted_oauth.py`, `usage/ledger.py`), OAuth-/Auth-Entflechtung, Abbau der `config/`-Schichtverletzungen, einheitliches `SettingSpec`-Registry, Aufteilung von `i18n/en.py`, Reduktion langer Parameterlisten, Modulaufteilungen sowie fehlende Browser-, Neustart- und Property-Tests. Keine Änderung am Laufzeitcode.

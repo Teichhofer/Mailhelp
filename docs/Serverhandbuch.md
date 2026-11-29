@@ -26,7 +26,7 @@ Kalenderreferenz. Der produktive Profilwechsel ist noch nicht nachgewiesen.
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
 | Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.0.1-85352be` | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
-| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release | `inboxstride.de`, `www.inboxstride.de` |
+| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T063031Z-privacy-c52a983`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
 | Sicherung | `/etc/mailhelp-backup`, `/opt/mailhelp-backup` | systemd-Timer, Dropbox |
@@ -183,6 +183,21 @@ auch ein Update aller installierten Host-Programme und Systempakete durchzuführ
 3. `/var/run/reboot-required` prüfen: Falls ein Neustart (z. B. nach Kernel- oder
    `libc6`-Updates) erforderlich ist, diesen kontrolliert nach Abschluss der Sicherung
    einplanen/ausführen und danach alle Container, `nginx` und HTTPS-Endpunkte verifizieren.
+
+4. Landingpage und Unterseiten abgleichen und geänderte veröffentlichen (seit 9.0.4 Pflicht bei jedem
+   Deployment, auch wenn nur Mailhelp aktualisiert wird). Auf dem Server im aktiven Release
+   `cd /opt/inboxstride/current && find . -type f | sort | xargs sha256sum > /tmp/landing-live.txt`,
+   die Datei holen und lokal `python -m devtools.landing_release compare landing-live.txt` ausführen.
+   Meldet das Werkzeug `LANDING_VEROEFFENTLICHEN`, mit `python -m devtools.landing_release build <ordner>`
+   Archiv und Manifest aus dem committeten Stand bauen, beide zusammen mit `devtools/landing_install.py`
+   nach `/opt/inboxstride/uploads/` kopieren und dort `python3 landing_install.py
+   inboxstride-<release>.tar.gz manifest-<release>.json` ausführen. Das Werkzeug prüft Archiv und
+   Prüfsummen, sichert nginx-/systemd-Dateien unter `/opt/inboxstride/backups/pre-<zeit>`, schaltet
+   `/opt/inboxstride/current` atomar um, startet den Formulardienst neu und bricht ab, wenn sich der
+   Mailhelp-Container verändert hat. Danach `https://inboxstride.de/`, `/en/`, die geänderten Unterseiten
+   und `http://127.0.0.1:8877/health` prüfen und das Release im Betriebsnachweis festhalten. Rückkehr:
+   `current` auf das vorherige Release unter `/opt/inboxstride/releases/` zurückstellen und
+   `systemctl restart inboxstride`; Interessentendaten liegen außerhalb der Releases.
 
 Quellen und Images zunächst separat bauen. Mit `docker compose -p <Projekt>
 -f <Datei> config --quiet` prüfen; Aufruf gegebenenfalls mit privater Env-Datei,

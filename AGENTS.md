@@ -42,6 +42,11 @@ Geprüft für Mailhelp 9.0.
   Update aller installierten Host-Programme und Systempakete (`apt-get update && apt-get upgrade -y`,
   inkl. `nginx`-Binary-Prüfung und Kontrolle von `/var/run/reboot-required`) durchzuführen
   und im Serverhandbuch/Betriebsnachweis zu protokollieren.
+- Bei jedem Deployment sind auch geänderte Landingpages und deren Unterseiten (`landing/`, etwa
+  Datenschutz und Nutzungsbedingungen) zu veröffentlichen: veröffentlichtes Release mit
+  `python -m devtools.landing_release compare` gegen den Git-Stand abgleichen und bei Abweichung ein
+  neues Release bauen und mit `devtools/landing_install.py` installieren (Serverhandbuch, Abschnitt
+  „Update, Prüfung und Rückkehr“). Geänderte Rechtstexte gelten erst nach ihrer Veröffentlichung.
 - Halte zusätzlich eine geheimnisfreie Kopie der aktuellen Serveranleitungen und
   Konfigurationsvorlagen unter `/opt/mailhelp/server-docs` auf dem Server synchron.
   Diese Ablage ist verpflichtender Bestandteil des täglichen Serverbackups.

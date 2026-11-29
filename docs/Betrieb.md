@@ -863,3 +863,21 @@ mit `compose.yaml.before-9.0.1`. Anmeldedienst nur zusammen mit dem gesicherten 
 `state/` und `.env` aus `auth-state-and-compose.tar.gz` zurückspielen (der alte Dienst liest Schema 3 nicht),
 `AUTH_IMAGE_TAG=7.9.5-2073ef0`, `up -d`; danach seit dem Update neu angelegte Verbindungen mit der lokalen
 Konfiguration abgleichen. Widerrufene Provider-Tokens werden durch eine Rückkehr nicht wieder gültig.
+
+## Landingpage: Datenschutzseiten veröffentlicht (29.11.2026)
+
+Auf Anweisung des Betreibers vom 29.11.2026. Abgleich des aktiven Releases `brand-legal-20261118T210536Z` mit
+`landing/` in Git (Commit `c52a983`): abweichend waren die Datenschutzseiten (`content/service-privacy-de.html`,
+`-en.html`, `public/datenschutz/index.html`, `public/en/privacy/index.html`, Bereich `openid` aus 9.0.1) sowie
+`README.md`, `ASSETS.md`, `build_site.py` und `lead_service.py` (nur Zeilenumbrüche, kein geändertes Verhalten);
+alle übrigen ausgelieferten Seiten identisch. Release `20261129T063031Z-privacy-c52a983` aus den committeten
+Dateien (68 Dateien) gebaut und mit `devtools/landing_install.py` installiert: Sicherung
+`/opt/inboxstride/backups/pre-20261129T063049Z`, `current` umgeschaltet, Formulardienst aktiv (`NRestarts=0`,
+Health 200), Zertifikat unverändert gültig, `nginx -t` erfolgreich, Mailhelp-Container unverändert.
+
+Prüfungen: `https://inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/`, `/nutzungsbedingungen/` 200,
+`www.` 308; beide Datenschutzseiten nennen `openid`. Rückkehr: `/opt/inboxstride/current` auf
+`releases/brand-legal-20261118T210536Z` zurückstellen und `systemctl restart inboxstride`.
+
+Seit 9.0.4 gehört dieser Abgleich zu jedem Deployment (AGENTS.md, Serverhandbuch); Werkzeug
+`devtools/landing_release.py`.

@@ -1978,5 +1978,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction of 29 Nov 2026, production, demo and `kunde` run `mailhelp-production:9.0.1-85352be` (plan 9.0) and, for the first time since 7.9.5, the sign-in service runs `inboxstride-auth:9.0.1-85352be` (activation protocol 2; protocol 1 stays available). The service was updated first: a dry run of the new image against a read-only copy of its state (no network) read schema 1 as schema 3 with all three connections and no activation; backups `auth-upgrade-9.0.1-20261129T060404Z` (state, compose, `.env`, logs) and, separately, its key and TLS material. The offline `--check` passed; no host package was pending, no reboot required, nginx runs from `/usr/sbin/nginx`. Instance backups: `upgrade-9.0.1-20261129T060453Z` and `kunde-upgrade-9.0.1-20261129T060530Z`. Checks: health and version 9.0.1 everywhere, HTTPS 200, `kunde` 308 and 421, demo customer pages 200 and operator pages 403; production confirms LLM, Telegram, Todoist and IServ, while Google still rejects the calendar token (since 25 Nov 2026) – with 9.0.1, **Reconnect Google** makes the new access effective immediately. Still open: publishing the updated landing privacy pages. Rollback: the backed-up compose files with image `8.9.5-c0635c4`; the sign-in service only together with its backed-up state (an old service cannot read schema 3) and tag `7.9.5-2073ef0`.",
   "title": "Update of all instances and the sign-in service to 9.0.1 (29 Nov 2026)"
+ },
+ {
+  "id": "betrieb/landingpage-datenschutzseiten-veroeffentlicht-29112026",
+  "path": [
+   "Operation and updates",
+   "Landing page: privacy pages published (29 Nov 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction of 29 Nov 2026, the published release `brand-legal-20261118T210536Z` was compared with `landing/` in Git: the privacy pages (scope `openid` from 9.0.1) differed, as did `README.md`, `ASSETS.md`, `build_site.py` and `lead_service.py` (line wrapping only). Release `20261129T063031Z-privacy-c52a983`, built from the committed files, was installed with `devtools/landing_install.py` (backup `pre-20261129T063049Z`; form service healthy, certificate unchanged, Mailhelp container unchanged). Checks: home page DE/EN, both privacy pages (with `openid`) and the terms 200, `www.` 308. Rollback: point `/opt/inboxstride/current` back to `brand-legal-20261118T210536Z` and restart `inboxstride`. Since 9.0.4 every deployment includes this comparison (`devtools/landing_release.py`).",
+  "title": "Landing page: privacy pages published (29 Nov 2026)"
  }
 ]
