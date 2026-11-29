@@ -104,31 +104,41 @@ class LearningSource:
     mailbox_id: int = 1
 
 
+@dataclass(frozen=True)
+class LearningOptions:
+    """Bundled runtime and I/O options for ``LearningMode`` (Planung 9.1)."""
+
+    input_fn: Callable[[str], str] = input
+    output_fn: Callable[[str], None] = print
+    timezone: str = "UTC"
+    parallel_llm_calls: int = 4
+    global_newest_first: bool = False
+    config_path: Path | None = None
+    folders_path: str = "imap.folders"
+    sources: list[LearningSource] | None = None
+    scoped_learning: bool = False
+    decision_store: JsonStore | None = None
+
+
 class LearningMode:
     def __init__(self, imap: ImapReader, analyzer: Analyzer, folders: list[str],
                  limits: object, topics: list[Topic], topics_path: Path,
                  irrelevant_topics: list[Topic], irrelevant_topics_path: Path,
-                 store: JsonStore | None = None,
-                 *, input_fn: Callable[[str], str] = input,
-                 output_fn: Callable[[str], None] = print,
-                 timezone: str = "UTC", parallel_llm_calls: int = 4,
-                 global_newest_first: bool = False,
-                 config_path: Path | None = None, folders_path: str = "imap.folders",
-                 sources: list[LearningSource] | None = None, scoped_learning: bool = False,
-                 decision_store: JsonStore | None = None) -> None:
+                 store: JsonStore | None = None, **kwargs: Any) -> None:
+        opt: LearningOptions = kwargs.pop("options", None) or LearningOptions(**kwargs)
         # Several mailboxes form one selection of the newest mail (3.1); otherwise just this one.
-        self.sources = sources or [LearningSource(imap, folders, folders_path)]
+        self.sources = opt.sources or [LearningSource(imap, folders, opt.folders_path)]
         self.analyzer = analyzer
         self.limits, self.topics, self.topics_path = limits, topics, topics_path
         self.irrelevant_topics = irrelevant_topics
         self.irrelevant_topics_path = irrelevant_topics_path
         self.store = store
-        self.decision_store = decision_store if decision_store is not None else store
-        self.input, self.output, self.timezone = input_fn, output_fn, timezone
-        self.parallel_llm_calls = parallel_llm_calls
-        self.global_newest_first = global_newest_first
-        self.config_path = config_path
-        self.scoped_learning = scoped_learning
+        self.decision_store = opt.decision_store if opt.decision_store is not None else store
+        self.input, self.output, self.timezone = opt.input_fn, opt.output_fn, opt.timezone
+        self.parallel_llm_calls = opt.parallel_llm_calls
+        self.global_newest_first = opt.global_newest_first
+        self.config_path = opt.config_path
+        self.scoped_learning = opt.scoped_learning
         self.scopes: dict[int, list[int] | None] = {}
         self.origins: dict[int, int] = {}
 

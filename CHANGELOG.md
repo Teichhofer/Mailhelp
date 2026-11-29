@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.17 – `LearningOptions` in `llm/learning.py` eingeführt (20 → 10 Parameter, Planung 9.1)
+
+- `LearningOptions`-Dataclass in `src/mailhelp/llm/learning.py` eingeführt; `LearningMode.__init__` bleibt für bestehende Aufrufer abwärtskompatibel und fällt unter das 10-Parameter-Limit.
+- Ausnahme `("llm/learning.py", "__init__")` aus `tests/unit/test_limits.py` entfernt; 273 Tests, Ruff & Mypy grün.
+
 ## 9.1.16 – `processing/analysis.py` aufgeteilt & `Completer.complete` entschlackt (Planung 9.1)
 
 - Fehlerklassen, `Completer`-Protokoll, Revisionsvalidierung und `_StepExecution` aus `src/mailhelp/processing/analysis.py` (zuvor 728 Zeilen) nach `src/mailhelp/processing/analysis_validation.py` ausgelagert (Re-Exports in `analysis.py` erhalten).
