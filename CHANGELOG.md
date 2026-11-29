@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.6 – `inboxstride_auth/service.py` in Kollaboratoren aufgeteilt (Planung 9.1)
+
+- `src/inboxstride_auth/service.py` (zuvor 544 Zeilen / 29 Methoden) in `activation.py` (`ActivationCoordinator` für Protokoll-2-Übergänge), `tokens.py` (`TokenIssuer` für Token-Cache, Refresh und Trennen) und die schlanke Fassade `AuthService` in `service.py` aufgeteilt.
+- Split-Brain-Fault-Injection-Test (`test_split_brain_secret_delete_failure_on_finalize_recovers_idempotently`) in `tests/auth/test_staged_activation.py` ergänzt; 124 Auth-Tests, 100 % Zeilen- und Branch-Abdeckung, Ruff & Mypy grün.
+
 ## 9.1.5 – `oauth_mailbox_activation_site.py` auf gemeinsamen Helfer umgestellt (Planung 9.1)
 
 - `src/mailhelp/web/oauth_mailbox_activation_site.py` nutzt nun `oauth_activation_common.py` für Redirect-, Callback- und Beleg-Seiten sowie die neue öffentliche Methode `MailboxOAuthRuntime.complete_mailbox()` statt privater Runtime-Interna (`_client()`, `_adopt_reply()`).

@@ -10,7 +10,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import secrets
-import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -19,7 +18,8 @@ from urllib.parse import urlencode
 
 from pydantic import ValidationError
 
-from .google import ClientRefused, GoogleTokens, GrantRefused, TemporaryFailure, UnclearResult
+from .activation import ActivationCoordinator, same_slot, slot_available
+from .google import ClientRefused, GoogleTokens, GrantRefused, UnclearResult
 from .models import (
     JOB_LIFETIME,
     MAIL_SCOPES,
@@ -35,8 +35,7 @@ from .models import (
 )
 from .secret_store import SecretStore
 from .state_file import StateFile
-
-REFRESH_MARGIN = 60
+from .tokens import REFRESH_MARGIN, TokenIssuer
 
 
 class Refused(RuntimeError):
@@ -65,6 +64,17 @@ def _challenge(verifier: str) -> str:
 
 
 class AuthService:
+    RETURN_PATHS = {
+        "calendar": "/einrichtung/google/abschluss",
+        "microsoft_targets": "/einrichtung/microsoft/abschluss",
+        "notion": "/einrichtung/notion/abschluss",
+    }
+    PROVIDER_NAMES = {
+        "calendar": "google", "gmail": "google",
+        "microsoft": "microsoft", "microsoft_targets": "microsoft",
+        "notion": "notion",
+    }
+
     def __init__(self, state: StateFile, store: SecretStore, google: GoogleTokens,
                  clock: Callable[[], datetime] = lambda: datetime.now(UTC),
                  token: Callable[[int], str] = secrets.token_urlsafe,
@@ -73,11 +83,10 @@ class AuthService:
         self.state, self.store, self.google = state, store, google
         self.clock, self.token, self.monotonic = clock, token, monotonic
         self.mail_providers = mail_providers or {}
-        # Short-lived access tokens only in memory, per connection: (token, valid until monotonic).
-        self._tokens: dict[str, tuple[str, float]] = {}
-        # One renewal per connection at a time; parallel requests reuse its result (Planung 8.0, 6).
-        self._renewals: dict[str, threading.Lock] = {}
-        self._renewals_lock = threading.Lock()
+        self._issuer = TokenIssuer(state, store, self._provider, monotonic, self._mark, Refused)
+        self._tokens = self._issuer.tokens
+        self._renewals = self._issuer._renewals
+        self._activations = ActivationCoordinator(state, store, clock, digest, self._issuer.drop, Refused)
 
     # Operator ------------------------------------------------------------------------------
 
@@ -93,25 +102,10 @@ class AuthService:
             raise Refused("provider_not_configured")
         return self.mail_providers[purpose]
 
-    RETURN_PATHS = {
-        "calendar": "/einrichtung/google/abschluss",
-        "microsoft_targets": "/einrichtung/microsoft/abschluss",
-        "notion": "/einrichtung/notion/abschluss",
-    }
-    PROVIDER_NAMES = {
-        "calendar": "google", "gmail": "google",
-        "microsoft": "microsoft", "microsoft_targets": "microsoft",
-        "notion": "notion",
-    }
-
     @staticmethod
     def _return_url(instance: Instance, job: AuthJob) -> str:
         path = AuthService.RETURN_PATHS.get(job.purpose, "/einrichtung/postfach/abschluss")
         return f"https://{instance.host}{path}"
-
-    @staticmethod
-    def _same_slot(target: str, purpose: str, other_target: str, other_purpose: str) -> bool:
-        return target == other_target and (target.startswith("mailbox:") or purpose == other_purpose)
 
     @staticmethod
     def _scopes(purpose: str, protocol: int) -> tuple[str, ...]:
@@ -123,7 +117,7 @@ class AuthService:
     def start(self, instance_id: str, session: str, target: str,
               operation: Literal["connect", "reauthorize", "replace"], key: str,
               purpose: Purpose = "calendar", activation_protocol: Literal[1, 2] = 1) -> tuple[AuthJob, str]:
-        """A new sign-in, or the same one again for the same idempotency key, and its Google URL."""
+        """A new sign-in, or the same one again for the same idempotency key, and its provider URL."""
         now = self.clock()
         state = self.state.read()
         if type(activation_protocol) is not int or activation_protocol not in {1, 2}:
@@ -131,7 +125,7 @@ class AuthService:
         instance = state.instances.get(instance_id)
         if instance is None or not instance.enabled:
             raise Refused("unknown_instance")
-        self._slot_available(state, instance_id, target, purpose)
+        slot_available(state, instance_id, target, purpose, Refused)
         provider = self._provider(purpose)
         job_id = digest(f"{instance_id}\n{key}")[:32]
         existing = state.jobs.get(job_id)
@@ -154,11 +148,11 @@ class AuthService:
         self.store.put(f"pkce:{job.id}", verifier)
 
         def change(current: AuthState) -> AuthState:
-            self._slot_available(current, instance_id, target, purpose)
+            slot_available(current, instance_id, target, purpose, Refused)
             jobs = dict(current.jobs)
             for other in current.jobs.values():
                 # A newly started sign-in for the same target slot makes older open ones stale.
-                if other.instance == instance_id and self._same_slot(target, purpose, other.target, other.purpose) \
+                if other.instance == instance_id and same_slot(target, purpose, other.target, other.purpose) \
                         and other.id != job.id and other.state not in TERMINAL and other.state != "activating":
                     jobs[other.id] = (other.advance("cancelled", now) if "cancelled" in TRANSITIONS[other.state]
                                       else other)
@@ -167,7 +161,7 @@ class AuthService:
         self.state.update(change)
         return job, provider.authorize(oauth_state, _challenge(verifier), self._scopes(purpose, activation_protocol))
 
-    # Google's return ----------------------------------------------------------------------------
+    # Provider's return --------------------------------------------------------------------------
 
     def callback(self, oauth_state: str, code: str | None, error: str | None,
                  provider_name: str = "google") -> str:
@@ -224,7 +218,7 @@ class AuthService:
             return current.model_copy(update={"jobs": {**current.jobs, ready.id: ready},
                                               "connections": {**current.connections, connection.id: connection}})
         self.state.update(change)
-        self._tokens[connection.id] = (answer.access_token, self.monotonic() + answer.expires_in - REFRESH_MARGIN)
+        self._issuer.cache(connection.id, answer.access_token, answer.expires_in)
         return f"{self._return_url(instance, job)}?{urlencode({'beleg': receipt})}"
 
     # Local completion ----------------------------------------------------------------------------
@@ -249,7 +243,7 @@ class AuthService:
     def recover(self, instance: str, session: str, job_id: str, version: int) -> AuthJob:
         """Resume a still-valid protocol-2 order after local reauthentication, never an old draft."""
         state = self.state.read()
-        job = self._activation_job(state, instance, session, job_id)
+        job = self._activations.job(state, instance, session, job_id)
         if job.activation_protocol != 2 or job.version != version:
             raise Refused("job_changed")
         if job.state == "candidate_ready":
@@ -267,7 +261,7 @@ class AuthService:
         job = self.state.read().jobs.get(job_id)
         if job is None or job.instance != instance_id or job.session != digest(session):
             raise Refused("unknown_job")
-        self._slot_available(self.state.read(), instance_id, job.target, job.purpose)
+        slot_available(self.state.read(), instance_id, job.target, job.purpose, Refused)
         if job.activation_protocol != 1:
             raise Refused("staged_activation_required")
         if job.state != "awaiting_local_confirmation" or job.version != version:
@@ -282,7 +276,7 @@ class AuthService:
 
         def change(current: AuthState) -> AuthState:
             job = current.jobs[job_id]
-            self._slot_available(current, job.instance, job.target, job.purpose)
+            slot_available(current, job.instance, job.target, job.purpose, Refused)
             if job.activation_protocol != 1:
                 raise Refused("staged_activation_required")
             assert job.candidate is not None  # validated for this state
@@ -292,7 +286,7 @@ class AuthService:
             connections = dict(current.connections)
             previous = [item for item in connections.values()
                         if item.instance == job.instance
-                        and self._same_slot(job.target, job.purpose, item.target, item.purpose)
+                        and same_slot(job.target, job.purpose, item.target, item.purpose)
                         and item.status in {"active", "reconnect_required"}]
             for item in previous:
                 connections[item.id] = item.model_copy(update={"status": "disconnected"})
@@ -304,194 +298,41 @@ class AuthService:
         state = self.state.update(change)
         for secret in replaced:
             self.store.delete(secret)
-            self._tokens.pop(secret.removeprefix("refresh:"), None)
+            self._issuer.drop(secret.removeprefix("refresh:"))
         connection_id = state.jobs[job_id].candidate
         assert connection_id is not None
         return state.connections[connection_id]
 
-    # Protocol 2: prepare, durable local commit, runtime acknowledgement --------------------------
+    # Protocol 2 delegation ----------------------------------------------------------------------
 
-    def _slot_available(self, state: AuthState, instance: str, target: str, purpose: str) -> None:
-        for activation in state.activations.values():
-            job = state.jobs[activation.job]
-            if (activation.status in {"prepared", "committed"} and job.instance == instance
-                    and self._same_slot(target, purpose, job.target, job.purpose)):
-                raise Refused("activation_in_progress")
-
-    @staticmethod
-    def _activation_job(state: AuthState, instance: str, session: str, job_id: str) -> AuthJob:
-        job = state.jobs.get(job_id)
-        if job is None or job.instance != instance or job.session != digest(session):
-            raise Refused("unknown_job")
-        return job
-
-    def _activation(self, state: AuthState, instance: str, session: str, job_id: str, version: int) -> Activation:
-        self._activation_job(state, instance, session, job_id)
-        activation = state.activations.get(job_id)
-        if activation is None:
-            raise Refused("not_prepared")
-        if activation.request_version != version:
-            raise Refused("activation_changed")
-        return activation
+    def _activation_job(self, state: AuthState, instance: str, session: str, job_id: str) -> AuthJob:
+        return self._activations.job(state, instance, session, job_id)
 
     def activation_status(self, instance: str, session: str, job_id: str, version: int) -> Activation:
-        """Reconcile a lost reply without another code exchange or replacement."""
-        return self._activation(self.state.read(), instance, session, job_id, version)
+        return self._activations.status(instance, session, job_id, version)
 
     def prepare_activation(self, instance: str, session: str, job_id: str, version: int,
                            previous: str) -> Activation:
-        """Reserve exactly one slot, retaining both secrets until a runtime acknowledgement."""
-        def change(state: AuthState) -> AuthState:
-            job = self._activation_job(state, instance, session, job_id)
-            if job_id in state.activations:
-                existing = self._activation(state, instance, session, job_id, version)
-                if existing.previous != previous:
-                    raise Refused("activation_changed")
-                return state
-            self._slot_available(state, instance, job.target, job.purpose)
-            if (job.activation_protocol != 2 or job.version != version or job.state != "awaiting_local_confirmation"
-                    or self.clock() >= job.expires):
-                raise Refused("job_changed")
-            old = [item for item in state.connections.values() if item.instance == instance
-                   and self._same_slot(job.target, job.purpose, item.target, item.purpose)
-                   and item.status in {"active", "reconnect_required"}]
-            if [item.id for item in old] != ([previous] if previous else []):
-                raise Refused("connection_changed")
-            assert job.candidate is not None  # awaiting_local_confirmation requires a candidate
-            activation = Activation(job=job_id, request_version=version, candidate=job.candidate,
-                                    previous=previous, generation=old[0].generation + 1 if old else 1)
-            return state.model_copy(update={"activations": {**state.activations, job_id: activation}})
-        return self.state.update(change).activations[job_id]
+        return self._activations.prepare(instance, session, job_id, version, previous)
 
     def commit_activation(self, instance: str, session: str, job_id: str, version: int) -> Connection:
-        """Make the prepared generation usable; the previous secret is still recoverable."""
-        def change(state: AuthState) -> AuthState:
-            activation = self._activation(state, instance, session, job_id, version)
-            candidate = state.connections[activation.candidate]
-            if activation.status == "aborted":
-                raise Refused("activation_aborted")
-            if activation.status != "prepared":
-                if candidate.status != "active":
-                    raise Refused("connection_changed")
-                return state
-            job = state.jobs[job_id]
-            old = state.connections.get(activation.previous)
-            if (job.state != "awaiting_local_confirmation" or candidate.status != "candidate"
-                    or old is not None and old.status not in {"active", "reconnect_required"}):
-                raise Refused("connection_changed")
-            # Preparation is the durable authorization boundary. Expiry cannot erase a locally committed access.
-            done = AuthJob.model_validate({**job.model_dump(), "state": "active", "version": job.version + 2})
-            return state.model_copy(update={
-                "connections": {**state.connections, candidate.id: candidate.model_copy(
-                    update={"status": "active", "generation": activation.generation})},
-                "jobs": {**state.jobs, job_id: done},
-                "activations": {**state.activations, job_id: activation.model_copy(update={"status": "committed"})}})
-        state = self.state.update(change)
-        return state.connections[state.activations[job_id].candidate]
+        return self._activations.commit(instance, session, job_id, version)
 
     def finalize_activation(self, instance: str, session: str, job_id: str, version: int, generation: int) -> None:
-        """Retire the previous access only after the instance reports this exact runtime generation."""
-        def change(state: AuthState) -> AuthState:
-            activation = self._activation(state, instance, session, job_id, version)
-            candidate = state.connections[activation.candidate]
-            if (activation.status not in {"committed", "active"} or generation != activation.generation
-                    or candidate.status != "active" or candidate.generation != generation):
-                raise Refused("runtime_not_active")
-            connections = dict(state.connections)
-            if activation.previous:
-                old = connections[activation.previous]
-                connections[old.id] = old.model_copy(update={"status": "disconnected"})
-            return state.model_copy(update={"connections": connections, "activations": {
-                **state.activations, job_id: activation.model_copy(update={"status": "active"})}})
-        state = self.state.update(change)
-        previous = state.activations[job_id].previous
-        if previous:
-            # Repeating finalize also completes cleanup after a crash between the state write and deletion.
-            self.store.delete(state.connections[previous].secret)
-            self._tokens.pop(previous, None)
+        self._activations.finalize(instance, session, job_id, version, generation)
 
     def abort_activation(self, instance: str, session: str, job_id: str, version: int) -> None:
-        """Cancel only before commit, once the instance has proved it did not persist the replacement."""
-        def change(state: AuthState) -> AuthState:
-            activation = self._activation(state, instance, session, job_id, version)
-            if activation.status not in {"prepared", "aborted"}:
-                raise Refused("already_committed")
-            job = state.jobs[job_id]
-            candidate = state.connections[activation.candidate]
-            return state.model_copy(update={
-                "jobs": {**state.jobs, job_id: job.model_copy(update={"state": "cancelled"})},
-                "connections": {**state.connections, candidate.id: candidate.model_copy(
-                    update={"status": "disconnected"})},
-                "activations": {**state.activations, job_id: activation.model_copy(update={"status": "aborted"})}})
-        state = self.state.update(change)
-        candidate = state.activations[job_id].candidate
-        self.store.delete(state.connections[candidate].secret)
-        self._tokens.pop(candidate, None)
+        self._activations.abort(instance, session, job_id, version)
 
-    # Tokens ------------------------------------------------------------------------------------
+    # Tokens delegation --------------------------------------------------------------------------
 
     def access_token(self, instance_id: str, connection_id: str, purpose: str = "calendar") -> tuple[str, int]:
-        """(access token, seconds valid) for a candidate or active access of exactly this instance."""
-        self._connection(instance_id, connection_id, purpose)
-        with self._renewals_lock:
-            renewal = self._renewals.setdefault(connection_id, threading.Lock())
-        with renewal:
-            connection = self._connection(instance_id, connection_id, purpose)
-            cached = self._tokens.get(connection_id)
-            if cached is not None and cached[1] > self.monotonic():
-                return cached[0], int(cached[1] - self.monotonic())
-            return self._renew(connection)
-
-    def _connection(self, instance_id: str, connection_id: str, purpose: str) -> Connection:
-        connection = self.state.read().connections.get(connection_id)
-        if connection is None or connection.instance != instance_id:
-            raise Refused("unknown_connection")
-        if connection.purpose != purpose:
-            raise Refused("wrong_purpose")
-        if connection.status not in {"candidate", "active"}:
-            raise Refused(connection.status)
-        return connection
-
-    def _renew(self, connection: Connection) -> tuple[str, int]:
-        connection_id = connection.id
-        refresh = self.store.get(connection.secret)
-        if refresh is None:
-            raise Refused("reconnect_required")
-        try:
-            answer = self._provider(connection.purpose).refresh(refresh)
-        except GrantRefused:
-            self._mark(connection_id, "reconnect_required")
-            raise Refused("reconnect_required") from None
-        except ClientRefused:
-            raise Refused("client_refused") from None
-        except TemporaryFailure:
-            raise Refused("temporarily_unavailable") from None
-        if answer.scope and not set(MAIL_SCOPES[connection.purpose]).issubset(answer.scope.split()):
-            self._mark(connection_id, "reconnect_required")
-            raise Refused("missing_scopes")
-        valid = answer.expires_in - REFRESH_MARGIN
-
-        def commit(current: AuthState) -> AuthState:
-            # A disconnect/replacement during the remote request must win over a late refresh.
-            self._connection(connection.instance, connection.id, connection.purpose)
-            if answer.refresh_token is not None:
-                self.store.put(connection.secret, answer.refresh_token)
-            self._tokens[connection_id] = (answer.access_token, self.monotonic() + valid)
-            return current
-
-        self.state.update(commit)
-        return answer.access_token, valid
+        return self._issuer.access_token(instance_id, connection_id, purpose)
 
     def disconnect(self, instance_id: str, connection_id: str) -> None:
-        """Stop issuing tokens for this access; Google's grant itself is not revoked."""
-        connection = self.state.read().connections.get(connection_id)
-        if connection is None or connection.instance != instance_id:
-            raise Refused("unknown_connection")
-        self._mark(connection_id, "disconnected")
-        self.store.delete(connection.secret)
-        self._tokens.pop(connection_id, None)
+        self._issuer.disconnect(instance_id, connection_id)
 
-    # Housekeeping ----------------------------------------------------------------------------------
+    # Housekeeping -------------------------------------------------------------------------------
 
     def sweep(self) -> int:
         """End expired jobs and drop the secrets of candidates that will never become active."""
@@ -525,7 +366,7 @@ class AuthService:
     def _save_job(self, job: AuthJob) -> None:
         def change(current: AuthState) -> AuthState:
             if job.state == "activating":
-                self._slot_available(current, job.instance, job.target, job.purpose)
+                slot_available(current, job.instance, job.target, job.purpose, Refused)
             if job.id in current.activations:
                 raise Refused("activation_in_progress")
             if current.jobs[job.id].version != job.version - 1:

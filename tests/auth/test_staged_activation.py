@@ -293,3 +293,34 @@ def test_a_changed_generation_cannot_be_acknowledged(service):
     service.state.update(change)
     with pytest.raises(Refused, match="runtime_not_active"):
         service.finalize_activation("anna", ANNA, job.id, job.version, connection.generation)
+
+
+def test_split_brain_secret_delete_failure_on_finalize_recovers_idempotently(service, monkeypatch):
+    first_job = ready(service, "first")
+    service.prepare_activation("anna", ANNA, first_job.id, first_job.version, "")
+    old = service.commit_activation("anna", ANNA, first_job.id, first_job.version)
+    service.finalize_activation("anna", ANNA, first_job.id, first_job.version, old.generation)
+
+    second_job = ready(service, "second")
+    service.prepare_activation("anna", ANNA, second_job.id, second_job.version, old.id)
+    new = service.commit_activation("anna", ANNA, second_job.id, second_job.version)
+
+    real_delete = service.store.delete
+    fail_once = [True]
+
+    def flaky_delete(name):
+        if fail_once[0]:
+            fail_once[0] = False
+            raise OSError("disk full")
+        return real_delete(name)
+
+    monkeypatch.setattr(service.store, "delete", flaky_delete)
+    with pytest.raises(OSError, match="disk full"):
+        service.finalize_activation("anna", ANNA, second_job.id, second_job.version, new.generation)
+    assert service.state.read().connections[old.id].status == "disconnected"
+    assert service.store.get(old.secret) is not None
+
+    # Repeating finalize completes cleanup idempotently without losing the active new connection.
+    service.finalize_activation("anna", ANNA, second_job.id, second_job.version, new.generation)
+    assert service.store.get(old.secret) is None
+    assert service.state.read().connections[new.id].status == "active"
