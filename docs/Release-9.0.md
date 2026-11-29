@@ -1,9 +1,9 @@
 # Release 9.0 – Zugänge nach erfolgreicher Anmeldung direkt aktivieren
 
-> **Umgesetzt mit 9.0.1, nicht ausgeliefert.** Grundlage: [Planung 9.0](Planung-9.0.md),
+> **Umgesetzt mit 9.0.1, am 29.11.2026 ausgeliefert** (Anmeldedienst, Produktion, Demo, `kunde`). Grundlage: [Planung 9.0](Planung-9.0.md),
 > [OAuth-Inventur](OAuth-Inventur-9.0.md), [Aktivierungsprotokoll](OAuth-Aktivierungsprotokoll-9.0.md),
-> [Spezifikation, Ergänzung 9.0](../Mailhelp-Projektspezifikation.md). Produktion, Demo und `kunde` laufen
-> unverändert mit 8.9.5; eine Auslieferung braucht die ausdrückliche Freigabe des Betreibers.
+> [Spezifikation, Ergänzung 9.0](../Mailhelp-Projektspezifikation.md). Nachweis, Sicherungen und Rückkehr:
+> [Betrieb](Betrieb.md).
 
 ## Arbeitspakete
 
@@ -53,7 +53,10 @@ Am 28.11.2026 auf dem Entwicklungsrechner, nacheinander:
 Alle Tests verwenden simulierte Anbieter und synthetische Daten; keine Anmeldung schreibt in Kalender
 oder Aufgabenlisten (in den Simulationen durch Zusicherungen auf ausschließlich lesende Aufrufe geprüft).
 
-## Auslieferung (noch nicht erfolgt)
+## Auslieferung (29.11.2026)
+
+Ausgeliefert auf Anweisung des Betreibers in dieser Reihenfolge, Nachweis in [Betrieb](Betrieb.md). Die
+Datenschutzseiten der Landingpage sind noch neu zu veröffentlichen.
 
 Reihenfolge laut [Aktivierungsprotokoll](OAuth-Aktivierungsprotokoll-9.0.md): zuerst den zentralen Dienst
 `inboxstride-auth` mit Protokoll 2 bereitstellen (er bedient Protokoll 1 weiter), danach Produktion, Demo

@@ -1,8 +1,8 @@
 # Verifizierte Servervorlagen
 
-Stand: 28. November 2026. Produktion, Demo und `kunde`: Mailhelp 8.9.5, Quellcommit
-`c0635c4`, Image `mailhelp-production:8.9.5-c0635c4`; zentraler Anmeldedienst
-`inboxstride-auth:7.9.5-2073ef0` (unverändert).
+Stand: 29. November 2026. Produktion, Demo und `kunde`: Mailhelp 9.0.1, Quellcommit
+`85352be`, Image `mailhelp-production:9.0.1-85352be`; zentraler Anmeldedienst
+`inboxstride-auth:9.0.1-85352be` (seit 29.11.2026, vorher `7.9.5-2073ef0`).
 
 | Vorlage | Installationsort | Compose-Projekt |
 | --- | --- | --- |

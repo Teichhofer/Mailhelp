@@ -1,7 +1,7 @@
 # Zentrales Aktivierungsprotokoll für Mailhelp 9.0
 
 Stand: 28. November 2026. Protokoll zu [Planung 9.0](Planung-9.0.md), AP2; mit 9.0.1 an alle lokalen
-Anmeldewege angeschlossen ([Release 9.0](Release-9.0.md)). Noch nicht auf dem Server ausgeliefert.
+Anmeldewege angeschlossen ([Release 9.0](Release-9.0.md)); seit 29.11.2026 auf dem Server.
 
 ## Versionen und Berechtigungsgrenzen
 

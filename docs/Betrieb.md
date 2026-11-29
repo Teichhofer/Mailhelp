@@ -622,7 +622,7 @@ Produktion, Demo und Auth wurden dabei nicht verändert.
 
 | Bestandteil | Istzustand (geprüft 25.11.2026) |
 | --- | --- |
-| Quelle / Image | Seit 28.11.2026 Commit `c0635c4`, `/opt/mailhelp/releases/8.9.5-c0635c4`, `mailhelp-production:8.9.5-c0635c4`; Rückkehrpunkte `8.8.7-9d00f43`, `8.7.15-e63cb15`, `8.7.9-d15df13`, `8.7.4-4e86ee4` und `8.7.2-e00a136` |
+| Quelle / Image | Seit 29.11.2026 Commit `85352be`, `/opt/mailhelp/releases/9.0.1-85352be`, `mailhelp-production:9.0.1-85352be`; Rückkehrpunkte `8.9.5-c0635c4`, `8.8.7-9d00f43`, `8.7.15-e63cb15`, `8.7.9-d15df13`, `8.7.4-4e86ee4` und `8.7.2-e00a136` |
 | Compose | `/opt/mailhelp-kunde/compose.yaml` (root, 0600), Projekt `mailhelp-kunde`, Netz `mailhelp-kunde`, Port `127.0.0.1:8766`; Vorlage `ops/server/kunde.compose.example.yaml` |
 | Laufzeitdaten | `/opt/mailhelp-kunde/runtime` (65532, 0700) |
 | Kundenmodus | `/opt/mailhelp-kunde/operator.yaml` (root, 0644; `customer_mode: true`, `instance: kunde`, seit 26.11.2026 `learning_usd_per_million_tokens: "1.2"`), schreibgeschützt nach `/config/operator.yaml` eingebunden |
@@ -819,3 +819,47 @@ Ersetzen dieser Dateien. `kunde` und Demo nutzen die Vorlagen des Images.
 
 Rückkehr: Produktion und Demo mit den Compose-Dateien aus `upgrade-8.9.5-20261128T100804Z` (Image `8.8.7-9d00f43`);
 `kunde` mit `compose.yaml.before-8.9.5` und `up -d`. 8.9.5 ändert keine Laufzeitdateiformate.
+
+## Update aller Instanzen und des Anmeldedienstes auf 9.0.1 (29.11.2026)
+
+Auf Anweisung des Betreibers vom 29.11.2026 (Commit, Push und Auslieferung): Planung 9.0 auf Produktion, Demo
+und `kunde`, dazu erstmals seit 7.9.5 der zentrale Anmeldedienst (Aktivierungsprotokoll 2).
+
+Schritte: `git archive 85352be Dockerfile README.md pyproject.toml requirements.lock src ops` nach
+`/opt/mailhelp/uploads/mailhelp-9.0.1-85352be.tar.gz` (SHA-256 `1a96d71f…bf95eed`-Prüfung lokal und auf dem
+Server identisch), entpackt nach `/opt/mailhelp/releases/9.0.1-85352be`, gebaut
+`mailhelp-production:9.0.1-85352be` (Version 9.0.1) und aus `ops/auth/Dockerfile` `inboxstride-auth:9.0.1-85352be`;
+ungenutzter Build-Cache danach entfernt (243 MB). Offline-`--check` gegen `/opt/mailhelp/runtime`: „Konfiguration ist
+gültig.“ `apt-get update && apt-get upgrade -y`: nichts ausstehend; kein `/var/run/reboot-required`; laufendes Binary
+`/usr/sbin/nginx`, `nginx -t` erfolgreich.
+
+Anmeldedienst zuerst (er bedient Protokoll 1 der laufenden 8.9.5-Instanzen weiter): Probelauf des neuen Images
+gegen eine Kopie von `state/` ohne Netz und schreibgeschützt – Zustand von Schema 1 nach Schema 3 lesbar, drei
+Verbindungen (eine aktiv, zwei getrennt), fünf Aufträge, keine Aktivierung, Client und Geheimnis der aktiven
+Verbindung lesbar. Dann Container gestoppt, Sicherung
+`/opt/mailhelp/backups/auth-upgrade-9.0.1-20261129T060404Z/auth-state-and-compose.tar.gz` (Zustand, Compose,
+`.env`, Logs) und getrennt `auth-secrets-separate.tar.gz` (Schlüssel und TLS, beide 0600),
+`AUTH_IMAGE_TAG=9.0.1-85352be` in `/opt/inboxstride-auth/.env`, `config --quiet`, `up -d`: `healthy`,
+`https://auth.inboxstride.de/health` 200. Der Dienst schreibt Schema 3 erst beim nächsten Schreibzugriff.
+
+Produktion und Demo mit `uploads/deploy_mailhelp_901.py`: Sicherung
+`/opt/mailhelp/backups/upgrade-9.0.1-20261129T060453Z` (Container gestoppt), Health und Version 9.0.1 beider
+Container geprüft. `kunde`: Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.0.1-20261129T060530Z/mailhelp-kunde.tar.gz`,
+Vorzustand `compose.yaml.before-9.0.1`, `config --quiet`, `up -d`; `--check-instance` wie bisher (zwei offene
+Schritte: Ersteinrichtung, Betreiberzugang).
+
+Prüfungen: `stefan.`/`kunde.inboxstride.de/anmelden`, `inboxstride.de/`, `auth.inboxstride.de/health` 200; `kunde` 308
+und fremder Host 421; neue Demo-Besuchersitzung: `/`, `/mails`, `/verbrauch`, `/einstellungen` 200 ohne
+Betreiberangaben, `/status` und `/hilfe` 403. Produktion seit dem Neustart: LLM, Telegram, Todoist und IServ
+`access_confirmed`; einzige Fehler sind weiterhin `google_oauth token_refresh_denied` und
+`google_calendar access_check_failed` (Google lehnt den Kalenderzugang seit 25.11.2026 ab). Abhilfe ab 9.0.1: in der
+Produktion **Google erneut verbinden**; der neue Zugang wird nach der Anmeldung sofort verwendet.
+
+Offen nach dem Update: Die Datenschutzseiten der Landingpage (`landing/`, Bereich `openid`) sind im Repository
+aktualisiert, aber noch nicht neu veröffentlicht. Die Produktion nutzt weiter ihre eigenen Promptdateien in `runtime/`.
+
+Rückkehr: Instanzen mit den Compose-Dateien aus `upgrade-9.0.1-20261129T060453Z` (Image `8.9.5-c0635c4`), `kunde`
+mit `compose.yaml.before-9.0.1`. Anmeldedienst nur zusammen mit dem gesicherten Zustand: Container stoppen,
+`state/` und `.env` aus `auth-state-and-compose.tar.gz` zurückspielen (der alte Dienst liest Schema 3 nicht),
+`AUTH_IMAGE_TAG=7.9.5-2073ef0`, `up -d`; danach seit dem Update neu angelegte Verbindungen mit der lokalen
+Konfiguration abgleichen. Widerrufene Provider-Tokens werden durch eine Rückkehr nicht wieder gültig.

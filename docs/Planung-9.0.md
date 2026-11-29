@@ -1,7 +1,7 @@
 # Mailhelp 9.0 – Zugänge nach erfolgreicher Anmeldung direkt aktivieren
 
 **Stand:** 28. November 2026. **Status:** Umgesetzt mit 9.0.1 ([Release 9.0](Release-9.0.md)),
-Auftrag des Betreibers vom 28.11.2026. Noch nicht ausgeliefert; die laufenden Instanzen sind unverändert.
+Auftrag des Betreibers vom 28.11.2026; am 29.11.2026 ausgeliefert ([Betrieb](Betrieb.md)).
 
 **Zielversion:** 9.0, erste geplante Auslieferung 9.0.1. Die Anwendungsversion
 wird durch diesen Plan nicht erhöht. Commits in `main` und `beta` folgen weiterhin

@@ -13,15 +13,17 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.0.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.0.2 · **Python:** 3.12.x · **Lizenz:** MIT
 
 Version 9.0.1: Eine erfolgreiche Anmeldung bei Google, Microsoft oder Notion – über Inboxstride, direkt
 mit eigenen Clientdaten oder per Kommandozeile – wird sofort für das gewählte Zielprofil oder Postfach
 wirksam. Mailhelp prüft Konto und Ziel lesend und übernimmt den Zugang ohne Entwurfsübernahme, ohne
 „Verbindungen prüfen“ und ohne Neustart. Nur bei mehreren möglichen Kalendern, Listen oder Ordnern
 folgt eine Auswahl. Termine und Aufgaben brauchen weiterhin deine Freigabe; siehe
-[Planung 9.0](docs/Planung-9.0.md) und [Release 9.0](docs/Release-9.0.md). Noch nicht auf dem Server
-ausgeliefert.
+[Planung 9.0](docs/Planung-9.0.md) und [Release 9.0](docs/Release-9.0.md).
+
+Version 9.0.2: Produktion, Demo, die Testinstanz `kunde` und der zentrale Anmeldedienst laufen seit dem 29.11.2026
+mit 9.0.1.
 
 Version 8.9.7: Architekturdokumentation, Spezifikation, Zustandsregeln, Prüfhandbuch,
 Entwicklungsregeln, Serverhandbuch und Backup-Anleitung vollständig auf Stand 8.9.6

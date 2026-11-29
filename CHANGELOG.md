@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.0.2 – Auslieferung 9.0.1 und des Anmeldedienstes
+
+- Seit 29.11.2026 laufen Anmeldedienst (`inboxstride-auth:9.0.1-85352be`, Protokoll 2, Zustand Schema 3; vorher 7.9.5), Produktion, Demo und `kunde` (`mailhelp-production:9.0.1-85352be`). Migration des Dienstzustands vorab an einer Kopie geprüft; Sicherungen `auth-upgrade-9.0.1-20261129T060404Z` (Schlüssel getrennt), `upgrade-9.0.1-20261129T060453Z`, `kunde-upgrade-9.0.1-20261129T060530Z`; keine Host-Updates ausstehend.
+- Rauchtests bestanden; die Produktion bestätigt LLM, Telegram, Todoist und IServ. Google lehnt den alten Kalenderzugang weiter ab; mit 9.0.1 genügt **Google erneut verbinden**. Noch offen: Datenschutzseiten der Landingpage veröffentlichen.
+- Nachweis in `docs/Betrieb.md` (DE/EN), Serverhandbuch, `ops/server/`, Release 9.0.
+
 ## 9.0.1 – Zugänge nach erfolgreicher Anmeldung direkt aktivieren (Planung 9.0)
 
 - Gemeinsamer Aktivierungsvertrag für gehostete Google-, Microsoft- und Notion-Zielzugänge, Gmail-/Microsoft-Postfächer, direkte Browser- und Device-Code-Anmeldung sowie `--google-auth`/`--microsoft-login`: Journal `state/oauth-activations.json` (geheimnisfrei, wiederaufnehmbar), Prepare/Commit/Install/Finalize mit dem zentralen Protokoll 2, Übernahme durch die laufende Anwendung an der nächsten sicheren Zyklusgrenze. Kein „Verbindung übernehmen“, „Verbindungen prüfen“ oder Neustart mehr für diese Abläufe.
