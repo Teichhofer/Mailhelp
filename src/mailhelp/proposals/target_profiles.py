@@ -7,32 +7,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NoReturn
 
-from pydantic import SecretStr
-
 from ..config import Secrets, Settings, provider_secret_names
+from ..config.policies import (
+    PROVIDER_FIELDS as PROVIDER_FIELDS,
+)
+from ..config.policies import (
+    active_profiles,
+    target_profiles,
+)
+from ..config.policies import (
+    profile_secrets as profile_secrets,
+)
+from ..config.policies import (
+    secret_name as secret_name,
+)
 from ..domain.proposal import Proposal
 from ..external.contracts import ExternalUnavailable, TargetWriter
 from ..external.providers import Writers, build_writers
 from ..external.roles import profile_slot
 from ..logging import redact
-from ..mailbox.mailbox_settings import active_profiles, target_profiles
-
-PROVIDER_FIELDS = (
-    "todoist_token",
-    "todoist_client_id",
-    "todoist_client_secret",
-    "google_oauth_client_id",
-    "google_oauth_client_secret",
-    "google_oauth_refresh_token",
-    "caldav_username",
-    "caldav_password",
-    "microsoft_client_id",
-    "microsoft_client_secret",
-    "microsoft_refresh_token",
-    "notion_token",
-    "notion_client_id",
-    "notion_client_secret",
-)
 
 
 class ProfileLogger:
@@ -52,11 +45,6 @@ class ProfileLogger:
             return value
 
         self.logger.event(level, module, event, **{**clean(redact(context, self.secrets)), "profile": self.number})
-
-
-def secret_name(name: str, number: int) -> str:
-    prefix = "GOOGLE_OAUTH" if name.startswith("GOOGLE_OAUTH_") else name.split("_", 1)[0]
-    return f"{prefix}_{number}{name[len(prefix) :]}"
 
 
 def load_profile_secrets(settings: Settings, env: dict[str, str]) -> tuple[dict[int, dict[str, str]], list[str]]:
@@ -79,16 +67,6 @@ def load_profile_secrets(settings: Settings, env: dict[str, str]) -> tuple[dict[
                 missing.append(key)
         profiles[number] = values
     return profiles, missing
-
-
-def profile_secrets(secrets: Secrets, number: int) -> Secrets:
-    if number == 1:
-        return secrets
-    if number not in secrets.profiles:
-        raise LookupError("Geheimnisse des Zielprofils fehlen")
-    values = {name: SecretStr("") for name in PROVIDER_FIELDS}
-    values.update(secrets.profiles[number])
-    return secrets.model_copy(update=values)
 
 
 class UnavailableWriter(TargetWriter):

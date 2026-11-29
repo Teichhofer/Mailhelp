@@ -19,6 +19,7 @@ from ..support.metrics import MetricsSettings
 from .base import ConfigModel
 from .mail_settings import DraftSettings, ImapSettings, IServSettings
 from .notifications import NotificationSettings
+from .policies import profile_secrets, validate_policies
 from .runtime_settings import (
     ActivityReportSettings,
     BriefingSettings,
@@ -114,8 +115,6 @@ class Settings(ConfigModel):
 
     @model_validator(mode="after")
     def valid_mailbox_policies(self) -> Settings:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..mailbox.mailbox_settings import validate_policies
         validate_policies(self)
         return self
 
@@ -184,8 +183,6 @@ class Secrets(BaseModel):
         return self.imap[mailbox_id]
 
     def for_profile(self, profile_id: int) -> Secrets:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..proposals.target_profiles import profile_secrets
         return profile_secrets(self, profile_id)
 
     def known_values(self) -> tuple[str, ...]:

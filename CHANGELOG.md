@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.7 – `config/models.py` von Aufwärts-Imports und Late-Imports befreit (Planung 9.1)
+
+- Reine Konfigurations- und Profilgeheimnis-Regeln (`merge_policy`, `target_profiles`, `active_profiles`, `effective_settings`, `validate_policies`, `PROVIDER_FIELDS`, `secret_name`, `profile_secrets`) in die Konfigurationsschicht nach `src/mailhelp/config/policies.py` verschoben (Re-Exports in `mailbox/mailbox_settings.py` und `proposals/target_profiles.py` erhalten).
+- Beide Late-Imports und beide Schicht-Ausnahmen für `mailhelp.config.models` in `tests/unit/test_layers.py` entfernt; 313 Tests, Ruff & Mypy grün.
+
 ## 9.1.6 – `inboxstride_auth/service.py` in Kollaboratoren aufgeteilt (Planung 9.1)
 
 - `src/inboxstride_auth/service.py` (zuvor 544 Zeilen / 29 Methoden) in `activation.py` (`ActivationCoordinator` für Protokoll-2-Übergänge), `tokens.py` (`TokenIssuer` für Token-Cache, Refresh und Trennen) und die schlanke Fassade `AuthService` in `service.py` aufgeteilt.
