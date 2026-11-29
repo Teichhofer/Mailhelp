@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.1.22 – `WebSiteOptions` & `site_registry.py` für `web/site.py` (Planung 9.1)
+
+- Kernrouten-Registrierung (`register_core_routes`) und `WebSiteOptions`-Dataclass nach `src/mailhelp/web/site_registry.py` ausgelagert (`MailhelpSite.__init__` 15 → 9 Parameter).
+- Ausnahme `("web/site.py", "__init__")` aus `tests/unit/test_limits.py` entfernt; 100 % Coverage, Ruff & Mypy grün.
+
 ## 9.1.21 – `app/composition.py` aufgeteilt & `ApplicationBuildOptions` eingeführt (Planung 9.1)
 
 - Web-, Worker- und Instanzmodus-Verdrahtung aus `src/mailhelp/app/composition.py` nach `src/mailhelp/app/composition_web.py` ausgelagert.

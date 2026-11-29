@@ -24,7 +24,6 @@ DEPENDENCIES = "Konstruktor, dem der Zusammenbau jede Abhängigkeit einzeln übe
 PROVIDER_CALL = "Aufruf eines KI-Anbieters mit allen Parametern einer Stufe aus prompts.yaml"
 ENTRY = "Einstiegspunkt, den Tests und der Zusammenbau mit Schlüsselwörtern aufrufen"
 PARAMETER_EXCEPTIONS = {
-    ("web/site.py", "__init__"): DEPENDENCIES,
     ("telegram/revisions.py", "__init__"): DEPENDENCIES,
     ("cli.py", "_run"): ENTRY,
     ("helpdocs/chat.py", "__init__"): DEPENDENCIES,

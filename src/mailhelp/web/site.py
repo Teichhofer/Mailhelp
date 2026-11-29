@@ -13,7 +13,6 @@ import json
 import time
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import parse_qs
@@ -23,14 +22,13 @@ from pydantic import ValidationError
 
 from .. import __version__
 from ..config import Settings, WebSettings, read_yaml
-from ..config.configuration import AdminCommand, AdminKind, ConfigurationService
+from ..config.configuration import AdminCommand, AdminKind
 from ..domain.mail import MailState
 from ..domain.proposal import ProposalStatus
 from ..i18n import current, msg, tr
 from ..review.commands import CommandKind, CommandSource, ReviewCommand
 from ..review.inbox import CommandConflict, CommandEntry, CommandInbox, CommandInboxFull
 from ..review.views import Overview, ReviewViews, SystemStatus
-from ..runtime.lifecycle import Lifecycle
 from ..support import connection_health
 from .actions import command_page, needs_choice, result_kind, stale_page
 from .activity_site import ActivitySite
@@ -67,6 +65,7 @@ from .sender_site import LIST_PATH as SENDERS_PATH
 from .sender_site import SenderSite
 from .series_site import SeriesSite
 from .setup_site import SetupSite
+from .site_registry import WebSiteOptions, register_core_routes
 from .status_accounts import AccountInfo, account_rows, configured_accounts
 from .status_details import StatusDetails
 from .status_pages import ServiceInfo, status_page
@@ -84,7 +83,6 @@ class EventLogger(Protocol):
 Handler = Callable[..., Response]
 if TYPE_CHECKING:
     from ..notifications.notification_runtime import NotificationRuntime
-    from ..support.metrics import MetricsRecorder
     from .reanalysis_site import ReanalysisSite
 
 
@@ -93,57 +91,26 @@ class MailhelpSite:
 
     def __init__(self, app: WebApp, auth: WebAuth, settings: WebSettings,
                  configured_timezone: str, logger: EventLogger, views: ReviewViews,
-                 commands: CommandInbox, *, link_base: Callable[[], str] | None = None,
-                 llm_calls_per_minute: int | None = None,
-                 clock: Callable[[], datetime] = lambda: datetime.now(UTC),
-                 configuration: ConfigurationService | None = None, metrics: MetricsRecorder | None = None,
-                 lifecycle: Lifecycle | None = None, models: list[tuple[str, str, str, str]] | None = None) -> None:
+                 commands: CommandInbox, *, options: WebSiteOptions | None = None,
+                 **kwargs: Any) -> None:
+        opt = options or WebSiteOptions(**kwargs)
         self.app, self.auth, self.settings = app, auth, settings
         self.views, self.commands = views, commands
-        self.lifecycle = lifecycle
-        self.link_base = link_base or (lambda: f"http://127.0.0.1:{settings.port}")
-        self.llm_calls_per_minute, self.clock = llm_calls_per_minute, clock
+        self.lifecycle = opt.lifecycle
+        self.link_base = opt.link_base or (lambda: f"http://127.0.0.1:{settings.port}")
+        self.llm_calls_per_minute, self.clock = opt.llm_calls_per_minute, opt.clock
         self.settle_seconds: float | None = None
         # 8.8.5: which of the customer's areas this instance offers; the demo leaves some out.
         self.offered: Callable[[str], bool] | None = None
         # The web interface starts together with Mailhelp.
-        self.started_at = clock()
+        self.started_at = opt.clock()
         self.configured_timezone, self.logger = configured_timezone, logger
         self.local_hosts = {f"127.0.0.1:{settings.port}", f"localhost:{settings.port}"}
         self.login_pages = LoginSite(self)
         self.review = ReviewSite(self)
         self.series = SeriesSite(self)
-        app.route("GET", "/offen", self.signed_in(self.review.home))
-        app.route("GET", "/anmelden", self.login_pages.login)
-        app.route("POST", "/anmelden/code", self.login_pages.request_code)
-        app.route("POST", "/anmelden", self.login_pages.pair)
-        app.route("POST", "/anmelden/passwort", self.login_pages.password)
-        app.route("GET", "/einstellungen/web-passwort", self.signed_in(self.login_pages.password_settings))
-        app.route("POST", "/einstellungen/web-passwort", self.signed_in(self.login_pages.save_password))
-        app.route("POST", "/abmelden", self.signed_in(self.login_pages.logout))
-        app.route("GET", "/geraete", self.signed_in(self.login_pages.devices))
-        app.route("POST", r"/geraete/(?P<session_id>[a-f0-9]{16})/abmelden",
-                  self.signed_in(self.login_pages.revoke))
-        app.route("POST", "/geraete/alle-abmelden", self.signed_in(self.login_pages.revoke_all))
-        app.route("GET", "/", self.signed_in(self.review.home))
-        app.route("GET", r"/vorschlag/(?P<mail_id>[a-f0-9]{24})/(?P<proposal_id>[A-Za-z0-9_-]{1,64})",
-                  self.signed_in(self.review.detail))
-        app.route("GET", r"/vorschlag/(?P<mail_id>[a-f0-9]{24})/(?P<proposal_id>[A-Za-z0-9_-]{1,64})/entfernen",
-                  self.signed_in(self.review.confirm_remove))
-        app.route("POST", r"/vorschlag/(?P<mail_id>[a-f0-9]{24})/(?P<proposal_id>[A-Za-z0-9_-]{1,64})/entfernen",
-                  self.signed_in(self.review.execute_remove))
-        app.route("GET", r"/mail/(?P<mail_id>[a-f0-9]{24})", self.signed_in(self.review.mail))
-        app.route("GET", r"/mail/(?P<mail_id>[a-f0-9]{24})/anhang/(?P<index>[0-9]{1,5})",
-                  self.signed_in(self.review.attachment))
-        app.route("GET", r"/mail/(?P<mail_id>[a-f0-9]{24})/original/(?P<index>[0-9]{1,5})",
-                  self.signed_in(self.review.original))
-        app.route("GET", "/status", self.signed_in(self.status))
-        app.route("GET", "/api/stand", self.signed_in(self.state))
-        app.route("POST", "/aktion", self.signed_in(self.act))
-        app.route("GET", r"/aktion/(?P<entry_id>[a-f0-9]{32})", self.signed_in(self.progress))
-        app.route("GET", r"/api/aktion/(?P<entry_id>[a-f0-9]{32})", self.signed_in(self.command_status))
-        app.route("POST", r"/aktion/(?P<entry_id>[a-f0-9]{32})/gesehen", self.signed_in(self.acknowledge))
-        self.archive = ArchiveSite(self, configuration, metrics, lifecycle, models)
+        register_core_routes(self)
+        self.archive = ArchiveSite(self, opt.configuration, opt.metrics, opt.lifecycle, opt.models)
         self.senders = SenderSite(self)
         self.experience = ExperienceSite(self)
         self.activity = ActivitySite(self)
