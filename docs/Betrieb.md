@@ -1,6 +1,6 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.0.
+Geprüft für Mailhelp 9.1.
 
 Für Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):
 Nach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten
@@ -881,3 +881,39 @@ Prüfungen: `https://inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/`, 
 
 Seit 9.0.4 gehört dieser Abgleich zu jedem Deployment (AGENTS.md, Serverhandbuch); Werkzeug
 `devtools/landing_release.py`.
+
+## Update aller Instanzen, des Anmeldedienstes und der Landingpage auf 9.1.32 (29.11.2026)
+
+Auf Anweisung des Betreibers vom 29.11.2026 (Push und Auslieferung nach Abschluss von Planung 9.1):
+Produktion, Demo, Kundeninstanz `kunde` und zentraler Anmeldedienst `inboxstride-auth` auf `9.1.32-9ffee69`
+(Commit `9ffee699`) sowie Landingpage-Abgleich.
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`.
+- `nginx`: Version `1.28.3 (Ubuntu)`, `nginx -t` erfolgreich, `systemctl is-active nginx` = `active`, laufendes Binary `/usr/sbin/nginx` (kein `(deleted)`).
+- `/var/run/reboot-required`: nicht vorhanden.
+
+Landingpage:
+- Abgleich gegen `/opt/inboxstride/current` (`20261129T063031Z-privacy-c52a983`) per `python -m devtools.landing_release compare` meldete Abweichung (geänderte `README.md`, Veröffentlichung erforderlich).
+- Neues Release `20261129T130410Z-9ffee69` per `devtools.landing_release build` gebaut und mit `devtools/landing_install.py` installiert: HTTPS installiert (`20261129T130410Z-9ffee69`), Mailhelp-Container unverändert, `inboxstride`-Dienst `active` (`NRestarts=0`), `http://127.0.0.1:8877/health` 200.
+
+Mailhelp und Anmeldedienst:
+- Quellarchiv `git archive 9ffee699 Dockerfile README.md pyproject.toml requirements.lock src ops` nach `/opt/mailhelp/uploads/mailhelp-9.1.32-9ffee69.tar.gz` übertragen; SHA-256 `7cafddf6a7bd76b5fcdb8ddae841d59f0e6beeab832d0f591fa4373c7f1d82d2` lokal und auf dem Server identisch.
+- Entpackt nach `/opt/mailhelp/releases/9.1.32-9ffee69`, gebaut `mailhelp-production:9.1.32-9ffee69` (`mailhelp.__version__ == 9.1.32`) und `inboxstride-auth:9.1.32-9ffee69` (Module `service`, `activation`, `tokens` geprüft); ungenutzter Build-Cache danach entfernt (`243,6 MB`).
+- Offline-Vorprüfungen ohne Netz: `--check` gegen Kopie von `/opt/mailhelp/runtime` („Konfiguration ist gültig.“) sowie Auth-Zustandsleseprobe gegen Kopie von `/opt/inboxstride-auth/state` (`instances=1`, `connections=3`, Schema 3 unverändert).
+- **Anmeldedienst (`inboxstride-auth`)**: Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z` (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide `0600`), `AUTH_IMAGE_TAG=9.1.32-9ffee69` in `/opt/inboxstride-auth/.env`, `config --quiet`, `up -d`: `healthy`, `https://auth.inboxstride.de/health` 200 (`{"status": "ok"}`).
+- **Produktion und Demo**: via `/opt/mailhelp/uploads/deploy_mailhelp_9132.py 9.1.32-9ffee69` mit konsistenter Sicherung `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (gestoppte Container); beide Container gesund und Version `9.1.32` bestätigt.
+- **Kundeninstanz `kunde`**: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.1.32-20261129T130915Z/mailhelp-kunde.tar.gz`, Vorzustand `compose.yaml.before-9.1.32`, `config --quiet`, `up -d`: gesund und Version `9.1.32` bestätigt.
+
+Prüfungen nach dem Wechsel:
+- Alle vier Container laufen auf `9.1.32-9ffee69`.
+- HTTPS 200: `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`, `auth.inboxstride.de/health`, `inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/`, `/nutzungsbedingungen/`; fremder Host an Demo ergibt `421`.
+- Neue Demo-Besuchersitzung: Start `200`, `/`, `/mails`, `/verbrauch` (`has_usd=False`), `/einstellungen` `200`; `/status` und `/hilfe` `403`.
+- Produktion seit Neustart: `llm`, `telegram`, `todoist` und `iserv` jeweils `access_confirmed`; einzige Fehler bleiben die seit 25.11.2026 bekannte Google-Ablehnung (`google_oauth token_refresh_denied`).
+- Hinweis Speicherplatz: Root-Dateisystem nach Deployment bei `97 %` (`582 MB` frei) durch über 20 historische Docker-Images ab `7.7.6`; unbenutzte Alt-Images wurden nicht ohne Rücksprache gelöscht.
+
+Rückkehrverfahren:
+- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.1.32-20261129T130847Z` (Image `mailhelp-production:9.0.1-85352be`) und `up -d --no-build --no-deps`.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.1.32` (Image `mailhelp-production:9.0.1-85352be`) und `up -d --no-build --no-deps`.
+- `inboxstride-auth`: `AUTH_IMAGE_TAG=9.0.1-85352be` in `/opt/inboxstride-auth/.env` (Schema 3 unverändert; volle Sicherung liegt zusätzlich in `/opt/mailhelp/backups/auth-upgrade-9.1.32-20261129T130825Z`) und `up -d --no-build --no-deps auth`.
+- Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T063031Z-privacy-c52a983` zurückstellen und `systemctl restart inboxstride`.

@@ -1,8 +1,8 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.0.1 (Produktion, Demo, Kundeninstanz `kunde` und Anmeldedienst)
+Geprüft für Mailhelp 9.1.32 (Produktion, Demo, Kundeninstanz `kunde` und Anmeldedienst)
 
-Stand: 28. November 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 29. November 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
@@ -13,8 +13,8 @@ Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
 Compose 2.40.3, nginx 1.28.3. Stand 29.11.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
 Produktion, Demo und `kunde` verwenden nach dem Update vom 29.11.2026 tatsächlich
-`mailhelp-production:9.0.1-85352be` (Commit `85352be`, Rückkehrpunkt `8.9.5-c0635c4`), der Auth-Dienst
-`inboxstride-auth:9.0.1-85352be` (Aktivierungsprotokoll 2, Zustand Schema 3; Rückkehr nur mit gesichertem Zustand,
+`mailhelp-production:9.1.32-9ffee69` (Commit `9ffee699`, Rückkehrpunkt `9.0.1-85352be`), der Auth-Dienst
+`inboxstride-auth:9.1.32-9ffee69` (Aktivierungsprotokoll 2, Zustand Schema 3; Rückkehrpunkt `9.0.1-85352be`,
 siehe [Betrieb](Betrieb.md)). Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
@@ -25,8 +25,8 @@ Kalenderreferenz. Der produktive Profilwechsel ist noch nicht nachgewiesen.
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.0.1-85352be` | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
-| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T063031Z-privacy-c52a983`) | `inboxstride.de`, `www.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.1.32-9ffee69` | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T130410Z-9ffee69`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
 | Sicherung | `/etc/mailhelp-backup`, `/opt/mailhelp-backup` | systemd-Timer, Dropbox |

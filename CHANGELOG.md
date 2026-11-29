@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.1.33 – Serverhandbuch & Betriebsnachweis für Deployment 9.1.32 nachgeführt
+
+- `docs/Serverhandbuch.md` und `docs/Betrieb.md` auf den verifizierten Produktiv-, Demo-, Kunden- (`kunde`), Auth- und Landingpage-Stand vom 29.11.2026 (`9.1.32-9ffee69` / `20261129T130410Z-9ffee69`) aktualisiert und geheimnisfreie Kopie unter `/opt/mailhelp/server-docs` synchronisiert.
+
 ## 9.1.32 – Gate-Verschärfung, Architekturdokumentation & Gesamtabnahme Mailhelp 9.1 (Planung 9.1)
 
 - `LATE_IMPORT_LIMIT` in `tests/unit/test_layers.py` von 25 auf 14 gesenkt; alle 13 `config/*`-Schichtausnahmen und 14 Parameter-Ausnahmen aus `tests/unit/test_limits.py` dauerhaft abgebaut.
