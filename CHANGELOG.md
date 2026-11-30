@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.3.2 – Auslieferung 9.3.1
+
+- Betrieb: Anmeldedienst, Produktion, Demo und `kunde` laufen auf `9.3.1-bba6803`; `mailhelp-trial` neu installiert.
+- Host-Pakete ohne offene Updates, Landingpage ohne Abweichung; Sicherungen, Prüfungen und Rückkehrverfahren im
+  Betriebsnachweis und Serverhandbuch. AP6 (Umstellung von `kunde`) bleibt offen.
+
 ## 9.3.1 – Ersteinrichtung von Kundeninstanzen ohne Betreiberschritte (Planung 9.3)
 
 - Bugfix (Regression A1): Eine Kundeninstanz verlangte in der Ersteinrichtung nach dem Postfach einen

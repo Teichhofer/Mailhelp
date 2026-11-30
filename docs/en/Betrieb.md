@@ -291,3 +291,13 @@ backed up first (sign-in service state and secrets separately). All four contain
 new `slot` feature, and the central and local view of the Google calendar access match. The only open step is the
 operator's confirmation of the target calendar. Rollback uses the previous image tags `9.1.32-9ffee69` (sign-in
 service) and `9.2.1-988f55b` (instances).
+
+## Update of all instances and the sign-in service to 9.3.1 (30 Nov 2026) <!-- mailhelp-id:betrieb/update-aller-instanzen-und-des-anmeldedienstes-auf-931-30112026 -->
+
+On the operator's instruction, the sign-in service, production, demo and `kunde` were moved to `9.3.1-bba6803`
+(plan 9.3, includes 9.2.5). No host packages were pending; nginx checks passed and the landing page was current. Each
+target was backed up first (sign-in state and secrets separately). All four containers are healthy, production
+confirmed its accesses and reaches the sign-in service over mTLS, and the trial tool was reinstalled. Switching
+`kunde` to the operator's AI access and central sign-in (plan 9.3, AP6) was not part of this deployment; `kunde`
+needs a new pairing code because sessions of its earlier setup carried no role. Rollback uses image tags
+`9.2.3-8c7222e` and `compose.yaml.before-9.3.1`.

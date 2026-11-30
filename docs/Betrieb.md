@@ -1170,3 +1170,59 @@ Rückkehrverfahren:
 - Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.2.3-20261130T132353Z` (Image
   `mailhelp-production:9.2.1-988f55b`) zurückkopieren und `up -d --no-build --no-deps`.
 - `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.2.3` zurückkopieren und `up -d`.
+
+## Update aller Instanzen und des Anmeldedienstes auf 9.3.1 (30.11.2026)
+
+Auf Anweisung des Betreibers vom 30.11.2026 (nach bestandener Prüfung Commit, Push und Deployment): Anmeldedienst,
+Produktion, Demo und `kunde` auf `9.3.1-bba6803` (Commit `bba68036`, Planung 9.3; enthält auch 9.2.5). Die Umstellung
+von `kunde` auf Betreiber-KI-Zugang und zentrale Anmeldung (Planung 9.3, AP6) war **nicht** Teil dieses Deployments.
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: keine Pakete offen.
+- nginx 1.28.3, `nginx -t` erfolgreich, aktiv, laufendes Binary `/usr/sbin/nginx`; `/var/run/reboot-required` nicht vorhanden.
+- Speicher vor dem Deployment 2,8 GB frei (86 %), danach 2,1 GB (89 %). Es wurden keine Images oder Sicherungen gelöscht.
+
+Landingpage: `devtools.landing_release compare` gegen `20261129T193535Z-988f55b` meldete keine Abweichung; kein
+neues Release.
+
+Mailhelp und Anmeldedienst:
+- `git archive bba68036 Dockerfile README.md pyproject.toml requirements.lock src ops devtools/trial_instance.py` nach
+  `/opt/mailhelp/uploads/mailhelp-9.3.1-bba6803.tar.gz` (SHA-256 `10ac3d35…6719ac17`, lokal und auf dem Server gleich),
+  entpackt nach `/opt/mailhelp/releases/9.3.1-bba6803`. Images `mailhelp-production:9.3.1-bba6803` (Version 9.3.1) und
+  `inboxstride-auth:9.3.1-bba6803` (`disable` trennt Verbindungen).
+- Offline-`mailhelp --check` ohne Netz gegen eine Kopie von `/opt/mailhelp/runtime`: „Konfiguration ist gültig.“
+- Anmeldedienst: Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.3.1-20261130T162334Z`
+  (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide 0600, dazu `env.before`),
+  `AUTH_IMAGE_TAG=9.3.1-bba6803`, `config --quiet`, `up -d --no-build auth`: `healthy`, `/health` 200.
+- Produktion und Demo mit `/opt/mailhelp/uploads/deploy_mailhelp_931.py 9.3.1-bba6803` (aus `deploy_mailhelp_923.py`
+  abgeleitet: alte Version `9.2.3-8c7222e`, Sicherungsname und Versionsprüfung `9.3.1`): konsistente Sicherung
+  `/opt/mailhelp/backups/upgrade-9.3.1-20261130T162413Z`, beide Hosts gesund, Version 9.3.1 in beiden Containern.
+- `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.3.1-20261130T162453Z/mailhelp-kunde.tar.gz`,
+  Vorzustand `compose.yaml.before-9.3.1`, Image umgestellt, `config --quiet`, `up -d`: `/anmelden` 200, Version 9.3.1.
+  Das Prüfskript brach nach dem Start ab, weil `curl` während des Hochfahrens eine leere Antwort erhielt und `set -e`
+  aktiv war; die Prüfungen wurden ohne `set -e` nachgeholt und bestanden.
+- Testaccount-Werkzeug: vorherige Fassung gesichert als `/opt/mailhelp/backups/mailhelp-trial.before-9.3.1`, neue Fassung
+  aus dem Release mit `install -m 0755` (ohne CR), `mailhelp-trial list` fehlerfrei, `create` verlangt
+  `--openrouter-key-file`. Es gibt weiterhin keinen Testaccount; `mailhelp-trial-expire.timer` aktiv.
+
+Prüfungen nach dem Wechsel:
+- Alle vier Container auf `9.3.1-bba6803`. HTTPS 200: `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`,
+  `auth.inboxstride.de/health`, `inboxstride.de/`, `/en/`, `/testvereinbarung/`; die Demo leitet wie bisher weiter (303).
+- Aus dem Produktionscontainer über mTLS: `/intern/providers` meldet `features: ["slot"]`.
+- Produktion seit Neustart: `iserv`, `llm`, `telegram`, `todoist` `access_confirmed`. Ein `mail_failed` für eine Mail im
+  Ordner „Entwurf“ trat bereits vor dem Deployment auf (15:42 UTC) und ist davon unabhängig.
+- `kunde`: `mailhelp --check-instance` meldet Kundenmodus, Bewertungsstand und Preisannahme `OK`; `FEHLT` sind
+  KI-Zugang, zentrale Anmeldung (beides AP6), Ersteinrichtung und Betreiberzugang. Der Einrichtungsentwurf
+  (`completed_step: 2`) blieb erhalten und führt jetzt direkt zu Kalender und Aufgaben. Sitzungen aus der bisherigen
+  Einrichtung trugen keine Rolle und gelten im Kundenmodus nicht mehr: Für `kunde` ist ein neuer Code nötig
+  (`docker logs --tail 3 mailhelp-kunde-mailhelp-1` oder `mailhelp --pair`).
+- Die Aufbewahrungsregel für Update-Sicherungen (drei je Ziel) ist weiterhin nicht in Git festgeschrieben und wurde
+  nicht angewendet; es wurden keine Sicherungen gelöscht.
+
+Rückkehrverfahren:
+- Anmeldedienst: `AUTH_IMAGE_TAG=9.2.3-8c7222e` in `/opt/inboxstride-auth/.env` (oder `env.before` aus der Sicherung)
+  und `up -d --no-build --no-deps auth`; Zustand unverändert.
+- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.3.1-20261130T162413Z` (Image
+  `mailhelp-production:9.2.3-8c7222e`) zurückkopieren und `up -d --no-build --no-deps`.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.3.1` zurückkopieren und `up -d`.
+- Testaccount-Werkzeug: `/opt/mailhelp/backups/mailhelp-trial.before-9.3.1` nach `/usr/local/sbin/mailhelp-trial`.
