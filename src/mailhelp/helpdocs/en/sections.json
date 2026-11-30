@@ -2095,5 +2095,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "Since 25 Nov 2026 Google refused to refresh the production calendar access (`token_refresh_denied`): refresh tokens\nof an OAuth app in testing status expire after seven days. The operator's reconnect on 30 Nov 2026 was validated but\nthe sign-in service refused its activation (`connection_changed`), because it still held an active access for\n`profile:1`/`calendar` from the Google pilot that production did not reference. After a separate backup of the\nsign-in service state and secrets, that orphaned access was disconnected through the regular mTLS endpoint. The next\nautomatic retry activated the new access, Google accepted it, and no refusal has occurred since. The operator still\nconfirms the target calendar once. Version 9.2.3 fixes the cause in code; moving the Google app to production status\nremains necessary to stop the weekly expiry.",
   "title": "Production Google access restored (30 Nov 2026)"
+ },
+ {
+  "id": "betrieb/update-aller-instanzen-und-des-anmeldedienstes-auf-923-30112026",
+  "path": [
+   "Operation and updates",
+   "Update of all instances and the sign-in service to 9.2.3 (30 Nov 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction, the sign-in service, production, demo and `kunde` were moved to `9.2.3-8c7222e`\nafter host package upgrades (`rsyslog`) and nginx checks. The landing page was already current. Each target was\nbacked up first (sign-in service state and secrets separately). All four containers are healthy; production sees the\nnew `slot` feature, and the central and local view of the Google calendar access match. The only open step is the\noperator's confirmation of the target calendar. Rollback uses the previous image tags `9.1.32-9ffee69` (sign-in\nservice) and `9.2.1-988f55b` (instances).",
+  "title": "Update of all instances and the sign-in service to 9.2.3 (30 Nov 2026)"
  }
 ]

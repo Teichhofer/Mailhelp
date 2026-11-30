@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.2.4 – Auslieferung 9.2.3
+
+- Betrieb: Anmeldedienst, Produktion, Demo und `kunde` laufen auf `9.2.3-8c7222e`; der Anmeldedienst bietet
+  `/intern/slot` an. Landingpage unverändert (Abgleich ohne Abweichung). Serverhandbuch, Betriebsnachweis und
+  Serverkopie nachgeführt.
+
 ## 9.2.3 – Verwaiste zentrale Verbindung blockiert keine Anmeldung mehr
 
 - Bugfix: Hielt der Anmeldedienst für einen Platz (z. B. Kalender von Zielprofil 1) noch eine aktive Verbindung,

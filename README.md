@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.2.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.2.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.2.4: Betriebsnachweis der Auslieferung von 9.2.3 an Anmeldedienst, Produktion, Demo und `kunde`
+(30.11.2026).
 
 Version 9.2.3: Bugfix der gehosteten Anmeldung. Kennt die Instanz für einen Platz keine Verbindung, während der
 Anmeldedienst dort noch genau eine aktive führt, scheiterte jede neue Anmeldung mit `connection_changed`. Jetzt

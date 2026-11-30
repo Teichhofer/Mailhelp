@@ -1109,3 +1109,51 @@ Anmeldedienst die Wiederherstellung des vorherigen Zustands.
 Dauerhafte Behebung im Code: 9.2.3 (verwaiste Verbindungen werden bei der nächsten Anmeldung ersetzt). Solange die
 Google-App im Status `Testing` bleibt, verfällt auch der neue Zugang nach sieben Tagen; dann „Mit Google verbinden“
 erneut ausführen. Endgültig hilft nur die Umstellung auf `In production` mit Verifizierung.
+
+## Update aller Instanzen und des Anmeldedienstes auf 9.2.3 (30.11.2026)
+
+Auf Anweisung des Betreibers vom 30.11.2026 (Commit, Push und Deployment): Anmeldedienst, Produktion, Demo und
+`kunde` auf `9.2.3-8c7222e` (Commit `8c7222e5`, Behebung verwaister zentraler Verbindungen).
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: ein Paket aktualisiert (`rsyslog` 8.2512.0-1ubuntu4.2 → 4.3).
+- nginx 1.28.3, `nginx -t` erfolgreich, aktiv, laufendes Binary `/usr/sbin/nginx`; `/var/run/reboot-required` nicht vorhanden.
+- Speicher vor dem Deployment 3,2 GB frei (83 %), danach 2,8 GB (86 %); ungenutzter Build-Cache entfernt (243,7 MB).
+
+Landingpage: `devtools.landing_release compare` gegen `20261129T193535Z-988f55b` meldete keine Abweichung; kein
+neues Release.
+
+Mailhelp und Anmeldedienst:
+- `git archive 8c7222e5 Dockerfile README.md pyproject.toml requirements.lock src ops devtools/trial_instance.py` nach
+  `/opt/mailhelp/uploads/mailhelp-9.2.3-8c7222e.tar.gz` (SHA-256 `155f49a0…a7f0ca7`, lokal und auf dem Server gleich),
+  entpackt nach `/opt/mailhelp/releases/9.2.3-8c7222e`. Images `mailhelp-production:9.2.3-8c7222e` (Version 9.2.3) und
+  `inboxstride-auth:9.2.3-8c7222e` (Route `/intern/slot` vorhanden).
+- Offline-`--check` ohne Netz gegen eine Kopie von `/opt/mailhelp/runtime`: „Konfiguration ist gültig.“ Der erste
+  Aufruf mit `python -m mailhelp` scheiterte, weil das Paket keinen `__main__` hat; richtig ist der Einstiegspunkt des
+  Images (`mailhelp --check`). Die Prüfung wurde damit nachgeholt.
+- Anmeldedienst: Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.2.3-20261130T132224Z`
+  (`auth-state-and-compose.tar.gz` und getrennt `auth-secrets-separate.tar.gz`, beide 0600),
+  `AUTH_IMAGE_TAG=9.2.3-8c7222e`, `config --quiet`, `up -d --no-build auth`: `healthy`, `/health` 200.
+- Produktion und Demo mit `/opt/mailhelp/uploads/deploy_mailhelp_923.py 9.2.3-8c7222e` (aus `deploy_mailhelp_921.py`
+  abgeleitet: alte Version `9.2.1-988f55b`, Sicherungsname und Versionsprüfung `9.2.3`): konsistente Sicherung
+  `/opt/mailhelp/backups/upgrade-9.2.3-20261130T132353Z`, beide Hosts gesund, Version 9.2.3 in beiden Containern.
+- `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.2.3-20261130T132446Z/mailhelp-kunde.tar.gz`,
+  Vorzustand `compose.yaml.before-9.2.3`, Image umgestellt, `config --quiet`, `up -d`: `/anmelden` 200, Version 9.2.3.
+
+Prüfungen nach dem Wechsel:
+- Alle vier Container auf `9.2.3-8c7222e`. HTTPS 200: `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`,
+  `auth.inboxstride.de/health`, `inboxstride.de/`, `/en/`, `/testvereinbarung/`; die Demo leitet wie bisher weiter (303).
+- Aus dem Produktionscontainer über mTLS: `/intern/providers` meldet `features: ["slot"]` und Protokolle 1 und 2;
+  `/intern/slot` für `profile:1`/`calendar` liefert genau `4008b84a…`, dieselbe Kennung wie `google_connection` in
+  `config.yaml`. Zentrale und lokale Sicht stimmen überein.
+- Produktion seit Neustart: `iserv`, `llm`, `telegram`, `todoist` `access_confirmed`. Google meldet keine Ablehnung mehr,
+  nur noch „Angemeldet – Ziel auswählen“: Der Betreiber bestätigt den Zielkalender unter `/google/kalender`.
+- Die neue Aufbewahrungsregel für Update-Sicherungen (drei je Ziel) war bei diesem Deployment noch nicht in Git
+  festgeschrieben und wurde nicht angewendet; es wurden keine Sicherungen gelöscht.
+
+Rückkehrverfahren:
+- Anmeldedienst: `AUTH_IMAGE_TAG=9.1.32-9ffee69` in `/opt/inboxstride-auth/.env` und `up -d --no-build --no-deps auth`
+  (Zustand Schema 3 unverändert; ältere Instanzen nutzen `/intern/slot` nicht).
+- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.2.3-20261130T132353Z` (Image
+  `mailhelp-production:9.2.1-988f55b`) zurückkopieren und `up -d --no-build --no-deps`.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.2.3` zurückkopieren und `up -d`.

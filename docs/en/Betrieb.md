@@ -282,3 +282,12 @@ sign-in service state and secrets, that orphaned access was disconnected through
 automatic retry activated the new access, Google accepted it, and no refusal has occurred since. The operator still
 confirms the target calendar once. Version 9.2.3 fixes the cause in code; moving the Google app to production status
 remains necessary to stop the weekly expiry.
+
+## Update of all instances and the sign-in service to 9.2.3 (30 Nov 2026) <!-- mailhelp-id:betrieb/update-aller-instanzen-und-des-anmeldedienstes-auf-923-30112026 -->
+
+On the operator's instruction, the sign-in service, production, demo and `kunde` were moved to `9.2.3-8c7222e`
+after host package upgrades (`rsyslog`) and nginx checks. The landing page was already current. Each target was
+backed up first (sign-in service state and secrets separately). All four containers are healthy; production sees the
+new `slot` feature, and the central and local view of the Google calendar access match. The only open step is the
+operator's confirmation of the target calendar. Rollback uses the previous image tags `9.1.32-9ffee69` (sign-in
+service) and `9.2.1-988f55b` (instances).

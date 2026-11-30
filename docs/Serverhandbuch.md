@@ -12,9 +12,9 @@ aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
 Compose 2.40.3, nginx 1.28.3. Stand 29.11.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
-Produktion, Demo und `kunde` verwenden nach dem Update vom 29.11.2026 tatsächlich
-`mailhelp-production:9.2.1-988f55b` (Commit `988f55b8`, Rückkehrpunkt `9.1.32-9ffee69`), der Auth-Dienst
-`inboxstride-auth:9.1.32-9ffee69` (Aktivierungsprotokoll 2, Zustand Schema 3; Rückkehrpunkt `9.0.1-85352be`,
+Produktion, Demo und `kunde` verwenden nach dem Update vom 30.11.2026 tatsächlich
+`mailhelp-production:9.2.3-8c7222e` (Commit `8c7222e5`, Rückkehrpunkt `9.2.1-988f55b`), der Auth-Dienst
+`inboxstride-auth:9.2.3-8c7222e` (Aktivierungsprotokoll 2, Merkmal `slot`, Zustand Schema 3; Rückkehrpunkt `9.1.32-9ffee69`,
 siehe [Betrieb](Betrieb.md)). Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
@@ -26,7 +26,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.2.1-988f55b` | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.2.3-8c7222e` | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
