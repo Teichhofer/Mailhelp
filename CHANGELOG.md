@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.2.5 – CI-Admission
+
+- Prüfung: Die 300-ms-Messung für `POST /aktion` läuft separat von parallelen Tests und
+  Coverage. Thread-Startzeit gehört nicht mehr zur gemessenen Anfragezeit. Die Grenze bleibt unverändert.
+- Regression: Die Sperrunabhängigkeit bleibt unter vollständiger Coverage geprüft; die Sperre
+  wird erst nach der Antwort oder beim Aufräumen freigegeben. Ein Timeout blockiert die Thread-Bereinigung nicht.
+- Teststeuerung: Ein Regressionstest verhindert, dass die Admission-Zeitmessung wieder in den
+  parallelen Lauf gerät oder aus dem seriellen Lauf verschwindet.
+
 ## 9.2.4 – Auslieferung 9.2.3
 
 - Betrieb: Anmeldedienst, Produktion, Demo und `kunde` laufen auf `9.2.3-8c7222e`; der Anmeldedienst bietet

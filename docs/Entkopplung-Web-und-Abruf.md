@@ -123,3 +123,16 @@ Threads übergeben ihm Arbeit, statt ihn direkt aufzurufen.
   125,102 ms bis Abschluss, 86,667 ms Ausführung, während die Mailanalyse angehalten war.
   Reproduzierbar mit `pytest -s`; keine Produktivkontenmessung.
   Details: [Zustandsregeln 3.6](Zustandsregeln-3.6.md).
+
+## 9. Getrennte Admission-Prüfung (30.11.2026)
+
+`tests/services/test_admission.py` prüft unter Coverage, dass die authentifizierte
+Aktionsannahme mit HTTP 202 antwortet, während ein anderer Thread die Anwendungssperre
+hält. Die Sperre wird bis zur ausdrücklichen Freigabe gehalten; zehn Sekunden dienen
+ausschließlich als Watchdog gegen einen hängenden Test, nicht als Antwortzeit-Anforderung.
+
+`tests/services/test_load_admission.py` misst die vollständige Anfrage ohne Thread-Startzeit.
+Das Maximum bleibt auf allen Plattformen 300 ms. `python -m devtools.check full --workers 12`
+führt diese Messung nach dem parallelen Coverage-Lauf seriell ohne Coverage aus.
+Sperren und Executor werden auch bei einem fehlgeschlagenen Test freigegeben.
+Die bestehenden abweichenden GitHub-Grenzen des Fünf-Browser-Lasttests bleiben unverändert.

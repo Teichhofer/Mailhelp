@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.2.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.2.5 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.2.5: Bugfix der Prüfung. Die 300-ms-Messung der Aktionsannahme scheiterte auf GitHub-Windows-Runnern,
+weil sie parallel unter Coverage lief und den Thread-Start mitmaß. Sie läuft jetzt separat; die funktionale
+Prüfung der Sperrunabhängigkeit bleibt unter vollständiger Coverage. Anwendungscode unverändert.
 
 Version 9.2.4: Betriebsnachweis der Auslieferung von 9.2.3 an Anmeldedienst, Produktion, Demo und `kunde`
 (30.11.2026).
@@ -430,7 +434,10 @@ python -m pytest ui_tests -n 6 --dist worksteal --no-cov
 
 `--workers` an die Zahl der Rechenkerne anpassen; ohne Angabe läuft die vollständige Prüfung
 seriell. Python- und Browserprüfung nicht gleichzeitig starten, weil die Zeitmessungen sonst
-unzuverlässig werden. Lint und Typprüfung:
+unzuverlässig werden. `full` führt auch die 300-ms-Messung der Aktionsannahme separat ohne
+parallele Worker und Coverage-Messung aus. Die funktionale Prüfung, dass eine gehaltene
+Anwendungssperre die Annahme nicht blockiert, bleibt im vollständigen Coverage-Lauf.
+Lint und Typprüfung:
 
 ```sh
 python -m pip install -r requirements-lint.lock

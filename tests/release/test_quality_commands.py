@@ -26,9 +26,10 @@ def test_quality_commands_use_the_running_interpreter_and_enforce_full_coverage(
 def test_full_runs_latency_acceptance_separately_without_parallel_coverage_overhead():
     commands = check.commands("full", "8")
     for path in ("tests/services/test_load_action_start.py", "tests/services/test_load_result_latency.py",
-                 "tests/services/test_load_store_lock.py"):  # 8.7.11: failed in parallel on Windows CI
+                 "tests/services/test_load_store_lock.py", "tests/services/test_load_admission.py"):
         assert "--ignore=" + path in commands[1]
-        assert path in commands[2]
+        assert commands[2].count(path) == 1
+    assert "--ignore=tests/services/test_admission.py" not in commands[1]
     assert "--no-cov" in commands[2] and "-n" not in commands[2]
 
 
