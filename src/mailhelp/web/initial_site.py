@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -10,7 +11,7 @@ from ..config import WebSettings
 from ..i18n import msg, tr
 from ..mailbox.provider_presets import apply_provider
 from ..runtime.initial_checks import InitialChecks, invalid_findings
-from ..runtime.initial_setup import SECRET_FIELDS, InitialSetup
+from ..runtime.initial_setup import SECRET_FIELDS, InitialDraft, InitialSetup
 from ..runtime.setup_messages import CheckResult, SetupProblem, classify, finding
 from .app import WebApp
 from .auth import PairingLimited, WebAuth, WebSession
@@ -79,16 +80,24 @@ class InitialSite:
     def page(self, _request: Request, session: WebSession, step: str = "") -> Response:
         state = self.setup.state()
         number = int(step) if step else state.step
-        if number > state.completed_step + 1:
+        if number > self.setup.reachable(state) or not self._visible(session, number):
             return Response.redirect("/einrichtung/start")
-        return Response.html(200, initial_page(state, self.auth.csrf_token(session.id), number))
+        return Response.html(200, self._page(state, session, number))
+
+    def _visible(self, session: WebSession, step: int) -> bool:
+        """9.3: step 3 of a customer instance exists only for the operator's check."""
+        return step in self.setup.steps or self.auth.is_operator(session)
+
+    def _page(self, state: InitialDraft, session: WebSession, step: int, **extra: Any) -> str:
+        return initial_page(state, self.auth.csrf_token(session.id), step, steps=self.setup.steps,
+                            reachable=self.setup.reachable(state), **extra)
 
     def save(self, _request: Request, session: WebSession, form: dict[str, str]) -> Response:
         try:
             if form.get("step") == "5":
                 if form.get("confirm") != "yes":
                     raise ValueError("Speichern ausdrücklich bestätigen.")
-                self.setup.finish("web:" + session.id, int(form["version"]), form["key"])
+                self._finish(session, form)
                 response = Response.html(
                     200,
                     layout(
@@ -109,6 +118,15 @@ class InitialSite:
         except Exception as error:  # noqa: BLE001 – classified by type; the text never reaches the browser
             return self._explain(session, form, error)
         return Response.redirect("/einrichtung/start")
+
+    def _finish(self, session: WebSession, form: dict[str, str]) -> None:
+        try:
+            self.setup.finish("web:" + session.id, int(form["version"]), form["key"])
+        except SetupProblem as problem:
+            if problem.code.startswith("operator."):
+                # 9.3: only the code; the key, its length or prefix never reach the log.
+                self.logger.event("WARNING", "web", "initial_setup_operator_llm", code=problem.code)
+            raise
 
     def _explain(self, session: WebSession, form: dict[str, str], error: Exception) -> Response:
         """6.1: a failed save shows what is wrong on the same step, with the entered values kept."""
@@ -133,7 +151,7 @@ class InitialSite:
         """6.1: check the entered values of one step (5: every step); nothing is saved."""
         actor = "web:" + session.id
         step = int(form["step"]) if form.get("step", "").isdigit() else 0
-        if not 1 <= step <= min(5, self.setup.state().completed_step + 1):
+        if not 1 <= step <= min(5, self.setup.reachable(self.setup.state())):
             return Response.text(400, msg("Ungültiger Prüfschritt."))
         if step == 2 and form.get("provider_apply") == "yes":
             try:
@@ -153,8 +171,7 @@ class InitialSite:
         hidden = {"csrf", "key", "version", "step", "password", "confirm", *SECRET_FIELDS.get(step, ())}
         hidden.discard("IMAP_USERNAME")
         values = {name: value for name, value in form.items() if name not in hidden}
-        return Response.html(status, initial_page(self.setup.state(), self.auth.csrf_token(session.id), step,
-                                                  checks=results, values=values))
+        return Response.html(status, self._page(self.setup.state(), session, step, checks=results, values=values))
 
     @staticmethod
     def _failed() -> Response:

@@ -439,10 +439,25 @@ CATALOG: dict[str, str] = {
         'Valuation missing: mailhelp --set-valuation USD_PER_EUR MARKUP_PERCENT',
     (
         'Betreiber: Einrichtung der Kundeninstanz prüfen (Kundenmodus, Bewertungsstand, '
-        'Preisannahme, Ersteinrichtung, Betreiberzugang); ändert nichts'
+        'Preisannahme, KI-Zugang, zentrale Anmeldung, Ersteinrichtung, Betreiberzugang); ändert nichts'
     ):
         (
         'Operator: check the setup of the customer instance (customer mode, valuation, price '
-        'assumption, first setup, operator access); changes nothing'
+        'assumption, AI access, central sign-in, first setup, operator access); changes nothing'
     ),
+    # 9.3: operator's AI access and central sign-in
+    'Mit --check-instance: KI-Zugang und zentrale Anmeldung zusätzlich über das Netz prüfen':
+        'With --check-instance: also check AI access and central sign-in over the network',
+    'KI-Zugang des Betreibers gesetzt (OPENROUTER_API_KEY)': "Operator's AI access set (OPENROUTER_API_KEY)",
+    'KI-Zugang fehlt: OPENROUTER_API_KEY in operator.env bereitstellen':
+        'AI access missing: provide OPENROUTER_API_KEY in operator.env',
+    'Zentrale Anmeldung fehlt: MAILHELP_HOSTED_AUTH_* in operator.env bereitstellen':
+        'Central sign-in missing: provide MAILHELP_HOSTED_AUTH_* in operator.env',
+    'Zentrale Anmeldung: Datei nicht lesbar ({files})': 'Central sign-in: file not readable ({files})',
+    'Zentrale Anmeldung konfiguriert, Instanz {instance}': 'Central sign-in configured, instance {instance}',
+    'Online: OpenRouter nimmt den Schlüssel an, Modelle verfügbar':
+        'Online: OpenRouter accepts the key, models available',
+    'Online: KI-Zugang nicht nutzbar ({code})': 'Online: AI access not usable ({code})',
+    'Online: zentrale Anmeldung über mTLS erreichbar': 'Online: central sign-in reachable over mTLS',
+    'Online: zentrale Anmeldung nicht erreichbar ({reason})': 'Online: central sign-in not reachable ({reason})',
 }

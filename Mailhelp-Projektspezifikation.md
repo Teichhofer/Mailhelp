@@ -3,6 +3,37 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.3: Ersteinrichtung von Kundeninstanzen ohne KI-Schlüssel des Kunden (9.3.1)
+
+- **Instanzmodus ab dem ersten Start.** Die Ersteinrichtung liest `operator.yaml` wie der Normalbetrieb; eine
+  ungültige Datei verhindert den Start (`InstanceModeError`). Im Kundenmodus tragen Sitzungen der Einrichtung
+  Rolle und Instanz: Konsolen- und `--pair`-Codes sind Kundencodes, `--pair --operator` ergibt eine
+  Betreibersitzung. Nach dem Abschluss bleiben diese Sitzungen im Normalbetrieb angemeldet.
+- **Vier sichtbare Schritte.** Kunden sehen Web-Zugang, Postfach, Kalender und Aufgaben, Abschluss
+  („Schritt x von 4“); intern bleibt die Nummerierung 1–5 und das Entwurfsschema unverändert. Ein Entwurf, der nach
+  dem Postfach stand (`completed_step: 2`), führt direkt zu Kalender und Aufgaben. Ohne `operator.yaml` oder mit
+  `customer_mode: false` bleibt die Einrichtung exakt wie bisher (fünf Schritte).
+- **KI-Zugang nur vom Betreiber.** Im Kundenmodus ist der Anbieter fest `openrouter` mit Modellen und Prompts des
+  Images; `llm.*`, `model` und `OPENROUTER_API_KEY` nimmt kein Formular, keine Prüfung und kein Entwurf an. Ein
+  Formular mit einem dieser Felder wird als Ganzes mit HTTP 403 abgelehnt, ohne Änderung an Entwurf oder `.env`.
+  Schritt 3 öffnet nur eine Betreibersitzung, und zwar ausschließlich zum Prüfen. Der Schlüssel kommt über die
+  Umgebung (`operator.env` als `env_file`) und wird nie im Browser eingegeben.
+- **Abschluss.** Die Kundeninstanz prüft beim Abschluss den KI-Zugang aus der Umgebung. Fehlt der Schlüssel, meldet
+  sie `operator.llm_missing`, sonst bei jedem Fehler `operator.llm_failed`; der Abschluss bleibt blockiert, alle
+  Schritte bleiben gespeichert, und mit derselben Entwurfsversion gelingt er nach der Bereitstellung. Seite,
+  Übersicht und Protokoll (`initial_setup_operator_llm` mit Code) nennen weder Schlüssel noch Länge, Präfix,
+  Guthaben oder Modelle.
+- **Betreiberprüfung.** `mailhelp --check-instance` meldet zusätzlich, ob `OPENROUTER_API_KEY` gesetzt ist und die
+  zentrale Anmeldung (aus `config.yaml`, sonst `MAILHELP_HOSTED_AUTH_*`) mit lesbaren Zertifikatsdateien
+  konfiguriert ist; fehlt etwas, endet der Befehl mit 1. `--online` prüft zusätzlich OpenRouter und einen
+  mTLS-Aufruf von `/intern/providers`, ohne Geheimnisse auszugeben.
+- **Anmeldedienst.** `python -m inboxstride_auth disable <id>` sperrt die Instanz und trennt ihre Verbindungen
+  (Refresh-Tokens werden gelöscht); wiederholbar, eine unbekannte Instanz wird abgewiesen.
+- **Testaccounts.** `mailhelp-trial create` verlangt `--openrouter-key-file` (Datei oder `-` für die
+  Standardeingabe), schreibt `operator.env` (0600), stellt ein Instanzzertifikat aus und registriert Instanz und Host
+  bei angehaltenem Anmeldedienst. `remove` sperrt die Instanz dort und nennt den Widerruf eines eigenen Schlüssels
+  als Betreiberschritt.
+
 ## Ergänzung 9.2.3: Verwaiste zentrale Verbindungen
 
 Startet eine Instanz eine gehostete Anmeldung für einen Platz (Zielprofil-Kalender, -Aufgaben, Notion oder Postfach),

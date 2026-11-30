@@ -59,7 +59,7 @@ from .app.cli_parser import (
     _profile_choice as _profile_choice,
 )
 from .app.composition import build_application, build_logger
-from .app.instance_check import check_instance
+from .app.instance_check import Online, check_instance
 from .app.oauth_local_runtime import local_runtime
 from .config import LOCAL_NUM_CTX, MailboxSettings, PromptConfig, Secrets, Settings, Topic, load_all, read_yaml
 from .config.loader import MissingConfiguration
@@ -301,7 +301,8 @@ def _early_mode(args: argparse.Namespace, shutdown: _SignalShutdown) -> int | No
         return set_valuation(_state_directory(args.config_directory), *args.set_valuation)
     if args.check_instance:
         # 8.7.9: read-only, before and after the first setup.
-        return check_instance(args.config_directory, _state_directory(args.config_directory))
+        return check_instance(args.config_directory, _state_directory(args.config_directory),
+                              online=Online() if args.online else None)
     if args.reset_web_password:
         settings = Settings.model_validate(read_yaml(args.config_directory / "config.yaml"))
         namespace = "test" if settings.test_mode else "production"

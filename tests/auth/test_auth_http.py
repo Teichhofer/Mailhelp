@@ -195,6 +195,7 @@ def test_operator_commands_build_a_working_service(tmp_path, pki, monkeypatch, c
     assert StateFile(tmp_path / "state").read().instances["anna"].certificate == anna
     assert cli.main(["disable", "anna"], env) == 0
     assert not StateFile(tmp_path / "state").read().instances["anna"].enabled
+    assert "Instanz anna gesperrt, 0 Verbindung(en) getrennt" in capsys.readouterr().out
     assert cli.main(["sweep"], env) == 0 and capsys.readouterr().out.strip() == "0"
     assert cli.main(["ca-init", str(tmp_path / "ca2")], env) == 0
     assert cli.main(["issue", str(tmp_path / "ca2"), str(tmp_path / "c2"), "bert"], env) == 0
@@ -209,3 +210,38 @@ def test_operator_commands_build_a_working_service(tmp_path, pki, monkeypatch, c
     with pytest.raises(SystemExit) as finished:
         runpy.run_module("inboxstride_auth", run_name="__main__")
     assert finished.value.code == 0 and (tmp_path / "second.key").exists()
+
+
+def test_disabling_an_instance_ends_its_accesses_and_keeps_others(tmp_path, capsys):
+    """9.3: removing a trial blocks its instance and deletes the refresh tokens it holds; repeatable."""
+    from inboxstride_auth.models import SCOPES as CALENDAR
+    from inboxstride_auth.models import Connection
+
+    env = {"INBOXSTRIDE_AUTH_STATE": str(tmp_path / "state"), "INBOXSTRIDE_AUTH_KEY": str(tmp_path / "k.key")}
+    create_key(tmp_path / "k.key")
+    store = SecretStore(tmp_path / "state", tmp_path / "k.key")
+    states = StateFile(tmp_path / "state")
+    now = datetime(2026, 11, 30, tzinfo=UTC)
+
+    def connection(number, instance, status):
+        secret = f"refresh:{number:032x}"
+        store.put(secret, f"synthetic-refresh-{number}")
+        return Connection(id=f"{number:032x}", instance=instance, target="profile:1", status=status,
+                          generation=1, scopes=CALENDAR, secret=secret, client_revision=1, created=now)
+
+    items = [connection(1, "tabc123", "active"), connection(2, "tabc123", "candidate"),
+             connection(3, "tabc123", "disconnected"), connection(4, "anna", "active")]
+    states.update(lambda state: state.model_copy(update={
+        "instances": {name: Instance(id=name, host=f"{name}.inboxstride.example", certificate="a" * 64)
+                      for name in ("tabc123", "anna")},
+        "connections": {item.id: item for item in items}}))
+    assert cli.main(["disable", "tabc123"], env) == 0
+    assert "Instanz tabc123 gesperrt, 2 Verbindung(en) getrennt" in capsys.readouterr().out
+    state = states.read()
+    assert not state.instances["tabc123"].enabled and state.instances["anna"].enabled
+    assert [state.connections[item.id].status for item in items] == ["disconnected"] * 3 + ["active"]
+    assert [store.get(item.secret) for item in items] == [None, None, "synthetic-refresh-3", "synthetic-refresh-4"]
+    assert cli.main(["disable", "tabc123"], env) == 0
+    assert "0 Verbindung(en) getrennt" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="nicht registriert"):
+        cli.main(["disable", "tunbekannt"], env)

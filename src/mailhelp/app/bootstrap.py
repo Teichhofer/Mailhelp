@@ -20,6 +20,7 @@ from ..logging import JsonlLogger
 from ..mailbox.mailbox_settings import target_profiles
 from ..persistence.storage import JsonStore, atomic_replace
 from ..runtime.initial_setup import InitialSetup
+from ..runtime.instance_mode import InstanceMode, load_instance_mode
 from ..runtime.oauth_web import BrowserOAuth, oauth_config
 from ..runtime.onboarding import OnboardingService
 from ..runtime.setup_checks import SetupChecks
@@ -48,14 +49,27 @@ def ensure_web_secret(directory: Path) -> str:
     return secret
 
 
+def _initial_auth(directory: Path, store: JsonStore, settings: WebSettings, mode: InstanceMode) -> WebAuth:
+    """9.3: an invalid operator.yaml has already stopped the setup (InstanceModeError, as in normal start).
+
+    In customer mode the sessions of the setup carry their role, so the finished instance keeps them signed in.
+    """
+    auth = WebAuth(store, ensure_web_secret(directory), settings.session_days, lambda text: None)
+    auth.channel = "console"
+    if mode.customer_mode:
+        auth.enter_customer_mode(mode.instance)
+    return auth
+
+
 def create_initial(directory: Path, store: JsonStore, settings: WebSettings, stopped: Event,
                    logger: Any) -> tuple[WebServer, WebAuth, InitialSetup, BrowserOAuth]:
-    secret = ensure_web_secret(directory)
-    auth = WebAuth(store, secret, settings.session_days, lambda text: None)
-    auth.channel = "console"
+    mode = load_instance_mode(directory)
+    auth = _initial_auth(directory, store, settings, mode)
     authorize = lambda actor: actor.startswith("web:") and auth.active(actor.removeprefix("web:"))
+    operator = lambda actor: actor.startswith("web:") and auth.active(actor.removeprefix("web:"), operator=True)
     sign = lambda value: auth._mac("initial-setup", value)
-    setup = InitialSetup(directory, store, authorize, sign, SetupChecks(directory), settings.model_dump())
+    setup = InitialSetup(directory, store, authorize, sign, SetupChecks(directory), settings.model_dump(),
+                         mode=mode, operator=operator)
     if not (store.directory / "initial-setup.json").exists():
         setup._save(setup.state())
     app = WebApp(settings.allowed_hosts, settings.port if settings.lan_access else None)

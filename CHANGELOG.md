@@ -1,5 +1,21 @@
 # Änderungen
 
+## 9.3.1 – Ersteinrichtung von Kundeninstanzen ohne Betreiberschritte (Planung 9.3)
+
+- Bugfix (Regression A1): Eine Kundeninstanz verlangte in der Ersteinrichtung nach dem Postfach einen
+  `OPENROUTER_API_KEY` und bot Ollama mit frei wählbarer Adresse an. Die Einrichtung liest `operator.yaml` jetzt
+  schon beim ersten Start und zeigt Kunden vier Schritte ohne KI-Anbieter.
+- Sicherheit: Im Kundenmodus lehnen Speichern, Prüfen und Seitenaufruf jedes KI-Feld (`llm.*`, `model`,
+  `OPENROUTER_API_KEY`) als ganzes Formular mit 403 ab; nur eine Betreibersitzung darf den KI-Zugang prüfen.
+- Abschluss: Ohne nutzbaren Betreiberschlüssel blockiert der Abschluss mit einer geheimnisfreien Betreiber-Meldung;
+  danach gelingt er mit derselben Entwurfsversion. Sitzungen der Einrichtung behalten ihre Rolle im Normalbetrieb.
+- Betrieb: `mailhelp --check-instance` prüft KI-Zugang und zentrale Anmeldung, `--online` zusätzlich OpenRouter und
+  mTLS. `inboxstride_auth disable` trennt auch die Verbindungen der Instanz.
+- Testaccounts: `mailhelp-trial create --openrouter-key-file` schreibt `operator.env`, stellt ein Instanzzertifikat aus
+  und registriert die Instanz; `remove` sperrt sie im Anmeldedienst. Vorlage `ops/server/kunde.operator.env.example`.
+- Dokumentation: Spezifikation (Ergänzung 9.3), Ersteinrichtung, Betrieb, Serverhandbuch, Release 9.3. Die
+  Umstellung von `kunde` (AP6) ist nicht ausgeführt.
+
 ## 9.2.5 – CI-Admission
 
 - Prüfung: Die 300-ms-Messung für `POST /aktion` läuft separat von parallelen Tests und

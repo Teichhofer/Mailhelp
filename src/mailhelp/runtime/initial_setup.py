@@ -18,6 +18,7 @@ from ..config import PromptConfig, Settings
 from ..config.env_file import file_hash, set_values
 from ..config.loader import _dotenv
 from ..persistence.storage import JsonStore, atomic_replace
+from .instance_mode import InstanceMode
 from .setup_checks import SetupChecks
 from .setup_messages import SetupProblem
 from .web_password import WebPassword
@@ -42,6 +43,15 @@ SECRET_FIELDS = {
         "CALDAV_USERNAME", "CALDAV_PASSWORD", "MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET",
         "MICROSOFT_REFRESH_TOKEN", "NOTION_TOKEN"),
 }
+
+
+# 9.3: in customer mode the operator provides the AI access; no form, check or draft may carry these.
+LLM_FIELDS = frozenset({*FIELDS[3], *SECRET_FIELDS[3], "model"})
+LLM_DEFAULT = {"provider": "openrouter", "ollama_address": "localhost:11434"}
+
+
+class OperatorOnly(PermissionError):
+    """9.3: a customer of a customer instance asked for something only the operator provides."""
 
 
 HOSTED_ENV = {"service_url": "MAILHELP_HOSTED_AUTH_URL", "instance_id": "MAILHELP_HOSTED_AUTH_INSTANCE",
@@ -77,9 +87,33 @@ class InitialDraft(BaseModel):
 
 class InitialSetup:
     def __init__(self, directory: Path, store: JsonStore, authorize: Callable[[str], bool],
-                 sign: Callable[[str], str], checks: SetupChecks, web: dict[str, Any]) -> None:
+                 sign: Callable[[str], str], checks: SetupChecks, web: dict[str, Any],
+                 mode: InstanceMode | None = None, operator: Callable[[str], bool] = lambda _actor: True) -> None:
         self.directory, self.store, self.authorize, self.sign, self.checks = directory, store, authorize, sign, checks
         self.web = web
+        # 9.3: operator.yaml is read before the first setup; customers never see the AI step.
+        self.customer = bool(mode and mode.customer_mode)
+        self.operator = operator
+
+    @property
+    def steps(self) -> tuple[int, ...]:
+        """The visible steps: four for a customer instance (no AI step), five otherwise."""
+        return (1, 2, 4, 5) if self.customer else (1, 2, 3, 4, 5)
+
+    def reachable(self, state: InitialDraft) -> int:
+        """The furthest step that may be opened or saved; a customer instance skips step 3."""
+        following = state.completed_step + 1
+        return 4 if self.customer and following == 3 else following
+
+    def refuse_llm(self, actor: str, step: int, form: dict[str, str], *, check: bool = False) -> None:
+        """9.3: in customer mode no form sets the AI provider or key; only the operator may check step 3.
+
+        A form with any AI field is refused as a whole, so nothing of it is taken over.
+        """
+        if not self.customer:
+            return
+        if any(name in form for name in LLM_FIELDS) or (step == 3 and not (check and self.operator(actor))):
+            raise OperatorOnly("Den KI-Zugang stellt der Betreiber bereit.")
 
     def environment(self) -> dict[str, str]:
         return {**_dotenv(self.directory / ".env"), **os.environ}
@@ -89,7 +123,7 @@ class InitialSetup:
         if value is not None:
             if value.status == "committing" and not (self.directory / "config.yaml").exists():
                 value.status = "draft"
-            return value
+            return self._customer_draft(value)
         raw = yaml.safe_load(default_file("initial-config.yaml"))
         raw["telegram"]["enabled"] = False
         raw["web"] = {**raw.get("web", {}), **self.web, "enabled": True}
@@ -107,7 +141,18 @@ class InitialSetup:
         if hosted:
             # 8.0: the operator of a hosted instance provides the central sign-in; users never edit it.
             raw["hosted_auth"] = hosted
-        return InitialDraft(config=raw, env_revision=file_hash(self.directory / ".env"))
+        return self._customer_draft(InitialDraft(config=raw, env_revision=file_hash(self.directory / ".env")))
+
+    def _customer_draft(self, state: InitialDraft) -> InitialDraft:
+        """9.3: a customer instance always uses OpenRouter with the image's models and prompts.
+
+        A draft of before 9.3 that stopped after the mailbox continues with the targets.
+        """
+        if self.customer:
+            state.config["llm"], state.model = dict(LLM_DEFAULT), ""
+            if state.step == 3:
+                state.step = 4
+        return state
 
     def _save(self, state: InitialDraft) -> None:
         self.store.save("initial-setup", state.model_dump(mode="json"))
@@ -152,6 +197,7 @@ class InitialSetup:
         step, version, key = int(form["step"]), int(form["version"]), form["key"]
         if step not in FIELDS or not re.fullmatch(r"[a-f0-9]{32}", key):
             raise ValueError("Ungültiger Einrichtungsschritt.")
+        self.refuse_llm(actor, step, form)
         # The trailing False keeps signatures of drafts saved before 6.1 (former probe flag) valid.
         signature = self.sign(json.dumps([actor, version, form, False], sort_keys=True))
         with self.store.locked():
@@ -160,7 +206,7 @@ class InitialSetup:
                 if before.operations[key] != signature:
                     raise ValueError("Idempotenzkonflikt.")
                 return before
-            if (before.version != version or before.status != "draft" or step > before.completed_step + 1
+            if (before.version != version or before.status != "draft" or step > self.reachable(before)
                     or before.env_revision != file_hash(self.directory / ".env")):
                 raise SetupProblem("conflict")
             candidate = self._candidate(before, step, form)
@@ -182,6 +228,7 @@ class InitialSetup:
             candidate.result = {}
             candidate.completed_step = max(candidate.completed_step, step)
             candidate.step = min(step + 1, 5)
+            candidate = self._customer_draft(candidate)
             candidate.operations = dict([*before.operations.items(), (key, signature)][-100:])
             candidate.version += 1
             self._save(candidate)
@@ -194,6 +241,16 @@ class InitialSetup:
         if step == 3:
             return self.checks.llm(cfg, env, self.prompts(state))
         return self.checks.targets(cfg, env)
+
+    def operator_llm(self, state: InitialDraft, env: dict[str, str]) -> dict[str, Any]:
+        """9.3: the operator's AI access from the environment; a problem names no key, length or prefix."""
+        try:
+            return self._probe(3, state, env)
+        except SetupProblem as problem:
+            raise SetupProblem("operator.llm_missing" if problem.code == "llm.key_missing"
+                               else "operator.llm_failed") from None
+        except Exception:  # noqa: BLE001 – only the operator code leaves this method
+            raise SetupProblem("operator.llm_failed") from None
 
     def finish(self, actor: str, version: int, key: str) -> None:
         self._guard(actor)
@@ -208,7 +265,10 @@ class InitialSetup:
             env_revision = file_hash(self.directory / ".env")
         env = self.environment()
         for step in (2, 3, 4):
-            self._probe(step, before, env)
+            if step == 3 and self.customer:
+                self.operator_llm(before, env)
+            else:
+                self._probe(step, before, env)
         if before.config.get("llm", {}).get("provider") == "ollama":
             result = self._probe(3, before, env)
             local = self.prompts(before).ollama

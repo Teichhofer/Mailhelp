@@ -136,6 +136,35 @@ def set_client(environ: dict[str, str], client_file: Path) -> int:
     return StateFile(state_dir).update(change).client_revision
 
 
+def disable_instance(environ: dict[str, str], instance_id: str) -> int:
+    """Block an instance and end every access it holds (9.3, removal of a trial).
+
+    Its certificate no longer authenticates; refresh tokens of its connections are deleted, the grants at
+    Google, Microsoft or Notion stay with the user. Returns the number of ended accesses; repeatable.
+    """
+    state_dir = Path(_env("INBOXSTRIDE_AUTH_STATE", environ))
+    store = SecretStore(state_dir, Path(_env("INBOXSTRIDE_AUTH_KEY", environ)))
+    states = StateFile(state_dir)
+    if instance_id not in states.read().instances:
+        raise SystemExit(f"Instanz {instance_id} ist nicht registriert")
+    ended: list[str] = []
+
+    def change(state: AuthState) -> AuthState:
+        ended.clear()
+        connections = dict(state.connections)
+        for key, item in state.connections.items():
+            if item.instance == instance_id and item.status != "disconnected":
+                connections[key] = item.model_copy(update={"status": "disconnected"})
+                ended.append(item.secret)
+        instance = state.instances[instance_id].model_copy(update={"enabled": False})
+        return state.model_copy(update={"instances": {**state.instances, instance_id: instance},
+                                        "connections": connections})
+    states.update(change)
+    for secret in ended:
+        store.delete(secret)
+    return len(ended)
+
+
 def main(argv: Sequence[str] | None = None, environ: dict[str, str] | None = None,
          wait: Callable[[], object] | None = None) -> int:
     environ = dict(os.environ) if environ is None else environ
@@ -153,7 +182,8 @@ def main(argv: Sequence[str] | None = None, environ: dict[str, str] | None = Non
     register.add_argument("id")
     register.add_argument("host")
     register.add_argument("certificate", type=Path)
-    block = commands.add_parser("disable", help="Instanz sperren (widerruft ihr Zertifikat sofort)")
+    block = commands.add_parser("disable", help="Instanz sperren (widerruft ihr Zertifikat sofort) und ihre "
+                                                "Verbindungen trennen")
     block.add_argument("id")
     client = commands.add_parser("set-client", help="Google-Webanwendungsclient aus JSON übernehmen")
     mail_client = commands.add_parser("set-mail-client", help="Microsoft-IMAP-Client aus privater JSON übernehmen")
@@ -170,16 +200,11 @@ def main(argv: Sequence[str] | None = None, environ: dict[str, str] | None = Non
         print(create_ca(args.directory))
     elif args.command == "issue":
         print(issue(args.ca, args.out, args.name, server=args.server))
-    elif args.command in {"register", "disable"}:
-        states = StateFile(Path(_env("INBOXSTRIDE_AUTH_STATE", environ)))
-        if args.command == "register":
-            register_instance(states, Instance(id=args.id, host=args.host,
-                                               certificate=fingerprint(args.certificate.read_bytes())))
-        else:
-            def disable(state: AuthState) -> AuthState:
-                item = state.instances[args.id].model_copy(update={"enabled": False})
-                return state.model_copy(update={"instances": {**state.instances, args.id: item}})
-            states.update(disable)
+    elif args.command == "register":
+        register_instance(StateFile(Path(_env("INBOXSTRIDE_AUTH_STATE", environ))),
+                          Instance(id=args.id, host=args.host, certificate=fingerprint(args.certificate.read_bytes())))
+    elif args.command == "disable":
+        print(f"Instanz {args.id} gesperrt, {disable_instance(environ, args.id)} Verbindung(en) getrennt")
     elif args.command == "set-client":
         print(f"Clientrevision {set_client(environ, args.file)}")
     elif args.command == "set-mail-client":

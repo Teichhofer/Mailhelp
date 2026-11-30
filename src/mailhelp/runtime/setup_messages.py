@@ -85,6 +85,14 @@ CATALOGUE: dict[str, Message] = {
     "llm.ollama_model_missing": Message(cause="Das gewählte Ollama-Modell ist nicht installiert.", field="model",
                                        steps=("Eines der installierten Modelle wählen.",)),
     "llm.ok": Message(cause="Der KI-Anbieter ist erreichbar."),
+    # 9.3: customer instance – the operator provides the AI access; no field, nothing to enter here.
+    "operator.llm_missing": Message(cause="Der Betreiber muss den KI-Zugang dieser Instanz noch einrichten.", steps=(
+        "Den Betreiber informieren; die bisherigen Schritte bleiben gespeichert.",
+        "Danach die Einrichtung hier erneut abschließen.")),
+    "operator.llm_failed": Message(cause="Der KI-Zugang des Betreibers ist gerade nicht nutzbar.", steps=(
+        "Später erneut versuchen; die bisherigen Schritte bleiben gespeichert.",
+        "Bleibt der Fehler, den Betreiber informieren.")),
+    "operator.ok": Message(cause="Der KI-Zugang des Betreibers ist bereit."),
     # Step 4 – calendar and tasks
     "target.secret_missing": Message(cause="Für ein Ziel fehlen Zugangsdaten.", steps=(
         "Die genannten Felder ausfüllen oder das Ziel abwählen.",)),

@@ -13,7 +13,13 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.2.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.1: Ersteinrichtung von Kundeninstanzen ohne KI-Schlüssel des Kunden (Planung 9.3). Kunden
+richten ihre Instanz in vier Schritten selbst ein; den KI-Zugang (OpenRouter) und die zentrale Anmeldung stellt der
+Betreiber über `operator.env` bereit. `mailhelp --check-instance` prüft beides, mit `--online` auch über das Netz.
+`mailhelp-trial create` verlangt dafür `--openrouter-key-file` und registriert jeden Testaccount beim Anmeldedienst;
+`remove` sperrt ihn dort wieder. Die Umstellung von `kunde` auf dem Server steht noch aus.
 
 Version 9.2.5: Bugfix der Prüfung. Die 300-ms-Messung der Aktionsannahme scheiterte auf GitHub-Windows-Runnern,
 weil sie parallel unter Coverage lief und den Thread-Start mitmaß. Sie läuft jetzt separat; die funktionale

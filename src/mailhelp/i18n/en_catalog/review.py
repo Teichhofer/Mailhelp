@@ -620,8 +620,8 @@ CATALOG: dict[str, str] = {
     '<p><a href="/mails?state=failed">Zurück zur Fehlerliste</a></p>':
         '<p><a href="/mails?state=failed">Back to error list</a></p>',
     'Keine fehlgeschlagene Mail ist für diese Aktion offen.': 'No failed email is open for this action.',
-    '<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von 5</p>{p2}':
-        '<h1>Set up Mailhelp: {p0}</h1><p>Stage {p1} of 5</p>{p2}',
+    '<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von {p3}</p>{p2}':
+        '<h1>Set up Mailhelp: {p0}</h1><p>Stage {p1} of {p3}</p>{p2}',
     (
         '<p>Alle gespeicherten Auswahlen gemeinsam übernehmen?</p><button '
         'class="button">Ausgewählte Themen, Filter und Ordner ausdrücklich '

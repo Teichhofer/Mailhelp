@@ -4619,7 +4619,7 @@
   "surface": "initial_pages",
   "producer": "src/mailhelp/web/initial_pages.py",
   "line": 171,
-  "key": "<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von 5</p>{p2}",
+  "key": "<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von {p3}</p>{p2}",
   "kind": "owned-interface-text",
   "test": "tests/unit/test_localization_inventory.py"
  },

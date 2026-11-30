@@ -930,8 +930,9 @@ ohne personenbezogene Daten in Hostnamen, Zertifikaten oder nginx-Dateien und oh
 | Bestandteil | Ort |
 | --- | --- |
 | Skript | `/usr/local/sbin/mailhelp-trial` (Kopie von `devtools/trial_instance.py`, root, 0755) |
-| Instanzen | `/opt/mailhelp-trials/<name>/` mit `trial.json` (0600, enthält die E-Mail-Adresse), `compose.yaml` (0600), `operator.yaml` (0644, `customer_mode: true`) und `runtime/` (65532, 0700) |
-| Container, Netz, Port | Projekt `mailhelp-<name>`, Netz `mailhelp-<name>`, `127.0.0.1:8800–8899`, 512 MB, 0,5 CPU |
+| Instanzen | `/opt/mailhelp-trials/<name>/` mit `trial.json` (0600, enthält die E-Mail-Adresse), `compose.yaml` (0600), `operator.yaml` (0644, `customer_mode: true`), `operator.env` (0600, OpenRouter-Schlüssel und zentrale Anmeldung, nur als `env_file`, ab 9.3), `hosted-auth/` (65532, Instanzzertifikat, ab 9.3) und `runtime/` (65532, 0700) |
+| Container, Netz, Port | Projekt `mailhelp-<name>`, Netz `mailhelp-<name>` und `inboxstride-auth` (ab 9.3), `127.0.0.1:8800–8899`, 512 MB, 0,5 CPU |
+| Zentrale Anmeldung (ab 9.3) | Instanz `<name>` mit Host `<name>.inboxstride.de` im Anmeldedienst registriert; Zustandssicherung davor `/opt/mailhelp/backups/<name>-auth-state-<zeit>.tar.gz` (0600) |
 | nginx | `mailhelp-<name>-http` (ACME/Umleitung) und `mailhelp-<name>-https`, wie `ops/server/nginx-kunde.example.conf` |
 | TLS | Let's Encrypt `<name>.inboxstride.de`, Erneuerung über `mailhelp-cert-renew@<domain>.timer` |
 | Bewertung | wie `kunde`: 1 USD je EUR, Aufschlag 900 %, Preisannahme Lernläufe `1.2` |
@@ -953,8 +954,15 @@ ohne personenbezogene Daten in Hostnamen, Zertifikaten oder nginx-Dateien und oh
 4. OpenRouter: Für jeden Tester einen eigenen API-Schlüssel mit Kreditlimit anlegen (Key limit in USD, z. B. 5 USD
    ohne Rücksetzung). Das ist die Verbrauchsgrenze aus der Testvereinbarung Nr. 4. In den OpenRouter-Datenschutzeinstellungen
    prüfen, dass Prompt-Protokollierung und die Nutzung von Ein- und Ausgaben durch OpenRouter ausgeschaltet sind. Davon gehen die Datenschutzhinweise aus.
+   Ab 9.3 übergibt der Betreiber den Schlüssel dem Skript aus einer Datei (root, 0600) oder über die Standardeingabe,
+   nie als Kommandozeilenwert. Die Entscheidung zwischen einem Schlüssel je Testaccount (empfohlen) und einem
+   gemeinsamen Schlüssel trifft der Betreiber (Planung 9.3, Abschnitt 3); das Skript unterscheidet beide nicht.
 5. Speicherplatz: Vor dem ersten Testaccount Platz schaffen (zuletzt 97 % belegt). Jede Instanz teilt das Image,
    braucht aber Laufzeitdaten und Containerprotokolle (höchstens 15 MB).
+6. Zentrale Anmeldung (ab 9.3): Das Skript braucht den Anmeldedienst unter `/opt/inboxstride-auth` (Compose-Datei,
+   private CA unter `ca/`) und den laufenden Container `inboxstride-auth-auth-1`. Für `register` und `disable` hält
+   es den Dienst wenige Sekunden an (genau ein zustandsschreibender Prozess, siehe Serverhandbuch) und startet ihn in
+   jedem Fall wieder. In dieser Zeit melden laufende Instanzen Google-Aktionen kurz als nicht erreichbar.
 
 ### Bereitstellung innerhalb von 24 Stunden
 
@@ -966,16 +974,19 @@ sudo -u inboxstride /usr/bin/python3 /opt/inboxstride/current/lead_service.py pe
 
 Für jeden Antrag:
 
-1. `mailhelp-trial create --email <adresse>` legt Verzeichnis, Bewertungsstand, nginx, Zertifikat und Container an
-   und wartet, bis `https://<name>.inboxstride.de/anmelden` antwortet. Bei einem Fehler baut das Skript alles bereits
-   Angelegte wieder ab (`ROLLBACK <name>`). Meldet es einen unvollständigen Rückbau, den angegebenen `remove`-Befehl ausführen.
-2. Ersteinrichtung wie bei `kunde`: Code aus `docker logs --tail 5 mailhelp-<name>-mailhelp-1` unter
-   `https://<name>.inboxstride.de/anmelden` eingeben, den OpenRouter-Schlüssel des Testers aus Schritt 4 und ein
-   synthetisches Platzhalterpostfach eintragen. Der Tester ersetzt es später in seiner Kundensitzung unter
-   Einstellungen durch das eigene Postfach (Vorschau und ausdrückliche Bestätigung).
-3. Betreiberzugang `docker exec mailhelp-<name>-mailhelp-1 mailhelp --pair --operator --config-directory /config`,
-   danach `mailhelp --check-instance --config-directory /config` (erwartet „Bereit für die Abnahme.“) und einen
-   Kundencode mit `mailhelp --pair --config-directory /config`.
+1. `mailhelp-trial create --email <adresse> --openrouter-key-file <datei>` (oder `--openrouter-key-file -` mit dem
+   Schlüssel auf der Standardeingabe) legt Verzeichnis, `operator.env`, Instanzzertifikat, Registrierung im
+   Anmeldedienst, Bewertungsstand, nginx, Zertifikat und Container an und wartet, bis
+   `https://<name>.inboxstride.de/anmelden` antwortet. Bei einem Fehler baut das Skript alles bereits Angelegte wieder
+   ab (`ROLLBACK <name>`), einschließlich der Sperre im Anmeldedienst. Meldet es einen unvollständigen Rückbau, den
+   angegebenen `remove`-Befehl ausführen.
+2. Betreiberprüfung: `docker exec mailhelp-<name>-mailhelp-1 mailhelp --pair --operator --config-directory /config`,
+   danach `mailhelp --check-instance --online --config-directory /config`. Vor der Einrichtung des Testers ist nur
+   „Ersteinrichtung offen“ erlaubt; KI-Zugang, zentrale Anmeldung und beide Online-Zeilen müssen `OK` sein.
+3. Die Ersteinrichtung führt ab 9.3 der Tester selbst durch (vier Schritte, ohne KI-Schlüssel; Google über
+   **Mit Google verbinden**). Kundencode mit `docker exec mailhelp-<name>-mailhelp-1 mailhelp --pair --config-directory /config`
+   erzeugen. Der Code ist zehn Minuten gültig; bei späterem Versand dem Tester stattdessen den Zeitpunkt nennen und
+   den Code dann frisch erzeugen.
 4. Dem Tester per E-Mail schicken: Adresse, Kundencode und dessen Gültigkeit, Hinweis auf App-Passwort/IMAP, Testende
    (`ends_at` aus `mailhelp-trial list`), verfügbare Anbindungen und den Link zur Testvereinbarung.
 5. `… lead_service.py provisioned --data-dir /var/lib/inboxstride/leads --email <adresse> --instance <name>`;
@@ -994,14 +1005,16 @@ Einwilligung in die Drittlandübermittlung. Am Testende löscht der Timer die In
 mailhelp-trial remove <name> --confirm <name>
 ```
 
-Das Skript entfernt in dieser Reihenfolge: Container, Netz und Containerprotokolle (`compose down --volumes`), den
-Erneuerungs-Timer, beide nginx-Sites (danach `nginx -t` und reload), das Zertifikat (`certbot delete`), den Testantrag
-im Formularspeicher, lokale Update-Sicherungen `/opt/mailhelp/backups/<name>-*` und das Instanzverzeichnis mit
-Laufzeitdaten, Inhaltsprotokollen, Lernbestand und `.env`. Zum Schluss prüft es, dass weder Container noch Verzeichnis
+Das Skript entfernt in dieser Reihenfolge: Container, Netz und Containerprotokolle (`compose down --volumes`), die
+Registrierung im Anmeldedienst (`disable`: Instanz gesperrt, ihre Verbindungen getrennt und deren Refresh-Tokens
+gelöscht; ab 9.3), den Erneuerungs-Timer, beide nginx-Sites (danach `nginx -t` und reload), das Zertifikat (`certbot delete`), den Testantrag
+im Formularspeicher, lokale Update- und Anmeldedienst-Sicherungen `/opt/mailhelp/backups/<name>-*` und das
+Instanzverzeichnis mit Laufzeitdaten, Inhaltsprotokollen, Lernbestand, `.env`, `operator.env` und Instanzzertifikat. Zum Schluss prüft es, dass weder Container noch Verzeichnis
 übrig sind, und schreibt den Löschnachweis. Bleibt etwas übrig, endet der Befehl mit `FEHLER` und Exitcode 1; dann
 die Ursache beheben und denselben Befehl wiederholen. Jeder Schritt verträgt bereits entfernte Teile.
 
-Danach von Hand: den OpenRouter-Schlüssel des Testers löschen und den Tester per E-Mail über die Löschung informieren.
+Danach von Hand (das Skript nennt den Schritt): den eigenen OpenRouter-Schlüssel des Testers im OpenRouter-Konto
+löschen und den Tester per E-Mail über die Löschung informieren.
 Seine Mails im Postfach und bestätigte Einträge bei Kalender- und Aufgabenanbietern bleiben bestehen. Er sollte das
 App-Passwort widerrufen. Nicht mehr benötigte DNS-Einträge (nur ohne Platzhalter) entfernen.
 

@@ -19,6 +19,7 @@ Neuaufbauvorlagen sind noch keine automatisch übernommenen Serveränderungen:
 | --- | --- | --- | --- |
 | `nginx-mailhelp.example.conf` | Nutzer-Site; `DOMAIN` ersetzen, Zertifikat bereitstellen | `nginx -t`, danach reload; Site vorher sichern | Gesicherte Site prüfen/reload |
 | `nginx-kunde.example.conf` | Kundeninstanz `kunde.inboxstride.de` → `127.0.0.1:8766` | `nginx -t`, danach reload | Links in `sites-enabled` entfernen |
+| `kunde.operator.env.example` | 9.3, noch nicht eingerichtet: `/opt/mailhelp-kunde/operator.env` (root, 0600), nur Variablennamen; dazu `env_file`, `hosted-auth` und Netz `inboxstride-auth` aus `kunde.compose.example.yaml` | `--check-instance --online` im Container, Serverhandbuch „Kundeninstanzen: KI-Zugang und zentrale Anmeldung“ | `operator.env` entfernen, Instanz mit `disable` sperren, `compose.yaml` von vor dem Update |
 | `nginx-demo.example.conf` | Demo-Site; `DOMAIN`, Compose-IP abgleichen | `nginx -t`, danach reload, Host/Limits prüfen | Gesicherte Demo-Site |
 | `nginx-auth-mailboxes.location.example.conf` | 8.1-Location im Auth-HTTPS-Server | Erst Anbieterregistrierung, dann prüfen/reload | Zusätzliche Location entfernen |
 | `mailhelp-cert-renew@.service`, `@.timer` | `/etc/systemd/system/`; Instanz = Zertifikatname | `systemd-analyze verify`, daemon-reload, Timer aktivieren | Timer aus, bisherigen Cron wiederherstellen |

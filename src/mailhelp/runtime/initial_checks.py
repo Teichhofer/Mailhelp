@@ -55,6 +55,8 @@ class InitialChecks:
         if step not in FIELDS:
             raise ValueError("Ungültiger Prüfschritt.")
         self.setup._guard(actor)
+        # 9.3: only the operator checks the AI access of a customer instance, and never with a typed key.
+        self.setup.refuse_llm(actor, step, form, check=True)
         try:
             self._limit(actor)
         except SetupProblem as problem:
@@ -84,10 +86,19 @@ class InitialChecks:
         state = self.setup.state()
         results = [self._web(1, {"timezone": str(state.config.get("timezone", ""))})]
         env = self.setup.environment()
-        found = [self._probe(step, state, env) for step in (2, 3, 4)]
+        found = [self._operator(state, env) if step == 3 and self.setup.customer else self._probe(step, state, env)
+                 for step in (2, 3, 4)]
         self.setup._guard(actor)
         return results + [item if isinstance(item, CheckResult) else self._interpret(step, state, item)
                           for step, item in zip((2, 3, 4), found, strict=True)]
+
+    def _operator(self, state: InitialDraft, env: dict[str, str]) -> CheckResult:
+        """9.3: the AI access of a customer instance as one operator finding – no key, balance or model."""
+        try:
+            self.setup.operator_llm(state, env)
+        except SetupProblem as problem:
+            return CheckResult(step=3, ok=False, findings=[finding(problem.code)])
+        return CheckResult(step=3, ok=True, findings=[finding("operator.ok", severity="ok")])
 
     def _web(self, step: int, form: dict[str, str]) -> CheckResult:
         zone, password = form.get("timezone", ""), form.get("password", "")

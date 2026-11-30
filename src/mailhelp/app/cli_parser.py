@@ -79,7 +79,10 @@ def _parser(
                               "(gilt für danach beginnende KI-Aufrufe)"))
     parser.add_argument("--check-instance", action="store_true",
                         help=("Betreiber: Einrichtung der Kundeninstanz prüfen (Kundenmodus, Bewertungsstand, "
-                              "Preisannahme, Ersteinrichtung, Betreiberzugang); ändert nichts"))
+                              "Preisannahme, KI-Zugang, zentrale Anmeldung, Ersteinrichtung, Betreiberzugang); "
+                              "ändert nichts"))
+    parser.add_argument("--online", action="store_true",
+                        help="Mit --check-instance: KI-Zugang und zentrale Anmeldung zusätzlich über das Netz prüfen")
     parser.add_argument("--google-auth", action="store_true", help="Google-Anmeldung im lokalen Browser")
     parser.add_argument("--profile", type=_profile_choice, help="Zielprofil (1–99) für die OAuth-Einrichtung")
     _add_access_arguments(parser)

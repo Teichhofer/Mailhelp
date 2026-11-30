@@ -894,4 +894,13 @@ CATALOG: dict[str, str] = {
     'Name des Postfachs': 'Mailbox name',
     'Postfach aktivieren': 'Enable mailbox',
     'Zur Einrichtung': 'Back to setup',
+    # 9.3: first setup of a customer instance
+    '<h3>{mark} KI-Zugang des Betreibers</h3>': "<h3>{mark} Operator's AI access</h3>",
+    (
+        "<p>Den KI-Zugang dieser Kundeninstanz stellt der Betreiber am Host bereit. Hier lässt er sich nur "
+        "prüfen; Schlüssel, Anbieter und Modelle werden nicht im Browser eingegeben.</p>"
+    ): (
+        "<p>The operator provides the AI access of this customer instance on the host. It can only be "
+        "checked here; keys, provider and models are never entered in the browser.</p>"
+    ),
 }

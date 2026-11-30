@@ -29,13 +29,13 @@ class SyntheticChecks:
 
 
 class InitialHarness:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, logger=None):
         self.directory = directory
         self.store = JsonStore(directory / "data/production")
         self.store.__enter__()
         self.stopped = Event()
         self.server, self.auth, self.setup, self.oauth = create_initial(
-            directory, self.store, WebSettings(enabled=True), self.stopped, NullLogger())
+            directory, self.store, WebSettings(enabled=True), self.stopped, logger or NullLogger())
         self.app = self.server.handler
         self.checks = self.setup.checks = SyntheticChecks()
         self.code = self.auth.issue_code()

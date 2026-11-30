@@ -36,6 +36,11 @@ _INITIAL_PAGE_TEXT_4 = msg(
     'href="/auth/google/aufgabenlisten">Google-Tasks-Liste auswählen</a></p>'
 )
 
+_OPERATOR_LLM = msg(
+    "<p>Den KI-Zugang dieser Kundeninstanz stellt der Betreiber am Host bereit. Hier lässt er sich nur "
+    "prüfen; Schlüssel, Anbieter und Modelle werden nicht im Browser eingegeben.</p>"
+)
+
 _INITIAL_PAGE_TEXT_5 = msg(
     '<label>Web-Passwort (mindestens 12 Zeichen)<input type="password" name="password" '
     'minlength="12" maxlength="1024" autocomplete="new-password"></label>'
@@ -95,8 +100,14 @@ def _found(check: CheckResult | None) -> dict[str, Any] | None:
             "drafts": (choices.get("drafts") or [""])[0], "models": choices.get("models", [])}
 
 
-def check_box(results: list[CheckResult]) -> str:
-    """6.1: the result above the form – what is wrong, which field and what to do; only catalogue texts."""
+ALL_STEPS = (1, 2, 3, 4, 5)
+
+
+def check_box(results: list[CheckResult], steps: tuple[int, ...] = ALL_STEPS) -> str:
+    """6.1: the result above the form – what is wrong, which field and what to do; only catalogue texts.
+
+    9.3: with *steps* of a customer instance the operator's AI access has no step of its own.
+    """
     if not results:
         return ""
     failed = any(not result.ok for result in results)
@@ -113,15 +124,18 @@ def check_box(results: list[CheckResult]) -> str:
     body = (f'<section class="notice notice-{kind} check-result" id="pruefergebnis" role="{role}" tabindex="-1" '
             f'aria-labelledby="pruefergebnis-titel"><h2 id="pruefergebnis-titel">{title}</h2>')
     for result in results:
-        if len(results) > 1:
+        if len(results) > 1 and result.step not in steps:
+            mark = "✓" if result.ok else "✗"
+            body += tr("<h3>{mark} KI-Zugang des Betreibers</h3>", mark=mark)
+        elif len(results) > 1:
             mark = "✓" if result.ok else "✗"
             body += tr(
                 ('<h3>{p0} Schritt {p1}: {p2} <a href="/einrichtung/schritt/{p3}">Zu Schritt {p4}</a></h3>'),
                 p0=mark,
-                p1=result.step,
+                p1=steps.index(result.step) + 1,
                 p2=e(TITLES[result.step - 1]),
                 p3=result.step,
-                p4=result.step,
+                p4=steps.index(result.step) + 1,
             )
         for item in result.findings:
             message = CATALOGUE[item.code]
@@ -190,17 +204,23 @@ def hosted_target_boxes(targets: dict[str, object], profile: int = 1) -> str:
 
 
 def initial_page(state: InitialDraft, csrf: str, step: int, *, checks: list[CheckResult] | None = None,
-                 values: dict[str, str] | None = None) -> str:
+                 values: dict[str, str] | None = None, steps: tuple[int, ...] = ALL_STEPS,
+                 reachable: int | None = None) -> str:
+    """9.3: *steps* are the visible steps (four in a customer instance), *reachable* the furthest one."""
+    reachable = state.completed_step + 1 if reachable is None else reachable
     navigation = '<nav aria-label="Einrichtungsschritte">' + " · ".join(
-        f'<a class="button" href="/einrichtung/schritt/{index}">{index}. {e(title)}</a>'
-        if index <= state.completed_step + 1 else f'<span>{index}. {e(title)}</span>'
-        for index, title in enumerate(TITLES, 1)) + '</nav>'
+        f'<a class="button" href="/einrichtung/schritt/{index}">{number}. {e(TITLES[index - 1])}</a>'
+        if index <= reachable else f'<span>{number}. {e(TITLES[index - 1])}</span>'
+        for number, index in enumerate(steps, 1)) + '</nav>'
     body = tr(
-        "<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von 5</p>{p2}",
+        "<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von {p3}</p>{p2}",
         p0=e(TITLES[step - 1]),
-        p1=step,
+        p1=steps.index(step) + 1 if step in steps else step,
         p2=navigation,
+        p3=len(steps),
     )
+    if step not in steps:
+        return _operator_step(body, csrf, step, checks or [], steps)
     controls = ""
     hosted = bool(state.config.get("hosted_auth", {}).get("enabled"))
     if step == 5:
@@ -247,7 +267,7 @@ def initial_page(state: InitialDraft, csrf: str, step: int, *, checks: list[Chec
     if step == 5:
         controls += tr(_INITIAL_PAGE_TEXT_3)
     controls = _identify(controls, step, checks or [])
-    body += check_box(checks or []) + '<p class="meta" role="status" data-check-status></p>'
+    body += check_box(checks or [], steps) + '<p class="meta" role="status" data-check-status></p>'
     body += post_form(
         "/einrichtung/speichern",
         csrf,
@@ -259,6 +279,14 @@ def initial_page(state: InitialDraft, csrf: str, step: int, *, checks: list[Chec
     if step == 4:
         body += (hosted_google_box(state.config["targets"])
                  + hosted_target_boxes(state.config["targets"])) if hosted else tr(_INITIAL_PAGE_TEXT_4)
+    return layout(tr("Ersteinrichtung"), '<section class="card">' + body + '</section>', signed_in=False,
+                  after='<script src="/static/setup.js" defer></script>')
+
+
+def _operator_step(body: str, csrf: str, step: int, checks: list[CheckResult], steps: tuple[int, ...]) -> str:
+    """9.3: only an operator session reaches step 3 of a customer instance – to check, never to enter."""
+    body += check_box(checks, steps) + '<p class="meta" role="status" data-check-status></p>'
+    body += post_form("/einrichtung/pruefen", csrf, tr(_OPERATOR_LLM), msg("Prüfen"), step=step)
     return layout(tr("Ersteinrichtung"), '<section class="card">' + body + '</section>', signed_in=False,
                   after='<script src="/static/setup.js" defer></script>')
 

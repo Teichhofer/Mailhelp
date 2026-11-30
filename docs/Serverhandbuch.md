@@ -62,8 +62,9 @@ Dateirückdownload und Archivprüfsummen wurden dagegen geprüft, siehe Backup-A
 7. Demo aus der eigenen Vorlage mit eigenem Volume und isoliertem Netz einrichten.
    Sie erhält weder Produktions-Mounts noch Auth-Netz oder produktive Zugangsdaten.
    Kundeninstanzen (8.7) aus `ops/server/kunde.compose.example.yaml` mit eigenem Verzeichnis,
-   schreibgeschützt eingebundener `operator.yaml` und eigenem Bewertungsstand
-   (`--set-valuation` vor der Ersteinrichtung) einrichten und mit `mailhelp --check-instance` prüfen,
+   schreibgeschützt eingebundener `operator.yaml`, ab 9.3 mit `operator.env` (Vorlage
+   `ops/server/kunde.operator.env.example`) und Instanzzertifikat, und eigenem Bewertungsstand
+   (`--set-valuation` vor der Ersteinrichtung) einrichten und mit `mailhelp --check-instance --online` prüfen,
    siehe [Betrieb](Betrieb.md). Kostenlose Testaccounts (9.1.34, noch nicht eingerichtet) legt
    `mailhelp-trial create` (`devtools/trial_instance.py`) als Kundeninstanzen unter `/opt/mailhelp-trials`
    an. Sie werden nicht wiederhergestellt, sondern nach einem Neuaufbau neu bereitgestellt (Testvereinbarung:
@@ -136,6 +137,39 @@ in `config.yaml`. Frische Instanzen können stattdessen mit den
 `MAILHELP_HOSTED_AUTH_URL`, `_INSTANCE`, `_CERT`, `_KEY`, `_CA`-Variablen vorbereitet
 werden. Beispiele und Dateizuordnung stehen in `ops/server/README.md`.
 Keine Tokens oder Schlüssel als CLI-Werte in Shell-Historien schreiben.
+
+### Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber (9.3)
+
+Kunden richten ihre Instanz selbst ein (vier Schritte, kein KI-Schritt). Alles, was sie nicht verwalten
+dürfen, stellt der Betreiber vorher bereit:
+
+1. `operator.env` neben `operator.yaml` anlegen (root, 0600) und mit einem Editor füllen; Namen siehe
+   `ops/server/kunde.operator.env.example`. Compose übergibt sie als `env_file`; die Datei wird nie in den
+   Container eingebunden. `operator.yaml` bleibt geheimnisfrei. Schlüsselmodell: ein eigener OpenRouter-Schlüssel
+   je Instanz mit Ausgabengrenze (empfohlen) oder ein gemeinsamer Schlüssel; die Betreiberentscheidung steht
+   noch aus (Planung 9.3, Abschnitt 6).
+2. Instanzzertifikat in einem Container ohne Netz ausstellen und die CA-Kette dazulegen:
+   `docker run --rm --network none --user 0:0 -v /opt/inboxstride-auth/ca:/ca:ro -v <instanz>/hosted-auth:/out
+   inboxstride-auth:<tag> issue /ca /out <id>`, danach `ca.pem` aus `/opt/inboxstride-auth/ca/` nach
+   `hosted-auth/` kopieren und Verzeichnis und Dateien an 65532 übergeben (0700/0600).
+3. Im Wartungsfenster: Zustand des Anmeldedienstes sichern, Dienst anhalten,
+   `docker compose -p inboxstride-auth -f /opt/inboxstride-auth/compose.yaml run --rm --no-deps -T
+   -v <instanz>/hosted-auth/<id>.pem:/register/<id>.pem:ro auth register <id> <host> /register/<id>.pem`,
+   Dienst wieder starten (`up -d --no-deps auth`) und `/health` prüfen.
+4. Compose-Datei um `env_file`, die schreibgeschützte Einbindung `./hosted-auth:/hosted-auth:ro` und das externe
+   Netz `inboxstride-auth` ergänzen (Vorlage `kunde.compose.example.yaml`), `config --quiet`, `up -d`.
+5. `docker exec <container> mailhelp --check-instance --online --config-directory /config`: KI-Zugang,
+   zentrale Anmeldung und beide Online-Zeilen müssen `OK` sein. Ein angefangener Einrichtungsentwurf bleibt
+   erhalten; nach dem Postfach folgen direkt Kalender und Aufgaben.
+
+Abbau: Instanz mit `disable <id>` sperren (trennt ab 9.3 auch ihre Verbindungen und löscht deren Refresh-Tokens),
+`operator.env` und `hosted-auth/` löschen, einen eigenen OpenRouter-Schlüssel im OpenRouter-Konto widerrufen.
+Kostenlose Testaccounts erledigen die Schritte 1–4 und den Abbau mit `mailhelp-trial` (siehe [Betrieb](Betrieb.md)).
+
+**Umsetzungsstand 30.11.2026:** Diese Bereitstellung ist mit 9.3.1 im Code vorbereitet und mit simulierten
+Diensten geprüft. Auf dem Server ist sie weder für `kunde` noch für einen Testaccount ausgeführt; `kunde` hat
+weiterhin kein `operator.env`, kein Instanzzertifikat und keine Registrierung im Anmeldedienst (Planung 9.3, AP6,
+wartet auf Freigabe).
 
 nginx veröffentlicht ausschließlich den Callback; interne Tokenausgabe erfolgt über
 mTLS im Docker-Netz. Falsches/fehlendes Zertifikat muss scheitern. Auth-Querystrings

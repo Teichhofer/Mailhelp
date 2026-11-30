@@ -74,6 +74,8 @@ Each stage has **Check** and **Save and continue**; via the stage list you can g
 
 **Result:** “Setup completed”. `config.yaml` and `.env` are saved; the credentials are only in `.env`.
 
+**Customer instance (from 9.3):** When Inboxstride operates the instance for you (customer instance or free trial account), the wizard has four stages only: web access and time zone, mailbox, calendar and tasks, completion. You never enter an AI key or choose an AI provider; the operator provides the AI access. You connect Google, Microsoft and Notion with **Connect with Google** and so on, without client data of your own. If the completion reports that the operator still has to set up the AI access, your entries stay saved; finish the setup again once the operator confirms.
+
 ## 5. Sign In and Check Connections <!-- mailhelp-id:ersteinrichtung/5-anmelden-und-verbindungen-pruefen -->
 
 1. Open `http://localhost:8765/anmelden` and sign in with the web password. You pair additional devices with **Send code via Telegram** (when Telegram is active) or a new terminal code.

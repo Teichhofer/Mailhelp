@@ -1,6 +1,6 @@
 {
- "app_version": "9.2.5",
- "revision": "b593f130c4931f5d3c38939eac86cef2ef31cca03bb81c72821fa20b175650be",
+ "app_version": "9.3.1",
+ "revision": "f2e0c660942347ee70c908bee477b6d51aa4ed353cf10a1990c4cec630d91d20",
  "schema_version": 1,
  "sections": 154,
  "sources": [
@@ -10,7 +10,7 @@
   },
   {
    "path": "docs/Ersteinrichtung.md",
-   "sha256": "03eca95a5cf0bc9507ce50e3b750bb70ecbcda0b92888e4f483c85827a74ed67"
+   "sha256": "5f8d7d18a4b02bdca34d0652c7dc6ca2f5dc05b234b3cf4f4a77c1fd8be20096"
   },
   {
    "path": "docs/Konten-verwalten.md",
@@ -30,7 +30,7 @@
   },
   {
    "path": "docs/Betrieb.md",
-   "sha256": "f5f67b78dff0ef8da1f5149847e2684347272726568927ae2c330d05a9c3cce1"
+   "sha256": "ca85a7e8998a7810a9595667f136657b406a5724b0a154e54278dec391d55abd"
   }
  ]
 }

@@ -95,6 +95,13 @@ sind möglich, um Kontosperren beim Mailanbieter zu vermeiden.
 **Ergebnis:** „Einrichtung abgeschlossen“. `config.yaml` und `.env` sind gespeichert; die
 Zugangsdaten stehen nur in `.env`.
 
+**Kundeninstanz (ab 9.3):** Betreibt Inboxstride die Instanz für dich (Kundeninstanz oder kostenloser
+Testaccount), hat der Assistent nur vier Schritte: Web-Zugang und Zeitzone, Postfach, Kalender und Aufgaben,
+Abschluss. Einen KI-Schlüssel oder KI-Anbieter gibst du nicht ein; den KI-Zugang stellt der Betreiber bereit.
+Google, Microsoft und Notion verbindest du über **Mit Google verbinden** usw., ohne eigene Client-Daten. Meldet
+der Abschluss „Der Betreiber muss den KI-Zugang dieser Instanz noch einrichten“, bleiben deine Angaben gespeichert;
+nach der Rückmeldung des Betreibers schließt du die Einrichtung einfach erneut ab.
+
 ## 5. Anmelden und Verbindungen prüfen
 
 1. `http://localhost:8765/anmelden` öffnen und mit dem Web-Passwort anmelden. Weitere Geräte

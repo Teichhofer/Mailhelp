@@ -120,15 +120,21 @@ class SetupChecks:
             reader.close()
 
     def llm(self, settings: Settings, env: dict[str, str], prompts: PromptConfig) -> dict[str, Any]:
+        if settings.llm.provider != "ollama":
+            return self.openrouter(env, prompts)
         try:
             with httpx.Client(transport=self.transport, timeout=TIMEOUT, trust_env=False) as client:
-                if settings.llm.provider == "ollama":
-                    return self._ollama(client, settings)
+                return self._ollama(client, settings)
+        except httpx.TransportError as error:
+            raise SetupProblem("timeout" if isinstance(error, httpx.TimeoutException)
+                               else "llm.ollama_unreachable") from None
+
+    def openrouter(self, env: dict[str, str], prompts: PromptConfig) -> dict[str, Any]:
+        """The OpenRouter access with the key from *env*; 9.3 also for the operator's --check-instance --online."""
+        try:
+            with httpx.Client(transport=self.transport, timeout=TIMEOUT, trust_env=False) as client:
                 return self._openrouter(client, env, prompts)
         except httpx.TransportError as error:
-            if settings.llm.provider == "ollama":
-                raise SetupProblem("timeout" if isinstance(error, httpx.TimeoutException)
-                                   else "llm.ollama_unreachable") from None
             raise SetupProblem(classify(error)) from None
 
     @staticmethod
