@@ -11,55 +11,7 @@ from mailhelp.proposals.target_profiles import ProfileWriters
 from tests.fakes.hosted_web import central, fields  # noqa: F401
 from tests.fakes.initial_harness import initial  # noqa: F401
 from tests.fakes.oauth_90 import profile_runtime
-
-
-@pytest.fixture
-def activated(configured, central):
-    context = profile_runtime(configured, central)
-    yield context
-    context.runtime.close()
-
-
-class Tampered:
-    """The real central client whose answers for one route are changed or fail once."""
-
-    def __init__(self, client, route, change):
-        self.client, self.route, self.change = client, route, change
-
-    def post(self, path, data):
-        if path == self.route and self.change is not None:
-            change, self.change = self.change, None
-            return change(self.client.post(path, data))
-        return self.client.post(path, data)
-
-
-def tamper(c, route, change):
-    hub = Tampered(c.central.client(), route, change)
-    c.runtime.hub = lambda: hub
-    return hub
-
-
-def start(c, profile=1):
-    browser = c.context.web.browser
-    page = browser.request("GET", f"/google/verbinden?profile={profile}")
-    form = fields(page.body.decode(), "/google/verbinden")
-    answer = browser.request("POST", "/google/verbinden", form)
-    assert answer.status == 303, answer.body
-    return form, answer.headers["Location"]
-
-
-def validated(c, profile=1):
-    form, location = start(c, profile)
-    receipt = parse_qs(urlsplit(c.central.google_return(location)).query)["beleg"][0]
-    operation = c.runtime.complete(c.actor, "google", receipt)
-    assert operation.status == "validated"
-    return form, operation
-
-
-def failing(error):
-    def change(_answer):
-        raise error
-    return change
+from tests.fakes.oauth_paths import activated, failing, start, tamper, validated  # noqa: F401
 
 
 def test_a_missing_or_outdated_central_service_never_starts_a_sign_in(activated):

@@ -1078,3 +1078,34 @@ Rückkehrverfahren:
   `systemctl restart inboxstride`. Seit 9.2.1 gespeicherte Testanträge bleiben erhalten; die ältere Fassung liest
   sie (nur `email` und `created_at` sind erforderlich).
 - Testaccount-Werkzeug: `systemctl disable --now mailhelp-trial-expire.timer` und Skript entfernen.
+
+## Google-Zugang der Produktion wiederhergestellt (30.11.2026)
+
+Befund: Seit 25.11.2026 lehnte Google die Erneuerung des lokalen Kalenderzugangs der Produktion ab
+(`token_refresh_denied`, HTTP 400). Die Google-App steht im Status `Testing`; dort verfallen Refresh-Tokens nach
+sieben Tagen. Der Neuverbindungsversuch des Betreibers am 30.11.2026 um 09:30 UTC kam bis zur Prüfung des neuen
+Kandidaten `4008b84a…`. Der Anmeldedienst lehnte die Aktivierung dann ab (`/intern/activation/prepare`,
+`connection_changed`). Ursache: Für `profile:1`/`calendar` war dort noch die Verbindung `785bb2f8…` (Generation 3,
+Google-Pilot vom 20.11.2026) aktiv. Die Produktion kannte sie nicht und meldete deshalb keine bisherige Verbindung.
+Die Abweichung stand schon im Serverhandbuch; jede Wiederholung wäre gescheitert.
+
+Sofortmaßnahme (auf Anweisung des Betreibers):
+- Sicherung `/opt/mailhelp/backups/auth-orphan-disconnect-20261130T093443Z` (`auth-state.tar.gz` und getrennt
+  `auth-secrets-separate.tar.gz`, beide 0600).
+- Prüfung: Die Kennung kommt in `/opt/mailhelp/runtime/config.yaml` nicht vor.
+- Trennung über die reguläre mTLS-Schnittstelle aus dem Produktionscontainer (`HostedAuthClient`,
+  `/intern/disconnect`), nicht durch Bearbeiten der Zustandsdatei: Antwort `disconnected`, Ereignis
+  `internal_completed /intern/disconnect`.
+
+Ergebnis: Der nächste automatische Versuch der Produktion (09:35 UTC) aktivierte den Kandidaten vollständig
+(`prepared` → `committing` → `installing`, zentral `prepare`, `commit`, `finalize`). `4008b84a…` ist aktiv
+(Generation 1) und in `config.yaml` als `google_connection` eingetragen. Google nahm die Zugangsdaten an
+(`token_credentials_accepted`); seitdem gab es keine Ablehnung mehr. Der Vorgang steht auf `needs_target`: Der
+Betreiber bestätigt den Zielkalender einmal unter `/google/kalender`.
+
+Rückkehr: nicht vorgesehen, weil die getrennte Verbindung abgelaufen war. Die Sicherung erlaubt bei gestopptem
+Anmeldedienst die Wiederherstellung des vorherigen Zustands.
+
+Dauerhafte Behebung im Code: 9.2.3 (verwaiste Verbindungen werden bei der nächsten Anmeldung ersetzt). Solange die
+Google-App im Status `Testing` bleibt, verfällt auch der neue Zugang nach sieben Tagen; dann „Mit Google verbinden“
+erneut ausführen. Endgültig hilft nur die Umstellung auf `In production` mit Verifizierung.

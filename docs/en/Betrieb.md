@@ -271,3 +271,14 @@ HTTPS for all hosts, demo branding without Google in the CSP, landing pages and 
 transfer consent. The first trial tool installation failed (no shebang, CRLF line endings); 9.2.2 fixes this. Rollback:
 compose files from `upgrade-9.2.1-20261129T193943Z` (image `9.1.32-9ffee69`), `compose.yaml.before-9.2.1` for `kunde`,
 the previous landing release, and disabling the expiry timer.
+
+## Production Google access restored (30 Nov 2026) <!-- mailhelp-id:betrieb/google-zugang-der-produktion-wiederhergestellt-30112026 -->
+
+Since 25 Nov 2026 Google refused to refresh the production calendar access (`token_refresh_denied`): refresh tokens
+of an OAuth app in testing status expire after seven days. The operator's reconnect on 30 Nov 2026 was validated but
+the sign-in service refused its activation (`connection_changed`), because it still held an active access for
+`profile:1`/`calendar` from the Google pilot that production did not reference. After a separate backup of the
+sign-in service state and secrets, that orphaned access was disconnected through the regular mTLS endpoint. The next
+automatic retry activated the new access, Google accepted it, and no refusal has occurred since. The operator still
+confirms the target calendar once. Version 9.2.3 fixes the cause in code; moving the Google app to production status
+remains necessary to stop the weekly expiry.

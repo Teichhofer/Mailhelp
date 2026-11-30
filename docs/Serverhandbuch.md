@@ -18,8 +18,9 @@ Produktion, Demo und `kunde` verwenden nach dem Update vom 29.11.2026 tatsächli
 siehe [Betrieb](Betrieb.md)). Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
-Serverabgleich findet jedoch nur eine zentrale aktive Verbindung und keine lokale
-Kalenderreferenz. Der produktive Profilwechsel ist noch nicht nachgewiesen.
+Serverabgleich fand jedoch nur eine zentrale aktive Verbindung und keine lokale
+Kalenderreferenz. Am 30.11.2026 wurde diese verwaiste Verbindung getrennt; seitdem nutzt die Produktion den
+zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang der Produktion wiederhergestellt“).
 
 | Dienst | Quelle / veränderliche Daten | Zugang |
 | --- | --- | --- |

@@ -3,6 +3,16 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.2.3: Verwaiste zentrale Verbindungen
+
+Startet eine Instanz eine gehostete Anmeldung für einen Platz (Zielprofil-Kalender, -Aufgaben, Notion oder Postfach),
+für den ihre Konfiguration keine Verbindung nennt, fragt sie den Anmeldedienst über `/intern/slot` nach den dort
+aktiven Verbindungen dieses Platzes, sofern er `features: ["slot"]` anbietet. Ist es genau eine, und kommt ihre Kennung
+in der lokalen Konfiguration nicht vor, gilt sie als bisherige Verbindung der neuen Anmeldung. Die Aktivierung
+ersetzt sie dann nach Protokoll 2 und trennt sie (`orphaned_connection_replaced`, ohne Kennung im Protokoll).
+Andernfalls bleibt die bisherige Verbindung leer, und der Anmeldedienst weist eine abweichende Aktivierung wie
+bisher mit `connection_changed` ab. Laufende Aktivierungen desselben Platzes blockieren den Start weiterhin vorher.
+
 ## Ergänzung 9.2: Demo-Marke und einwilligungsabhängige Demo-Statistik (9.2.1)
 
 - **Marke.** Die öffentliche Demo zeigt in Seitentitel, Kopf und App-Name „inboxstride Demo“ und im Fuß einen Link

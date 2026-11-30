@@ -74,7 +74,7 @@ def public(service: AuthService, method: str, target: str, log: Callable[[str, d
 _ROUTES = {"/intern/start", "/intern/redeem", "/intern/activate", "/intern/token", "/intern/disconnect",
            "/intern/connection", "/intern/providers", "/intern/activation/prepare", "/intern/activation/commit",
            "/intern/activation/finalize", "/intern/activation/status", "/intern/activation/abort", "/intern/job",
-           "/intern/recover"}
+           "/intern/recover", "/intern/slot"}
 
 
 def internal(service: AuthService, method: str, path: str, body: bytes, peer: str | None,
@@ -105,7 +105,8 @@ def internal(service: AuthService, method: str, path: str, body: bytes, peer: st
 
 def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) -> dict[str, Any]:
     if path == "/intern/providers":
-        return {"providers": sorted(service.mail_providers), "activation_protocols": [1, 2]}
+        # 9.2.3: "slot" announces /intern/slot; instances without it keep the previous behaviour.
+        return {"providers": sorted(service.mail_providers), "activation_protocols": [1, 2], "features": ["slot"]}
     if path == "/intern/start":
         job, url = service.start(instance, str(data["session"]), str(data["target"]), data["operation"],
                                  str(data["key"]), data.get("purpose", "calendar"), data.get("activation_protocol", 1))
@@ -138,6 +139,9 @@ def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) 
     if path == "/intern/disconnect":
         service.disconnect(instance, str(data["connection"]))
         return {"status": "disconnected"}
+    if path == "/intern/slot":
+        return {"connections": service.slot_connections(instance, str(data["target"]),
+                                                        str(data.get("purpose", "calendar")))}
     known = service.state.read().connections.get(str(data["connection"]))
     if known is None or known.instance != instance:
         raise Refused("unknown_connection")

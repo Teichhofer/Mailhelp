@@ -85,17 +85,40 @@ class ProfileOAuthRuntime:
         return client
 
     def _remote_target(self, operation: ActivationOperation) -> str:
+        return self._remote(operation.target)
+
+    def _remote(self, target: str) -> str:
         if self.initial:
             return "draft:" + hashlib.sha256(str(self.directory.resolve()).encode()).hexdigest()[:32]
-        return operation.target
+        return target
+
+    def _orphan(self, client: Any, features: list[str], provider: str, profile: int) -> str:
+        """9.2.3: a central access that no local setting references, to be replaced by the new sign-in.
+
+        Without it the sign-in service refuses every activation of the slot with ``connection_changed``,
+        because the instance names no previous access while the service still holds an active one (found on
+        the VPS on 30.11.2026 after the Google pilot). Only a single access that appears nowhere in the local
+        configuration is taken over; an in-flight activation of the slot already blocks the new operation.
+        The normal activation then replaces and disconnects it.
+        """
+        if "slot" not in features:
+            return ""
+        target = self._remote(f"{self.target_kind}:{profile}")
+        found = client.post("/intern/slot", {"target": target, "purpose": PURPOSES[provider]})["connections"]
+        if len(found) != 1 or found[0] in json.dumps(self.settings().model_dump(mode="json")):
+            return ""
+        self.site.logger.event("WARNING", "oauth", "orphaned_connection_replaced", provider=provider, target=target)
+        return str(found[0])
 
     def start(self, actor: str, provider: str, profile: int, version: int, revision: str, key: str) -> str:
         previous, current, actual = self.snapshot(profile, provider)
         if (version, revision) != (current, actual):
             raise ValueError("Konfiguration inzwischen geändert")
         client = self._client()
-        if 2 not in client.post("/intern/providers", {}).get("activation_protocols", []):
+        offered = client.post("/intern/providers", {})
+        if 2 not in offered.get("activation_protocols", []):
             raise ValueError("Anmeldedienst muss aktualisiert werden")
+        previous = previous or self._orphan(client, offered.get("features", []), provider, profile)
         identity = hashlib.sha256((self.settings().hosted_auth.instance_id + "\n" + key).encode()).hexdigest()[:32]
         session = hashlib.sha256(("mailhelp-session:" + actor.removeprefix("web:")).encode()).hexdigest()
         operation = self.engine.begin(ActivationOperation(id=identity, actor=actor, provider=provider,

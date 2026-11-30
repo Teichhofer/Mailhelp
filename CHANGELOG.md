@@ -1,5 +1,21 @@
 # Änderungen
 
+## 9.2.3 – Verwaiste zentrale Verbindung blockiert keine Anmeldung mehr
+
+- Bugfix: Hielt der Anmeldedienst für einen Platz (z. B. Kalender von Zielprofil 1) noch eine aktive Verbindung,
+  die in der Konfiguration der Instanz nirgends steht, lehnte er jede neue Aktivierung mit `connection_changed` ab.
+  Die Seite bat dann endlos um einen Neustart. Gefunden am 30.11.2026 auf dem Server: Die Verbindung aus dem
+  Google-Piloten vom 20.11. war zentral aktiv, die Produktion kannte sie nicht.
+- Anmeldedienst: neue interne Abfrage `/intern/slot` (aktive Verbindungen eines Platzes), angekündigt über
+  `features: ["slot"]` in `/intern/providers`.
+- Instanz (`ProfileOAuthRuntime.start`, gilt auch für Postfachzugänge): Kennt sie keine bisherige Verbindung, fragt
+  sie den Platz ab. Genau eine aktive Verbindung, die in der lokalen Konfiguration nicht vorkommt, wird als
+  bisherige übernommen und von der normalen Aktivierung ersetzt und getrennt. Das Ereignis
+  `orphaned_connection_replaced` wird protokolliert. Bei mehreren Verbindungen, einer lokal erwähnten Verbindung oder
+  einem älteren Anmeldedienst ohne `slot` bleibt es beim bisherigen Verhalten.
+- Regressionstest `tests/web/test_oauth_orphan_92.py` (vor dem Fix rot) mit Abgrenzungsfällen; gemeinsame
+  Aktivierungshilfen nach `tests/fakes/oauth_paths.py` verschoben.
+
 ## 9.2.2 – Auslieferung 9.2.1 und Bugfix für das Testaccount-Skript
 
 - Bugfix: `devtools/trial_instance.py` hatte keine Shebang-Zeile, und `git archive` unter Windows (`core.autocrlf=true`)

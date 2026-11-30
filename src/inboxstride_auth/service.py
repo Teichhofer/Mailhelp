@@ -332,6 +332,12 @@ class AuthService:
     def disconnect(self, instance_id: str, connection_id: str) -> None:
         self._issuer.disconnect(instance_id, connection_id)
 
+    def slot_connections(self, instance_id: str, target: str, purpose: str) -> list[str]:
+        """9.2.3: the accesses that occupy one target slot, so an instance can find one it lost track of."""
+        return sorted(item.id for item in self.state.read().connections.values() if item.instance == instance_id
+                      and same_slot(target, purpose, item.target, item.purpose)
+                      and item.status in {"active", "reconnect_required"})
+
     # Housekeeping -------------------------------------------------------------------------------
 
     def sweep(self) -> int:

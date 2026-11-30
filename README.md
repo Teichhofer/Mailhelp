@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.2.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.2.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.2.3: Bugfix der gehosteten Anmeldung. Kennt die Instanz für einen Platz keine Verbindung, während der
+Anmeldedienst dort noch genau eine aktive führt, scheiterte jede neue Anmeldung mit `connection_changed`. Jetzt
+wird diese verwaiste Verbindung von der neuen Anmeldung ersetzt (neue Abfrage `/intern/slot`).
 
 Version 9.2.2: 9.2.1 ist ausgeliefert (Produktion, Demo, `kunde`, Landingpage). `mailhelp-trial` und der tägliche
 Ablauf-Timer sind auf dem Server installiert; Bugfix: das Skript läuft jetzt direkt (Shebang, LF per `.gitattributes`).
