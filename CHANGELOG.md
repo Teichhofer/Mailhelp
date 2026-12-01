@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.3.6 – Betriebsnachweis `kunde` 9.3.4/9.3.5, Demovideo
+
+- Betrieb: `kunde` auf `9.3.5-a2c2e27` (über 9.3.4), Sicherungen und Rückkehrverfahren im Betriebsnachweis;
+  Produktion, Demo und Anmeldedienst unverändert auf 9.3.1. Demovideo für die Google-Verifizierung aufgenommen.
+
 ## 9.3.5 – Neu verbinden nach dem Trennen
 
 - Bugfix (Regression): Nach „Verbindung trennen“ behält das Zielprofil seinen Verweis; die Instanz nannte diese

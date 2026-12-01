@@ -8,7 +8,7 @@ Stand: 29. November 2026. Produktion, Demo und `kunde`: Mailhelp 9.0.1, Quellcom
 | --- | --- | --- |
 | `production.compose.example.yaml` | `/opt/mailhelp/compose.setup.yaml` | `mailhelp-update` |
 | `demo.compose.example.yaml` | `/opt/mailhelp-demo/compose.yaml` | `mailhelp-demo` |
-| `kunde.compose.example.yaml` | `/opt/mailhelp-kunde/compose.yaml` (9.3.1 seit 30.11.2026, `env_file` seit 01.12.2026, eingerichtet 25.11.2026, [Planung](../../docs/Planung-8.7-Lernen.md)) | `mailhelp-kunde` |
+| `kunde.compose.example.yaml` | `/opt/mailhelp-kunde/compose.yaml` (9.3.5 seit 01.12.2026, `env_file` seit 01.12.2026, eingerichtet 25.11.2026, [Planung](../../docs/Planung-8.7-Lernen.md)) | `mailhelp-kunde` |
 
 Vorlagen beschreiben den erfolgreich geprüften aktuellen Stand, kein vollständiges
 Serverhandbuch. DNS, nginx/TLS, Host-Firewall und Secret-/Backupbereitstellung werden

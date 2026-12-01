@@ -316,3 +316,11 @@ joined the network `inboxstride-auth`; `--check-instance --online` reports every
 one shared OpenRouter key for customer instances and trial accounts. A script read from standard input stopped the
 sign-in service for about 15 seconds; it was restarted at once. The existing setup draft still offered own Google
 client fields, fixed in 9.3.4.
+
+## `kunde` on 9.3.4 and 9.3.5, demo video for Google verification (1 Dec 2026) <!-- mailhelp-id:betrieb/kunde-auf-934-und-935-demovideo-fuer-die-google-verifizierung-01122026 -->
+
+`kunde` was moved to 9.3.4 (setup drafts started before the central sign-in now offer it) and 9.3.5 (reconnecting
+after a disconnect no longer fails); production, demo and the sign-in service stayed on 9.3.1. Each step was backed up
+and checked with `--check-instance --online`. `kunde` is now connected to a separate Google test account. The English
+demo video for Google's verification (consent with the three calendar scopes and the client ID in the address bar)
+is kept by the operator outside Git.

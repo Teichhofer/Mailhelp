@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.6 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.6: Betriebsnachweis: `kunde` läuft auf 9.3.5 und ist mit einem Google-Testkonto verbunden; Demovideo
+für die Google-Verifizierung aufgenommen.
 
 Version 9.3.5: Bugfix: Nach „Verbindung trennen“ gelingt „Mit Google verbinden“ wieder; vorher lehnte der
 Anmeldedienst jede neue Anmeldung des Zielprofils ab („Aktivierung fehlgeschlagen“).

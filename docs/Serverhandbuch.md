@@ -26,7 +26,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image siehe Betriebsnachweis 01.12.2026 | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.3.5-a2c2e27` (Produktion und Demo weiter `9.3.1-bba6803`) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |

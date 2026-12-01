@@ -2139,5 +2139,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "With the operator's approval, `kunde` received an instance certificate, was registered at the sign-in service and\njoined the network `inboxstride-auth`; `--check-instance --online` reports every operator line `OK`. Key model decided:\none shared OpenRouter key for customer instances and trial accounts. A script read from standard input stopped the\nsign-in service for about 15 seconds; it was restarted at once. The existing setup draft still offered own Google\nclient fields, fixed in 9.3.4.",
   "title": "Central sign-in for `kunde` (1 Dec 2026, plan 9.3, AP6)"
+ },
+ {
+  "id": "betrieb/kunde-auf-934-und-935-demovideo-fuer-die-google-verifizierung-01122026",
+  "path": [
+   "Operation and updates",
+   "`kunde` on 9.3.4 and 9.3.5, demo video for Google verification (1 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "`kunde` was moved to 9.3.4 (setup drafts started before the central sign-in now offer it) and 9.3.5 (reconnecting\nafter a disconnect no longer fails); production, demo and the sign-in service stayed on 9.3.1. Each step was backed up\nand checked with `--check-instance --online`. `kunde` is now connected to a separate Google test account. The English\ndemo video for Google's verification (consent with the three calendar scopes and the client ID in the address bar)\nis kept by the operator outside Git.",
+  "title": "`kunde` on 9.3.4 and 9.3.5, demo video for Google verification (1 Dec 2026)"
  }
 ]

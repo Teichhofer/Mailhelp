@@ -1276,3 +1276,30 @@ Testaccounts. Eine Kopie liegt für `mailhelp-trial create --openrouter-key-file
 Rückkehrverfahren: `compose.yaml` und `operator.env` aus der Sicherung zurückkopieren, `up -d`; Instanz mit
 `disable kunde` sperren (bei angehaltenem Dienst, `</dev/null`) oder Zustand aus `auth-state.tar.gz` zurückspielen;
 `hosted-auth/` löschen.
+
+## `kunde` auf 9.3.4 und 9.3.5, Demovideo für die Google-Verifizierung (01.12.2026)
+
+Im Rahmen der Freigabe für AP6 und des Auftrags, das Demovideo für Google direkt zu erstellen; Produktion, Demo und
+Anmeldedienst blieben auf `9.3.1-bba6803`.
+
+- Host vor jedem Wechsel: `apt-get update`/`upgrade` ohne offene Pakete, `nginx -t` erfolgreich, kein
+  `/var/run/reboot-required`; Landingpage seit `13f55ab8` unverändert (kein neues Release).
+- 9.3.4 (`fad50ac3`, Image `mailhelp-production:9.3.4-fad50ac`, Archiv-SHA-256 `5438f632…4fdacd`): Sicherung
+  `/opt/mailhelp/backups/kunde-upgrade-9.3.4-20261201T065942Z`, Rückkehrdatei `compose.yaml.before-9.3.4`. Danach bot
+  der Einrichtungsentwurf „Mit Google verbinden“ über Inboxstride an.
+- 9.3.5 (`a2c2e27e`, Image `mailhelp-production:9.3.5-a2c2e27`, Archiv-SHA-256 `40e69bf2…c33776`): Sicherung
+  `/opt/mailhelp/backups/kunde-upgrade-9.3.5-20261201T110717Z`, Rückkehrdatei `compose.yaml.before-9.3.5`. Anlass:
+  Nach „Verbindung trennen“ scheiterte jedes erneute Verbinden mit `connection_changed` (Anmeldedienst-Ereignis
+  `internal_refused` an `/intern/activation/prepare`).
+- Prüfung jeweils: `/anmelden` 200, Version im Container, `--check-instance --online` mit allen Betreiberzeilen `OK`.
+- Google: Die Verbindung des Betreiberkontos wurde in `kunde` getrennt; `kunde` ist jetzt mit einem gesonderten
+  Testkonto verbunden (Kalender dieses Kontos, Verbindung aktiv, Ziel ausgewählt). Die Ersteinrichtung steht weiter bei
+  Schritt 3 von 4; für den Abschluss fehlt die Wahl des Aufgabendienstes.
+- Demovideo (1:39 min, Englisch): Landingpage, Datenschutzerklärung, Mailhelp-Einrichtung, „Connect with Google“,
+  Hinweis zur nicht überprüften App, Zustimmung mit den drei Kalender-Scopes und Client-ID in der Adressleiste,
+  Rückkehr, Kalenderauswahl. Die Datei liegt außerhalb von Git beim Betreiber. Aufgenommen mit einem Chrome ohne
+  Automatisierungsschalter und einem Wegwerfprofil, das danach gelöscht wurde; verworfene Aufnahmen mit privaten
+  Bildschirminhalten wurden gelöscht.
+
+Rückkehrverfahren: `compose.yaml.before-9.3.5` (Image `9.3.4-fad50ac`) oder `compose.yaml.before-9.3.4` (Image
+`9.3.1-bba6803`) nach `compose.yaml` kopieren und `up -d`; bei Bedarf Laufzeitdaten aus der jeweiligen Sicherung.
