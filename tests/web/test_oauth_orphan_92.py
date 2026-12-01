@@ -32,7 +32,8 @@ def test_an_orphaned_central_access_is_replaced_instead_of_blocking_every_sign_i
     assert len(events) == 1 and first.candidate not in repr(events)
 
 
-def test_a_known_access_keeps_the_normal_reauthorisation_without_asking_for_the_slot(activated):
+def test_a_known_active_access_keeps_the_normal_reauthorisation(activated):
+    """9.3.5: the slot is asked also for a known access, to tell an active from a disconnected one."""
     c = activated
     _form, first = validated(c)
     c.runtime.advance()
@@ -41,7 +42,10 @@ def test_a_known_access_keeps_the_normal_reauthorisation_without_asking_for_the_
     original = hub.post
     hub.post = lambda path, data: (asked.append(path), original(path, data))[1]
     _form, second = validated(c)
-    assert second.previous == first.candidate and "/intern/slot" not in asked
+    assert second.previous == first.candidate and "/intern/slot" in asked
+    c.runtime.advance()
+    assert c.runtime.engine.operation(second.id).status == "active"
+    assert connections(c) == {first.candidate: "disconnected", second.candidate: "active"}
 
 
 @pytest.mark.parametrize("case", ["old_service", "two_accesses", "referenced"])
@@ -64,3 +68,20 @@ def test_an_access_that_may_still_be_in_use_is_never_taken_over(activated, case)
     operation = c.runtime.engine.operation(second.id)
     assert operation.status != "active" and operation.error == "activation_failed"
     assert connections(c)[first.candidate] == "active"
+
+
+def test_regression_reconnecting_after_a_disconnect_replaces_the_disconnected_access(activated):
+    """9.3.5 – 01.12.2026 on kunde: after "Verbindung trennen" the profile keeps its reference by design, the
+    instance named that disconnected access as previous, and the service refused every new sign-in with
+    ``connection_changed`` ("Aktivierung fehlgeschlagen")."""
+    c = activated
+    _form, first = validated(c)
+    c.runtime.advance()
+    c.central.service.disconnect(c.runtime.settings().hosted_auth.instance_id, first.candidate)
+    assert c.runtime.settings().targets.google_connection == first.candidate
+    _form, second = validated(c)
+    assert second.previous == ""
+    c.runtime.advance()
+    assert c.runtime.engine.operation(second.id).status == "active", c.runtime.engine.operation(second.id)
+    assert connections(c) == {first.candidate: "disconnected", second.candidate: "active"}
+    assert c.runtime.settings().targets.google_connection == second.candidate

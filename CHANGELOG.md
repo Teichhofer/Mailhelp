@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.3.5 – Neu verbinden nach dem Trennen
+
+- Bugfix (Regression): Nach „Verbindung trennen“ behält das Zielprofil seinen Verweis; die Instanz nannte diese
+  getrennte Verbindung beim erneuten Verbinden als bisherige, und der Anmeldedienst lehnte die Aktivierung mit
+  `connection_changed` ab. Jetzt zählt der Verweis nur, solange der Dienst ihn im Slot als aktiv führt.
+
 ## 9.3.4 – Zentrale Anmeldung für bestehende Einrichtungsentwürfe, AP6 auf `kunde`
 
 - Bugfix (Regression): Stellte der Betreiber `MAILHELP_HOSTED_AUTH_*` erst nach Beginn der Ersteinrichtung bereit,

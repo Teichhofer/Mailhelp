@@ -30,6 +30,9 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 - **Zentrale Anmeldung im Entwurf (9.3.4).** `hosted_auth` kommt bei jedem Lesen des Einrichtungsentwurfs aus
   `MAILHELP_HOSTED_AUTH_*`, nicht nur beim Anlegen. Ein Entwurf, der begonnen wurde, bevor der Betreiber die zentrale
   Anmeldung bereitstellte, bietet danach „Mit Google verbinden“ statt eigener `GOOGLE_OAUTH_*`-Felder an.
+- **Neu verbinden nach dem Trennen (9.3.5).** Die Instanz nennt beim Start einer Anmeldung die lokal gespeicherte
+  Verbindung nur dann als bisherige, wenn der Anmeldedienst sie im Slot noch als aktiv führt (`/intern/slot`). Eine
+  getrennte Verbindung blockiert damit kein erneutes „Mit Google verbinden“ mehr.
 - **Anmeldedienst.** `python -m inboxstride_auth disable <id>` sperrt die Instanz und trennt ihre Verbindungen
   (Refresh-Tokens werden gelöscht); wiederholbar, eine unbekannte Instanz wird abgewiesen.
 - **Testaccounts.** `mailhelp-trial create` verlangt `--openrouter-key-file` (Datei oder `-` für die

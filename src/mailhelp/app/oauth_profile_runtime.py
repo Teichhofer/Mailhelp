@@ -92,8 +92,12 @@ class ProfileOAuthRuntime:
             return "draft:" + hashlib.sha256(str(self.directory.resolve()).encode()).hexdigest()[:32]
         return target
 
-    def _orphan(self, client: Any, features: list[str], provider: str, profile: int) -> str:
+    def _orphan(self, client: Any, features: list[str], provider: str, profile: int, previous: str = "") -> str:
         """9.2.3: a central access that no local setting references, to be replaced by the new sign-in.
+
+        9.3.5: the local reference itself counts only while the service still holds it as active. After
+        "Verbindung trennen" the profile keeps its reference by design; naming that disconnected access as
+        previous made the service refuse every new sign-in with ``connection_changed`` (kunde, 01.12.2026).
 
         Without it the sign-in service refuses every activation of the slot with ``connection_changed``,
         because the instance names no previous access while the service still holds an active one (found on
@@ -102,9 +106,11 @@ class ProfileOAuthRuntime:
         The normal activation then replaces and disconnects it.
         """
         if "slot" not in features:
-            return ""
+            return previous
         target = self._remote(f"{self.target_kind}:{profile}")
         found = client.post("/intern/slot", {"target": target, "purpose": PURPOSES[provider]})["connections"]
+        if previous in found:
+            return previous
         if len(found) != 1 or found[0] in json.dumps(self.settings().model_dump(mode="json")):
             return ""
         self.site.logger.event("WARNING", "oauth", "orphaned_connection_replaced", provider=provider, target=target)
@@ -118,7 +124,7 @@ class ProfileOAuthRuntime:
         offered = client.post("/intern/providers", {})
         if 2 not in offered.get("activation_protocols", []):
             raise ValueError("Anmeldedienst muss aktualisiert werden")
-        previous = previous or self._orphan(client, offered.get("features", []), provider, profile)
+        previous = self._orphan(client, offered.get("features", []), provider, profile, previous)
         identity = hashlib.sha256((self.settings().hosted_auth.instance_id + "\n" + key).encode()).hexdigest()[:32]
         session = hashlib.sha256(("mailhelp-session:" + actor.removeprefix("web:")).encode()).hexdigest()
         operation = self.engine.begin(ActivationOperation(id=identity, actor=actor, provider=provider,
