@@ -26,7 +26,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.3.1-bba6803`; seit 01.12.2026 `operator.env` (root, 0600) nur mit `OPENROUTER_API_KEY` als `env_file`, noch ohne zentrale Anmeldung (Planung 9.3, AP6 teilweise) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image siehe Betriebsnachweis 01.12.2026 | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
@@ -145,9 +145,10 @@ dürfen, stellt der Betreiber vorher bereit:
 
 1. `operator.env` neben `operator.yaml` anlegen (root, 0600) und mit einem Editor füllen; Namen siehe
    `ops/server/kunde.operator.env.example`. Compose übergibt sie als `env_file`; die Datei wird nie in den
-   Container eingebunden. `operator.yaml` bleibt geheimnisfrei. Schlüsselmodell: ein eigener OpenRouter-Schlüssel
-   je Instanz mit Ausgabengrenze (empfohlen) oder ein gemeinsamer Schlüssel; die Betreiberentscheidung steht
-   noch aus (Planung 9.3, Abschnitt 6).
+   Container eingebunden. `operator.yaml` bleibt geheimnisfrei. Schlüsselmodell (Betreiberentscheidung 01.12.2026): ein
+   gemeinsamer OpenRouter-Schlüssel für Kundeninstanzen und Testaccounts, mit Ausgabengrenze im OpenRouter-Konto.
+   Er liegt zusätzlich unter `/root/mailhelp-secrets/openrouter-customers.key` (root, 0700/0600) für
+   `mailhelp-trial create --openrouter-key-file`; Sicherung getrennt wie die übrigen Zugangsdaten.
 2. Instanzzertifikat in einem Container ohne Netz ausstellen und die CA-Kette dazulegen:
    `docker run --rm --network none --user 0:0 -v /opt/inboxstride-auth/ca:/ca:ro -v <instanz>/hosted-auth:/out
    inboxstride-auth:<tag> issue /ca /out <id>`, danach `ca.pem` aus `/opt/inboxstride-auth/ca/` nach
@@ -167,10 +168,12 @@ Abbau: Instanz mit `disable <id>` sperren (trennt ab 9.3 auch ihre Verbindungen 
 Kostenlose Testaccounts erledigen die Schritte 1–4 und den Abbau mit `mailhelp-trial` (siehe [Betrieb](Betrieb.md)).
 
 **Umsetzungsstand 30.11.2026:** Diese Bereitstellung ist mit 9.3.1 im Code vorbereitet und mit simulierten
-Diensten geprüft; seit dem Abend laufen alle Instanzen und `mailhelp-trial` mit 9.3.1. Für `kunde` ist seit
-01.12.2026 Schritt 1 (nur `OPENROUTER_API_KEY`) und aus Schritt 4 das `env_file` ausgeführt; `--check-instance --online`
-bestätigt den KI-Zugang. Instanzzertifikat, Registrierung und Netz `inboxstride-auth` fehlen weiterhin (AP6, Rest).
-Für Testaccounts ist die Bereitstellung noch nicht ausgeführt.
+Diensten geprüft; seit dem Abend laufen alle Instanzen und `mailhelp-trial` mit 9.3.1. Für `kunde` sind
+seit 01.12.2026 alle Schritte ausgeführt (AP6); `--check-instance --online` meldet KI-Zugang, zentrale Anmeldung und
+beide Online-Zeilen `OK`. Wichtig: Kein Werkzeug darf `register` per `docker compose run` aus einem Skript auf der
+Standardeingabe ausführen, ohne `</dev/null` anzuhängen; sonst liest der Container den Rest des Skripts und der
+Anmeldedienst bleibt angehalten (Betriebsnachweis 01.12.2026). Für Testaccounts ist die Bereitstellung noch nicht
+ausgeführt.
 
 nginx veröffentlicht ausschließlich den Callback; interne Tokenausgabe erfolgt über
 mTLS im Docker-Netz. Falsches/fehlendes Zertifikat muss scheitern. Auth-Querystrings

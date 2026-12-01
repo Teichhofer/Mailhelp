@@ -27,6 +27,9 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   zentrale Anmeldung (aus `config.yaml`, sonst `MAILHELP_HOSTED_AUTH_*`) mit lesbaren Zertifikatsdateien
   konfiguriert ist; fehlt etwas, endet der Befehl mit 1. `--online` prüft zusätzlich OpenRouter und einen
   mTLS-Aufruf von `/intern/providers`, ohne Geheimnisse auszugeben.
+- **Zentrale Anmeldung im Entwurf (9.3.4).** `hosted_auth` kommt bei jedem Lesen des Einrichtungsentwurfs aus
+  `MAILHELP_HOSTED_AUTH_*`, nicht nur beim Anlegen. Ein Entwurf, der begonnen wurde, bevor der Betreiber die zentrale
+  Anmeldung bereitstellte, bietet danach „Mit Google verbinden“ statt eigener `GOOGLE_OAUTH_*`-Felder an.
 - **Anmeldedienst.** `python -m inboxstride_auth disable <id>` sperrt die Instanz und trennt ihre Verbindungen
   (Refresh-Tokens werden gelöscht); wiederholbar, eine unbekannte Instanz wird abgewiesen.
 - **Testaccounts.** `mailhelp-trial create` verlangt `--openrouter-key-file` (Datei oder `-` für die

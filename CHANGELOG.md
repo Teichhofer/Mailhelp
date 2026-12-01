@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.3.4 – Zentrale Anmeldung für bestehende Einrichtungsentwürfe, AP6 auf `kunde`
+
+- Bugfix (Regression): Stellte der Betreiber `MAILHELP_HOSTED_AUTH_*` erst nach Beginn der Ersteinrichtung bereit,
+  verlangte Schritt „Kalender und Aufgaben“ weiter eigene `GOOGLE_OAUTH_*`-Zugangsdaten, weil `hosted_auth` nur in
+  neu angelegte Entwürfe kam. Jetzt übernimmt jeder gelesene Entwurf die zentrale Anmeldung aus der Umgebung.
+- Betrieb: `kunde` mit Instanzzertifikat, Registrierung im Anmeldedienst und Netz `inboxstride-auth`; Schlüsselmodell
+  entschieden (gemeinsamer Schlüssel für Kundeninstanzen und Testaccounts). Vorlagen und Serverhandbuch nachgeführt.
+
 ## 9.3.3 – Aufbewahrung der Update-Sicherungen, KI-Zugang für `kunde`
 
 - Serverhandbuch: Je Deployment-Ziel bleiben nur die drei neuesten vollständigen Update-Sicherungen; ältere werden

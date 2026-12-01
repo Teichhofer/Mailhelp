@@ -1,7 +1,8 @@
 # Mailhelp 9.3 – Ersteinrichtung von Kundeninstanzen ohne Betreiberschritte
 
 **Stand:** 30. November 2026. **Status:** AP1–AP5 und AP7 in 9.3.1 umgesetzt und lokal geprüft
-([Release 9.3](Release-9.3.md)); AP6 (Umstellung von `kunde` auf dem Server) wartet auf die Freigabe des Betreibers.
+([Release 9.3](Release-9.3.md)); AP6 am 01.12.2026 mit Freigabe ausgeführt (Bugfix 9.3.4 für bestehende Entwürfe).
+Schlüsselmodell: ein gemeinsamer OpenRouter-Schlüssel des Betreibers für `kunde` und künftige Testaccounts.
 **Zielversion:** 9.3.
 **Ausgangsbasis:** Repository 9.2.4; auf dem Server laufen `kunde`, Produktion, Demo und Anmeldedienst mit `9.2.3-8c7222e`.
 **Ziel:** Ein Kunde oder Tester richtet seine Instanz selbst ein, ohne einen KI-Schlüssel, einen KI-Anbieter oder
@@ -161,7 +162,8 @@ Auf dem Server (nach Freigabe):
 
 ## 6. Offene Betreiberpunkte
 
-- Entscheidung zum Schlüsselmodell (gemeinsam oder je Instanz, siehe Abschnitt 3), vor AP5.
+- Entscheidung zum Schlüsselmodell (gemeinsam oder je Instanz, siehe Abschnitt 3), vor AP5. **Entschieden
+  01.12.2026:** ein gemeinsamer Schlüssel für Kundeninstanzen und Testaccounts (Ausgabengrenze im OpenRouter-Konto).
 - Google-App: Solange sie im Status Testing ist, kann sich nur ein Google-Konto anmelden, das als Testnutzer
   eingetragen ist, und Zugänge verfallen nach sieben Tagen. Für Tester ist die Verifizierung nötig. Das Demovideo
   dafür kann nach AP6 auf `kunde` aufgenommen werden.

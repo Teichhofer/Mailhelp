@@ -308,3 +308,11 @@ On the operator's instruction, `kunde` received the operator's OpenRouter key in
 (root, 0600), passed to the container as `env_file` (part of plan 9.3, AP6). `--check-instance --online` confirms the
 key is set and accepted by OpenRouter; central sign-in for `kunde` is still missing. The key is neither in Git nor in
 the server documentation. Rollback: restore `compose.yaml.before-operator-env`, `up -d`, delete `operator.env`.
+
+## Central sign-in for `kunde` (1 Dec 2026, plan 9.3, AP6) <!-- mailhelp-id:betrieb/zentrale-anmeldung-fuer-kunde-01122026-planung-93-ap6 -->
+
+With the operator's approval, `kunde` received an instance certificate, was registered at the sign-in service and
+joined the network `inboxstride-auth`; `--check-instance --online` reports every operator line `OK`. Key model decided:
+one shared OpenRouter key for customer instances and trial accounts. A script read from standard input stopped the
+sign-in service for about 15 seconds; it was restarted at once. The existing setup draft still offered own Google
+client fields, fixed in 9.3.4.

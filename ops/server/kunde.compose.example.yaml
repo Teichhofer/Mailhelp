@@ -4,23 +4,16 @@
 # Laufzeitdaten: /opt/mailhelp-kunde/runtime (Eigentümer 65532, 0700) mit eigener privater .env.
 # operator.yaml liegt außerhalb der Laufzeitdaten (root, 0644) und wird schreibgeschützt eingebunden,
 # damit weder Weboberfläche noch Anwendung den Kundenmodus abschalten können.
-# Keine Produktions-Mounts, keine produktiven Zugangsdaten. Seit 01.12.2026 mit operator.env (KI-Zugang des
-# Betreibers, root, 0600; Vorlage kunde.operator.env.example) als env_file.
-#
-# 9.3 (Planung 9.3, AP6, Rest) – Zielstand, auf dem Server noch NICHT eingerichtet. Nach Freigabe ergänzen:
-#   unter services.mailhelp:
-#     volumes: zusätzlich ./hosted-auth:/hosted-auth:ro   # Instanzzertifikat (65532, 0700/0600)
-#     networks: zusätzlich inboxstride-auth
-#   unter networks:
-#     inboxstride-auth:
-#       external: true
+# Keine Produktions-Mounts, keine produktiven Zugangsdaten. Seit 01.12.2026 (Planung 9.3, AP6): operator.env
+# (KI-Zugang und zentrale Anmeldung, root, 0600; Vorlage kunde.operator.env.example) als env_file,
+# Instanzzertifikat in ./hosted-auth (65532, 0700/0600) und Netz inboxstride-auth.
 # Ablauf und Prüfung: Serverhandbuch, „Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber“.
 services:
   mailhelp:
     image: mailhelp-production:9.3.1-bba6803
     restart: unless-stopped
     env_file:
-      - ./operator.env   # root, 0600; nur OPENROUTER_API_KEY (Planung 9.3, AP6 teilweise)
+      - ./operator.env   # root, 0600; KI-Zugang und zentrale Anmeldung (Planung 9.3, AP6)
     init: true
     stop_grace_period: 45s
     ports:
@@ -31,8 +24,10 @@ services:
     volumes:
       - ./runtime:/config
       - ./operator.yaml:/config/operator.yaml:ro
+      - ./hosted-auth:/hosted-auth:ro
     networks:
       - kunde
+      - inboxstride-auth
     cap_drop:
       - ALL
     security_opt:
@@ -48,3 +43,5 @@ services:
 networks:
   kunde:
     name: mailhelp-kunde
+  inboxstride-auth:
+    external: true

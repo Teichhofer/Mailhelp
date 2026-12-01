@@ -1247,3 +1247,32 @@ Teil von Planung 9.3, AP6. Zentrale Anmeldung (Instanzzertifikat, `register`) is
 
 Rückkehrverfahren: `compose.yaml.before-operator-env` nach `compose.yaml` kopieren, `up -d`, danach `operator.env`
 löschen und den Schlüssel bei Bedarf im OpenRouter-Konto widerrufen.
+
+## Zentrale Anmeldung für `kunde` (01.12.2026, Planung 9.3, AP6)
+
+Auf Freigabe des Betreibers vom 01.12.2026 („du hast die Freigabe … der Schlüssel ist auch für zukünftige
+Testaccounts“). Schlüsselmodell damit entschieden: ein gemeinsamer OpenRouter-Schlüssel für Kundeninstanzen und
+Testaccounts. Eine Kopie liegt für `mailhelp-trial create --openrouter-key-file` unter
+`/root/mailhelp-secrets/openrouter-customers.key` (Verzeichnis 0700, Datei 0600, root).
+
+- Sicherung vorher: `/opt/mailhelp/backups/kunde-ap6-20261201T063811Z` (0700) mit `compose.yaml`, `operator.env`
+  (0600) und `auth-state.tar.gz` (Zustand des Anmeldedienstes bei angehaltenem Dienst, 0600).
+- Instanzzertifikat mit `inboxstride-auth:9.3.1-bba6803 issue /ca /out kunde` in einem Container ohne Netz,
+  `ca.pem` dazu, `/opt/mailhelp-kunde/hosted-auth` an 65532 (0700/0600).
+- `register kunde kunde.inboxstride.de /register/kunde.pem` bei angehaltenem Anmeldedienst: Instanz und Host stehen im
+  Zustand. **Störung:** Das Prüfskript lief per SSH auf der Standardeingabe; `docker compose run -T` las den Rest des
+  Skripts, sodass der Neustart des Dienstes nicht mehr ausgeführt wurde. Sofort bemerkt und von Hand gestartet
+  (`up -d --no-deps auth`), Ausfall rund 15 Sekunden (06:38 UTC), danach `healthy`, `/health` 200. Die Produktion
+  meldete in dieser Zeit keinen Fehler. Folgerung im Serverhandbuch: solche Aufrufe nur mit `</dev/null`.
+- `operator.env` um `MAILHELP_HOSTED_AUTH_URL/INSTANCE/CERT/KEY/CA` ergänzt; `compose.yaml` um
+  `./hosted-auth:/hosted-auth:ro` und das externe Netz `inboxstride-auth`; `config --quiet`, `up -d`.
+- Prüfung: `mailhelp --check-instance --online` meldet `OK` für Kundenmodus, Bewertungsstand, Preisannahme, KI-Zugang,
+  zentrale Anmeldung, OpenRouter online und „zentrale Anmeldung über mTLS erreichbar“; `FEHLT` nur Ersteinrichtung und
+  Betreiberzugang (erwartet).
+- Befund danach: Der bestehende Entwurf bot in Schritt 3 weiter eigene `GOOGLE_OAUTH_*`-Felder an, weil `hosted_auth`
+  nur beim Anlegen eines Entwurfs übernommen wurde. Behoben in 9.3.4 (Regressionstest); der Entwurf wurde auf dem
+  Server nicht von Hand geändert.
+
+Rückkehrverfahren: `compose.yaml` und `operator.env` aus der Sicherung zurückkopieren, `up -d`; Instanz mit
+`disable kunde` sperren (bei angehaltenem Dienst, `</dev/null`) oder Zustand aus `auth-state.tar.gz` zurückspielen;
+`hosted-auth/` löschen.

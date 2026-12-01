@@ -123,7 +123,7 @@ class InitialSetup:
         if value is not None:
             if value.status == "committing" and not (self.directory / "config.yaml").exists():
                 value.status = "draft"
-            return self._customer_draft(value)
+            return self._customer_draft(self._hosted(value))
         raw = yaml.safe_load(default_file("initial-config.yaml"))
         raw["telegram"]["enabled"] = False
         raw["web"] = {**raw.get("web", {}), **self.web, "enabled": True}
@@ -137,11 +137,18 @@ class InitialSetup:
                        "historical_start": datetime.now(ZoneInfo(raw["timezone"])).replace(
                            hour=0, minute=0, second=0, microsecond=0).isoformat()}
         raw["targets"].update(google_calendar="primary", todoist_project="inbox")
+        return self._customer_draft(self._hosted(
+            InitialDraft(config=raw, env_revision=file_hash(self.directory / ".env"))))
+
+    def _hosted(self, state: InitialDraft) -> InitialDraft:
+        """8.0: the operator of a hosted instance provides the central sign-in; users never edit it.
+
+        9.3.4: this also holds for a draft started before the operator provided it (kunde, AP6).
+        """
         hosted = hosted_auth_from_env(self.environment())
         if hosted:
-            # 8.0: the operator of a hosted instance provides the central sign-in; users never edit it.
-            raw["hosted_auth"] = hosted
-        return self._customer_draft(InitialDraft(config=raw, env_revision=file_hash(self.directory / ".env")))
+            state.config["hosted_auth"] = hosted
+        return state
 
     def _customer_draft(self, state: InitialDraft) -> InitialDraft:
         """9.3: a customer instance always uses OpenRouter with the image's models and prompts.

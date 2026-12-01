@@ -249,6 +249,31 @@ def test_a_draft_of_92_that_stopped_after_the_mailbox_continues_with_the_targets
     assert h.setup.state().completed_step == 4
 
 
+HOSTED = {"URL": "https://auth-intern:8443", "INSTANCE": "kunde", "CERT": "/hosted-auth/kunde.pem",
+          "KEY": "/hosted-auth/kunde.key", "CA": "/hosted-auth/ca.pem"}
+
+
+def test_regression_a_draft_started_before_the_central_sign_in_offers_google_through_it(customer, monkeypatch):
+    """AP6 – 01.12.2026 on kunde: the operator provided MAILHELP_HOSTED_AUTH_* after the draft was started; the
+    targets step still asked for the customer's own GOOGLE_OAUTH_* client data instead of the central sign-in."""
+    h = customer
+    first_two_steps(h)
+    assert "hosted_auth" not in h.setup.state().config
+    for key, value in HOSTED.items():
+        monkeypatch.setenv("MAILHELP_HOSTED_AUTH_" + key, value)
+    hosted = h.setup.state().config["hosted_auth"]
+    assert hosted == {"enabled": True, "service_url": "https://auth-intern:8443", "instance_id": "kunde",
+                      "certificate": "/hosted-auth/kunde.pem", "key": "/hosted-auth/kunde.key",
+                      "ca": "/hosted-auth/ca.pem"}
+    body = request(h, "GET", "/einrichtung/start").body.decode()
+    assert "Mit Google verbinden" in body and "Schritt 3 von 4" in body
+    assert 'name="GOOGLE_OAUTH_CLIENT_ID"' not in body
+    assert request(h, "POST", "/einrichtung/speichern",
+                   h.form(4, **{"TODOIST_TOKEN": "synthetic-todoist-token"})).status == 303
+    saved = json.loads((h.store.directory / "initial-setup.json").read_text(encoding="utf-8"))
+    assert saved["config"]["hosted_auth"] == hosted and saved["completed_step"] == 4
+
+
 def test_invalid_operator_yaml_stops_the_first_setup_like_the_normal_start(tmp_path):
     """A7."""
     (tmp_path / "operator.yaml").write_text("customer_mode: vielleicht\n", encoding="utf-8")

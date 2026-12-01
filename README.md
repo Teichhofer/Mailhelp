@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.4: Bugfix: Ein Einrichtungsentwurf, der vor der zentralen Anmeldung begonnen wurde, bietet jetzt
+„Mit Google verbinden“ an. `kunde` ist vollständig umgestellt (Planung 9.3, AP6): KI-Zugang und zentrale Anmeldung
+vom Betreiber, ein gemeinsamer OpenRouter-Schlüssel für Kundeninstanzen und Testaccounts.
 
 Version 9.3.3: Serverhandbuch mit verbindlicher Aufbewahrung von höchstens drei Update-Sicherungen je
 Deployment-Ziel; `kunde` hat den KI-Zugang des Betreibers (`operator.env`), die zentrale Anmeldung fehlt noch.
