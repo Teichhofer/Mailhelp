@@ -2117,5 +2117,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction, the sign-in service, production, demo and `kunde` were moved to `9.3.1-bba6803`\n(plan 9.3, includes 9.2.5). No host packages were pending; nginx checks passed and the landing page was current. Each\ntarget was backed up first (sign-in state and secrets separately). All four containers are healthy, production\nconfirmed its accesses and reaches the sign-in service over mTLS, and the trial tool was reinstalled. Switching\n`kunde` to the operator's AI access and central sign-in (plan 9.3, AP6) was not part of this deployment; `kunde`\nneeds a new pairing code because sessions of its earlier setup carried no role. Rollback uses image tags\n`9.2.3-8c7222e` and `compose.yaml.before-9.3.1`.",
   "title": "Update of all instances and the sign-in service to 9.3.1 (30 Nov 2026)"
+ },
+ {
+  "id": "betrieb/ki-zugang-des-betreibers-fuer-kunde-01122026",
+  "path": [
+   "Operation and updates",
+   "Operator AI access for `kunde` (1 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction, `kunde` received the operator's OpenRouter key in `/opt/mailhelp-kunde/operator.env`\n(root, 0600), passed to the container as `env_file` (part of plan 9.3, AP6). `--check-instance --online` confirms the\nkey is set and accepted by OpenRouter; central sign-in for `kunde` is still missing. The key is neither in Git nor in\nthe server documentation. Rollback: restore `compose.yaml.before-operator-env`, `up -d`, delete `operator.env`.",
+  "title": "Operator AI access for `kunde` (1 Dec 2026)"
  }
 ]

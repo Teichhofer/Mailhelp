@@ -301,3 +301,10 @@ confirmed its accesses and reaches the sign-in service over mTLS, and the trial 
 `kunde` to the operator's AI access and central sign-in (plan 9.3, AP6) was not part of this deployment; `kunde`
 needs a new pairing code because sessions of its earlier setup carried no role. Rollback uses image tags
 `9.2.3-8c7222e` and `compose.yaml.before-9.3.1`.
+
+## Operator AI access for `kunde` (1 Dec 2026) <!-- mailhelp-id:betrieb/ki-zugang-des-betreibers-fuer-kunde-01122026 -->
+
+On the operator's instruction, `kunde` received the operator's OpenRouter key in `/opt/mailhelp-kunde/operator.env`
+(root, 0600), passed to the container as `env_file` (part of plan 9.3, AP6). `--check-instance --online` confirms the
+key is set and accepted by OpenRouter; central sign-in for `kunde` is still missing. The key is neither in Git nor in
+the server documentation. Rollback: restore `compose.yaml.before-operator-env`, `up -d`, delete `operator.env`.

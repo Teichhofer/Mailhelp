@@ -1,15 +1,14 @@
 # Mailhelp 8.7: Kundeninstanz „kunde“ (Betreiber-Testinstanz, Planung-8.7-Lernen.md §6).
-# Verifizierter Stand 29.11.2026, Mailhelp 9.0.1, Commit 85352be (eingerichtet 25.11.2026).
+# Verifizierter Stand 01.12.2026, Mailhelp 9.3.1, Commit bba68036 (eingerichtet 25.11.2026).
 # Zielpfad auf dem Host: /opt/mailhelp-kunde/compose.yaml, Compose-Projekt mailhelp-kunde.
 # Laufzeitdaten: /opt/mailhelp-kunde/runtime (Eigentümer 65532, 0700) mit eigener privater .env.
 # operator.yaml liegt außerhalb der Laufzeitdaten (root, 0644) und wird schreibgeschützt eingebunden,
 # damit weder Weboberfläche noch Anwendung den Kundenmodus abschalten können.
-# Keine Produktions-Mounts, kein Auth-Netz, keine produktiven Zugangsdaten.
+# Keine Produktions-Mounts, keine produktiven Zugangsdaten. Seit 01.12.2026 mit operator.env (KI-Zugang des
+# Betreibers, root, 0600; Vorlage kunde.operator.env.example) als env_file.
 #
-# 9.3 (Planung 9.3, AP6) – Zielstand, auf dem Server noch NICHT eingerichtet. Nach Freigabe ergänzen:
+# 9.3 (Planung 9.3, AP6, Rest) – Zielstand, auf dem Server noch NICHT eingerichtet. Nach Freigabe ergänzen:
 #   unter services.mailhelp:
-#     env_file:
-#       - ./operator.env                      # root, 0600; Vorlage kunde.operator.env.example
 #     volumes: zusätzlich ./hosted-auth:/hosted-auth:ro   # Instanzzertifikat (65532, 0700/0600)
 #     networks: zusätzlich inboxstride-auth
 #   unter networks:
@@ -18,8 +17,10 @@
 # Ablauf und Prüfung: Serverhandbuch, „Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber“.
 services:
   mailhelp:
-    image: mailhelp-production:9.0.1-85352be
+    image: mailhelp-production:9.3.1-bba6803
     restart: unless-stopped
+    env_file:
+      - ./operator.env   # root, 0600; nur OPENROUTER_API_KEY (Planung 9.3, AP6 teilweise)
     init: true
     stop_grace_period: 45s
     ports:

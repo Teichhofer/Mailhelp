@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.3.3 – Aufbewahrung der Update-Sicherungen, KI-Zugang für `kunde`
+
+- Serverhandbuch: Je Deployment-Ziel bleiben nur die drei neuesten vollständigen Update-Sicherungen; ältere werden
+  nach erfolgreich geprüftem Deployment gelöscht (Ablauf, Pfadprüfung, Nachweis).
+- Betrieb: `kunde` erhält den OpenRouter-Schlüssel des Betreibers über `operator.env` (`env_file`), online geprüft;
+  Vorlage `kunde.compose.example.yaml` auf den Serverstand gebracht. Zentrale Anmeldung (AP6, Rest) bleibt offen.
+
 ## 9.3.2 – Auslieferung 9.3.1
 
 - Betrieb: Anmeldedienst, Produktion, Demo und `kunde` laufen auf `9.3.1-bba6803`; `mailhelp-trial` neu installiert.

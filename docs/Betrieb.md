@@ -1226,3 +1226,24 @@ Rückkehrverfahren:
   `mailhelp-production:9.2.3-8c7222e`) zurückkopieren und `up -d --no-build --no-deps`.
 - `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.3.1` zurückkopieren und `up -d`.
 - Testaccount-Werkzeug: `/opt/mailhelp/backups/mailhelp-trial.before-9.3.1` nach `/usr/local/sbin/mailhelp-trial`.
+
+## KI-Zugang des Betreibers für `kunde` (01.12.2026)
+
+Auf Anweisung des Betreibers vom 01.12.2026 („Trage auf dem Server diesen OpenRouter-Schlüssel für Kunden ein“):
+Teil von Planung 9.3, AP6. Zentrale Anmeldung (Instanzzertifikat, `register`) ist **nicht** Teil dieses Schritts.
+
+- Vorzustand gesichert: `/opt/mailhelp-kunde/compose.yaml.before-operator-env`. Laufzeitdaten unverändert.
+- `/opt/mailhelp-kunde/operator.env` neu angelegt (root, 0600), Inhalt nur `OPENROUTER_API_KEY`; der Wert wurde über
+  die Standardeingabe der SSH-Sitzung geschrieben, nicht als Befehlsargument auf dem Server. Der Schlüssel liegt nicht
+  in Git und nicht in der Serverdokumentation; seine Sicherung folgt der getrennten Sicherung der Zugangsdaten.
+- `compose.yaml`: unter `services.mailhelp` `env_file: ./operator.env` ergänzt, `config --quiet`, `up -d`
+  (Image unverändert `mailhelp-production:9.3.1-bba6803`).
+- Prüfung: `https://kunde.inboxstride.de/anmelden` 200. `mailhelp --check-instance --online` meldet `OK` für
+  Kundenmodus, Bewertungsstand, Preisannahme, „KI-Zugang des Betreibers gesetzt“ und „OpenRouter nimmt den Schlüssel
+  an, Modelle verfügbar“. `FEHLT` bleiben zentrale Anmeldung (AP6, Rest), Ersteinrichtung und Betreiberzugang
+  (Exitcode 1, erwartet). Container-Protokoll und Laufzeitdaten enthalten den Schlüssel nicht (`grep` ohne Treffer).
+- Offen: zentrale Anmeldung für `kunde` (Zertifikat, Registrierung, Netz `inboxstride-auth`); neuer Kopplungscode für
+  die Einrichtung.
+
+Rückkehrverfahren: `compose.yaml.before-operator-env` nach `compose.yaml` kopieren, `up -d`, danach `operator.env`
+löschen und den Schlüssel bei Bedarf im OpenRouter-Konto widerrufen.

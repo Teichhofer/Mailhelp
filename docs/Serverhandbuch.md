@@ -26,7 +26,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.3.1-bba6803`; noch ohne `operator.env` (Planung 9.3, AP6 offen) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); Image `mailhelp-production:9.3.1-bba6803`; seit 01.12.2026 `operator.env` (root, 0600) nur mit `OPENROUTER_API_KEY` als `env_file`, noch ohne zentrale Anmeldung (Planung 9.3, AP6 teilweise) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
@@ -167,10 +167,10 @@ Abbau: Instanz mit `disable <id>` sperren (trennt ab 9.3 auch ihre Verbindungen 
 Kostenlose Testaccounts erledigen die Schritte 1–4 und den Abbau mit `mailhelp-trial` (siehe [Betrieb](Betrieb.md)).
 
 **Umsetzungsstand 30.11.2026:** Diese Bereitstellung ist mit 9.3.1 im Code vorbereitet und mit simulierten
-Diensten geprüft; seit dem Abend laufen alle Instanzen und `mailhelp-trial` mit 9.3.1. Auf dem Server ist sie weder
-für `kunde` noch für einen Testaccount ausgeführt; `kunde` hat
-weiterhin kein `operator.env`, kein Instanzzertifikat und keine Registrierung im Anmeldedienst (Planung 9.3, AP6,
-wartet auf Freigabe).
+Diensten geprüft; seit dem Abend laufen alle Instanzen und `mailhelp-trial` mit 9.3.1. Für `kunde` ist seit
+01.12.2026 Schritt 1 (nur `OPENROUTER_API_KEY`) und aus Schritt 4 das `env_file` ausgeführt; `--check-instance --online`
+bestätigt den KI-Zugang. Instanzzertifikat, Registrierung und Netz `inboxstride-auth` fehlen weiterhin (AP6, Rest).
+Für Testaccounts ist die Bereitstellung noch nicht ausgeführt.
 
 nginx veröffentlicht ausschließlich den Callback; interne Tokenausgabe erfolgt über
 mTLS im Docker-Netz. Falsches/fehlendes Zertifikat muss scheitern. Auth-Querystrings
@@ -258,6 +258,49 @@ sonst ist HTTP 421 erwartbar. Google-Pilot prüft Anmeldung und Kalenderliste,
 erst eine gesonderte bestätigte Vorschlagsversion erlaubt Kalender-/Todoist-Schreiben.
 Bei fehlerhafter neuer Anwendung zunächst den vorherigen Image-/Compose-Stand
 verwenden; Daten nur nach gesondertem Kompatibilitätsabgleich zurückspielen.
+
+### Aufbewahrung der Update-Sicherungen: drei je Deployment-Ziel
+
+**Verbindliche Vorgabe ab 29. November 2026:** Bei jedem erfolgreich geprüften Deployment
+bleiben je Ziel ausschließlich die **drei neuesten vollständigen Update-Sicherungen** erhalten.
+Ältere Update-Sicherungen dieses Ziels werden im selben Update-Ablauf gelöscht.
+Produktion, Demo, Auth-Dienst, einzelne Kundeninstanzen und Landingpage zählen jeweils
+getrennt; ein Update eines Ziels bereinigt keine Sicherungen anderer Ziele.
+
+1. Vor dem Wechsel eine vollständige, konsistente Update-Sicherung erstellen und prüfen.
+   Ziel, Erstellungszeit in UTC, bisherige Version, Compose-/Konfigurationsstand und
+   benötigte Rückkehrartefakte eindeutig zuordnen. Zusammengehörige Dateien bilden einen
+   Sicherungssatz; ein Archiv mit Prüfsumme zählt als eine Sicherung.
+2. Neue Version bereitstellen und die oben beschriebenen Funktions- und Betriebsprüfungen
+   erfolgreich abschließen. Bei einem fehlgeschlagenen oder zurückgenommenen Update
+   keine Sicherungen löschen; zunächst den letzten verifizierten Zustand wiederherstellen.
+3. Im zuvor festgelegten Sicherungsverzeichnis des jeweiligen Ziels die vollständigen
+   Update-Sicherungssätze nach ihrem dokumentierten Erstellungszeitpunkt absteigend ordnen.
+   Die drei neuesten behalten, alle älteren Sätze einschließlich ihrer zugehörigen
+   Prüfsummen und ausschließlich zugehörigen Metadaten löschen. Bei weniger als vier
+   Sätzen nichts löschen. Unvollständige oder nicht eindeutig zuordenbare Bestände zuerst
+   untersuchen; sie dürfen keine vollständige Rückkehrsicherung aus der Dreierauswahl verdrängen.
+4. Vor dem Löschen die aufgelösten absoluten Pfade gegen das konkrete Sicherungsverzeichnis
+   prüfen. Keine symbolischen Verknüpfungen verfolgen und keine pauschalen Löschbefehle
+   über `/opt`, laufende Runtime-Verzeichnisse, gemeinsame Imagebestände oder fremde Ziele ausführen.
+   Für die Landingpage betrifft dies die Update-Sätze unter `/opt/inboxstride/backups/pre-<zeit>`.
+   Für die anderen Ziele das tatsächlich verwendete Verzeichnis im Deployment-Nachweis benennen.
+5. Danach die verbliebenen höchstens drei vollständigen Sätze und deren Lesbarkeit prüfen.
+   Datum, Ziel, behaltene und gelöschte Satzkennungen sowie Ergebnis im Betriebsnachweis
+   festhalten. Scheitert die Bereinigung, das Deployment nicht als vollständig abgeschlossen
+   melden; den laufenden erfolgreich geprüften Dienst deswegen nicht zurücksetzen.
+
+Diese Regel betrifft **Update-Sicherungen**, nicht das tägliche Dropbox-Backup mit seiner
+eigenen Aufbewahrung. Aktive Releases und die für die drei Rückkehrpunkte benötigten
+Release-/Image-Artefakte bleiben nutzbar. Eine separate Bereinigung alter Releases oder
+Images darf diese Abhängigkeiten nicht beschädigen. Die bestehende Regel, Testaccounts
+von Sicherungen auszunehmen, gilt weiterhin.
+
+**Umsetzungsstand:** Die Aufbewahrungsregel ist hier als Arbeitsanweisung ergänzt.
+Eine automatische Bereinigung durch vorhandene Deployment-Werkzeuge und eine bereits
+erfolgte Löschung auf dem Server sind damit nicht nachgewiesen. Bei der nächsten
+autorisierten Serveraktualisierung anwenden, prüfen und anschließend diese Anleitung
+auch in der geheimnisfreien Serverkopie unter `/opt/mailhelp/server-docs` synchronisieren.
 
 ## Fehlerdiagnose
 
