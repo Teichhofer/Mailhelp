@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Literal
 
 from .google import ClientRefused, GoogleTokens, GrantRefused, TemporaryFailure
-from .models import MAIL_SCOPES, AuthState, Connection
+from .models import MAIL_SCOPES, TASKS_SCOPE, AuthState, Connection
 from .secret_store import SecretStore
 from .state_file import StateFile
 
@@ -50,10 +50,13 @@ class TokenIssuer:
         connection = self.state.read().connections.get(connection_id)
         if connection is None or connection.instance != instance_id:
             raise self._refused("unknown_connection")
-        if connection.purpose != purpose:
+        # 9.3.8: Google Tasks uses the calendar access, but only with the Tasks scope Google granted to it.
+        if connection.purpose != ("calendar" if purpose == "google_tasks" else purpose):
             raise self._refused("wrong_purpose")
         if connection.status not in {"candidate", "active"}:
             raise self._refused(connection.status)
+        if purpose == "google_tasks" and TASKS_SCOPE not in connection.scopes:
+            raise self._refused("missing_scopes")
         return connection
 
     def _renew(self, connection: Connection) -> tuple[str, int]:

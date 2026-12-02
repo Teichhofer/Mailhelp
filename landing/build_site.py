@@ -560,9 +560,9 @@ PRIVACY = {'de': '<h1>Datenschutzerklärung</h1><p>Stand 16. November 2026</p><h
 # Public service notices supplement the existing website, consent and demo notices.
 PRIVACY['de'] = PRIVACY['de'].replace('Die Website und die Interessentendaten werden auf der vom Betreiber verwalteten Serverinfrastruktur gespeichert.', 'Die Website und die Interessentendaten werden auf der vom Betreiber verwalteten Serverinfrastruktur bei centron in Deutschland gespeichert.')
 PRIVACY['en'] = PRIVACY['en'].replace('The website and expressions of interest are stored on server infrastructure managed by the operator.', 'The website and expressions of interest are stored on infrastructure managed by the operator and hosted by centron in Germany.')
-PRIVACY['de'] = PRIVACY['de'].replace('Stand 16. November 2026', 'Stand 29. November 2026').replace(
+PRIVACY['de'] = PRIVACY['de'].replace('Stand 16. November 2026', 'Stand 2. Dezember 2026').replace(
     '<h2>Deine Rechte</h2>', (ROOT/'content/service-privacy-de.html').read_text('utf-8')+'<h2>Deine Rechte</h2>')
-PRIVACY['en'] = PRIVACY['en'].replace('Last updated 16 November 2026', 'Last updated 29 November 2026').replace(
+PRIVACY['en'] = PRIVACY['en'].replace('Last updated 16 November 2026', 'Last updated 2 December 2026').replace(
     '<h2>Your rights</h2>', (ROOT/'content/service-privacy-en.html').read_text('utf-8')+'<h2>Your rights</h2>')
 TERMS = {'de': (ROOT/'content/terms-de.html').read_text('utf-8'),
          'en': (ROOT/'content/terms-en.html').read_text('utf-8')}

@@ -1,5 +1,18 @@
 # Änderungen
 
+## 9.3.8 – Google Tasks über die zentrale Anmeldung
+
+- Anmeldedienst: `/intern/start` nimmt `extras: ["tasks"]` an (nur Kalender, Aktivierungsprotokoll 2) und fordert
+  dann zusätzlich `https://www.googleapis.com/auth/tasks` an; `/intern/providers` meldet die Fähigkeit
+  `google_tasks`; `/intern/token` mit Zweck `google_tasks` nur bei erteiltem Scope, sonst `missing_scopes`.
+  Der Zustand des Dienstes ändert sich nicht; bestehende Kalenderverbindungen bleiben gültig.
+- Instanz: `google_connection` ist zusammen mit `task_provider: google_tasks` erlaubt (Kalender weiter Google).
+  Profile mit Google Tasks verlangen den Scope beim Start, prüfen ihn vor dem Speichern der Aktivierung und
+  schreiben Aufgaben mit einem eigenen Tokenzweck.
+- Datenschutzerklärung (Landingpage DE/EN, `DATENSCHUTZ.md`): Scope `tasks` und Google Tasks als Empfänger
+  ergänzt, Stand 2. Dezember 2026. Serverhandbuch: Tasks API und Scope im Google-Cloud-Projekt.
+- Tests: Der lokale Trennvermerk der Instanz wird vor jedem Test geleert (Tests teilen synthetische Kennungen).
+
 ## 9.3.7 – Texte der Oberfläche, getrennte Verbindungen
 
 - Bugfix (Regression): Die englische Oberfläche zeigte „Navigation einklappen“/„Navigation ausklappen“ sowie Texte

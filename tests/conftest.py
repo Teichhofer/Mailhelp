@@ -144,3 +144,12 @@ def pytest_unconfigure(config: pytest.Config) -> None:
     run_directory = getattr(factory, "_basetemp", None)
     coverage_data = Path(os.environ.get("COVERAGE_FILE", str(COVERAGE_DATA)))
     remove_run_files(TEST_TEMP_ROOT, run_directory, coverage_data)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_local_disconnects():
+    """9.3.7: the disconnects remembered by a process are global; tests share synthetic connection ids."""
+    from mailhelp.external import hosted_oauth
+    with hosted_oauth._disconnected_lock:
+        hosted_oauth._disconnected.clear()
+    yield

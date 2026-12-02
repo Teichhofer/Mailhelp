@@ -164,6 +164,9 @@ Mailhelp greift mit OAuth und den folgenden Berechtigungen auf Google Kalender z
 - Im zentralen Anmeldeablauf zusätzlich
   `https://www.googleapis.com/auth/calendar.calendarlist.readonly`: zugängliche
   Kalender zur ausdrücklichen Auswahl des Zielkalenders anzeigen.
+- Seit 9.3.8 im zentralen Anmeldeablauf nur bei gewähltem Aufgabendienst Google Tasks zusätzlich
+  `https://www.googleapis.com/auth/tasks`: Aufgabenlisten zur ausdrücklichen Auswahl der Zielliste anzeigen,
+  Aufgaben dieser Liste zur Duplikatvermeidung und Nachprüfung lesen und bestätigte Aufgaben anlegen.
 - Seit 9.0 zusätzlich `openid`: Mailhelp liest nach der Anmeldung nur die stabile
   Kontokennung (`sub`), um zu erkennen, ob dasselbe Google-Konto erneut verbunden wurde.
   Gespeichert wird davon nur ein SHA-256-Wert im Zielprofil; Name, E-Mail-Adresse oder

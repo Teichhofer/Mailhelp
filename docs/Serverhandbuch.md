@@ -112,7 +112,10 @@ ACME-Staging verwenden; Produktionslimits nicht durch wiederholte Versuche belas
 
 Öffentlicher Callback: `https://auth.inboxstride.de/auth/google/callback`.
 Google-Webclient und Kalender-Scopes gemäß Planung 8.0 konfigurieren. Der Kalender-
-Client erhält dadurch keinen Gmail-Zugriff. Private Clientdatei nur kurzfristig
+Client erhält dadurch keinen Gmail-Zugriff. Seit 9.3.8 zusätzlich im Google-Cloud-Projekt die Google Tasks API
+aktivieren und den Scope `https://www.googleapis.com/auth/tasks` auf dem Zustimmungsbildschirm (Datenzugriff)
+eintragen und in die Verifizierung aufnehmen; angefordert wird er nur für Zielprofile mit Google Tasks. Ohne diese
+Freigabe lehnt Google die Anmeldung solcher Profile ab, Kalenderanmeldungen bleiben unberührt. Private Clientdatei nur kurzfristig
 geschützt bereitstellen und mit `python -m inboxstride_auth set-client` importieren.
 Exakte CLI-Parameter vor Verwendung mit `python -m inboxstride_auth --help` prüfen.
 

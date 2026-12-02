@@ -93,9 +93,9 @@ class TargetSettings(ConfigModel):
     def provider_targets(self) -> TargetSettings:
         if self.calendar_provider == "google" and not self.google_calendar and "calendar" not in self.oauth_pending:
             raise ValueError("google_calendar wird für calendar_provider google benötigt")
-        if self.google_connection and (self.calendar_provider != "google" or self.task_provider == "google_tasks"):
-            # 8.0: the hosted access grants calendar scopes only; Google Tasks stays in the direct mode.
-            raise ValueError("google_connection gilt nur für den Google Kalender, nicht für Google Tasks")
+        if self.google_connection and self.calendar_provider != "google":
+            # 8.0: the hosted access is a calendar access; 9.3.8: Google Tasks may use it in addition.
+            raise ValueError("google_connection gilt nur zusammen mit dem Google Kalender")
         if self.task_provider == "todoist" and not self.todoist_project:
             raise ValueError("todoist_project wird für task_provider todoist benötigt")
         if self.calendar_provider == "caldav" and not _dav_url(self.caldav_calendar_url):

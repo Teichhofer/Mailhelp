@@ -21,6 +21,9 @@ SCOPES = ("https://www.googleapis.com/auth/calendar.events",
 MICROSOFT_TARGET_SCOPES = ("https://graph.microsoft.com/Calendars.ReadWrite",
                            "https://graph.microsoft.com/Tasks.ReadWrite")
 NOTION_SCOPES = ("notion",)
+# 9.3.8: requested in addition to the calendar scopes when a profile uses Google Tasks; never required, so
+# calendar accesses granted without it keep working unchanged.
+TASKS_SCOPE = "https://www.googleapis.com/auth/tasks"
 Purpose = Literal["calendar", "gmail", "microsoft", "microsoft_targets", "notion"]
 MAILBOX_PURPOSES = frozenset({"gmail", "microsoft"})
 MAIL_SCOPES: dict[str, tuple[str, ...]] = {
@@ -209,5 +212,6 @@ def utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-__all__ = ["JOB_LIFETIME", "RECEIPT_LIFETIME", "RESERVED_SUBDOMAINS", "SCOPES", "TERMINAL", "TRANSITIONS",
+__all__ = ["JOB_LIFETIME", "RECEIPT_LIFETIME", "RESERVED_SUBDOMAINS", "SCOPES", "TASKS_SCOPE", "TERMINAL",
+           "TRANSITIONS",
            "AuthJob", "AuthState", "Connection", "Instance", "JobState", "utc"]

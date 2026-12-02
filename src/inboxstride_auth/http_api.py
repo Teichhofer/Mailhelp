@@ -106,10 +106,16 @@ def internal(service: AuthService, method: str, path: str, body: bytes, peer: st
 def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) -> dict[str, Any]:
     if path == "/intern/providers":
         # 9.2.3: "slot" announces /intern/slot; instances without it keep the previous behaviour.
-        return {"providers": sorted(service.mail_providers), "activation_protocols": [1, 2], "features": ["slot"]}
+        # 9.3.8: "google_tasks" announces the additional Tasks scope (start "extras", token purpose "google_tasks").
+        return {"providers": sorted(service.mail_providers), "activation_protocols": [1, 2],
+                "features": ["google_tasks", "slot"]}
     if path == "/intern/start":
+        extras = data.get("extras", [])
+        if not isinstance(extras, list):
+            raise ValueError("extras")
         job, url = service.start(instance, str(data["session"]), str(data["target"]), data["operation"],
-                                 str(data["key"]), data.get("purpose", "calendar"), data.get("activation_protocol", 1))
+                                 str(data["key"]), data.get("purpose", "calendar"), data.get("activation_protocol", 1),
+                                 tuple(str(item) for item in extras))
         return {"job": job.id, "version": job.version, "url": url}
     if path == "/intern/job":
         state = service.state.read()

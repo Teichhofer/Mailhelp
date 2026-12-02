@@ -24,6 +24,7 @@ from .models import (
     JOB_LIFETIME,
     MAIL_SCOPES,
     RECEIPT_LIFETIME,
+    TASKS_SCOPE,
     TERMINAL,
     TRANSITIONS,
     Activation,
@@ -116,12 +117,19 @@ class AuthService:
 
     def start(self, instance_id: str, session: str, target: str,
               operation: Literal["connect", "reauthorize", "replace"], key: str,
-              purpose: Purpose = "calendar", activation_protocol: Literal[1, 2] = 1) -> tuple[AuthJob, str]:
-        """A new sign-in, or the same one again for the same idempotency key, and its provider URL."""
+              purpose: Purpose = "calendar", activation_protocol: Literal[1, 2] = 1,
+              extras: tuple[str, ...] = ()) -> tuple[AuthJob, str]:
+        """A new sign-in, or the same one again for the same idempotency key, and its provider URL.
+
+        9.3.8: *extras* ``("tasks",)`` asks Google additionally for Google Tasks (calendar, protocol 2 only).
+        """
         now = self.clock()
         state = self.state.read()
         if type(activation_protocol) is not int or activation_protocol not in {1, 2}:
             raise Refused("unsupported_activation_protocol")
+        if not isinstance(extras, tuple) or set(extras) - {"tasks"} or extras and (
+                purpose != "calendar" or activation_protocol != 2):
+            raise Refused("unsupported_scope")
         instance = state.instances.get(instance_id)
         if instance is None or not instance.enabled:
             raise Refused("unknown_instance")
@@ -159,7 +167,8 @@ class AuthService:
             jobs[job.id] = job
             return current.model_copy(update={"jobs": jobs})
         self.state.update(change)
-        return job, provider.authorize(oauth_state, _challenge(verifier), self._scopes(purpose, activation_protocol))
+        scopes = (*self._scopes(purpose, activation_protocol), *((TASKS_SCOPE,) if extras else ()))
+        return job, provider.authorize(oauth_state, _challenge(verifier), scopes)
 
     # Provider's return --------------------------------------------------------------------------
 

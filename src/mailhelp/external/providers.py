@@ -117,6 +117,19 @@ def google_tokens(settings: Settings, secrets: Secrets, timeout: float, transpor
     return None
 
 
+def _google_tasks_token(settings: Settings, google: GoogleOAuthTokenProvider | HostedTokenProvider, timeout: float,
+                        transport: httpx.BaseTransport | None, logger: EventLogger | None, resources: list[Any],
+                        stack: ExitStack) -> GoogleOAuthTokenProvider | HostedTokenProvider:
+    """9.3.8: hosted, the same central access with its own purpose – the service checks the granted Tasks scope."""
+    if not settings.targets.google_connection:
+        return google
+    token = HostedTokenProvider(HostedAuthClient(settings.hosted_auth, transport, timeout),
+                                settings.targets.google_connection, logger, purpose="google_tasks")
+    resources.append(token)
+    stack.callback(token.close)
+    return token
+
+
 def build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *,
                   policy: Callable[[str], RetryPolicy] | None = None, logger: EventLogger | None = None,
                   calendar_matcher: Callable[..., Any] | None = None, timeout_cap: float | None = None,
@@ -177,7 +190,8 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
                               retry("microsoft"), logger)
     elif targets.task_provider == "google_tasks":
         assert google is not None
-        tasks = GoogleTasks(google, targets.google_tasks_list, timeout("google_tasks"), transport,
+        access = _google_tasks_token(settings, google, timeout("google_tasks"), transport, logger, resources, stack)
+        tasks = GoogleTasks(access, targets.google_tasks_list, timeout("google_tasks"), transport,
                             retry("google_tasks"), logger, settings.timezone)
     elif targets.task_provider == "notion":
         token = notion_tokens(settings, secrets, base_directory, timeout("notion"), transport, logger, profile_id)

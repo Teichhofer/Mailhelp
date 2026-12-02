@@ -39,6 +39,15 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   in der Einrichtung und auf der Postfachseite nicht mehr als verbunden, obwohl das Zielprofil ihren Verweis behält;
   angeboten wird wieder „Mit … verbinden“. Die Instanz merkt sich die Trennung im laufenden Prozess; nach einem
   Neustart lernt sie sie aus der ersten Tokenanfrage, die der Anmeldedienst mit `disconnected` ablehnt.
+- **Google Tasks über die zentrale Anmeldung (9.3.8).** Ein Zielprofil mit Google-Kalender und Google Tasks nutzt
+  eine einzige Google-Anmeldung über Inboxstride (`google_connection`); nur der Google-Kalender bleibt Voraussetzung.
+  Die Instanz verlangt dann beim Start zusätzlich `extras: ["tasks"]`; der Anmeldedienst fordert den Scope
+  `https://www.googleapis.com/auth/tasks` nur dann an und kündigt das mit der Fähigkeit `google_tasks` in
+  `/intern/providers` an. Fehlt sie, bricht die Instanz vor der Weiterleitung zu Google ab. Der Scope ist nie
+  Pflicht: bestehende Kalenderverbindungen bleiben gültig. Einen Token mit Zweck `google_tasks` gibt der Dienst nur
+  für eine Verbindung aus, der Google den Scope erteilt hat, sonst `missing_scopes` (ohne die Verbindung zu
+  markieren). Die Aktivierung prüft das vor jedem Speichern; wählt jemand Tasks in Googles Zustimmung ab, bleibt die
+  bisherige Konfiguration unverändert. Die Zielliste wird wie bisher über die Listenauswahl der Aktivierung gewählt.
 - **Texte der Skripte (9.3.7).** Jeder deutsche Text, den ein Skript der Oberfläche selbst setzt, läuft über
   `mailhelpText` und steht in `JS_TEXTS`; ein Test prüft alle Skripte außer dem Service Worker, der beide Sprachen
   selbst enthält.

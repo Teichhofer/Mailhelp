@@ -292,3 +292,17 @@ def test_cli_microsoft_login(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(MicrosoftTokenProvider, "device_login", refused)
     assert run_cli(monkeypatch, tmp_path, SECRETS) == 1
     assert "FEHLER: Microsoft-Anmeldung nicht abgeschlossen" in capsys.readouterr().err
+
+
+def test_hosted_google_tasks_get_their_own_token_purpose(tmp_path):
+    """9.3.8: with the central sign-in, Google Tasks asks the service for a Tasks token of the same access."""
+    from mailhelp.external.hosted_oauth import HostedTokenProvider
+    from tests.fakes.hosted_google import settings as hosted
+    cfg = configured(tmp_path, task_provider="google_tasks", google_tasks_list="L-7", google_connection="c" * 32)
+    cfg.hosted_auth = hosted()
+    built = build_writers(cfg, SECRETS, tmp_path, transport=httpx.MockTransport(lambda _request: httpx.Response(500)))
+    assert isinstance(built.tasks, GoogleTasks) and isinstance(built.tasks.token, HostedTokenProvider)
+    assert (built.tasks.token.purpose, built.tasks.token.connection) == ("google_tasks", "c" * 32)
+    assert built.calendar._token_provider.purpose == "calendar"
+    assert built.tasks.token in built.resources and built.calendar._token_provider in built.resources
+    built.close()

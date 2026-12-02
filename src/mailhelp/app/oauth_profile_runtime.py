@@ -92,6 +92,14 @@ class ProfileOAuthRuntime:
             return "draft:" + hashlib.sha256(str(self.directory.resolve()).encode()).hexdigest()[:32]
         return target
 
+    def _extras(self, features: list[str], provider: str, profile: int) -> list[str]:
+        """9.3.8: a profile writing to Google Tasks asks for the additional Tasks scope; never asked otherwise."""
+        if provider != "google" or target_profiles(self.settings())[profile].task_provider != "google_tasks":
+            return []
+        if "google_tasks" not in features:
+            raise ValueError("Anmeldedienst muss aktualisiert werden")
+        return ["tasks"]
+
     def _orphan(self, client: Any, features: list[str], provider: str, profile: int, previous: str = "") -> str:
         """9.2.3: a central access that no local setting references, to be replaced by the new sign-in.
 
@@ -125,6 +133,7 @@ class ProfileOAuthRuntime:
         if 2 not in offered.get("activation_protocols", []):
             raise ValueError("Anmeldedienst muss aktualisiert werden")
         previous = self._orphan(client, offered.get("features", []), provider, profile, previous)
+        extras = self._extras(offered.get("features", []), provider, profile)
         identity = hashlib.sha256((self.settings().hosted_auth.instance_id + "\n" + key).encode()).hexdigest()[:32]
         session = hashlib.sha256(("mailhelp-session:" + actor.removeprefix("web:")).encode()).hexdigest()
         operation = self.engine.begin(ActivationOperation(id=identity, actor=actor, provider=provider,
@@ -135,7 +144,7 @@ class ProfileOAuthRuntime:
             return f"/{provider}/{page}?auftrag={identity}"
         answer = client.post("/intern/start", {"session": operation.session, "target": self._remote_target(operation),
             "purpose": PURPOSES[provider], "operation": "reauthorize" if previous else "connect", "key": key,
-            "activation_protocol": 2})
+            "activation_protocol": 2, **({"extras": extras} if extras else {})})
         if answer["job"] != identity:
             raise ValueError("Falscher Anmeldeauftrag")
         return str(answer["url"])
@@ -210,6 +219,9 @@ class ProfileOAuthRuntime:
         checked = inspect_targets(operation.provider, self._token(operation), target, self.transport,
                                   selected=operation.prepared.get("selected"),
                                   calendar_access=operation.mode == "hosted" or target.calendar_provider == "google")
+        if operation.provider == "google" and operation.mode == "hosted" and target.task_provider == "google_tasks":
+            # 9.3.8: before anything is saved – the new access must also carry the Tasks scope (granular consent).
+            self._client().post("/intern/token", {"connection": operation.candidate, "purpose": "google_tasks"})
         patch = {**checked["patch"], FIELDS[operation.provider]:
                  operation.candidate if operation.mode == "hosted" else ""}
         if operation.mode == "direct":

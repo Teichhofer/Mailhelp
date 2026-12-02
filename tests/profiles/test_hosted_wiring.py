@@ -124,8 +124,12 @@ def test_a_hosted_connection_needs_the_service_and_the_calendar_only(tmp_path):
         Settings.model_validate(base)
     base["hosted_auth"] = hosted_settings().model_dump()
     assert Settings.model_validate(base).targets.google_connection == CONNECTION
-    with pytest.raises(ValidationError, match="nicht für Google Tasks"):
-        TargetSettings(google_calendar="primary", google_connection=CONNECTION, task_provider="google_tasks")
+    # 9.3.8: Google Tasks may use the hosted access, but only together with the Google calendar.
+    both = TargetSettings(google_calendar="primary", google_connection=CONNECTION, task_provider="google_tasks")
+    assert both.task_provider == "google_tasks" and provider_secret_names(both) == []
+    with pytest.raises(ValidationError, match="nur zusammen mit dem Google Kalender"):
+        TargetSettings(calendar_provider="caldav", caldav_calendar_url="https://dav.example.test/c",
+                       todoist_project="inbox", google_connection=CONNECTION)
     with pytest.raises(ValidationError, match="hosted_auth benötigt"):
         HostedAuthSettings(enabled=True, service_url="https://x.example")
     targets = TargetSettings(google_calendar="primary", todoist_project="inbox", google_connection=CONNECTION)
