@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.8 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.9 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.9: Betriebsnachweis: Anmeldedienst und `kunde` laufen auf 9.3.8, die Datenschutzerklärung mit dem
+Tasks-Scope ist veröffentlicht; Aufbewahrungsregel für Update-Sicherungen erstmals angewendet.
 
 Version 9.3.8: Google Tasks über die zentrale Anmeldung: Ein Zielprofil mit Google-Kalender schreibt Aufgaben
 jetzt auch über Inboxstride in Google Tasks, mit einer einzigen Google-Anmeldung. Der Tasks-Zugriff wird nur für

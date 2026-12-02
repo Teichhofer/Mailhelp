@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.3.9 – Betriebsnachweis 9.3.8, Landingpage, Aufbewahrung
+
+- Betrieb: Anmeldedienst und `kunde` auf `9.3.8-42162fe` (Produktion und Demo unverändert 9.3.1), Hostpakete
+  aktualisiert, Landingpage-Release `20261202T082959Z-42162fe` mit der ergänzten Datenschutzerklärung.
+- Aufbewahrung der Update-Sicherungen (drei je Ziel) erstmals angewendet für Anmeldedienst, `kunde` und Landingpage;
+  Serverhandbuch, Bestand und `kunde.compose.example.yaml` nachgeführt.
+
 ## 9.3.8 – Google Tasks über die zentrale Anmeldung
 
 - Anmeldedienst: `/intern/start` nimmt `extras: ["tasks"]` an (nur Kalender, Aktivierungsprotokoll 2) und fordert

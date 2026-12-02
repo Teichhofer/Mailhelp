@@ -1303,3 +1303,61 @@ Anmeldedienst blieben auf `9.3.1-bba6803`.
 
 Rückkehrverfahren: `compose.yaml.before-9.3.5` (Image `9.3.4-fad50ac`) oder `compose.yaml.before-9.3.4` (Image
 `9.3.1-bba6803`) nach `compose.yaml` kopieren und `up -d`; bei Bedarf Laufzeitdaten aus der jeweiligen Sicherung.
+
+## Anmeldedienst und `kunde` auf 9.3.8, Landingpage, Aufbewahrung (02.12.2026)
+
+Auf Anweisung des Betreibers vom 01.12.2026 (offene Punkte beheben, `kunde` nutzt Google Tasks; Auswahl „Tasks-Scope
+einbauen“ mit Auslieferung an Anmeldedienst und `kunde`): Anmeldedienst und `kunde` auf `9.3.8-42162fe` (Commit
+`42162fe7`, enthält 9.3.7). Produktion und Demo blieben ohne gesonderte Freigabe auf `9.3.1-bba6803`.
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: aktualisiert git/git-man 2.53.0-1ubuntu1.2, jq/libjq1 1.8.1-4ubuntu2.1,
+  libexpat1 2.7.4-1ubuntu0.4, libsasl2 2.1.28+dfsg1-9ubuntu3.1, libslang2 2.3.3-5ubuntu0.1; needrestart startete
+  `inboxstride.service` (Formulardienst) und weitere Systemdienste neu, keine Container betroffen.
+- nginx 1.28.3, `nginx -t` erfolgreich, aktiv, laufendes Binary `/usr/sbin/nginx`; kein `/var/run/reboot-required`.
+- Speicher vor dem Deployment 975 MB frei (95 %), nach den Images 647 MB, am Ende 632 MB (97 %). Keine Images gelöscht.
+
+Mailhelp und Anmeldedienst:
+- `git archive 42162fe7 Dockerfile README.md pyproject.toml requirements.lock src ops devtools/trial_instance.py` nach
+  `/opt/mailhelp/uploads/mailhelp-9.3.8-42162fe.tar.gz` (SHA-256 `098acbf0…5297ae04b4c134`, lokal und auf dem Server
+  gleich), entpackt nach `/opt/mailhelp/releases/9.3.8-42162fe`. Images `mailhelp-production:9.3.8-42162fe` (Version
+  9.3.8) und `inboxstride-auth:9.3.8-42162fe` (enthält `TASKS_SCOPE`).
+- Anmeldedienst: Container gestoppt, Sicherung `/opt/mailhelp/backups/auth-upgrade-9.3.8-20261202T082825Z`
+  (`auth-state-and-compose.tar.gz`, getrennt `auth-secrets-separate.tar.gz`, `env.before`, alles 0600),
+  `AUTH_IMAGE_TAG=9.3.8-42162fe`, `config --quiet`, `up -d --no-build auth`: `healthy`, `https://auth.inboxstride.de/health`
+  200. Der Zustand des Dienstes ist unverändert (kein neues Schema). Die Produktion meldete danach keine Fehler.
+- `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.3.8-20261202T082910Z/mailhelp-kunde.tar.gz`,
+  Rückkehrdatei `compose.yaml.before-9.3.8`, Image umgestellt, `config --quiet`, `up -d`: `/anmelden` 200, Version 9.3.8,
+  `--config-directory /config --check-instance --online` mit allen Betreiberzeilen `OK` (offen nur Ersteinrichtung
+  und Betreiberzugang). Über mTLS meldet `/intern/providers` jetzt `features: ["google_tasks", "slot"]`.
+- Keine Testaccounts vorhanden (`mailhelp-trial list` leer); `set-image` entfällt.
+
+Landingpage: `devtools.landing_release compare` gegen `20261129T193535Z-988f55b` meldete die geänderte
+Datenschutzerklärung (DE/EN, Scope `tasks`, Stand 2. Dezember 2026). Neues Release `20261202T082959Z-42162fe` mit
+`landing_install.py` installiert (laut Werkzeug blieb der Mailhelp-Container unverändert; Sicherung
+`/opt/inboxstride/backups/pre-20261202T083017Z`). `inboxstride.de/`, `/en/`, `/datenschutz/`, `/en/privacy/` 200, beide
+Datenschutzseiten zeigen den neuen Stand und `tasks`; Formulardienst `http://127.0.0.1:8877/health` antwortet.
+
+Aufbewahrung der Update-Sicherungen (erste Anwendung der Regel, nur für die aktualisierten Ziele):
+- Anmeldedienst (`/opt/mailhelp/backups/auth-upgrade-*`): behalten `9.2.3-20261130T132224Z`, `9.3.1-20261130T162334Z`,
+  `9.3.8-20261202T082825Z`; gelöscht `9.0.1-20261129T060404Z`, `9.1.32-20261129T130825Z`.
+- `kunde` (`/opt/mailhelp/backups/kunde-upgrade-*` mit den zugehörigen `/opt/mailhelp-kunde/compose.yaml.before-<version>`):
+  behalten 9.3.4, 9.3.5, 9.3.8; gelöscht 8.7.4, 8.7.9, 8.7.15, 8.8.7, 8.9.5, 9.0.1, 9.1.32, 9.2.1, 9.2.3, 9.3.1.
+  `compose.yaml.before-operator-env`, `operator.yaml.before-8.7.4` und `kunde-ap6-20261201T063811Z` sind keine
+  Update-Sicherungssätze und blieben erhalten.
+- Landingpage (`/opt/inboxstride/backups/pre-*`): behalten `20261129T130435Z`, `20261129T193551Z`, `20261202T083017Z`;
+  gelöscht `20261115T221658Z`, `20261115T221935Z`, `20261129T063049Z`.
+- Die behaltenen Archive wurden vor dem Löschen mit `tar -tzf` gelesen; Pfade gegen das jeweilige Verzeichnis geprüft,
+  keine Verknüpfungen. Produktion und Demo (`pre-*`, `upgrade-*`, zusammen rund 3,7 GB) wurden nicht aktualisiert und
+  daher nicht bereinigt.
+
+Google Tasks auf `kunde` setzt voraus, dass der Betreiber im Google-Cloud-Projekt die Google Tasks API aktiviert und den
+Scope `https://www.googleapis.com/auth/tasks` einträgt (Serverhandbuch). Danach in der Einrichtung Google Tasks wählen,
+speichern und „Google erneut verbinden“; die bisherige Verbindung des Testkontos hat den Scope nicht.
+
+Rückkehrverfahren:
+- Anmeldedienst: `AUTH_IMAGE_TAG=9.3.1-bba6803` in `/opt/inboxstride-auth/.env` und `up -d --no-build --no-deps auth`;
+  Zustand unverändert. Verbindungen, die bereits den Tasks-Scope tragen, bleiben als Kalenderverbindungen gültig.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.3.8` (Image `9.3.5-a2c2e27`) zurückkopieren und `up -d`.
+- Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T193535Z-988f55b` und
+  `systemctl restart inboxstride`.

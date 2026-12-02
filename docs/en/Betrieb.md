@@ -324,3 +324,14 @@ after a disconnect no longer fails); production, demo and the sign-in service st
 and checked with `--check-instance --online`. `kunde` is now connected to a separate Google test account. The English
 demo video for Google's verification (consent with the three calendar scopes and the client ID in the address bar)
 is kept by the operator outside Git.
+
+## Sign-in service and `kunde` on 9.3.8, landing page, retention (2 Dec 2026) <!-- mailhelp-id:betrieb/anmeldedienst-und-kunde-auf-938-landingpage-aufbewahrung-02122026 -->
+
+On the operator's instruction (fix open issues, `kunde` uses Google Tasks), the sign-in service and `kunde` were moved
+to `9.3.8-42162fe` (Google Tasks through the central sign-in, includes 9.3.7); production and demo stayed on 9.3.1.
+Host packages were updated (git, jq, libexpat1, libsasl2, libslang2), nginx checks passed and no reboot is required.
+Each target was backed up first; the sign-in service is healthy and now announces `google_tasks`, `kunde` reports every
+operator line `OK`. The landing page release `20261202T082959Z-42162fe` publishes the updated privacy policy (`tasks`
+scope). The backup retention rule (three per target) was applied for the sign-in service, `kunde` and the landing page;
+production and demo were not updated and not cleaned. Google Tasks on `kunde` still needs the Tasks API and scope in the
+Google Cloud project, then reconnecting Google. Rollback: image tags `9.3.1-bba6803` / `compose.yaml.before-9.3.8`.
