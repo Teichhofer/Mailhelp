@@ -14,6 +14,7 @@ from mailhelp.external.hosted_oauth import (
     HostedUnavailable,
     cached_client,
     forget_locally,
+    is_disconnected,
     mtls_transport,
 )
 from tests.fakes.hosted_google import settings
@@ -204,3 +205,18 @@ def test_regression_cached_client_swap_does_not_close_in_flight_request():
     assert outcome == {"body": {"ok": True}}
     assert first._http.is_closed is True
     second.close()
+
+
+def test_a_connection_the_service_reports_as_disconnected_is_remembered_after_a_restart():
+    """9.3.7: the instance learns a disconnect made before its restart from the refusal; other refusals are kept."""
+    transport, _calls = answering(httpx.Response(409, json={"error": "reconnect_required"}),
+                                  httpx.Response(409, json={"error": "disconnected"}))
+    client = HostedAuthClient(settings(), transport)
+    provider = HostedTokenProvider(client, "7c" * 16, Events())
+    with pytest.raises(OAuthTokenError):
+        provider.access_token()
+    assert not is_disconnected("7c" * 16)
+    with pytest.raises(OAuthTokenError):
+        provider.access_token()
+    assert is_disconnected("7c" * 16)
+    client.close()

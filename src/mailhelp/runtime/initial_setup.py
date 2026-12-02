@@ -144,7 +144,10 @@ class InitialSetup:
         """8.0: the operator of a hosted instance provides the central sign-in; users never edit it.
 
         9.3.4: this also holds for a draft started before the operator provided it (kunde, AP6).
+        9.3.7: a draft that already holds one keeps it; the instance id must not change under a running sign-in.
         """
+        if state.config.get("hosted_auth", {}).get("enabled"):
+            return state
         hosted = hosted_auth_from_env(self.environment())
         if hosted:
             state.config["hosted_auth"] = hosted

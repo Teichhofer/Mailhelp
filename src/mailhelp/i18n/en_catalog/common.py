@@ -628,6 +628,17 @@ CATALOG: dict[str, str] = {
     'Schließen': 'Close',
     'Nächster Vorgang': 'Next item',
     'Tastenkürzel': 'Keyboard shortcuts',
+    'Navigation einklappen': 'Collapse navigation',
+    'Navigation ausklappen': 'Expand navigation',
+    'Alle {total} Ergebnisse anzeigen': 'Show all {total} results',
+    '{count} von {total} Themen angezeigt.': '{count} of {total} topics shown.',
+    'Bericht kopiert.': 'Report copied.',
+    'Antworttext kopiert.': 'Reply text copied.',
+    'Zu viele Testaufrufe. Eine Minute warten.': 'Too many test requests. Wait one minute.',
+    'Das Abonnement ist abgelaufen. Push neu aktivieren.': 'The subscription has expired. Reactivate push.',
+    'Push aktivieren, um Benachrichtigungen zu erlauben.': 'Enable push to allow notifications.',
+    'Push aktivieren': 'Enable push',
+    'Neu aktivieren': 'Reactivate',
     '<span aria-hidden="true">?</span><span class="nav-label">Tastenkürzel</span>':
         '<span aria-hidden="true">?</span><span class="nav-label">Keyboard shortcuts</span>',
     'Aktionen werden sofort angenommen. Weitere Vorgänge bleiben bedienbar.':

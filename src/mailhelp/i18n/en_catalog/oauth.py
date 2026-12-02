@@ -659,6 +659,14 @@ CATALOG: dict[str, str] = {
         'href="{link}">Reconnect Google</a></p>'
     ),
     (
+        '<p role="status">Die Google-Verbindung über Inboxstride ist getrennt.</p><p><a '
+        'class="button primary" href="{link}">Mit Google verbinden</a></p>'
+    ):
+        (
+        '<p role="status">The Google connection through Inboxstride is disconnected.</p><p><a '
+        'class="button primary" href="{link}">Connect with Google</a></p>'
+    ),
+    (
         '<p>Google-Kalender über Inboxstride verbinden; Client-Daten oder Tokens sind nicht '
         'nötig.</p><p><a class="button primary" href="{link}">Mit Google verbinden</a></p>'
     ):

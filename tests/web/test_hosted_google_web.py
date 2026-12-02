@@ -365,3 +365,17 @@ def test_a_profile_unknown_to_the_service_is_refused(hosted, monkeypatch):
                         if profile > 1 else "profile:9")
     form = fields(returned.body.decode(), "/einrichtung/google/abschluss")
     assert hosted.browser.request("POST", "/einrichtung/google/abschluss", form).status == 409
+
+
+def test_regression_the_setup_no_longer_reports_a_disconnected_google_access_as_connected(hosted, central):
+    """9.3.7 – 01.12.2026 on kunde: after "Verbindung trennen" the setup still said "Google ist über Inboxstride
+    verbunden", because the profile keeps its reference by design."""
+    from mailhelp.web.initial_pages import hosted_google_box
+    connection = adopted(hosted)
+    targets = {"google_connection": connection, "google_calendar": "familie@group.calendar.google.com"}
+    assert "Google ist über Inboxstride verbunden" in hosted_google_box(targets)
+    form = fields(hosted.browser.request("GET", "/google/verbinden?profile=1").body.decode(), "/google/trennen")
+    assert hosted.browser.request("POST", "/google/trennen", form).status == 303
+    box = hosted_google_box(targets)
+    assert "verbunden (Kalender" not in box and "Google-Verbindung über Inboxstride ist getrennt" in box
+    assert 'href="/google/verbinden?profile=1">Mit Google verbinden</a>' in box

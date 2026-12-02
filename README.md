@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.7 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.7: Bugfixes der Oberfläche: Die englische Oberfläche zeigt „Collapse navigation“ und weitere zwölf
+Skripttexte nicht mehr auf Deutsch. Nach „Verbindung trennen“ meldet die Einrichtung die Google-, Microsoft- oder
+Notion-Verbindung nicht mehr als verbunden. Zwei Regressionen aus 9.3.4/9.3.5 behoben: Das Ersetzen einer
+Postfach-Anmeldung in der Ersteinrichtung gelingt wieder, und ein Einrichtungsentwurf behält seine zentrale Anmeldung.
 
 Version 9.3.6: Betriebsnachweis: `kunde` läuft auf 9.3.5 und ist mit einem Google-Testkonto verbunden; Demovideo
 für die Google-Verifizierung aufgenommen.

@@ -268,3 +268,18 @@ def test_a_folder_choice_for_a_replaced_access_is_refused(running):
     with pytest.raises(ValueError, match="Postfachzugang inzwischen"):
         r.runtime.choose_folders(r.c.actor, operation.id, r.c.context.runtime.setup.state().version,
                                  "folders-0001", "INBOX", "Entwürfe")
+
+
+def test_regression_the_slot_of_a_mailbox_is_asked_under_its_own_target_also_in_the_initial_setup(running):
+    """9.3.7 – browser suite: 9.3.5 asked ``/intern/slot`` for a mailbox under the setup draft's target; the active
+    access was not found, the replacement named no previous access and failed with ``connection_changed``."""
+    r = running
+    first = sign_in(r, 2, "mailbox-0002", historical_start="2026-11-28T00:00:00+01:00", enabled=True)
+    assert first.status == "active"
+    client = r.central.client()
+    r.runtime.initial = True  # as in the first setup, where profile sign-ins are bound to the draft
+    try:
+        assert r.runtime._orphan(client, ["slot"], "gmail", 2, first.candidate) == first.candidate
+    finally:
+        r.runtime.initial = False
+        client.close()

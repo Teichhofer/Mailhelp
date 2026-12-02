@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..external.hosted_oauth import is_disconnected
 from ..i18n import msg, tr
 from ..runtime.initial_setup import FIELDS, HIDDEN_FIELDS, SECRET_FIELDS, InitialDraft
 from ..runtime.setup_messages import CATALOGUE, CheckResult
@@ -180,7 +181,12 @@ def _slug(name: str) -> str:
 def hosted_google_box(targets: dict[str, object], profile: int = 1) -> str:
     """8.0: the Google connection of a hosted instance; no client data, only connect or reconnect."""
     link = f"/google/verbinden?profile={profile}"
-    if targets.get("google_connection"):
+    connection = str(targets.get("google_connection") or "")
+    if connection and is_disconnected(connection):
+        # 9.3.7: after "Verbindung trennen" the reference stays, but the access no longer issues tokens.
+        return tr('<p role="status">Die Google-Verbindung über Inboxstride ist getrennt.</p>'
+                  '<p><a class="button primary" href="{link}">Mit Google verbinden</a></p>', link=link)
+    if connection:
         return tr('<p role="status">Google ist über Inboxstride verbunden (Kalender {calendar}). '
                   '<a href="{link}">Google erneut verbinden</a></p>',
                   calendar=e(str(targets.get("google_calendar", ""))), link=link)
@@ -194,13 +200,19 @@ def hosted_target_boxes(targets: dict[str, object], profile: int = 1) -> str:
     notion_link = f"/notion/verbinden?profile={profile}"
     ms = (tr('<p role="status">Microsoft ist über Inboxstride verbunden. '
              '<a href="{link}">Microsoft erneut verbinden</a></p>', link=ms_link)
-          if targets.get("microsoft_connection")
+          if _connected(targets, "microsoft_connection")
           else tr('<p><a class="button" href="{link}">Mit Microsoft verbinden</a></p>', link=ms_link))
     notion = (tr('<p role="status">Notion ist über Inboxstride verbunden. '
                  '<a href="{link}">Notion erneut verbinden</a></p>', link=notion_link)
-              if targets.get("notion_connection")
+              if _connected(targets, "notion_connection")
               else tr('<p><a class="button" href="{link}">Mit Notion verbinden</a></p>', link=notion_link))
     return ms + notion
+
+
+def _connected(targets: dict[str, object], key: str) -> bool:
+    """9.3.7: a referenced access counts as connected until it is disconnected."""
+    connection = str(targets.get(key) or "")
+    return bool(connection) and not is_disconnected(connection)
 
 
 def initial_page(state: InitialDraft, csrf: str, step: int, *, checks: list[CheckResult] | None = None,

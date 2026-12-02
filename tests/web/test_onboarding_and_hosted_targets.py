@@ -590,3 +590,12 @@ def test_writers_wiring_and_warnings_for_hosted_microsoft_and_notion(configured,
     ], "UTC", hosted_google=True)
     assert 'href="/microsoft/verbinden?profile=1">Microsoft erneut verbinden' in warn
     assert 'href="/notion/verbinden?profile=2">Notion erneut verbinden' in warn
+
+
+def test_a_disconnected_microsoft_or_notion_access_offers_connecting_again():
+    """9.3.7: like Google, a disconnected reference no longer counts as connected."""
+    from mailhelp.external.hosted_oauth import forget_locally
+    forget_locally("5e" * 16)
+    boxes = hosted_target_boxes({"microsoft_connection": "5e" * 16, "notion_connection": "6f" * 16}, 3)
+    assert 'href="/microsoft/verbinden?profile=3">Mit Microsoft verbinden' in boxes
+    assert "Notion erneut verbinden" in boxes and "Microsoft ist über" not in boxes

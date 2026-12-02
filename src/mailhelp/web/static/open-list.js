@@ -263,7 +263,7 @@
     var receipt = fields.get("receipt_id"), marker = document.createElement("div");
     marker.dataset.cardCommandStatus = "/api/aktion/" + receipt;
     marker.setAttribute("role", "status"); marker.setAttribute("aria-live", "polite");
-    statusText(marker, "Wird verarbeitet …");
+    statusText(marker, mailhelpText("Wird verarbeitet …"));
     form.appendChild(marker);
     (card || form).querySelectorAll("button, textarea").forEach(function (button) { button.disabled = true; });
     if (card && card.id.startsWith("detail-")) {
@@ -345,7 +345,7 @@
     if (!coarse.matches || desktop.matches || !first || remembered()) return;
     var card = first.closest("article.card");
     tip.querySelector("span").textContent = card.querySelector('input[name="decision"]')
-      ? "Nach rechts wischen: relevant · nach links: irrelevant"
+      ? mailhelpText("Nach rechts wischen: relevant · nach links: irrelevant")
       : mailhelpText("Nach rechts wischen: anlegen · nach links: verwerfen");
     card.after(tip);
     tip.hidden = false;

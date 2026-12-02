@@ -23,12 +23,12 @@
     unsubscribe_failed: mailhelpText("Am Server deaktiviert; das Browser-Abonnement konnte nicht entfernt werden. Websitedaten löschen."),
     activation_failed: mailhelpText("Das Browser-Abonnement konnte nicht angelegt werden. Benachrichtigungseinstellungen prüfen."),
     network: mailhelpText("Mailhelp ist nicht erreichbar. Verbindung prüfen und erneut versuchen."),
-    rate_limited: "Zu viele Testaufrufe. Eine Minute warten.",
+    rate_limited: mailhelpText("Zu viele Testaufrufe. Eine Minute warten."),
     test_timeout: mailhelpText("Der Test hat das Zeitlimit erreicht. Prüfstand neu laden und später erneut testen."),
     test_failed: mailhelpText("Der Test konnte nicht ausgeführt werden. Verbindungen prüfen und erneut testen."),
     test_stale: mailhelpText("Der Prüfstand wurde geändert. Seite neu laden und erneut testen.")
     ,provider_rejected: mailhelpText("Vom Anbieter abgelehnt. Gerät neu aktivieren und Kontaktadresse des Servers prüfen.")
-    ,expired: "Das Abonnement ist abgelaufen. Push neu aktivieren."
+    ,expired: mailhelpText("Das Abonnement ist abgelaufen. Push neu aktivieren.")
     ,retryable: mailhelpText("Der Push-Anbieter ist vorübergehend nicht erreichbar. Später erneut testen.")
     ,device_not_registered: mailhelpText("Auf diesem Gerät zuerst Push aktivieren.")
     ,invalid_request: mailhelpText("Die Testanfrage ist unvollständig. Seite neu laden.")
@@ -107,13 +107,13 @@
       var channels = data.profiles.every(function (profile) { return profile.decisions; });
       stage(8, channels ? "✓" : mailhelpText("Neue Vorschläge werden nicht per Push gemeldet."));
       stage(9, data.device.last_code === "accepted" ? mailhelpText("Zuletzt an den Anbieter übergeben: ") + data.device.last_at :
-        data.device.last_code === "provider_rejected" ? "Vom Anbieter abgelehnt – neu aktivieren." : mailhelpText("noch nicht geprüft"));
+        data.device.last_code === "provider_rejected" ? mailhelpText("Vom Anbieter abgelehnt – neu aktivieren.") : mailhelpText("noch nicht geprüft"));
       if (!data.offered) throw new Error("push_disabled");
       var missing = prerequisite();
       if (missing) { status.textContent = missing; return; }
       stage(4, Notification.permission === "granted" ? "✓" : "✗");
       if (Notification.permission !== "granted") {
-        status.textContent = Notification.permission === "denied" ? MESSAGES.permission_denied : "Push aktivieren, um Benachrichtigungen zu erlauben.";
+        status.textContent = Notification.permission === "denied" ? MESSAGES.permission_denied : mailhelpText("Push aktivieren, um Benachrichtigungen zu erlauben.");
         return;
       }
       return worker().then(function (registration) {
@@ -123,7 +123,7 @@
         stage(6, matching ? "✓" : mailhelpText("Dieses Gerät muss neu aktiviert werden."));
         var active = matching && data.device.registered && data.device.key_matches && !data.device.rejected;
         testButton.disabled = !active || !data.test_available;
-        enableButton.textContent = active ? "Push aktivieren" : "Neu aktivieren";
+        enableButton.textContent = active ? mailhelpText("Push aktivieren") : mailhelpText("Neu aktivieren");
         status.textContent = active ? (channels ? mailhelpText("Push ist auf diesem Gerät aktiviert.") :
           mailhelpText("Neue Vorschläge werden nicht per Push gemeldet.")) : mailhelpText("Dieses Gerät muss neu aktiviert werden.");
       });

@@ -16,7 +16,7 @@
     document.body.classList.toggle("nav-collapsed", collapsed);
     button.setAttribute("aria-expanded", String(!collapsed));
     button.innerHTML = '<span aria-hidden="true">' + (collapsed ? "»" : "«") + '</span><span class="nav-label">' +
-      (collapsed ? "Navigation ausklappen" : "Navigation einklappen") + "</span>";
+      (collapsed ? mailhelpText("Navigation ausklappen") : mailhelpText("Navigation einklappen")) + "</span>";
   }
   button.addEventListener("click", function () {
     var collapsed = !document.body.classList.contains("nav-collapsed");
@@ -118,7 +118,7 @@
       var ask = document.createElement("a");
       ask.href = "/hilfe?einstellung=" + encodeURIComponent(item.key);
       ask.className = "ask-help";
-      ask.textContent = "Dazu fragen";
+      ask.textContent = mailhelpText("Dazu fragen");
       li.appendChild(ask);
     }
     return li;
@@ -129,7 +129,7 @@
     if (data.total > data.results.length) {
       var more = document.createElement("li"), link = document.createElement("a");
       link.href = data.all;
-      link.textContent = "Alle " + data.total + " Ergebnisse anzeigen";
+      link.textContent = mailhelpText("Alle {total} Ergebnisse anzeigen").replace("{total}", data.total);
       more.appendChild(link);
       list.appendChild(more);
     }

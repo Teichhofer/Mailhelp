@@ -30,7 +30,8 @@ def forget_locally(connection: str) -> None:
         _disconnected.add(connection)
 
 
-def _is_disconnected(connection: str) -> bool:
+def is_disconnected(connection: str) -> bool:
+    """9.3.7: *connection* was disconnected in this process; the profile keeps its reference by design."""
     with _disconnected_lock:
         return connection in _disconnected
 
@@ -145,7 +146,7 @@ class HostedTokenProvider:
 
     def access_token(self) -> str:
         with self._lock:
-            if _is_disconnected(self.connection):
+            if is_disconnected(self.connection):
                 # Planung 8.0, section 6: a disconnect also ends the local use of a token still cached.
                 self.invalidate()
                 raise OAuthTokenError(
@@ -163,6 +164,8 @@ class HostedTokenProvider:
                 # The same event as a refused direct renewal: the warning of 7.9.2 names the provider sign-in.
                 self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=exc.code,
                                    purpose=self.purpose)
+                if exc.code == "disconnected":
+                    forget_locally(self.connection)  # 9.3.7: also after a restart the setup shows the disconnect
                 raise OAuthTokenError(
                     f"{self._label}-Zugang über Inboxstride nicht nutzbar; {self._label} erneut verbinden."
                 ) from None
@@ -182,4 +185,4 @@ class HostedTokenProvider:
 
 
 __all__ = ["MARGIN_SECONDS", "HostedAuthClient", "HostedRefused", "HostedTokenProvider", "HostedUnavailable",
-           "cached_client", "forget_locally", "mtls_transport"]
+           "cached_client", "forget_locally", "is_disconnected", "mtls_transport"]

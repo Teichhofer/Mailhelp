@@ -235,7 +235,7 @@
       return;
     }
     navigator.clipboard.writeText(box.querySelector("textarea").value).then(function () {
-      status.textContent = "Bericht kopiert.";
+      status.textContent = mailhelpText("Bericht kopiert.");
     }).catch(function () {
       status.textContent = mailhelpText("Kopieren nicht erlaubt. Bitte den Bericht manuell kopieren.");
     });
@@ -250,7 +250,7 @@
       return;
     }
     navigator.clipboard.writeText(box.querySelector("textarea").value).then(function () {
-      status.textContent = "Antworttext kopiert.";
+      status.textContent = mailhelpText("Antworttext kopiert.");
     }).catch(function () {
       status.textContent = mailhelpText("Kopieren nicht erlaubt. Bitte den Antworttext manuell kopieren.");
     });

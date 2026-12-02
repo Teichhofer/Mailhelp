@@ -29,8 +29,9 @@ class MailboxOAuthRuntime(ProfileOAuthRuntime):
         mailbox, version, _revision = self.context.read(profile)
         return mailbox.oauth_connection, version, self.revision()
 
-    def _remote_target(self, operation: ActivationOperation) -> str:
-        return operation.target
+    def _remote(self, target: str) -> str:
+        """A mailbox is bound to itself, also in the first setup; 9.3.7: the slot query uses the same target."""
+        return target
 
     def complete_mailbox(self, actor: str, receipt: str) -> ActivationOperation:
         reference = hashlib.sha256(("mailhelp-session:" + actor.removeprefix("web:")).encode()).hexdigest()

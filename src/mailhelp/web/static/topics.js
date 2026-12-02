@@ -18,7 +18,8 @@
       row.hidden = !(selected && found);
       if (!row.hidden) count += 1;
     });
-    document.getElementById("topic-count").textContent = count + " von " + rows.length + " Themen angezeigt.";
+    document.getElementById("topic-count").textContent = mailhelpText("{count} von {total} Themen angezeigt.")
+      .replace("{count}", count).replace("{total}", rows.length);
     document.getElementById("topic-empty").hidden = count !== 0;
     }
     query.addEventListener("input", filter);

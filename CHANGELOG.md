@@ -1,5 +1,20 @@
 # Änderungen
 
+## 9.3.7 – Texte der Oberfläche, getrennte Verbindungen
+
+- Bugfix (Regression): Die englische Oberfläche zeigte „Navigation einklappen“/„Navigation ausklappen“ sowie Texte
+  aus Push-Prüfstand, Einstellungssuche, Themenliste, Kopierdialogen und Offen-Liste auf Deutsch, weil die Skripte
+  sie direkt setzten. Alle laufen jetzt über `mailhelpText`; ein Test findet künftig jeden unübersetzten Skripttext.
+- Bugfix (Regression): Nach „Verbindung trennen“ meldete die Einrichtung weiter „Google ist über Inboxstride
+  verbunden“ (ebenso Microsoft und Notion). Eine getrennte Verbindung bietet jetzt wieder „Mit … verbinden“ an, auch
+  nach einem Neustart, sobald der Anmeldedienst einen Token mit `disconnected` verweigert.
+- Bugfix (Regression aus 9.3.5, gefunden von der Browsersuite): Das Ersetzen einer Postfach-Anmeldung in der
+  Ersteinrichtung fragte `/intern/slot` unter der Kennung des Einrichtungsentwurfs statt `mailbox:<n>` ab, fand die
+  aktive Verbindung nicht und scheiterte mit „Aktivierung fehlgeschlagen“.
+- Bugfix (Regression aus 9.3.4, gefunden von der Browsersuite): Ein Einrichtungsentwurf übernahm `hosted_auth` bei
+  jedem Lesen neu aus der Umgebung; jetzt nur, solange er noch keine zentrale Anmeldung hat. Die Instanzkennung
+  eines Entwurfs ändert sich damit nicht mehr unter einer laufenden Anmeldung.
+
 ## 9.3.6 – Betriebsnachweis `kunde` 9.3.4/9.3.5, Demovideo
 
 - Betrieb: `kunde` auf `9.3.5-a2c2e27` (über 9.3.4), Sicherungen und Rückkehrverfahren im Betriebsnachweis;

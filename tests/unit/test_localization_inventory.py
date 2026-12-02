@@ -76,3 +76,37 @@ def test_json_rendering_translates_owned_labels_and_preserves_user_strings_and_c
                                        "nested": (None, 3, [msg("Abbrechen"), "Abbrechen"])})
     assert json.loads(response.body) == {"label": "Open", "subject": "Offen", "code": "queued",
                                          "nested": [None, 3, ["Cancel", "Abbrechen"]]}
+
+
+STATIC = Path(__file__).resolve().parents[2] / "src" / "mailhelp" / "web" / "static"
+LITERAL = r'"(?:[^"\\]|\\.)*"' + "|" + r"'(?:[^'\\]|\\.)*'"
+GERMAN = re.compile(r"[äöüßÄÖÜ]|[A-Z][a-z]{2,} [a-zäöüß]{3,}")  # CSS selectors and codes are lower case
+
+
+def script_texts(source):
+    """(translated, untranslated) German-looking literals of one script; comments and markup glue are ignored."""
+    source = re.sub(r"^\s*//.*$", "", source, flags=re.M)
+    wrapped = [item[1:-1].replace('\\"', '"').replace("\\'", "'")
+               for item in re.findall(r"mailhelpText\((" + LITERAL + r")\)", source)]
+    rest = re.sub(r"mailhelpText\((?:" + LITERAL + r")\)", "", source)
+    bare = [item[1:-1] for item in re.findall(LITERAL, rest)]
+    return wrapped, [text for text in bare if GERMAN.search(text) and "<" not in text and text != "use strict"]
+
+
+def test_regression_every_german_script_text_reaches_the_english_interface():
+    """9.3.7 – on kunde the English interface showed "Navigation einklappen": settings.js and four other scripts set
+    German texts directly instead of through ``mailhelpText``. The service worker carries both languages itself."""
+    found = {}
+    for path in sorted(STATIC.glob("*.js")):
+        if path.name == "sw.js":
+            continue
+        wrapped, bare = script_texts(path.read_text(encoding="utf-8"))
+        found.update({f"{path.name}: {text}": "untranslated" for text in bare})
+        found.update({f"{path.name}: {text}": "missing in JS_TEXTS" for text in wrapped if text not in JS_TEXTS})
+    assert found == {}
+
+
+def test_the_script_text_check_finds_bare_and_unlisted_texts():
+    source = '// Kommentar mit Wörtern\nx = "Navigation einklappen"; y = mailhelpText("Schließen"); z = "use strict";'
+    assert script_texts(source) == (["Schließen"], ["Navigation einklappen"])
+    assert script_texts("a = '<span class=\"nav-label\">'; b = 'button small';") == ([], [])

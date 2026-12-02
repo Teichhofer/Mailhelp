@@ -274,6 +274,17 @@ def test_regression_a_draft_started_before_the_central_sign_in_offers_google_thr
     assert saved["config"]["hosted_auth"] == hosted and saved["completed_step"] == 4
 
 
+def test_regression_a_draft_keeps_its_central_sign_in_when_the_environment_changes_later(customer, monkeypatch):
+    """9.3.7 – browser suite: 9.3.4 overwrote ``hosted_auth`` on every read; with two instances in one process the
+    draft of one took the other's instance id and every Google sign-in failed ("Falscher Anmeldeauftrag")."""
+    h = customer
+    for key, value in HOSTED.items():
+        monkeypatch.setenv("MAILHELP_HOSTED_AUTH_" + key, value)
+    first_two_steps(h)  # saved with the central sign-in of this instance
+    monkeypatch.setenv("MAILHELP_HOSTED_AUTH_INSTANCE", "andere")
+    assert h.setup.state().config["hosted_auth"]["instance_id"] == "kunde"
+
+
 def test_invalid_operator_yaml_stops_the_first_setup_like_the_normal_start(tmp_path):
     """A7."""
     (tmp_path / "operator.yaml").write_text("customer_mode: vielleicht\n", encoding="utf-8")

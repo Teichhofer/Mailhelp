@@ -29,10 +29,19 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   mTLS-Aufruf von `/intern/providers`, ohne Geheimnisse auszugeben.
 - **Zentrale Anmeldung im Entwurf (9.3.4).** `hosted_auth` kommt bei jedem Lesen des Einrichtungsentwurfs aus
   `MAILHELP_HOSTED_AUTH_*`, nicht nur beim Anlegen. Ein Entwurf, der begonnen wurde, bevor der Betreiber die zentrale
-  Anmeldung bereitstellte, bietet danach „Mit Google verbinden“ statt eigener `GOOGLE_OAUTH_*`-Felder an.
+  Anmeldung bereitstellte, bietet danach „Mit Google verbinden“ statt eigener `GOOGLE_OAUTH_*`-Felder an. Seit
+  9.3.7 nur, solange der Entwurf noch keine zentrale Anmeldung enthält; eine gespeicherte bleibt unverändert.
 - **Neu verbinden nach dem Trennen (9.3.5).** Die Instanz nennt beim Start einer Anmeldung die lokal gespeicherte
   Verbindung nur dann als bisherige, wenn der Anmeldedienst sie im Slot noch als aktiv führt (`/intern/slot`). Eine
-  getrennte Verbindung blockiert damit kein erneutes „Mit Google verbinden“ mehr.
+  getrennte Verbindung blockiert damit kein erneutes „Mit Google verbinden“ mehr. Postfächer fragen den Slot
+  unter ihrer eigenen Kennung `mailbox:<n>` ab, auch in der Ersteinrichtung (9.3.7).
+- **Getrennte Verbindung in der Einrichtung (9.3.7).** Eine getrennte Google-, Microsoft- oder Notion-Verbindung gilt
+  in der Einrichtung und auf der Postfachseite nicht mehr als verbunden, obwohl das Zielprofil ihren Verweis behält;
+  angeboten wird wieder „Mit … verbinden“. Die Instanz merkt sich die Trennung im laufenden Prozess; nach einem
+  Neustart lernt sie sie aus der ersten Tokenanfrage, die der Anmeldedienst mit `disconnected` ablehnt.
+- **Texte der Skripte (9.3.7).** Jeder deutsche Text, den ein Skript der Oberfläche selbst setzt, läuft über
+  `mailhelpText` und steht in `JS_TEXTS`; ein Test prüft alle Skripte außer dem Service Worker, der beide Sprachen
+  selbst enthält.
 - **Anmeldedienst.** `python -m inboxstride_auth disable <id>` sperrt die Instanz und trennt ihre Verbindungen
   (Refresh-Tokens werden gelöscht); wiederholbar, eine unbekannte Instanz wird abgewiesen.
 - **Testaccounts.** `mailhelp-trial create` verlangt `--openrouter-key-file` (Datei oder `-` für die
