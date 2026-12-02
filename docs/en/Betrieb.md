@@ -335,3 +335,11 @@ operator line `OK`. The landing page release `20261202T082959Z-42162fe` publishe
 scope). The backup retention rule (three per target) was applied for the sign-in service, `kunde` and the landing page;
 production and demo were not updated and not cleaned. Google Tasks on `kunde` still needs the Tasks API and scope in the
 Google Cloud project, then reconnecting Google. Rollback: image tags `9.3.1-bba6803` / `compose.yaml.before-9.3.8`.
+
+## Production and demo on 9.3.8, old images removed (2 Dec 2026) <!-- mailhelp-id:betrieb/produktion-und-demo-auf-938-alte-images-entfernt-02122026 -->
+
+On the operator's instruction, 9.3.4–9.3.9 were pushed and production and demo moved to `9.3.8-42162fe`; all four
+containers now run 9.3.8. 24 versioned images from 7.7.6 to 9.1.32 were removed (free space 630 MB → 4.0 GB). Both hosts
+are healthy and production confirmed its accesses; the known missing calendar access and one failing draft mail are
+unchanged. After the operator's explicit confirmation, the older production/demo update backups were deleted; the three newest
+sets remain (free space 6.8 GB). Rollback: compose files from `upgrade-9.3.8-20261202T091732Z` (image `9.3.1-bba6803`).

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 9.3.10 – Produktion und Demo auf 9.3.8
+
+- Betrieb: 9.3.4–9.3.9 gepusht; Produktion und Demo auf `9.3.8-42162fe`; 24 alte Images (7.7.6–9.1.32) entfernt.
+  Ältere Produktions-/Demo-Sicherungen nach Bestätigung des Betreibers bereinigt (drei behalten).
+
 ## 9.3.9 – Betriebsnachweis 9.3.8, Landingpage, Aufbewahrung
 
 - Betrieb: Anmeldedienst und `kunde` auf `9.3.8-42162fe` (Produktion und Demo unverändert 9.3.1), Hostpakete

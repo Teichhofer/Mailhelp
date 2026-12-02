@@ -1361,3 +1361,34 @@ Rückkehrverfahren:
 - `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.3.8` (Image `9.3.5-a2c2e27`) zurückkopieren und `up -d`.
 - Landingpage: `/opt/inboxstride/current` auf `/opt/inboxstride/releases/20261129T193535Z-988f55b` und
   `systemctl restart inboxstride`.
+
+## Produktion und Demo auf 9.3.8, alte Images entfernt (02.12.2026)
+
+Auf Anweisung des Betreibers vom 02.12.2026 (alte Images löschen, pushen und ausliefern): Commits 9.3.4–9.3.9 nach
+`origin/main` gepusht (`0213245f..039bb545`), Produktion und Demo auf `mailhelp-production:9.3.8-42162fe`. Damit laufen
+alle vier Container auf 9.3.8.
+
+- Host: `apt-get` ohne offene Pakete (Update am selben Morgen), `nginx -t` erfolgreich, kein `/var/run/reboot-required`.
+- Alte Images: 24 versionierte Images 7.7.6 bis 9.1.32 (`mailhelp-production` und `inboxstride-auth`) mit `docker rmi`
+  ohne `-f` entfernt; frei vorher 630 MB (97 %), danach 4,0 GB (79 %). Behalten: `mailhelp-production` 9.2.1, 9.2.3,
+  9.3.1, 9.3.4, 9.3.5, 9.3.8; `inboxstride-auth` 9.2.3, 9.3.1, 9.3.8; `python:3.12-slim`, `certbot/certbot:v5.10.0`.
+  `mailhelp-mailhelp:latest` (Version 6.0.6) gehört zum angehaltenen Altcontainer `mailhelp-mailhelp-1` und blieb.
+  Die Rückkehr des Auth-Sicherungssatzes `auth-upgrade-9.2.3-…` auf `9.1.32` braucht nun einen Neubau aus
+  `/opt/mailhelp/releases/9.1.32-9ffee69`.
+- Produktion und Demo mit `/opt/mailhelp/uploads/deploy_mailhelp_938.py 9.3.8-42162fe` (aus `deploy_mailhelp_931.py`:
+  alte Version `9.3.1-bba6803`, Sicherungsname und Versionsprüfung `9.3.8`): konsistente Sicherung
+  `/opt/mailhelp/backups/upgrade-9.3.8-20261202T091732Z`, beide Hosts gesund, Version 9.3.8 in beiden Containern.
+- Nach dem Wechsel HTTPS 200 für `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`,
+  `auth.inboxstride.de/health`, `inboxstride.de/`; die Demo leitet wie bisher weiter (303). Produktion: `llm`, `telegram`,
+  `todoist`, `iserv` `access_confirmed`. Unverändert gegenüber vor dem Deployment: ein Zugang ohne Verbindung meldet
+  `unavailable`/`access_check_failed`, und eine Mail im Ordner „Entwurf“ schlägt mit `mail_failed` fehl.
+- Landingpage: seit `20261202T082959Z-42162fe` unverändert. Keine Testaccounts.
+- Aufbewahrung Produktion/Demo (`/opt/mailhelp/backups/pre-*`, `upgrade-*`, 18 Sätze): Die Rechteprüfung der
+  Arbeitsumgebung hielt das Löschen zunächst an; nach ausdrücklicher Bestätigung des Betreibers ausgeführt. Behalten
+  (vorher mit `tar -tzf` gelesen): `upgrade-9.2.3-20261130T132353Z`, `upgrade-9.3.1-20261130T162413Z`,
+  `upgrade-9.3.8-20261202T091732Z`. Gelöscht: `pre-6.2.11`, `pre-6.3.1`, `pre-6.3.2`, `pre-6.7.5`, `pre-6.8.2`,
+  `pre-6.9.2`, `pre-6.9.3`, `pre-7.0.16`, `pre-7.1.5`, `pre-8.3.2`, `upgrade-8.8.7`, `upgrade-8.9.5`, `upgrade-9.0.1`,
+  `upgrade-9.1.32`, `upgrade-9.2.1` (jeweils mit Zeitstempel). Freier Speicher danach 6,8 GB (64 %).
+
+Rückkehrverfahren: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.3.8-20261202T091732Z` (Image
+`mailhelp-production:9.3.1-bba6803`) zurückkopieren und `up -d --no-build --no-deps`.

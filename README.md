@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.9 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.3.10 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.3.10: Betriebsnachweis: Produktion und Demo laufen auf 9.3.8, alle Instanzen und der Anmeldedienst
+damit auf demselben Stand; alte Images entfernt.
 
 Version 9.3.9: Betriebsnachweis: Anmeldedienst und `kunde` laufen auf 9.3.8, die Datenschutzerklärung mit dem
 Tasks-Scope ist veröffentlicht; Aufbewahrungsregel für Update-Sicherungen erstmals angewendet.

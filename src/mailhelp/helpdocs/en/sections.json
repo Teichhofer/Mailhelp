@@ -2161,5 +2161,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction (fix open issues, `kunde` uses Google Tasks), the sign-in service and `kunde` were moved\nto `9.3.8-42162fe` (Google Tasks through the central sign-in, includes 9.3.7); production and demo stayed on 9.3.1.\nHost packages were updated (git, jq, libexpat1, libsasl2, libslang2), nginx checks passed and no reboot is required.\nEach target was backed up first; the sign-in service is healthy and now announces `google_tasks`, `kunde` reports every\noperator line `OK`. The landing page release `20261202T082959Z-42162fe` publishes the updated privacy policy (`tasks`\nscope). The backup retention rule (three per target) was applied for the sign-in service, `kunde` and the landing page;\nproduction and demo were not updated and not cleaned. Google Tasks on `kunde` still needs the Tasks API and scope in the\nGoogle Cloud project, then reconnecting Google. Rollback: image tags `9.3.1-bba6803` / `compose.yaml.before-9.3.8`.",
   "title": "Sign-in service and `kunde` on 9.3.8, landing page, retention (2 Dec 2026)"
+ },
+ {
+  "id": "betrieb/produktion-und-demo-auf-938-alte-images-entfernt-02122026",
+  "path": [
+   "Operation and updates",
+   "Production and demo on 9.3.8, old images removed (2 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction, 9.3.4–9.3.9 were pushed and production and demo moved to `9.3.8-42162fe`; all four\ncontainers now run 9.3.8. 24 versioned images from 7.7.6 to 9.1.32 were removed (free space 630 MB → 4.0 GB). Both hosts\nare healthy and production confirmed its accesses; the known missing calendar access and one failing draft mail are\nunchanged. After the operator's explicit confirmation, the older production/demo update backups were deleted; the three newest\nsets remain (free space 6.8 GB). Rollback: compose files from `upgrade-9.3.8-20261202T091732Z` (image `9.3.1-bba6803`).",
+  "title": "Production and demo on 9.3.8, old images removed (2 Dec 2026)"
  }
 ]
