@@ -32,7 +32,8 @@ def test_persistence_boundary_is_explicit_and_preserves_json_schemas():
         "ActivityReport", "ReportMail", "DiagnosticsState", "NotificationQueue", "SetupState",
         "ProposalMatchCache", "ProposalMergeJournal", "ProposalRelation",
         "InitialDraft", "OAuthJobs", "PasswordState", "PrefilterHits", "LearningJob", "ReloadState", "SeriesReceipt", "SeriesOffer",
-        "IncomingRecord", "ReanalysisJob", "WriteVerification", "ActivationJournal"}
+        "IncomingRecord", "ReanalysisJob", "WriteVerification", "ActivationJournal",
+        "ActivationReasons"}
     # 5.1.2 re-analysis jobs and 5.2.0 write verifications are stored files as well.
     from mailhelp.domain.reanalysis import ReanalysisJob
     from mailhelp.domain.verification import WriteVerification

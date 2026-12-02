@@ -5,6 +5,7 @@ import hashlib
 from typing import Any
 
 from ..config import MAILBOX_FIELDS, ImapCredentials, MailboxSettings, Settings
+from ..config.configuration import ConfigurationConflict
 from ..mailbox.imap import mailbox_account_id
 from ..mailbox.provider_presets import providers
 from ..runtime.oauth_activation import ActivationOperation
@@ -53,7 +54,7 @@ class MailboxOAuthRuntime(ProfileOAuthRuntime):
 
     def prepare(self, operation: ActivationOperation) -> dict[str, Any]:
         if (self.revision(), self.setup.state().version) != (operation.revision, operation.version):
-            raise ValueError("Postfachkonfiguration inzwischen geändert")
+            raise ConfigurationConflict("Postfachkonfiguration inzwischen geändert")
         cfg = self.settings()
         number = int(operation.target.split(":")[1])
         mailbox, _version, _revision = self.context.read(number)

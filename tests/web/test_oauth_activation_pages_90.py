@@ -19,6 +19,8 @@ class Runtime:
         self.operations: dict[str, ActivationOperation] = {}
         self.setup = NS(state=lambda: NS(version=3))
         self.posted = []
+        self.reasons: dict[str, str] = {}
+        self.engine = NS(reason=lambda identity: self.reasons.get(identity, ""))
 
     def add(self, actor, **changes):
         values = {"id": "a" * 32, "actor": actor, "provider": "microsoft", "target": "profile:1",
@@ -211,7 +213,8 @@ def test_an_existing_access_offers_disconnect_and_for_google_another_calendar(pa
 class MailboxRuntime(Runtime):
     def __init__(self, cfg):
         super().__init__(cfg)
-        self.engine = NS(operation=lambda identity: self.operations[identity])
+        self.engine = NS(operation=lambda identity: self.operations[identity],
+                         reason=lambda identity: self.reasons.get(identity, ""))
 
     def start_mailbox(self, actor, provider, number, version, revision, key, username, options):
         return self.url

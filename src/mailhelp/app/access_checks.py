@@ -13,6 +13,7 @@ from ..logging import NullLogger
 from ..mailbox.mailbox_run import MailboxSource
 from ..mailbox.mailbox_settings import active_profiles, profile_label
 from ..proposals.target_profiles import ProfileWriters, UnavailableWriter
+from ..runtime.failure_reasons import access_cause
 from ..telegram import TelegramChatNotFoundError
 from . import application as application_module
 
@@ -114,7 +115,7 @@ def confirm_access(app: Application) -> None:
             # Looked up inside the guard: a client without a check counts as unconfirmed.
             client.check_access()
         except Exception as exc:
-            app.logger.event("WARNING", service, "access_check_failed", error=exc, **context)
+            app.logger.event("WARNING", service, "access_check_failed", error=exc, cause=access_cause(exc), **context)
         else:
             app.logger.event("INFO", service, "access_confirmed", **context)
 

@@ -13,6 +13,7 @@ from .oauth_activation_common import (
     activation_title as activation_title,
 )
 from .oauth_activation_common import (
+    failure_notice,
     oauth_page,
     receipt_continue_page,
     returned_page,
@@ -110,9 +111,8 @@ class OAuthActivationSite:
         active = operation.status in {"active", "needs_target", "superseded"}
         title = activation_title(operation)
         body = f'<h1>{e(title)}</h1><p role="status">{e(title)}</p>'
+        body += failure_notice(operation, self.runtime.engine, self.site.auth.is_operator(session))
         if operation.error or operation.actor != "web:" + session.id:
-            body += tr("<p>Aktivierung nicht abgeschlossen. Bitte erneut anmelden oder den gespeicherten "
-                       "Stand prüfen.</p>")
             form = post_form(self.callback_path, self.site.auth.csrf_token(session.id), "",
                              msg("Sicher fortsetzen"), resume=operation.id)
             body += form.replace('<form ', '<form data-oauth-continue ') if operation.actor != (

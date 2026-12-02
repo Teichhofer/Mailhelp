@@ -10,6 +10,7 @@ from ..external.providers import CALENDAR_LABELS, TASK_LABELS
 from ..formatting import format_datetime_local
 from ..i18n import msg, stored, tr
 from ..mailbox.mailbox_settings import active_profiles, profile_label, target_profiles
+from ..runtime.failure_reasons import ACCESS_CAUSES
 
 CALENDAR_SERVICES = {"google": "google_calendar", "caldav": "caldav_calendar", "outlook": "outlook_calendar"}
 TASK_SERVICES = {"todoist": "todoist", "caldav": "caldav_tasks", "microsoft_todo": "microsoft_todo",
@@ -67,6 +68,8 @@ def account_rows(accounts: tuple[AccountInfo, ...], runtime: dict[str, Any], zon
             status = account.inactive
         elif folder_failed or observed.get("status") == "failed":
             status = msg("Fehler beim letzten Verbindungsversuch")
+            if observed.get("cause") in ACCESS_CAUSES:
+                status = f"{tr(status)}: {tr(ACCESS_CAUSES[observed['cause']])}"
         elif observed.get("status") == "ready":
             when = format_datetime_local(datetime.fromisoformat(observed["checked_at"]), zone)
             status = msg("zuletzt erfolgreich ") + when

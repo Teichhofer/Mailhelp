@@ -903,4 +903,180 @@ CATALOG: dict[str, str] = {
         "<p>The operator provides the AI access of this customer instance on the host. It can only be "
         "checked here; keys, provider and models are never entered in the browser.</p>"
     ),
+    # 9.4: messages of the setup checks (runtime/setup_messages.py), shown untranslated before
+    'Die Zeitzone ist nicht bekannt.': 'The time zone is not known.',
+    'Schreibweise wie „Europe/Berlin“ oder „Europe/Vienna“ verwenden (englisch, mit Schrägstrich).': (
+        'Use a spelling like “Europe/Berlin” or “Europe/Vienna” (English, with a slash).'
+    ),
+    'Das Web-Passwort ist zu kurz.': 'The web password is too short.',
+    'Mindestens 12 Zeichen verwenden; ein Satz aus mehreren Wörtern ist leicht zu merken.': (
+        'Use at least 12 characters; a sentence of several words is easy to remember.'
+    ),
+    'Das Web-Passwort enthält Tabulatoren oder Zeilenumbrüche.': 'The web password contains tabs or line breaks.',
+    'Nur druckbare Zeichen verwenden.': 'Use printable characters only.',
+    'Es ist noch kein Web-Passwort gespeichert.': 'No web password has been saved yet.',
+    'Ein Passwort mit mindestens 12 Zeichen eingeben.': 'Enter a password with at least 12 characters.',
+    'Das gespeicherte Web-Passwort bleibt erhalten.': 'The saved web password is kept.',
+    'Zeitzone und Web-Passwort sind in Ordnung.': 'Time zone and web password are fine.',
+    'Für das Postfach fehlen Angaben.': 'Details for the mailbox are missing.',
+    'Server, Port, Verschlüsselung, Posteingang, Benutzername und Passwort ausfüllen.': (
+        'Fill in server, port, encryption, inbox, user name and password.'
+    ),
+    'Der IMAP-Server ist unter diesem Namen nicht bekannt.': 'The IMAP server is not known under this name.',
+    'Schreibweise prüfen, zum Beispiel „imap.gmx.net“ oder „outlook.office365.com“.': (
+        'Check the spelling, for example “imap.gmx.net” or “outlook.office365.com”.'
+    ),
+    'Nur den Servernamen eintragen, ohne „https://“ oder Port.': (
+        'Enter only the server name, without “https://” or a port.'
+    ),
+    'Der IMAP-Server antwortet auf diesem Port nicht.': 'The IMAP server does not answer on this port.',
+    'Übliche Ports: 993 mit „SSL“ oder 143 mit „STARTTLS“.': 'Usual ports: 993 with “SSL” or 143 with “STARTTLS”.',
+    'Eine Firewall oder ein Netzwerk ohne Internetzugang kann die Verbindung blockieren.': (
+        'A firewall or a network without internet access can block the connection.'
+    ),
+    'Port und Verschlüsselung passen nicht zusammen.': 'Port and encryption do not match.',
+    'Port 993 erwartet „SSL“, Port 143 erwartet „STARTTLS“.': 'Port 993 expects “SSL”, port 143 expects “STARTTLS”.',
+    'Die Angaben des Mailanbieters zu IMAP verwenden.': 'Use the mail provider’s IMAP details.',
+    'Das TLS-Zertifikat des Servers ist nicht gültig.': 'The server’s TLS certificate is not valid.',
+    'Den Servernamen genau so eintragen, wie ihn der Anbieter angibt.': (
+        'Enter the server name exactly as the provider states it.'
+    ),
+    'Datum und Uhrzeit dieses Rechners prüfen.': 'Check the date and time of this computer.',
+    'Der Server hat die Anmeldung abgelehnt.': 'The server rejected the sign-in.',
+    'Als Benutzername meist die vollständige E-Mail-Adresse verwenden, keinen Alias.': (
+        'Usually use the full email address as user name, not an alias.'
+    ),
+    'Bei Gmail, Outlook, iCloud, GMX oder Web.de mit Zwei-Faktor-Anmeldung ein App-Passwort erzeugen.': (
+        'With Gmail, Outlook, iCloud, GMX or Web.de and two-factor sign-in, create an app '
+        'password.'
+    ),
+    'Im Webmail prüfen, ob IMAP für dieses Postfach freigeschaltet ist.': (
+        'Check in the webmail whether IMAP is enabled for this mailbox.'
+    ),
+    'Der angegebene Posteingang wurde nicht gefunden.': 'The given inbox was not found.',
+    'Einen der gefundenen Ordner wählen; der Posteingang heißt meist „INBOX“.': (
+        'Choose one of the folders found; the inbox is usually called “INBOX”.'
+    ),
+    'Der Entwurfsordner wurde nicht gefunden.': 'The drafts folder was not found.',
+    (
+        'Den vorgeschlagenen Ordner wählen oder das Feld leer lassen; ohne Entwurfsordner legt '
+        'Mailhelp keine Antwortentwürfe ab.'
+    ): (
+        'Choose the suggested folder or leave the field empty; without a drafts folder Mailhelp '
+        'stores no reply drafts.'
+    ),
+    'Das Postfach ist erreichbar und lesbar.': 'The mailbox is reachable and readable.',
+    'Der OpenRouter-Schlüssel fehlt.': 'The OpenRouter key is missing.',
+    'Unter openrouter.ai bei „Keys“ einen Schlüssel anlegen und hier einfügen.': (
+        'Create a key at openrouter.ai under “Keys” and paste it here.'
+    ),
+    'OpenRouter hat den Schlüssel nicht angenommen.': 'OpenRouter did not accept the key.',
+    'Den Schlüssel vollständig kopieren; er beginnt mit „sk-or-“.': 'Copy the whole key; it starts with “sk-or-”.',
+    'Prüfen, ob der Schlüssel widerrufen oder abgelaufen ist.': 'Check whether the key was revoked or has expired.',
+    'Für diesen Schlüssel ist kein Guthaben oder Limit mehr übrig.': 'No credit or limit is left for this key.',
+    'Guthaben bei OpenRouter aufladen oder das Limit des Schlüssels erhöhen.': (
+        'Top up the credit at OpenRouter or raise the key’s limit.'
+    ),
+    'Mindestens ein konfiguriertes Modell ist bei OpenRouter nicht verfügbar.': (
+        'At least one configured model is not available at OpenRouter.'
+    ),
+    'Die genannten Modelle in prompts.yaml durch verfügbare ersetzen.': (
+        'Replace the named models in prompts.yaml with available ones.'
+    ),
+    'Der KI-Anbieter ist gerade überlastet oder nicht erreichbar.': (
+        'The AI provider is overloaded or unreachable right now.'
+    ),
+    'Später erneut prüfen; die Eingaben bleiben erhalten.': 'Check again later; the entries are kept.',
+    'Ollama antwortet unter dieser Adresse nicht.': 'Ollama does not answer at this address.',
+    'Prüfen, ob Ollama läuft („ollama serve“).': 'Check that Ollama is running (“ollama serve”).',
+    'Adresse im Format „http://rechner:11434“; aus Docker heraus „http://host.docker.internal:11434“.': (
+        'Address in the form “http://host:11434”; from inside Docker '
+        '“http://host.docker.internal:11434”.'
+    ),
+    'In Ollama ist noch kein Modell installiert.': 'No model is installed in Ollama yet.',
+    'Ein Modell laden, zum Beispiel „ollama pull qwen3:8b“, und erneut prüfen.': (
+        'Pull a model, for example “ollama pull qwen3:8b”, and check again.'
+    ),
+    'Das gewählte Ollama-Modell ist nicht installiert.': 'The chosen Ollama model is not installed.',
+    'Eines der installierten Modelle wählen.': 'Choose one of the installed models.',
+    'Der KI-Anbieter ist erreichbar.': 'The AI provider is reachable.',
+    'Der Betreiber muss den KI-Zugang dieser Instanz noch einrichten.': (
+        'The operator still has to set up this instance’s AI access.'
+    ),
+    'Den Betreiber informieren; die bisherigen Schritte bleiben gespeichert.': (
+        'Inform the operator; the previous steps stay saved.'
+    ),
+    'Danach die Einrichtung hier erneut abschließen.': 'Then complete the setup here again.',
+    'Der KI-Zugang des Betreibers ist gerade nicht nutzbar.': 'The operator’s AI access cannot be used right now.',
+    'Später erneut versuchen; die bisherigen Schritte bleiben gespeichert.': (
+        'Try again later; the previous steps stay saved.'
+    ),
+    'Bleibt der Fehler, den Betreiber informieren.': 'If the error persists, inform the operator.',
+    'Der KI-Zugang des Betreibers ist bereit.': 'The operator’s AI access is ready.',
+    'Für ein Ziel fehlen Zugangsdaten.': 'Credentials for a target are missing.',
+    'Die genannten Felder ausfüllen oder das Ziel abwählen.': 'Fill in the named fields or deselect the target.',
+    'Der Anbieter hat die Zugangsdaten abgelehnt.': 'The provider rejected the credentials.',
+    'Token oder Passwort neu erzeugen und eintragen.': 'Create and enter a new token or password.',
+    'Bei Google oder Microsoft die Verbindung über „verbinden“ neu herstellen.': (
+        'For Google or Microsoft, reconnect via “connect”.'
+    ),
+    'Kalender, Liste oder Projekt wurde nicht gefunden.': 'Calendar, list or project was not found.',
+    (
+        'Die Auswahl des Kalenders beziehungsweise Projekts prüfen; bei Google hilft „Google-'
+        'Kalender auswählen“, die Todoist-Projekt-ID steht in der Adresse des Projekts.'
+    ): (
+        'Check the chosen calendar or project; for Google use “Choose Google Calendar”, the '
+        'Todoist project ID is in the project’s address.'
+    ),
+    'Bei CalDAV die vollständige Kalender-URL eintragen.': 'For CalDAV enter the full calendar URL.',
+    'Der Zugang hat keine Berechtigung für dieses Ziel.': 'The access has no permission for this target.',
+    'Beim Verbinden alle angefragten Berechtigungen erteilen.': 'Grant every requested permission when connecting.',
+    'Die Google Calendar API ist für das Google-Projekt deaktiviert.': (
+        'The Google Calendar API is disabled for the Google project.'
+    ),
+    (
+        'In der Google Cloud Console unter „APIs und Dienste“ die Google Calendar API aktivieren '
+        'und nach einigen Minuten erneut prüfen.'
+    ): (
+        'Enable the Google Calendar API in the Google Cloud Console under “APIs & Services” and '
+        'check again after a few minutes.'
+    ),
+    'Die Google Tasks API ist für das Google-Projekt deaktiviert.': (
+        'The Google Tasks API is disabled for the Google project.'
+    ),
+    (
+        'In der Google Cloud Console unter „APIs und Dienste“ die Google Tasks API aktivieren und'
+        ' nach einigen Minuten erneut prüfen.'
+    ): (
+        'Enable the Google Tasks API in the Google Cloud Console under “APIs & Services” and '
+        'check again after a few minutes.'
+    ),
+    'Das Passwort des Postfachs ist nicht gespeichert.': 'The mailbox password is not saved.',
+    'Im Schritt Postfach das Passwort erneut eingeben und speichern.': (
+        'Enter the password again in the mailbox step and save.'
+    ),
+    'Die Google-Freigabe ist abgelaufen oder wurde widerrufen.': 'The Google grant has expired or was revoked.',
+    '„Google verbinden“ erneut ausführen.': 'Run “Connect Google” again.',
+    'Solange die Google-App im Testmodus ist, laufen Freigaben nach 7 Tagen ab.': (
+        'While the Google app is in testing mode, grants expire after 7 days.'
+    ),
+    'Kalender und Aufgabenziel sind erreichbar.': 'Calendar and task target are reachable.',
+    'Der Dienst ist über das Netzwerk nicht erreichbar.': 'The service cannot be reached over the network.',
+    'Internetverbindung, Proxy und Firewall prüfen.': 'Check the internet connection, proxy and firewall.',
+    'Die verschlüsselte Verbindung kam nicht zustande.': 'The encrypted connection could not be established.',
+    'Die Prüfung hat das Zeitlimit von 15 Sekunden überschritten.': 'The check exceeded the time limit of 15 seconds.',
+    'Verbindung prüfen und erneut versuchen.': 'Check the connection and try again.',
+    'Der Dienst hat mit einem Fehler geantwortet.': 'The service answered with an error.',
+    'Eine Eingabe hat ein ungültiges Format.': 'An entry has an invalid format.',
+    'Die markierten Felder korrigieren.': 'Correct the marked fields.',
+    'Zu viele Prüfungen in kurzer Zeit.': 'Too many checks in a short time.',
+    'Eine Minute warten; so werden Kontosperren beim Mailanbieter vermieden.': (
+        'Wait a minute; this avoids account locks at the mail provider.'
+    ),
+    'Die Einrichtung wurde inzwischen geändert.': 'The setup has been changed in the meantime.',
+    'Die Seite neu laden.': 'Reload the page.',
+    'Unerwarteter Fehler bei der Prüfung.': 'Unexpected error during the check.',
+    'Erneut prüfen; bleibt der Fehler, steht die Kennung im Protokoll.': (
+        'Check again; if the error persists, the identifier is in the log.'
+    ),
 }

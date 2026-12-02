@@ -16,6 +16,7 @@ from .auth import WebSession
 from .forms import post_form, select
 from .http import Request, Response
 from .login_site import SESSION_COOKIE
+from .oauth_activation_common import failure_notice
 from .oauth_activation_site import activation_title
 from .pages import e, error_page, layout
 
@@ -310,6 +311,7 @@ class OAuthSite:
             else:
                 status = activation_title(operation)
                 body = f'<h1>{e(status)}</h1><p role="status">{e(status)}</p>'
+            body += failure_notice(operation, runtime.engine, self.site.auth.is_operator(session))
             if operation.error or operation.actor != "web:" + session.id:
                 body += post_form(f"/auth/{operation.provider}/callback", self.site.auth.csrf_token(session.id), "",
                                   msg("Sicher fortsetzen"), resume=identity)

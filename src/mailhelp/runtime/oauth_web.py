@@ -270,7 +270,7 @@ class BrowserOAuth:
     def _failed_exchange(self, job: OAuthJob) -> None:
         if self.activation is not None and job.status == "committing" and job.token:
             operation = self.activation.engine.operation(job.id)
-            self.activation.engine._save(operation, error="authorization_required")
+            self.activation.engine._save(operation, error="authorization_required", reason="provider_rejected")
         else:
             self._terminal(job, "failed")
 

@@ -180,7 +180,7 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
 
     tasks: TargetWriter
     if "tasks" in targets.oauth_pending:
-        tasks = PendingTarget("tasks", targets.task_target, profile_id)
+        tasks = PendingTarget("tasks", targets.task_target, profile_id, targets.task_provider)
     elif targets.task_provider == "todoist":
         tasks = HttpWriter("todoist", secrets.todoist_token.get_secret_value(), targets.todoist_project,
                            timeout("todoist"), transport, policy=retry("todoist"), logger=logger)
@@ -208,7 +208,7 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
     stack.callback(tasks.close)
     calendar: TargetWriter
     if "calendar" in targets.oauth_pending:
-        calendar = PendingTarget("calendar", targets.calendar_target, profile_id)
+        calendar = PendingTarget("calendar", targets.calendar_target, profile_id, targets.calendar_provider)
     elif targets.calendar_provider == "google":
         assert google is not None
         calendar = HttpWriter("google_calendar", google, targets.google_calendar, timeout("google_calendar"), transport,

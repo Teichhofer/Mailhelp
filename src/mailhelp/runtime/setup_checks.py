@@ -38,10 +38,13 @@ ACCESS = {"not_found": "target.not_found", "forbidden": "target.permission", "ap
 
 def setup_secrets(settings: Settings, env: dict[str, str]) -> Secrets:
     imap, missing = imap_secret_values(settings.imap, env)
+    if missing:
+        # 9.4 (B5): a mailbox password belongs to the mailbox step, not to a calendar or task target.
+        raise SetupProblem("imap.secret_missing", detail=", ".join(missing))
     required = provider_secret_names(settings.targets)
     if settings.llm.provider == "openrouter":
         required.append("OPENROUTER_API_KEY")
-    missing += [name for name in required if not env.get(name)]
+    missing = [name for name in required if not env.get(name)]
     if missing:
         raise SetupProblem("target.secret_missing", detail=", ".join(missing))
     values = {name: env[name.upper()] for name in PROVIDER_FIELDS if env.get(name.upper())}
@@ -195,7 +198,10 @@ class SetupChecks:
                 except AuthenticationError:
                     raise SetupProblem("target.auth_failed", detail=f"{label}: {provider}") from None
                 except TargetAccessError as error:
-                    raise SetupProblem(ACCESS[error.reason], detail=f"{label}: {provider}") from None
+                    code = ACCESS[error.reason]
+                    if code == "target.api_disabled" and provider == "google_tasks":
+                        code = "target.tasks_api_disabled"
+                    raise SetupProblem(code, detail=f"{label}: {provider}") from None
                 except ExternalUnavailable:
                     raise SetupProblem("network", detail=f"{label}: {provider}") from None
                 except ExternalRefused:

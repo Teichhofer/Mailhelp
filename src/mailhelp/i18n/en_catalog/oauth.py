@@ -880,4 +880,122 @@ CATALOG: dict[str, str] = {
         '<p>Disconnecting stops issuing tokens for this connection. Entries already created '
         'stay; the grant at the provider itself is not revoked.</p>'
     ),
+    # 9.4: causes of failed activations (runtime/failure_reasons.py)
+    'Google Tasks ist für diese Anmeldung noch nicht freigeschaltet.': (
+        'Google Tasks is not yet enabled for this sign-in.'
+    ),
+    'Den Betreiber informieren; die bisherige Einstellung bleibt unverändert.': (
+        'Inform the operator; the previous setting stays unchanged.'
+    ),
+    (
+        'Im Google-Cloud-Projekt der Anmeldung die Google Tasks API aktivieren (APIs und Dienste)'
+        ' und nach einigen Minuten erneut verbinden.'
+    ): (
+        "Enable the Google Tasks API in the sign-in's Google Cloud project (APIs & Services) and "
+        'connect again after a few minutes.'
+    ),
+    'Google Kalender ist für diese Anmeldung noch nicht freigeschaltet.': (
+        'Google Calendar is not yet enabled for this sign-in.'
+    ),
+    (
+        'Im Google-Cloud-Projekt der Anmeldung die Google Calendar API aktivieren und nach '
+        'einigen Minuten erneut verbinden.'
+    ): (
+        "Enable the Google Calendar API in the sign-in's Google Cloud project and connect again "
+        'after a few minutes.'
+    ),
+    'Eine benötigte Schnittstelle des Anbieters ist für diese Anmeldung nicht freigeschaltet.': (
+        'A required provider API is not enabled for this sign-in.'
+    ),
+    'Im Projekt des Anbieters die benötigte API aktivieren und erneut verbinden.': (
+        "Enable the required API in the provider's project and connect again."
+    ),
+    'Bei der Anmeldung wurden nicht alle benötigten Berechtigungen erteilt.': (
+        'Not all required permissions were granted during sign-in.'
+    ),
+    'Erneut verbinden und auf der Zustimmungsseite alle angefragten Berechtigungen auswählen.': (
+        'Connect again and select every requested permission on the consent page.'
+    ),
+    'Prüfen, ob alle Scopes auf dem Zustimmungsbildschirm des OAuth-Clients eingetragen sind.': (
+        "Check that every scope is listed on the OAuth client's consent screen."
+    ),
+    'Der Anbieter hat die neue Anmeldung abgelehnt.': 'The provider rejected the new sign-in.',
+    'Erneut verbinden; dabei das richtige Konto wählen.': 'Connect again and choose the right account.',
+    'Das Konto hat keine Berechtigung für das gewählte Ziel.': 'The account has no permission for the chosen target.',
+    'Ein Ziel wählen, in das dieses Konto schreiben darf, oder mit einem anderen Konto verbinden.': (
+        'Choose a target this account may write to, or connect another account.'
+    ),
+    'Das gewählte Ziel gibt es in diesem Konto nicht.': 'The chosen target does not exist in this account.',
+    'Erneut verbinden und ein vorhandenes Ziel auswählen.': 'Connect again and choose an existing target.',
+    'Der Anbieter begrenzt gerade die Zahl der Anfragen.': 'The provider is currently limiting the number of requests.',
+    'Einige Minuten warten und dann fortsetzen.': 'Wait a few minutes, then continue.',
+    'Der Anbieter hat mit einem Fehler geantwortet.': 'The provider answered with an error.',
+    'Später fortsetzen; bleibt es dabei, erneut verbinden.': 'Continue later; if it persists, connect again.',
+    'Die Freigabe beim Anbieter ist nicht mehr gültig oder unvollständig.': (
+        'The grant at the provider is no longer valid or incomplete.'
+    ),
+    'Erneut verbinden und alle angefragten Berechtigungen erteilen.': (
+        'Connect again and grant every requested permission.'
+    ),
+    'In einigen Minuten fortsetzen.': 'Continue in a few minutes.',
+    'Zustand des Anmeldedienstes prüfen (Container, nginx, Zertifikate der Instanz).': (
+        "Check the sign-in service (container, nginx, the instance's certificates)."
+    ),
+    'Die Anmeldung ist beim Betreiber noch nicht vollständig eingerichtet.': (
+        'The operator has not finished setting up this sign-in yet.'
+    ),
+    'Den Betreiber informieren.': 'Inform the operator.',
+    'OAuth-Client und Fähigkeiten des Anmeldedienstes prüfen; gegebenenfalls den Anmeldedienst aktualisieren.': (
+        "Check the OAuth client and the sign-in service's features; update the sign-in service if"
+        ' needed.'
+    ),
+    'Der Anmeldedienst hat diese Verbindung nicht angenommen.': 'The sign-in service did not accept this connection.',
+    'Erneut verbinden.': 'Connect again.',
+    'Im Ereignisprotokoll des Anmeldedienstes den Ablehnungsgrund zur Instanz prüfen.': (
+        "Check the refusal reason for this instance in the sign-in service's event log."
+    ),
+    'Das Postfach hat die Anmeldung abgelehnt.': 'The mailbox rejected the sign-in.',
+    'Beim Mailanbieter IMAP-Zugriff erlauben und erneut verbinden.': (
+        'Allow IMAP access at the mail provider and connect again.'
+    ),
+    'Die Einrichtung wurde inzwischen an anderer Stelle geändert.': (
+        'The setup has been changed elsewhere in the meantime.'
+    ),
+    'Die Seite neu laden und erneut verbinden.': 'Reload the page and connect again.',
+    'Mit dieser Anmeldung wäre die Konfiguration nicht gültig.': (
+        'With this sign-in the configuration would not be valid.'
+    ),
+    'Die übrigen Angaben der Einrichtung prüfen und speichern, dann erneut verbinden.': (
+        'Check and save the other setup details, then connect again.'
+    ),
+    'Die Sitzung ist abgelaufen oder gehört zu einem anderen Gerät.': (
+        'The session has expired or belongs to another device.'
+    ),
+    'Neu anmelden und den Vorgang fortsetzen.': 'Sign in again and continue.',
+    'Der Anbieter war über das Netzwerk nicht erreichbar.': 'The provider could not be reached over the network.',
+    'Später fortsetzen.': 'Continue later.',
+    'Der Anbieter hat nicht rechtzeitig geantwortet.': 'The provider did not answer in time.',
+    'Die Aktivierung ist aus einem nicht eingeordneten Grund gescheitert.': (
+        'The activation failed for an unclassified reason.'
+    ),
+    'Fortsetzen oder erneut verbinden; die bisherige Einstellung bleibt unverändert.': (
+        'Continue or connect again; the previous setting stays unchanged.'
+    ),
+    'Im Anwendungsprotokoll die Zeile activation_transition mit dieser Auftragsnummer prüfen.': (
+        'Check the activation_transition line with this order number in the application log.'
+    ),
+    'Ursache für den Betreiber: {code}': 'Cause for the operator: {code}',
+    # 9.4: causes of failed access checks on the status page (runtime/failure_reasons.py)
+    'angemeldet, aber noch kein Ziel gewählt – in der Einrichtung das Ziel auswählen': (
+        'signed in, but no target chosen yet – choose the target in the setup'
+    ),
+    'Anmeldung abgelehnt – Zugangsdaten erneuern oder erneut verbinden': (
+        'sign-in refused – renew the credentials or connect again'
+    ),
+    'Schnittstelle im Projekt des Anbieters nicht aktiviert': "API not enabled in the provider's project",
+    'keine Berechtigung für das gewählte Ziel': 'no permission for the chosen target',
+    'Ziel nicht gefunden – Auswahl prüfen': 'target not found – check the choice',
+    'Freigabe nicht mehr gültig – erneut verbinden': 'grant no longer valid – connect again',
+    'Anmeldedienst nicht erreichbar': 'sign-in service unreachable',
+    'Dienst nicht erreichbar': 'service unreachable',
 }

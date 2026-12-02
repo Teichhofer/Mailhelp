@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.4.0 – Verständliche Fehlermeldungen (Planung 9.4)
+
+- Google-, Microsoft- und Notion-Anmeldung: Eine fehlgeschlagene Aktivierung nennt Ursache und nächsten Schritt
+  (z. B. Google Tasks API nicht aktiviert, Berechtigungen nicht erteilt, Anmeldedienst nicht erreichbar); Betreiber
+  sehen zusätzlich Ort der Behebung und Code. Ablage in `oauth-activation-reasons`, Journal unverändert.
+- Statusseite: Ursache bei Konten mit Fehler; ein angemeldeter Zugang ohne gewähltes Ziel meldet sich unter seinem
+  Dienst statt als `unavailable`.
+- Ersteinrichtung: alle Prüfmeldungen übersetzt (Regression: deutsche Texte in der englischen Oberfläche); fehlendes
+  Postfach-Passwort als Postfachproblem gemeldet; nicht aktivierte Google Tasks API von der Calendar API getrennt.
+- Fehlgeschlagene Mails: Fehlerbezeichnung, Stufe, Empfehlung und Wiederholungstexte übersetzt.
+- Datenschutz: `mail_failed` protokolliert nur den Fehlertyp, nie den Fehlertext.
+
 ## 9.3.11 – Planung 9.4, kunde mit Google Tasks
 
 - Planung: `docs/Planung-9.4.md` – typisierte Fehlercodes mit Ursache und nächstem Schritt auf Deutsch und Englisch

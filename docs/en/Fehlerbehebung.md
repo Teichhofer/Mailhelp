@@ -26,6 +26,24 @@ preflight described in [Operation](Betrieb.md).
 | “Mailhelp is already running …” | Second startup using the same data directory | Stop the running instance |
 | Forgotten web password | – | On the host, run `mailhelp --reset-web-password --config-directory .` |
 
+## Connecting failed: the cause on the page (from 9.4) <!-- mailhelp-id:fehlerbehebung/verbinden-fehlgeschlagen-ursache-auf-der-seite-ab-94 -->
+
+If connecting Google, Microsoft or Notion fails after the consent at the provider, the sign-in page names the cause
+and the next step. The previous setting always stays unchanged. Operators and self-operated instances also see where
+the cause is fixed and the code.
+
+| Code | Meaning | Next step |
+| --- | --- | --- |
+| `api_disabled.google_tasks`, `api_disabled.google_calendar` | The API is not enabled in the sign-in's Google Cloud project | Enable the API in the Cloud Console, wait a few minutes, connect again |
+| `scope_missing`, `auth_reconnect` | Not every permission granted, or the grant is invalid | Connect again and select every requested permission |
+| `permission`, `target_missing` | Target not writable or not present | Choose another target or account |
+| `auth_unavailable`, `network`, `timeout`, `rate_limited` | Temporary disturbance | Continue later |
+| `auth_client` | Sign-in incomplete at the operator | The operator checks the OAuth client and sign-in service |
+| `config_changed`, `session` | Setup changed meanwhile or session expired | Reload the page or sign in again |
+
+The status page now also names the cause for an account with an error, for example that an access is signed in
+but no target has been chosen yet.
+
 ## Email repeatedly fails to process <!-- mailhelp-id:fehlerbehebung/mail-wird-wiederholt-nicht-verarbeitet -->
 
 The status page lists affected emails with the start time, stage, attempt count and next attempt. “Abandoned” means Mailhelp has suspended automatic processing. Open the email and fix the cause first. “Retry” resets the attempt count and waiting period. “Ignore” deliberately ends processing; the email stays visible in the archive as unprocessed and no longer counts as requiring attention.

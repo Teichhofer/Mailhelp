@@ -201,11 +201,11 @@ def _row(row: dict[str, Any], zone: str, subject: Callable[[str], str | None]) -
     else:
         status = tr(
             '<span class="badge warn">Fehler</span> <span class="meta">{p0}</span>',
-            p0=f"{e(ERROR_LABELS[row.get('error_kind')])}",
+            p0=f"{e(tr(ERROR_LABELS[row.get('error_kind')]))}",
         )
     cost = msg("unbekannt") if row["cost_usd"] is None else f"{_number(float(row['cost_usd']), 4)} $"
     cells = [e(format_datetime_local(datetime.fromisoformat(row["started_at"]), zone)),
-             e(STAGE_LABELS.get(row["stage"], row["stage"])),
+             e(tr(STAGE_LABELS.get(row["stage"], row["stage"]))),
              f'{e(row["model"])}<br><span class="meta">{e(row["provider"])}</span>', status,
              e(duration_text(row["duration_ms"] / 1000, precise=True)), pair, cost, _mail(row, subject)]
     return "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"

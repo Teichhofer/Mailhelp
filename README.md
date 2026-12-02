@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.3.11 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.4.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.4.0: Verständliche Fehlermeldungen (Planung 9.4). Scheitert das Verbinden mit Google, Microsoft oder
+Notion, nennt die Anmeldeseite die Ursache – etwa eine im Google-Projekt nicht aktivierte Google Tasks API – und den
+nächsten Schritt; Betreiber sehen zusätzlich, wo sie die Ursache beheben. Die Statusseite nennt die Ursache eines
+fehlgeschlagenen Kontos, Einrichtungs- und Mailfehler erscheinen in der englischen Oberfläche übersetzt.
 
 Version 9.3.11: Planung 9.4 (verständliche Fehlermeldungen an allen Fehlerstellen); Betriebsnachweis: `kunde`
 schreibt Aufgaben in Google Tasks, Video für die Google-Verifizierung mit Tasks-Scope aufgenommen.

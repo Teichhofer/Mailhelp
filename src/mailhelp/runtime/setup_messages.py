@@ -15,6 +15,8 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from .failure_reasons import DISABLED, google_reason, google_service
+
 
 class Message(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -63,6 +65,8 @@ CATALOGUE: dict[str, Message] = {
     "imap.drafts_missing": Message(cause="Der Entwurfsordner wurde nicht gefunden.", field="imap.drafts_folder",
                                    steps=("Den vorgeschlagenen Ordner wählen oder das Feld leer lassen; "
                                           "ohne Entwurfsordner legt Mailhelp keine Antwortentwürfe ab.",)),
+    "imap.secret_missing": Message(cause="Das Passwort des Postfachs ist nicht gespeichert.", steps=(
+        "Im Schritt Postfach das Passwort erneut eingeben und speichern.",)),
     "imap.ok": Message(cause="Das Postfach ist erreichbar und lesbar."),
     # Step 3 – AI provider
     "llm.key_missing": Message(cause="Der OpenRouter-Schlüssel fehlt.", field="OPENROUTER_API_KEY", steps=(
@@ -108,6 +112,10 @@ CATALOGUE: dict[str, Message] = {
     "target.api_disabled": Message(cause="Die Google Calendar API ist für das Google-Projekt deaktiviert.",
                                    steps=("In der Google Cloud Console unter „APIs und Dienste“ die Google "
                                           "Calendar API aktivieren und nach einigen Minuten erneut prüfen.",)),
+    "target.tasks_api_disabled": Message(
+        cause="Die Google Tasks API ist für das Google-Projekt deaktiviert.",
+        steps=("In der Google Cloud Console unter „APIs und Dienste“ die Google Tasks API aktivieren und nach "
+               "einigen Minuten erneut prüfen.",)),
     "google.token_expired": Message(cause="Die Google-Freigabe ist abgelaufen oder wurde widerrufen.",
                                     field="GOOGLE_OAUTH_REFRESH_TOKEN", steps=(
         "„Google verbinden“ erneut ausführen.",
@@ -182,6 +190,10 @@ def classify(error: BaseException) -> str:
         return "tls"
     if isinstance(error, httpx.HTTPStatusError):
         status = error.response.status_code
+        if status == 403 and google_reason(error.response) in DISABLED:
+            # 9.4: Google names a disabled API; the request's host tells which one.
+            tasks = google_service(error.request) == "google_tasks"
+            return "target.tasks_api_disabled" if tasks else "target.api_disabled"
         return {401: "target.auth_failed", 403: "target.permission", 404: "target.not_found"}.get(
             status, "service")
     if isinstance(error, (httpx.TransportError, socket.gaierror, ConnectionError, imaplib.IMAP4.abort)):

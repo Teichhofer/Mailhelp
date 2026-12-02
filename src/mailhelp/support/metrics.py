@@ -327,6 +327,10 @@ class MetricsRecorder:
         else:
             return
         self.accounts[key] = {"status": status, "checked_at": datetime.now(UTC).isoformat()}
+        cause = context.get("cause")
+        if status == "failed" and isinstance(cause, str) and cause.isidentifier():
+            # 9.4: only the typed cause of an access check, never error text.
+            self.accounts[key]["cause"] = cause
 
     def _track_processing(self, event: str, context: dict) -> None:
         if event == "processing_started":

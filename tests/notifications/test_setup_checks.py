@@ -7,6 +7,7 @@ import pytest
 from mailhelp.config import Settings
 from mailhelp.runtime import setup_checks as module
 from mailhelp.runtime.setup_checks import SetupChecks, setup_secrets
+from mailhelp.runtime.setup_messages import SetupProblem
 from tests.fakes.initial_harness import initial
 
 
@@ -79,7 +80,9 @@ def test_targets_only_check_access_and_close_all_resources(initial,monkeypatch):
     cfg=Settings.model_validate(h.setup.state().config)
     env=h.setup.environment()
     assert setup_secrets(cfg,env).google_oauth_refresh_token.get_secret_value()=='synthetic-refresh'
-    with pytest.raises(ValueError,match='target.secret_missing'):setup_secrets(cfg,{})
+    with pytest.raises(ValueError,match='imap.secret_missing'):setup_secrets(cfg,{})
+    without_target={name:value for name,value in env.items() if name!='GOOGLE_OAUTH_REFRESH_TOKEN'}
+    with pytest.raises(ValueError,match='target.secret_missing'):setup_secrets(cfg,without_target)
     calls=[]
     def check():calls.append('check')
     writers=SimpleNamespace(calendar=SimpleNamespace(check_access=check),tasks=SimpleNamespace(check_access=check),
@@ -93,3 +96,13 @@ def test_targets_only_check_access_and_close_all_resources(initial,monkeypatch):
     cfg.llm.provider='ollama'
     del env['OPENROUTER_API_KEY']
     assert setup_secrets(cfg,env).openrouter_api_key.get_secret_value()==''
+
+
+def test_regression_a_missing_mailbox_password_is_named_as_a_mailbox_problem(initial):
+    """9.4 (B5): on kunde the targets step said that a target lacked credentials (IMAP_PASSWORD)."""
+    h=initial
+    h.advance()
+    cfg=Settings.model_validate(h.setup.state().config)
+    env={name:value for name,value in h.setup.environment().items() if not name.startswith('IMAP_PASSWORD')}
+    with pytest.raises(SetupProblem) as problem:setup_secrets(cfg,env)
+    assert (problem.value.code,problem.value.detail)==('imap.secret_missing','IMAP_PASSWORD')

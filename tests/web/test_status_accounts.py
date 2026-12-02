@@ -126,3 +126,15 @@ def test_account_metrics_keep_failure_success_and_snapshots_separate(tmp_path, s
     assert metrics.runtime()["accounts"][key]["status"] == "ready"
     metrics.observe("unknown_event", {"service": service, **context})
     assert "private" not in str(metrics.runtime())
+
+
+@pytest.mark.parametrize("cause, shown", [
+    ("target_pending", "Fehler beim letzten Verbindungsversuch: angemeldet, aber noch kein Ziel gewählt"),
+    ("made_up", "Fehler beim letzten Verbindungsversuch</dd>"),
+    ("not an identifier", "Fehler beim letzten Verbindungsversuch</dd>")])
+def test_a_failed_account_names_its_typed_cause(profiled, cause, shown):
+    """9.4 (B7): the status page says what to do instead of only "Fehler beim letzten Verbindungsversuch"."""
+    metrics = configure_accounts(profiled)
+    metrics.observe("access_check_failed", {"service": "google_calendar", "profile": 1, "cause": cause})
+    page = profiled.web.browser.request("GET", "/status").body.decode()
+    assert shown in page and "not an identifier" not in page

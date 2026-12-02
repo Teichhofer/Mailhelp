@@ -21,6 +21,10 @@ class ExternalUnavailable(ExternalServiceError, RetryableError):
     """External service is temporarily unreachable or returned a retryable status."""
 
 
+class TargetPending(ExternalUnavailable):
+    """9.4: signed in, but the target (calendar, list) is still to be chosen; nothing can be written yet."""
+
+
 class ExternalRefused(ExternalServiceError, PermanentError):
     """External service permanently rejected the credentials or request."""
 

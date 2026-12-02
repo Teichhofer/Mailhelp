@@ -71,7 +71,8 @@ def _poll_folder_directly(service: MailboxRunService, source: MailboxSource, fol
         try:
             result = service.process_mail(mail)
         except Exception as exc:
-            service.logger.event("ERROR", "orchestrator", "mail_failed", folder=folder, uid=mail.uid, error=str(exc))
+            service.logger.event("ERROR", "orchestrator", "mail_failed", folder=folder, uid=mail.uid,
+                                 error=type(exc).__name__)
             continue
         results.append(result)
         if result.outcome is ProcessingOutcome.FAILED:

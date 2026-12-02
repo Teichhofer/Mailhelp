@@ -28,6 +28,24 @@ gespeicherte normalisierte Antwort und schreibfreie Vorprüfung abgleichen.
 | „Mailhelp läuft bereits …“ | zweiter Start auf demselben Datenverzeichnis | laufende Instanz beenden |
 | Web-Passwort vergessen | – | am Rechner `mailhelp --reset-web-password --config-directory .` |
 
+## Verbinden fehlgeschlagen: Ursache auf der Seite (ab 9.4)
+
+Scheitert das Verbinden mit Google, Microsoft oder Notion nach der Zustimmung beim Anbieter, nennt die
+Anmeldeseite die Ursache und den nächsten Schritt. Die bisherige Einstellung bleibt in jedem Fall unverändert.
+Betreiber und selbst betriebene Instanzen sehen zusätzlich, wo die Ursache behoben wird, und den Code.
+
+| Code | Bedeutung | Nächster Schritt |
+| --- | --- | --- |
+| `api_disabled.google_tasks`, `api_disabled.google_calendar` | Die API ist im Google-Cloud-Projekt der Anmeldung nicht aktiviert | API in der Cloud Console aktivieren, einige Minuten warten, erneut verbinden |
+| `scope_missing`, `auth_reconnect` | Nicht alle Berechtigungen erteilt oder Freigabe ungültig | erneut verbinden und alle angefragten Berechtigungen auswählen |
+| `permission`, `target_missing` | Ziel nicht beschreibbar oder nicht vorhanden | anderes Ziel oder anderes Konto wählen |
+| `auth_unavailable`, `network`, `timeout`, `rate_limited` | vorübergehende Störung | später fortsetzen |
+| `auth_client` | Anmeldung beim Betreiber unvollständig | Betreiber prüft OAuth-Client und Anmeldedienst |
+| `config_changed`, `session` | Einrichtung inzwischen geändert oder Sitzung abgelaufen | Seite neu laden beziehungsweise neu anmelden |
+
+Auf der Statusseite steht bei einem Konto mit Fehler jetzt ebenfalls die Ursache, zum Beispiel, dass ein
+Zugang angemeldet ist, aber noch kein Ziel gewählt wurde.
+
 ## Mail wird wiederholt nicht verarbeitet
 
 Auf der Statusseite stehen die betroffenen Mails mit Beginn, Schritt, Versuchszahl und

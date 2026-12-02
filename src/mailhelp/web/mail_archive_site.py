@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from .. import state_names
 from ..domain.mail import MailState
-from ..i18n import heading, msg, tr
+from ..i18n import heading, msg, stored, tr
 from ..persistence.archive import AnalysisSnapshot
 from ..persistence.storage import CorruptState
 from ..review.consistency import hints
@@ -98,15 +98,15 @@ class MailArchiveSite:
         if state is None or report is None:
             return ""
         facts = [
-            (msg("Betroffener Schritt"), report.stage_label),
-            ("Fehlerursache", f"{report.label}. {report.explanation}"),
-            ("Empfehlung", report.advice),
-            (msg("Wiederholung"), report.retry),
+            (msg("Betroffener Schritt"), stored(report.stage_label)),
+            (msg("Fehlerursache"), f"{stored(report.label)}. {stored(report.explanation)}"),
+            (msg("Empfehlung"), stored(report.advice)),
+            (msg("Wiederholung"), stored(report.retry)),
             (msg("Fehler aufgetreten"), report.occurred),
-            ("Erster Fehlversuch", report.first_failed),
+            (msg("Erster Fehlversuch"), report.first_failed),
             (msg("Letzter Versuch"), report.last_failed),
         ]
-        facts += [("Feldpfade", ", ".join(report.paths))] if report.paths else []
+        facts += [(msg("Feldpfade"), ", ".join(report.paths))] if report.paths else []
         facts += [(msg("Modellaufrufe"), ", ".join(report.call_ids))] if report.call_ids else []
         rows = "".join(f"<dt>{e(name)}</dt><dd>{e(value)}</dd>" for name, value in facts)
         actions = failure_forms(csrf, state.id, state.analysis_round,
@@ -125,9 +125,9 @@ class MailArchiveSite:
                 'kopieren</button><p class="meta" role="status" '
                 "data-copy-status></p></div></details></section>"
             ),
-            p0=e(report.label),
-            p1=e(report.stage_label),
-            p2=e(report.retry),
+            p0=e(stored(report.label)),
+            p1=e(stored(report.stage_label)),
+            p2=e(stored(report.retry)),
             p3=actions,
             p4=rows,
             p5=e(report.text()),

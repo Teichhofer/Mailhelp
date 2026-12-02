@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "description": "9.4: operation id -> typed, content-free cause of its last failure (failure_reasons.REASONS).",
+  "properties": {
+    "reasons": {
+      "additionalProperties": {
+        "pattern": "^[a-z_.]{0,40}$",
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "ActivationReasons",
+  "type": "object"
+}

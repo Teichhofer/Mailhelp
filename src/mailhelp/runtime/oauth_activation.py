@@ -3,13 +3,17 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from threading import RLock
-from typing import Any, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..persistence.storage import JsonStore
+from .failure_reasons import REASON_PATTERN, activation_reason
 
 STATE = "oauth-activations"
+# 9.4: causes live beside the journal, so that a rollback to 9.3 still reads the journal unchanged.
+REASONS = "oauth-activation-reasons"
+KEPT_REASONS = 200
 Status = Literal["pending", "validated", "prepared", "committing", "installing", "active", "needs_target",
                  "failed", "superseded"]
 TERMINAL = {"active", "needs_target", "failed", "superseded"}
@@ -46,6 +50,14 @@ class ActivationJournal(BaseModel):
     operations: dict[str, ActivationOperation] = Field(default_factory=dict)
 
 
+class ActivationReasons(BaseModel):
+    """9.4: operation id -> typed, content-free cause of its last failure (failure_reasons.REASONS)."""
+
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal[1] = 1
+    reasons: dict[str, Annotated[str, StringConstraints(pattern=REASON_PATTERN)]] = Field(default_factory=dict)
+
+
 class ActivationPorts(Protocol):
     def authorize(self, operation: ActivationOperation) -> bool: ...
     def prepare(self, operation: ActivationOperation) -> dict[str, Any]: ...
@@ -68,7 +80,12 @@ class OAuthActivations:
     def operation(self, identity: str) -> ActivationOperation:
         return self.journal().operations[identity]
 
-    def _save(self, operation: ActivationOperation, **changes: Any) -> ActivationOperation:
+    def reason(self, identity: str) -> str:
+        """The cause of the operation's failure; empty when unknown (older versions, no failure)."""
+        return self.store.load_model(REASONS, ActivationReasons, ActivationReasons()).reasons.get(identity, "")
+
+    def _save(self, operation: ActivationOperation, reason: str | None = None,
+              **changes: Any) -> ActivationOperation:
         with self.store.locked():
             state = self.journal()
             current = state.operations[operation.id]
@@ -78,9 +95,22 @@ class OAuthActivations:
                                                           "sequence": operation.sequence + 1})
             state.operations[operation.id] = updated
             self.store.save(STATE, state.model_dump(mode="json"))
+            if reason is not None:
+                self._note(updated.id, reason)
         self.event("activation_transition", {"operation": updated.id, "status": updated.status,
-                                              "sequence": updated.sequence, "error_code": updated.error})
+                                              "sequence": updated.sequence, "error_code": updated.error,
+                                              "reason": reason or ""})
         return updated
+
+    def _note(self, identity: str, reason: str) -> None:
+        notes = self.store.load_model(REASONS, ActivationReasons, ActivationReasons())
+        if not reason and identity not in notes.reasons:
+            return
+        notes.reasons.pop(identity, None)
+        if reason:
+            notes.reasons[identity] = reason
+        kept = dict(list(notes.reasons.items())[-KEPT_REASONS:])
+        self.store.save(REASONS, ActivationReasons(reasons=kept).model_dump(mode="json"))
 
     def begin(self, operation: ActivationOperation) -> ActivationOperation:
         if not self.ports.authorize(operation):
@@ -129,32 +159,33 @@ class OAuthActivations:
                 if operation.attempts >= 5:
                     return operation
                 if not self.ports.authorize(operation):
-                    return self._save(operation, error="authorization_required")
+                    return self._save(operation, error="authorization_required", reason="session")
                 try:
                     operation, waiting = self._step(operation)
                     if waiting:
                         return operation
-                except Exception:
+                except Exception as failure:
                     # No provider text, exception text, credential or payload may enter the journal/log.
                     # Once committing was persisted, an error must not claim the old configuration is intact.
                     operation = self.operation(identity)
-                    return self._save(operation, error="activation_failed", attempts=operation.attempts + 1)
+                    return self._save(operation, error="activation_failed", reason=activation_reason(failure),
+                                      attempts=operation.attempts + 1)
             return operation
 
     def _step(self, operation: ActivationOperation) -> tuple[ActivationOperation, bool]:
         if operation.status == "validated":
             prepared = self.ports.prepare(operation)
-            return self._save(operation, prepared=prepared, status="prepared", error="", attempts=0), False
+            return self._save(operation, prepared=prepared, status="prepared", error="", reason="", attempts=0), False
         if operation.status == "prepared":
-            return self._save(operation, status="committing", error="", attempts=0), False
+            return self._save(operation, status="committing", error="", reason="", attempts=0), False
         if operation.status == "committing":
             self.ports.persist(operation)
-            return self._save(operation, status="installing", error="", attempts=0), False
+            return self._save(operation, status="installing", error="", reason="", attempts=0), False
         if not self.ports.install(operation):
             return operation, True
         self.ports.finalize(operation)
         status = "needs_target" if operation.prepared.get("needs_target") else "active"
-        return self._save(operation, status=status, error="", attempts=0), False
+        return self._save(operation, status=status, error="", reason="", attempts=0), False
 
     def resume(self) -> None:
         for operation in self.journal().operations.values():

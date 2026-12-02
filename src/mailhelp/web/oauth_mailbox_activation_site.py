@@ -12,6 +12,7 @@ from .forms import field, post_form, select
 from .http import CONTENT_SECURITY_POLICY, Request, Response
 from .oauth_activation_common import (
     activation_title,
+    failure_notice,
     oauth_page,
     receipt_continue_page,
     returned_page,
@@ -105,6 +106,7 @@ class MailboxActivationSite:
             operation = self.runtime.pending("web:" + session.id, operation.provider, operation.id)
             title = activation_title(operation, "Angemeldet – Postfachordner auswählen")
             body = f'<h1>{e(title)}</h1><p role="status">{e(title)}</p>'
+            body += failure_notice(operation, self.runtime.engine, self.site.auth.is_operator(session))
             if operation.status == "needs_target":
                 choices = [(name, name) for name, _role in operation.prepared["choices"]]
                 controls = (select("inbox", msg("Posteingang"), "", choices)

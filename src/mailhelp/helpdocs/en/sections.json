@@ -1546,6 +1546,17 @@
   "title": "Troubleshooting"
  },
  {
+  "id": "fehlerbehebung/verbinden-fehlgeschlagen-ursache-auf-der-seite-ab-94",
+  "path": [
+   "Troubleshooting",
+   "Connecting failed: the cause on the page (from 9.4)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Fehlerbehebung.md",
+  "text": "If connecting Google, Microsoft or Notion fails after the consent at the provider, the sign-in page names the cause\nand the next step. The previous setting always stays unchanged. Operators and self-operated instances also see where\nthe cause is fixed and the code.\n\n| Code | Meaning | Next step |\n| --- | --- | --- |\n| `api_disabled.google_tasks`, `api_disabled.google_calendar` | The API is not enabled in the sign-in's Google Cloud project | Enable the API in the Cloud Console, wait a few minutes, connect again |\n| `scope_missing`, `auth_reconnect` | Not every permission granted, or the grant is invalid | Connect again and select every requested permission |\n| `permission`, `target_missing` | Target not writable or not present | Choose another target or account |\n| `auth_unavailable`, `network`, `timeout`, `rate_limited` | Temporary disturbance | Continue later |\n| `auth_client` | Sign-in incomplete at the operator | The operator checks the OAuth client and sign-in service |\n| `config_changed`, `session` | Setup changed meanwhile or session expired | Reload the page or sign in again |\n\nThe status page now also names the cause for an account with an error, for example that an access is signed in\nbut no target has been chosen yet.",
+  "title": "Connecting failed: the cause on the page (from 9.4)"
+ },
+ {
   "id": "fehlerbehebung/mail-wird-wiederholt-nicht-verarbeitet",
   "path": [
    "Troubleshooting",

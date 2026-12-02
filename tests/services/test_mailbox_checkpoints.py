@@ -354,3 +354,17 @@ def test_regression_abandoned_failure_is_checkpointed_and_not_fetched_again(tmp_
                        global_newest_first=True)
     queued_retry.mailbox.poll()
     assert queued_retry.store.values[key]["completed_uid_ranges"] == []
+
+
+def test_regression_a_failed_mail_logs_only_the_error_type_never_its_text(tmp_path):
+    """9.4 (B8): ``mail_failed`` logged ``str(exc)``, which may carry mail or provider text."""
+    class Leaks(Orch):
+        def process(self, mail):
+            self.seen.append(mail.uid)
+            raise RuntimeError("Betreff: vertrauliche Rechnung 4711")
+    store=Store({_checkpoint_name("0"*24, "INBOX"):{"uidvalidity":7,"uid":3}})
+    service=app(tmp_path,Imap([(7,[FetchedMail("INBOX",7,4,b"x")])]),Telegram([]),Leaks(),store=store)
+    service.mailbox.poll()
+    failed=[context for (_level, _module, event), context in service.logger.events if event=="mail_failed"]
+    assert failed and all(context["error"]=="RuntimeError" for context in failed)
+    assert "vertrauliche" not in repr(service.logger.events)

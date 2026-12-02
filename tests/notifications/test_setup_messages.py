@@ -53,6 +53,15 @@ def test_every_code_used_in_the_code_has_a_cause_and_every_error_a_remedy():
                            response=httpx.Response(500)), "service"),
     (httpx.ConnectError("x"), "network"), (socket.gaierror(), "network"), (OSError(), "network"),
     (RuntimeError(SECRET), "unknown"),
+    # 9.4 (B6): Google names a disabled API; the host tells Tasks from Calendar.
+    (httpx.HTTPStatusError("x", request=httpx.Request("GET", "https://tasks.googleapis.com/tasks/v1/users/@me/lists"),
+                           response=httpx.Response(403, json={"error": {"errors": [{"reason": "accessNotConfigured"}]}})),
+     "target.tasks_api_disabled"),
+    (httpx.HTTPStatusError("x", request=httpx.Request("GET", "https://www.googleapis.com/calendar/v3/x"),
+                           response=httpx.Response(403, json={"error": {"details": [{"reason": "SERVICE_DISABLED"}]}})),
+     "target.api_disabled"),
+    (httpx.HTTPStatusError("x", request=httpx.Request("GET", "https://www.googleapis.com/calendar/v3/x"),
+                           response=httpx.Response(403)), "target.permission"),
 ])
 def test_exceptions_are_classified_by_type_only(error, code):
     assert classify(error) == code
@@ -210,3 +219,20 @@ def test_target_failures_name_the_target_and_their_cause(initial, monkeypatch, e
         lambda: (_ for _ in ()).throw(OAuthTokenError(SECRET)))
     with pytest.raises(SetupProblem, match="target.auth_failed"):
         SetupChecks(initial.directory).targets(cfg, initial.setup.environment())
+
+
+def test_a_disabled_tasks_api_is_not_reported_as_the_calendar_api(initial, monkeypatch):
+    """9.4 (B6): the targets check named the Google Calendar API although Google Tasks was disabled."""
+    initial.advance()
+    cfg = Settings.model_validate(initial.setup.state().config)
+    cfg.targets.task_provider = "google_tasks"
+    monkeypatch.setattr(module, "setup_secrets", lambda *args: None)
+
+    def disabled():
+        raise TargetAccessError(SECRET, reason="api_disabled")
+    writers = SimpleNamespace(calendar=SimpleNamespace(check_access=lambda: None),
+                              tasks=SimpleNamespace(check_access=disabled), close=lambda: None)
+    monkeypatch.setattr(module, "build_writers", lambda *args, **kwargs: writers)
+    with pytest.raises(SetupProblem) as raised:
+        SetupChecks(initial.directory).targets(cfg, initial.setup.environment())
+    assert (raised.value.code, raised.value.detail) == ("target.tasks_api_disabled", "Aufgaben: google_tasks")

@@ -50,7 +50,7 @@ def _process_queued(service: MailboxRunService, source: MailboxSource, run_name:
     except Exception as exc:
         service.logger.event(
             "ERROR", "orchestrator", "mail_failed",
-            folder=current.folder, uid=current.uid, error=str(exc),
+            folder=current.folder, uid=current.uid, error=type(exc).__name__,
         )
         # Keep the entry at ``processing``.  Retrying this exact queue
         # position after a restart is safer than skipping it and
@@ -240,7 +240,7 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
                 failure(name, state, ProcessingErrorCode.INTERNAL_ERROR,
                         state.error.stage if state.error else ProcessingStage.PREPARATION,
                         "Wiederaufnahme fehlgeschlagen; bitte Verbindung und Konfiguration prüfen.")
-            service.logger.event("ERROR", "orchestrator", "resume_failed", state_name=name, error=str(exc))
+            service.logger.event("ERROR", "orchestrator", "resume_failed", state_name=name, error=type(exc).__name__)
     return results
 
 

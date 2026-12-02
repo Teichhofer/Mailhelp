@@ -7,6 +7,7 @@ from threading import Event
 import pytest
 
 from mailhelp.app.application import Application
+from mailhelp.external.pending_target import PendingTarget
 from mailhelp.external.providers import Writers
 from mailhelp.proposals.target_profiles import ProfileWriters, UnavailableWriter
 from mailhelp.support.metrics import MetricsRecorder, MetricsSettings
@@ -144,3 +145,14 @@ def test_access_check_runs_beside_the_mail_loop_and_repeats_until_the_service_st
     thread.join(timeout=5)
     assert thread.daemon and not thread.is_alive()
     assert app.logger.events.count(("INFO", "google_calendar", "access_confirmed")) >= 2  # 7.9.2: again later
+
+
+def test_regression_a_calendar_without_chosen_target_is_reported_under_its_own_service(tmp_path):
+    """9.4 (B7): production logged "unavailable"/access_check_failed every 15 minutes; the status page
+    never showed it at the calendar, and nothing said that only the target choice was missing."""
+    app = application(tmp_path, calendar=PendingTarget("calendar", "", 1, "google"))
+    app.confirm_access()
+    assert ("WARNING", "google_calendar", "access_check_failed") in app.logger.events
+    assert ("WARNING", "unavailable", "access_check_failed") not in app.logger.events
+    account = app.logger.metrics.runtime()["accounts"]["google_calendar:1"]
+    assert (account["status"], account["cause"]) == ("failed", "target_pending")

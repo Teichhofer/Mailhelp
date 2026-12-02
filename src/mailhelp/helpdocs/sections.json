@@ -1546,6 +1546,17 @@
   "title": "Fehler beheben"
  },
  {
+  "id": "fehlerbehebung/verbinden-fehlgeschlagen-ursache-auf-der-seite-ab-94",
+  "path": [
+   "Fehler beheben",
+   "Verbinden fehlgeschlagen: Ursache auf der Seite (ab 9.4)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Fehlerbehebung.md",
+  "text": "Scheitert das Verbinden mit Google, Microsoft oder Notion nach der Zustimmung beim Anbieter, nennt die\nAnmeldeseite die Ursache und den nächsten Schritt. Die bisherige Einstellung bleibt in jedem Fall unverändert.\nBetreiber und selbst betriebene Instanzen sehen zusätzlich, wo die Ursache behoben wird, und den Code.\n\n| Code | Bedeutung | Nächster Schritt |\n| --- | --- | --- |\n| `api_disabled.google_tasks`, `api_disabled.google_calendar` | Die API ist im Google-Cloud-Projekt der Anmeldung nicht aktiviert | API in der Cloud Console aktivieren, einige Minuten warten, erneut verbinden |\n| `scope_missing`, `auth_reconnect` | Nicht alle Berechtigungen erteilt oder Freigabe ungültig | erneut verbinden und alle angefragten Berechtigungen auswählen |\n| `permission`, `target_missing` | Ziel nicht beschreibbar oder nicht vorhanden | anderes Ziel oder anderes Konto wählen |\n| `auth_unavailable`, `network`, `timeout`, `rate_limited` | vorübergehende Störung | später fortsetzen |\n| `auth_client` | Anmeldung beim Betreiber unvollständig | Betreiber prüft OAuth-Client und Anmeldedienst |\n| `config_changed`, `session` | Einrichtung inzwischen geändert oder Sitzung abgelaufen | Seite neu laden beziehungsweise neu anmelden |\n\nAuf der Statusseite steht bei einem Konto mit Fehler jetzt ebenfalls die Ursache, zum Beispiel, dass ein\nZugang angemeldet ist, aber noch kein Ziel gewählt wurde.",
+  "title": "Verbinden fehlgeschlagen: Ursache auf der Seite (ab 9.4)"
+ },
+ {
   "id": "fehlerbehebung/mail-wird-wiederholt-nicht-verarbeitet",
   "path": [
    "Fehler beheben",

@@ -140,7 +140,7 @@ def check_box(results: list[CheckResult], steps: tuple[int, ...] = ALL_STEPS) ->
             )
         for item in result.findings:
             message = CATALOGUE[item.code]
-            label = LABELS.get(item.field or "", item.field or "")
+            label = tr(LABELS.get(item.field or "", item.field or ""))
             target = (
                 tr(' <a href="#feld-{p0}">Feld „{p1}“</a>', p0=f"{_slug(item.field)}", p1=f"{e(label)}")
                 if item.field and item.severity != "ok"
@@ -148,9 +148,9 @@ def check_box(results: list[CheckResult], steps: tuple[int, ...] = ALL_STEPS) ->
             )
             detail = f' <span class="meta">({e(item.detail)})</span>' if item.detail else ""
             body += (f'<div class="check-finding {item.severity}" id="meldung-{_slug(item.field or item.code)}">'
-                     f'<p><strong>{e(message.cause)}</strong>{detail}{target}</p>')
+                     f'<p><strong>{e(tr(message.cause))}</strong>{detail}{target}</p>')
             if message.steps and item.severity != "ok":
-                body += "<ul>" + "".join(f"<li>{e(step)}</li>" for step in message.steps) + "</ul>"
+                body += "<ul>" + "".join(f"<li>{e(tr(step))}</li>" for step in message.steps) + "</ul>"
             body += "</div>"
         if result.facts:
             body += "<dl class=\"check-facts\">" + "".join(

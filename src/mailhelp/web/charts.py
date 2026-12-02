@@ -286,7 +286,7 @@ def _duration_grid(top: float, y_of: Callable[[float], float]) -> str:
 def _call_mark(record: dict[str, Any], x: float, y: float, zone: ZoneInfo) -> str:
     moment = datetime.fromisoformat(record["started_at"]).astimezone(zone)
     failed = record["status"] != "success"
-    stage = STAGE_LABELS.get(record["stage"], record["stage"])
+    stage = tr(STAGE_LABELS.get(record["stage"], record["stage"]))
     model = record.get("model", "").rsplit("/", 1)[-1]
     detail = (
         f"{moment:%d.%m. %H:%M} · {stage} · {_seconds_text(record['duration_ms'] / 1000)}"

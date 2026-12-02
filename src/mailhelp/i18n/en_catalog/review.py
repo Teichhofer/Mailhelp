@@ -1673,4 +1673,69 @@ CATALOG: dict[str, str] = {
     'Aufgabenliste': 'Task list',
     'Keine Mailhelp-Instanz läuft. Der Zugang ist dauerhaft gespeichert.':
         'No Mailhelp instance is running. Access has been saved persistently.',
+    # 9.4: causes, stages and advice of failed emails, shown untranslated before
+    'Aktionserkennung nicht nachholbar – Analyse-Daten nach Aufbewahrung entfernt': (
+        'Action detection cannot be repeated – analysis data removed after retention'
+    ),
+    'Mail zu groß oder zu komplex': 'Email too large or too complex',
+    'KI-Antwort wiederholt ungültig': 'AI answer repeatedly invalid',
+    'Ungültige Antwort des KI-Anbieters': 'Invalid answer from the AI provider',
+    'KI-Antwort war kein gültiges JSON': 'AI answer was not valid JSON',
+    'KI-Antwort entsprach nicht dem Schema': 'AI answer did not match the schema',
+    'Dienst lehnt dauerhaft ab': 'Service refuses permanently',
+    'KI-Aufruflimit erreicht': 'AI call limit reached',
+    'Interner Fehler': 'Internal error',
+    'Aufbereitung': 'Preparation',
+    'Relevanzprüfung': 'Relevance check',
+    'Zusammenfassung': 'Summary',
+    'Telegram-Zusammenfassung': 'Telegram summary',
+    'Aktionserkennung': 'Action detection',
+    'Aktionszuordnung': 'Action assignment',
+    'Aufgabenerkennung': 'Task detection',
+    'Terminerkennung': 'Appointment detection',
+    'Normalisierung': 'Normalisation',
+    'Vorschlagserstellung': 'Proposal creation',
+    'Duplikatprüfung': 'Duplicate check',
+    'Telegram-Vorschlag': 'Telegram proposal',
+    'Die Mail kann nicht fortgesetzt werden; bei Bedarf ablegen und den Vorgang von Hand erledigen.': (
+        'The email cannot be continued; file it if needed and handle the matter by hand.'
+    ),
+    'Grenzen unter Einstellungen → Aufrufbudget und Mailgrenzen prüfen oder die Mail ablegen.': (
+        'Check the limits under Settings → Call budget and email limits, or file the email.'
+    ),
+    'Später erneut versuchen; bleibt es dabei, das Modell des genannten Schritts prüfen.': (
+        'Try again later; if it persists, check the model of the named step.'
+    ),
+    'Später erneut versuchen; der Anbieter war vermutlich vorübergehend gestört.': (
+        'Try again later; the provider was probably disturbed temporarily.'
+    ),
+    'Zugangsdaten und Kontostand beim Anbieter prüfen (Diagnose), dann erneut versuchen.': (
+        'Check credentials and balance at the provider (diagnostics), then try again.'
+    ),
+    'Mailhelp versucht es automatisch erneut, sobald das Abfragelimit es zulässt.': (
+        'Mailhelp retries automatically as soon as the request limit allows.'
+    ),
+    'Erneut versuchen; bleibt der Fehler, den kopierten Bericht für die Fehlersuche verwenden.': (
+        'Try again; if the error persists, use the copied report for troubleshooting.'
+    ),
+    'Erneuter Versuch angefordert; die Mail wird beim nächsten Abruf verarbeitet.': (
+        'Retry requested; the email is processed at the next fetch.'
+    ),
+    'Keine automatischen Versuche.': 'No automatic attempts.',
+    '{done} von 5 automatischen Versuchen durchgeführt. Automatische Wiederholung pausiert.': (
+        '{done} of 5 automatic attempts made. Automatic retries are paused.'
+    ),
+    '{done} von 5 automatischen Versuchen durchgeführt; Mailhelp versucht es weiter.': (
+        '{done} of 5 automatic attempts made; Mailhelp keeps trying.'
+    ),
+    'Fehler: {label} (Stufe: {stage})': 'Error: {label} (stage: {stage})',
+    'Fehler: {label} (Stufe: {stage}, 1 Fehlversuch)': 'Error: {label} (stage: {stage}, 1 failed attempt)',
+    'Fehler: {label} (Stufe: {stage}, {count} Fehlversuche)': (
+        'Error: {label} (stage: {stage}, {count} failed attempts)'
+    ),
+    '{label}. {explanation}': '{label}. {explanation}',
+    'Fehlerursache': 'Cause of the error',
+    'Empfehlung': 'Recommendation',
+    'Erster Fehlversuch': 'First failed attempt',
+    'Feldpfade': 'Field paths',
 }

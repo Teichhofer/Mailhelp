@@ -105,6 +105,19 @@ Stand: [docs/Release-9.0.md](docs/Release-9.0.md). Ersetzt für die Anmeldeablä
   Zugang), Kandidat, Fortschritt `pending → validated → prepared → committing → installing → active` oder
   `needs_target`, sichere Fehlercodes und Versuche (höchstens fünf je Phase). `superseded` beendet einen
   offenen, nicht vorbereiteten Vorgang desselben Ziels; ein vorbereiteter blockiert konkurrierende Starts.
+- **Fehlerursache (ab 9.4):** `state/oauth-activation-reasons.json` hält je Vorgang die typisierte Ursache des
+  letzten Fehlschlags (höchstens 200 Einträge, neben dem unveränderten Journal, damit eine Rückkehr auf 9.3 das
+  Journal weiter liest). Die Ursache entsteht nur aus Ausnahmetyp, HTTP-Status, Host der Anfrage und einem
+  Google-Fehlergrund aus einer festen Liste (`accessNotConfigured`, `SERVICE_DISABLED`,
+  `insufficientPermissions` u. a.), nie aus Anbietertexten. Beispiele: `api_disabled.google_tasks`,
+  `scope_missing`, `auth_reconnect`, `auth_unavailable`, `config_changed`, `network`, `unknown`. Die Statusseite
+  der Anmeldung zeigt Ursache und nächsten Schritt; Betreiber (und jede selbst betriebene Instanz) sehen
+  zusätzlich, wo die Ursache behoben wird, und den Code. Kunden einer Kundeninstanz sehen keine Betreiberhinweise.
+- **Zugangsprüfung beim Start (ab 9.4):** `access_check_failed` trägt eine typisierte Ursache (`cause`:
+  `target_pending`, `login_rejected`, `api_disabled`, `permission`, `target_missing`, `auth_reconnect`,
+  `auth_unavailable`, `network`, `timeout`); die Statusseite nennt sie beim betroffenen Konto. Ein angemeldeter
+  Zugang ohne gewähltes Ziel meldet sich unter seinem eigenen Dienst (z. B. `google_calendar`), nicht mehr als
+  `unavailable`. `mail_failed` protokolliert nur noch den Fehlertyp, nie den Fehlertext.
 - **Ablauf:** Vorbereiten (Kontokennung per OpenID/`/me`, Rechte, lesende Zielprüfung, beim Dienst
   `/intern/activation/prepare`), Speichern (Revision und Sitzung erneut geprüft, `config.yaml` atomar,
   offener Einstellungsentwurf gezielt auf die neue Generation abgeglichen, dann `commit`), Übernahme durch

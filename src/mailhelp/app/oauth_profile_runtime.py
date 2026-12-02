@@ -13,7 +13,7 @@ import httpx
 import yaml
 
 from ..config import Settings, read_yaml
-from ..config.configuration import file_hash
+from ..config.configuration import ConfigurationConflict, file_hash
 from ..config.loader import _dotenv
 from ..external.connection_logger import ActivationLogger
 from ..external.hosted_oauth import cached_client
@@ -127,7 +127,7 @@ class ProfileOAuthRuntime:
     def start(self, actor: str, provider: str, profile: int, version: int, revision: str, key: str) -> str:
         previous, current, actual = self.snapshot(profile, provider)
         if (version, revision) != (current, actual):
-            raise ValueError("Konfiguration inzwischen geändert")
+            raise ConfigurationConflict("Konfiguration inzwischen geändert")
         client = self._client()
         offered = client.post("/intern/providers", {})
         if 2 not in offered.get("activation_protocols", []):
@@ -213,7 +213,7 @@ class ProfileOAuthRuntime:
     def prepare(self, operation: ActivationOperation) -> dict[str, Any]:
         number = int(operation.target.split(":")[1])
         if (self.revision(), self.setup.state().version) != (operation.revision, operation.version):
-            raise ValueError("Konfiguration inzwischen geändert")
+            raise ConfigurationConflict("Konfiguration inzwischen geändert")
         cfg = self.settings()
         target = target_profiles(cfg)[number]
         checked = inspect_targets(operation.provider, self._token(operation), target, self.transport,
@@ -256,7 +256,7 @@ class ProfileOAuthRuntime:
             current = self.revision()
             if current != operation.prepared["after"]:
                 if current != operation.revision or self.setup.state().version != operation.version:
-                    raise ValueError("Konfiguration inzwischen geändert")
+                    raise ConfigurationConflict("Konfiguration inzwischen geändert")
                 if self.initial:
                     state = self.setup.state()
                     state.config = operation.prepared["config"]

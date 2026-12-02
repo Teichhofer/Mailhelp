@@ -1,6 +1,7 @@
 # Mailhelp 9.4 – Verständliche Fehlermeldungen an allen Fehlerstellen
 
-**Stand:** 2. Dezember 2026. **Status:** Plan, noch nicht umgesetzt.
+**Stand:** 2. Dezember 2026. **Status:** B1–B8 in 9.4.0 umgesetzt und lokal geprüft (Abschnitt 7); offen sind die
+vollständige Inventur (AP0, B9) und der Rest von AP6.
 **Zielversion:** 9.4.
 **Ausgangsbasis:** Repository 9.3.10; auf dem Server laufen Produktion, Demo, `kunde` und Anmeldedienst mit `9.3.8-42162fe`.
 **Ziel:** Überall, wo Nutzer oder Betreiber einen Fehler sehen, steht eine konkrete Ursache und ein nächster Schritt.
@@ -84,3 +85,21 @@ Für den Kunden sinngemäß: `Google Tasks ist beim Betreiber noch nicht freiges
   `Der Betreiber muss das beheben`, die technische Bezeichnung nur in der Betreiberansicht.
 - Soll eine Aktivierung bei vorübergehenden Ursachen (`network`, `timeout`, `auth.unavailable`) selbstständig neu
   versucht werden, oder nur nach Klick?
+
+Festlegung zu Abschnitt 6 (02.12.2026, Vorschlag übernommen): Kunden sehen Ursache und Schritte in Alltagssprache
+und den Hinweis, den Betreiber zu informieren; Betreiberhinweise und Code nur in der Betreiberansicht und auf selbst
+betriebenen Instanzen. Eine fehlgeschlagene Aktivierung wird nicht selbstständig neu versucht; `Sicher fortsetzen`
+bleibt der ausdrückliche Weg.
+
+## 7. Umsetzungsstand 9.4.0
+
+| Befund | Umsetzung | Tests |
+| --- | --- | --- |
+| B1, B2 | `runtime/failure_reasons.py`: `activation_reason` ordnet jede Ausnahme einer Ursache zu (Google-Fehlergrund aus fester Liste, Host der Anfrage, HTTP-Status, Typen des Anmeldedienstes); Katalog `REASONS` mit Ursache, Schritten und Betreiberhinweis, DE/EN. Ablage in `oauth-activation-reasons` neben dem unveränderten Journal (Rückkehr auf 9.3 bleibt möglich); `activation_transition` protokolliert `reason`. Die drei Anmeldeseiten zeigen `failure_notice`. | `tests/web/test_activation_failure_reasons_94.py` (Regression kunde: 403 `accessNotConfigured` → `api_disabled.google_tasks`, Konfiguration unverändert, keine Anbietertexte), `tests/unit/test_failure_reasons_94.py` |
+| B3 | Codes des Anmeldedienstes (`missing_scopes`, `reconnect_required`, `disconnected`, `temporarily_unavailable`, `client_refused`, `unsupported_scope`, übrige) sind Ursachen zugeordnet. | wie oben |
+| B4 | Ersteinrichtung: 93 Meldungstexte übersetzt, `check_box` übersetzt Ursache, Schritte und Feldnamen. Fehlgeschlagene Mails: Fehlerbezeichnungen, Stufen, Empfehlungen, Wiederholungstexte und die Zeile der Mailliste übersetzt (Mailseite, Statusseite, Aufrufseite, Diagramm). | `tests/unit/test_error_texts_english_94.py` (Regression) |
+| B5 | Fehlendes Postfach-Passwort meldet `imap.secret_missing` (Schritt Postfach) statt fehlender Zugangsdaten eines Ziels. | `tests/notifications/test_setup_checks.py` (Regression) |
+| B6 | `classify` und die Zielprüfung unterscheiden `target.tasks_api_disabled` von `target.api_disabled` (Calendar). | `tests/unit/test_failure_reasons_94.py`, Einrichtungsprüfung |
+| B7 | Zugangsprüfung beim Start protokolliert `cause`; die Statusseite nennt sie beim Konto. Ein angemeldeter Zugang ohne gewähltes Ziel (`TargetPending`) meldet sich unter seinem Dienst statt als `unavailable` – das war die dauerhafte Meldung der Produktion. | `tests/services/test_access_confirmation.py` (Regression), `tests/web/test_status_accounts.py` |
+| B8 | `mail_failed` protokolliert nur den Fehlertyp. | `tests/services/test_mailbox_checkpoints.py` (Regression) |
+| B9, AP0, AP6 (Rest) | Offen: vollständige Inventur der 130 `except Exception`, Telegram-Antworten, JS-Meldungen und Schreiberfehler je Anbieter. | – |

@@ -250,7 +250,7 @@ def _error_section(system: SystemStatus, zone: ZoneInfo) -> list[str]:
                 retry += tr(" · nächster Versuch: {p0}", p0=_when(error.next_attempt, zone))
             items.append(
                 f'<li><span><a href="/mail/{e(error.mail_id)}">{e(error.subject)}</a><br>'
-                f'<span class="meta">{e(error.cause)} · {e(error.stage)} · '
+                f'<span class="meta">{e(stored(error.cause))} · {e(stored(error.stage))} · '
                 f'{e(_when(error.occurred_at, zone))}{retry}</span></span></li>')
         parts.append(f'<ul class="recent">{"".join(items)}</ul>')
     else:
