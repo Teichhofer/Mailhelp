@@ -48,6 +48,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [CI-Admission reparieren](Planung-CI-Admission.md) | Windows-Zeitüberschreitung eingrenzen, Sperrunabhängigkeit und Antwortzeit getrennt prüfen, vollständige Coverage erhalten |
 | [Release 9.3](Release-9.3.md) | Umsetzung von Planung 9.3: Ersteinrichtung von Kundeninstanzen ohne KI-Schritt, Betreiberprüfung, Testaccounts mit zentraler Anmeldung; Prüfnachweise |
 | [Release 9.2](Release-9.2.md) | Umsetzung von Planung 9.2: Leistungsmatrix, Stand der Arbeitspakete, Aktivierung der Demo-Statistik, Prüfnachweise |
+| [Planung 9.4](Planung-9.4.md) | Verständliche Fehlermeldungen an allen Fehlerstellen: typisierte Fehlercodes, Ursache und nächster Schritt auf Deutsch und Englisch, Anlass Google Tasks API nicht aktiviert |
 | [Planung 9.3](Planung-9.3.md) | Ersteinrichtung von Kundeninstanzen und Testaccounts ohne KI-Schlüssel des Kunden: Instanzmodus in der Einrichtung, vom Betreiber bereitgestellter KI-Zugang und zentrale Anmeldung |
 | [Planung 9.2](Planung-9.2.md) | Landingpage aus Kundensicht überarbeiten, Google Analytics für die Demo ergänzen; Seitenstruktur, Texte, Umsetzung und Abnahme |
 | [Planung 7.0](Planung-7.0.md) | Umbau des Codes und Prüfung der Dokumentation |

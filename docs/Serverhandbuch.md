@@ -186,6 +186,55 @@ nicht protokollieren. Healthchecks geben keine Verbindungen oder Geheimnisse aus
 Die lokale Übernahme braucht eine gültige Sitzung, CSRF, passende Entwurfsversion
 und Idempotenzschlüssel. Eine neue Kalenderverbindung ist keine Schreibfreigabe.
 
+### Google-Verifizierung des zentralen OAuth-Clients (Stand 02.12.2026)
+
+Eingereicht im Google-Cloud-Projekt `430708375705` (Google Auth Platform, Verifizierungscenter). Client-ID
+`430708375705-unk71re8vjpe17qhd2he04cn8qcbgn9g.apps.googleusercontent.com` (öffentlich, kein Geheimnis).
+
+Voraussetzungen im Projekt: Google Calendar API und Google Tasks API aktiviert; auf dem Zustimmungsbildschirm
+(Datenzugriff) eingetragen sind die nicht vertraulichen Scopes `calendar.calendarlist.readonly` und `openid` sowie die
+vertraulichen Scopes `calendar.events`, `calendar.calendars.readonly` und `tasks`. Jede Änderung an angeforderten Scopes
+erfordert neue Begründungen, ein neues Video und eine Anpassung der Datenschutzerklärung (`landing/content/`,
+`DATENSCHUTZ.md`).
+
+Begründung der vertraulichen Scopes (eingereicht auf Deutsch, höchstens 1000 Zeichen; Aussagen gegen Code und
+veröffentlichte Datenschutzerklärung geprüft):
+
+```text
+Inboxstride erkennt Termine und Aufgaben in den E-Mails des Nutzers und schlägt sie vor. Geschrieben wird erst, wenn der Nutzer jeden Vorschlag ausdrücklich bestätigt.
+calendar.events: bestätigte Termine anlegen, bestätigte Änderungen oder Absagen ausführen, Termine im Zeitraum des Vorschlags lesen, um Dubletten zu vermeiden, und angelegte Termine zur Kontrolle erneut lesen. Gelöscht werden nur von Inboxstride angelegte Termine auf ausdrücklichen Wunsch. Den umfassenden Scope calendar fordern wir nicht an.
+calendar.calendars.readonly: prüfen, ob der gewählte Zielkalender erreichbar ist.
+tasks: nur, wenn der Nutzer Google Tasks wählt. Aufgabenlisten zur Auswahl der Zielliste anzeigen, diese Liste gegen Dubletten lesen, bestätigte Aufgaben anlegen. tasks.readonly erlaubt kein Anlegen; einen engeren Schreib-Scope gibt es nicht.
+Die Daten dienen nur diesen Funktionen gemäß Limited Use: kein Verkauf, keine Werbung, kein KI-Training.
+```
+
+Englische Fassung für Rückfragen:
+
+```text
+Inboxstride detects appointments and to-dos in the user's e-mails and proposes them. Nothing is written until the user explicitly confirms each proposal.
+calendar.events: create confirmed events, apply confirmed changes or cancellations, read events in the proposal's time range to avoid duplicates and re-read created events for verification. Deleting is limited to events Inboxstride created, on explicit request. The broader calendar scope is not requested.
+calendar.calendars.readonly: check that the chosen target calendar is reachable.
+tasks: requested only when the user selects Google Tasks. Show task lists to choose the target list, read that list to avoid duplicates, create confirmed tasks. tasks.readonly cannot create tasks; no narrower write scope exists.
+Data is used only for these features under the Limited Use requirements: not sold, not used for advertising or AI training.
+```
+
+Video: `https://youtu.be/TuHxOVhc8bM` (YouTube, nicht gelistet, 2:10 Minuten, aufgenommen am 02.12.2026 auf `kunde`;
+Ablauf im Betriebsnachweis). Titel: `Inboxstride – Google OAuth: Google Kalender und Google Tasks verbinden`. Die
+Beschreibung nennt App, Client-ID, Datenschutzerklärung, alle Scopes mit Zweck und die Zeitmarken des Ablaufs.
+
+Zusätzliche Informationen:
+
+```text
+Inboxstride ist ein Assistent für das eigene Postfach. Jeder Kunde hat eine eigene Instanz (z. B. kunde.inboxstride.de). Die Google-Anmeldung aller Instanzen läuft zentral über auth.inboxstride.de mit diesem einen OAuth-Client; weitere Projekte mit OAuth gibt es nicht.
+Dieser Client fordert keinen Gmail-Zugriff an. E-Mails liest Inboxstride getrennt per IMAP mit den Zugangsdaten, die der Nutzer selbst einträgt.
+Der Scope tasks wird nur angefordert, wenn der Nutzer Google Tasks als Aufgabendienst wählt; sonst nur die Kalender-Scopes.
+Refresh-Tokens liegen verschlüsselt nur beim Anmeldedienst; die Instanzen erhalten kurzlebige Zugriffstoken. Der Nutzer kann die Verbindung in Inboxstride jederzeit trennen.
+Das Video zeigt den vollständigen Ablauf auf einer echten Kundeninstanz. Einen Testzugang zu einer Instanz stellen wir auf Anfrage bereit.
+```
+
+Fragt Google nach einem Testzugang, wird eine Testinstanz mit `devtools/trial_instance.py` eingerichtet; Kopplung
+über einen Einmalcode vom Host, keine Zugangsdaten per Mail.
+
 ## Sicherung und Wiederherstellung
 
 Verbindliche Detailanleitung: [Dropbox-Backup](../ops/server/Dropbox-Backup.md).

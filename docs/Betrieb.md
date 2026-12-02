@@ -1392,3 +1392,28 @@ alle vier Container auf 9.3.8.
 
 Rückkehrverfahren: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.3.8-20261202T091732Z` (Image
 `mailhelp-production:9.3.1-bba6803`) zurückkopieren und `up -d --no-build --no-deps`.
+
+## kunde mit Google Tasks, Video für die Google-Verifizierung (02.12.2026)
+
+Auf Anweisung des Betreibers vom 02.12.2026 wurde `kunde` (Image `9.3.8-42162fe`, unverändert) auf Google Tasks
+umgestellt und das Video für die Google-Verifizierung mit dem Tasks-Scope neu aufgenommen. Kein Deployment, keine
+Änderung an Host, nginx, Compose oder Anmeldedienst.
+
+- Google Cloud Console (Projekt der zentralen Anmeldung): Der Betreiber hat den Tasks-Scope eingetragen und die
+  Google Tasks API aktiviert.
+- Erster Versuch, fehlgeschlagen: Nach der Zustimmung meldete `kunde` nur `activation_failed`. Eine reine
+  Lesediagnose im Container ergab, dass das Token den Scope `https://www.googleapis.com/auth/tasks` trug und der
+  Anmeldedienst es für `google_tasks` herausgab, Google den Abruf der Aufgabenlisten aber mit `403 accessNotConfigured`
+  ablehnte: Die API war noch nicht aktiviert. Die Konfiguration blieb unverändert. Die fehlende Ursache in der Meldung
+  ist Anlass für [Planung 9.4](Planung-9.4.md).
+- Nach Aktivierung der API lieferte dieselbe Diagnose HTTP 200 für die Aufgabenlisten.
+- Vor der Aufnahme: Entwurf von `kunde` auf Todoist zurückgesetzt, die Freigabe für `inboxstride` im Google-Testkonto
+  entfernt (vor beiden Versuchen).
+- Zweiter Versuch, erfolgreich: Im Entwurf von `kunde` ist jetzt `task_provider: google_tasks` mit
+  übernommener Aufgabenliste gespeichert, Google ist über Inboxstride verbunden. Die Ersteinrichtung von `kunde` ist
+  weiterhin nicht abgeschlossen (Schritt 4 offen).
+- Video: 2:10 Minuten, beim Betreiber lokal abgelegt (nicht in Git) und als `https://youtu.be/TuHxOVhc8bM` bei Google
+  eingereicht. Eingereichte Texte im Serverhandbuch, Abschnitt Google-Verifizierung des zentralen OAuth-Clients.
+
+Rückkehrverfahren: In der Ersteinrichtung von `kunde` den Aufgabendienst wieder auf Todoist stellen und speichern; die
+Freigabe im Google-Konto unter Drittanbieter-Verbindungen entfernen.

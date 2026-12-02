@@ -343,3 +343,13 @@ containers now run 9.3.8. 24 versioned images from 7.7.6 to 9.1.32 were removed 
 are healthy and production confirmed its accesses; the known missing calendar access and one failing draft mail are
 unchanged. After the operator's explicit confirmation, the older production/demo update backups were deleted; the three newest
 sets remain (free space 6.8 GB). Rollback: compose files from `upgrade-9.3.8-20261202T091732Z` (image `9.3.1-bba6803`).
+
+## kunde with Google Tasks, Google verification video (2 Dec 2026) <!-- mailhelp-id:betrieb/kunde-mit-google-tasks-video-fuer-die-google-verifizierung-02122026 -->
+
+On the operator's instruction, `kunde` (image `9.3.8-42162fe`, unchanged) was switched to Google Tasks and the Google
+verification video was recorded again with the Tasks scope. No deployment. The first attempt failed with
+`activation_failed`: a read-only diagnosis showed `403 accessNotConfigured` because the Google Tasks API was not yet
+enabled in the Cloud project; the configuration stayed unchanged (reason for Planung 9.4). After the operator enabled the
+API, the second attempt succeeded: the draft of `kunde` now holds `google_tasks` with its task list, Google is connected
+through Inboxstride, and the initial setup is still open. Rollback: set the task service back to Todoist and remove the
+grant in the Google account.

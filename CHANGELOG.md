@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.3.11 – Planung 9.4, kunde mit Google Tasks
+
+- Planung: `docs/Planung-9.4.md` – typisierte Fehlercodes mit Ursache und nächstem Schritt auf Deutsch und Englisch
+  für alle Fehlerstellen (Anlass: `activation_failed` ohne Ursache bei nicht aktivierter Google Tasks API).
+- Betrieb: `kunde` auf Google Tasks umgestellt, Video für die Google-Verifizierung mit Tasks-Scope aufgenommen.
+- Serverhandbuch: eingereichte Texte der Google-Verifizierung (Scope-Begründung DE/EN, Video, zusätzliche Informationen).
+
 ## 9.3.10 – Produktion und Demo auf 9.3.8
 
 - Betrieb: 9.3.4–9.3.9 gepusht; Produktion und Demo auf `9.3.8-42162fe`; 24 alte Images (7.7.6–9.1.32) entfernt.

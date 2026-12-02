@@ -2172,5 +2172,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction, 9.3.4–9.3.9 were pushed and production and demo moved to `9.3.8-42162fe`; all four\ncontainers now run 9.3.8. 24 versioned images from 7.7.6 to 9.1.32 were removed (free space 630 MB → 4.0 GB). Both hosts\nare healthy and production confirmed its accesses; the known missing calendar access and one failing draft mail are\nunchanged. After the operator's explicit confirmation, the older production/demo update backups were deleted; the three newest\nsets remain (free space 6.8 GB). Rollback: compose files from `upgrade-9.3.8-20261202T091732Z` (image `9.3.1-bba6803`).",
   "title": "Production and demo on 9.3.8, old images removed (2 Dec 2026)"
+ },
+ {
+  "id": "betrieb/kunde-mit-google-tasks-video-fuer-die-google-verifizierung-02122026",
+  "path": [
+   "Operation and updates",
+   "kunde with Google Tasks, Google verification video (2 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction, `kunde` (image `9.3.8-42162fe`, unchanged) was switched to Google Tasks and the Google\nverification video was recorded again with the Tasks scope. No deployment. The first attempt failed with\n`activation_failed`: a read-only diagnosis showed `403 accessNotConfigured` because the Google Tasks API was not yet\nenabled in the Cloud project; the configuration stayed unchanged (reason for Planung 9.4). After the operator enabled the\nAPI, the second attempt succeeded: the draft of `kunde` now holds `google_tasks` with its task list, Google is connected\nthrough Inboxstride, and the initial setup is still open. Rollback: set the task service back to Todoist and remove the\ngrant in the Google account.",
+  "title": "kunde with Google Tasks, Google verification video (2 Dec 2026)"
  }
 ]
