@@ -1,7 +1,7 @@
 {
- "app_version": "9.5.1",
+ "app_version": "9.5.2",
  "locale": "en",
- "revision": "0d88291a9f698adc6184f0914d05471049df304fdc02985d21b1c6731b5d4f73",
+ "revision": "006af2e01e1f0fdf530a168e2cb0d07f3ca28789f9d35c82cc213e6438ae53e0",
  "schema_version": 2,
  "sections": 167,
  "sources": [
@@ -31,7 +31,7 @@
   },
   {
    "path": "docs/en/Betrieb.md",
-   "sha256": "b7b1ca64cce3fef245eb9f96934c98785d9a586db7fc7479a55c9942f5bf135f"
+   "sha256": "c413da790f1ca830b71a2c99dbd24fb53f931ca5784185eefa644accb2803bc2"
   }
  ]
 }

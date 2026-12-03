@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.5.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.5.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.5.2: Erweiterte Produktionskontrolle zu 9.5.0: mindestens 58 Mails erfolgreich verarbeitet.
+Ein späterer KI-Fehler wegen des Ausgabetokenlimits bei einer Zusammenfassung bleibt isoliert; der Abruf läuft weiter.
 
 Version 9.5.1: Betriebsnachweis für das geprüfte Deployment von 9.5.0 auf Produktion, Demo und `kunde`.
 Der bisher blockierte Mailabruf arbeitet wieder; Serverhandbuch und Vorlagen beschreiben den verifizierten Stand.

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.5.2 – Erweiterte Produktionsbeobachtung
+
+- Betriebsnachweis präzisiert: Der fehlerfreie anfängliche Beobachtungszeitraum reicht bis 07:33 UTC.
+  Später mindestens 58 erfolgreiche Mailverarbeitungen; ein isolierter `output_token_limit`-Fehler
+  bei einer KI-Zusammenfassung um 07:39 UTC. Folgemails werden weiter verarbeitet, keine erneute Abrufsperre.
+- Dokumentationsstand erweitert; laufende Anwendung unverändert 9.5.0.
+
 ## 9.5.1 – Deployment von 9.5.0 und Mailabruf bestätigt
 
 - Betrieb: Commit `ddaf5a12` gepusht; Produktion, Demo und `kunde` auf `9.5.0-ddaf5a1` ausgeliefert.

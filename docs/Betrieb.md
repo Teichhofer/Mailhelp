@@ -1517,7 +1517,12 @@ umgestellt. Auth bleibt auf `inboxstride-auth:9.3.8-42162fe`; sein Code wurde ni
   regulär als `mail_skipped`, `reason: message_not_found` dauerhaft abgeschlossen. Keine Queue manuell gelöscht.
 - Nächster Abruf: 53 konfigurierte Ordner über alle drei IMAP-Konten durchsucht; 25 neue Queue-Einträge
   (10/7/8 je Konto), mindestens 20 davon erfolgreich verarbeitet, kein neues `mail_failed` im
-  Beobachtungszeitraum. Damit ist die Wiederaufnahme des echten Mailabrufs bestätigt.
+  anfänglichen Beobachtungszeitraum bis 07:33 UTC. Damit ist die Wiederaufnahme des echten Mailabrufs bestätigt.
+- Erweiterte Beobachtung: mindestens 58 erfolgreiche Verarbeitungen. Um 07:39:17 UTC scheitert eine
+  Zusammenfassung mit `provider_response_invalid`, Grund `output_token_limit`, wiederholbar.
+  Bereits um 07:39:23 beginnt die nächste Verarbeitung; weitere Abschlüsse und neue Abrufzyklen
+  folgen. Der Anbieterfehler betrifft eine Mail und setzt die globale Abrufsperre nicht erneut.
+  Keine Änderung von Prompts oder Tokenlimits im Rahmen dieses Deployments.
 - Unverändert separat: Google Calendar `target_pending` (Zielkalender noch nicht gewählt).
   `kunde --check-instance --online`: sämtliche Betreiberzeilen `OK`; offen wie zuvor nur
   Ersteinrichtungsabschluss und Betreiberzugang. Keine Kalender-/Aufgabenanlage durch die Prüfung.

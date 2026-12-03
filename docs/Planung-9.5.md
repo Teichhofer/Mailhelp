@@ -179,5 +179,8 @@ Inventur der weiteren `fetch_uid`-Aufrufer (AP5):
 AP8: Commit `ddaf5a12` gepusht, Produktion/Demo/`kunde` auf `9.5.0-ddaf5a1` ausgerollt und geprüft.
 Der alte Queue-Eintrag wurde am 03.12.2026 um 07:31:09 UTC als `message_not_found` übersprungen.
 Im nächsten Zyklus wurden 53 Ordner über alle drei Postfächer entdeckt, 25 Folgemails aufgenommen
-und mindestens 20 davon erfolgreich verarbeitet; kein neues `mail_failed` im Beobachtungszeitraum.
+und mindestens 20 davon erfolgreich verarbeitet; kein neues `mail_failed` bis 07:33 UTC.
+Die erweiterte Kontrolle bestätigt mindestens 58 erfolgreiche Verarbeitungen. Ein späterer
+Zusammenfassungsfehler um 07:39 UTC (`output_token_limit` des KI-Anbieters) bleibt isoliert;
+Folgemails und neue Abrufzyklen werden weiter verarbeitet. Keine erneute globale Abrufsperre.
 Sicherungen, Host-/HTTPS-Prüfungen, Rückkehr und Aufbewahrungsstand stehen in [Betrieb](Betrieb.md).

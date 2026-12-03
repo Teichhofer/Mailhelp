@@ -396,7 +396,12 @@ paths and reproducible deployment steps. Archives contain private state and rema
 
 At 07:31:09 UTC the old vanished draft identity was durably skipped with `message_not_found`.
 The next cycle searched 53 folders across all three IMAP accounts, queued 25 messages and successfully
-processed at least 20 without another `mail_failed`. No queue files were manually deleted.
+processed at least 20 without another `mail_failed` during the initial observation through 07:33 UTC.
+No queue files were manually deleted. Extended observation: at least 58 successful processing
+completions. At 07:39:17 UTC one summary failed with retryable `provider_response_invalid`, reason
+`output_token_limit`. Processing of the next message began at 07:39:23 and further completions and
+poll cycles followed. This isolated provider error does not reactivate the global fetch halt.
+No prompts or token limits were changed by this deployment.
 The separate calendar `target_pending` warning is unchanged. All operator online checks of `kunde`
 pass; initial setup and operator access remain open as before. No calendar/task writes were triggered.
 
