@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.4.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.4.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.4.1: Betriebsnachweis: Produktion, Demo und `kunde` laufen auf 9.4.0.
 
 Version 9.4.0: Verständliche Fehlermeldungen (Planung 9.4). Scheitert das Verbinden mit Google, Microsoft oder
 Notion, nennt die Anmeldeseite die Ursache – etwa eine im Google-Projekt nicht aktivierte Google Tasks API – und den

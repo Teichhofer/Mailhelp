@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.4.1 – Produktion, Demo und kunde auf 9.4.0
+
+- Betrieb: 9.4.0 gepusht und an Produktion, Demo und `kunde` ausgeliefert (`9.4.0-32182ca`); Anmeldedienst bleibt
+  auf 9.3.8. Host-Pakete aktualisiert, Landingpage unverändert aktuell. Die Produktion meldet die fehlende
+  Kalenderverbindung jetzt mit Ursache `target_pending`.
+- Serverhandbuch und `ops/server/kunde.compose.example.yaml` auf den neuen Image-Stand.
+
 ## 9.4.0 – Verständliche Fehlermeldungen (Planung 9.4)
 
 - Google-, Microsoft- und Notion-Anmeldung: Eine fehlgeschlagene Aktivierung nennt Ursache und nächsten Schritt

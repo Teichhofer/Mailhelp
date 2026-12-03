@@ -10,7 +10,7 @@
 # Ablauf und Prüfung: Serverhandbuch, „Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber“.
 services:
   mailhelp:
-    image: mailhelp-production:9.3.8-42162fe
+    image: mailhelp-production:9.4.0-32182ca
     restart: unless-stopped
     env_file:
       - ./operator.env   # root, 0600; KI-Zugang und zentrale Anmeldung (Planung 9.3, AP6)

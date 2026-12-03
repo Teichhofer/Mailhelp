@@ -2194,5 +2194,16 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction, `kunde` (image `9.3.8-42162fe`, unchanged) was switched to Google Tasks and the Google\nverification video was recorded again with the Tasks scope. No deployment. The first attempt failed with\n`activation_failed`: a read-only diagnosis showed `403 accessNotConfigured` because the Google Tasks API was not yet\nenabled in the Cloud project; the configuration stayed unchanged (reason for Planung 9.4). After the operator enabled the\nAPI, the second attempt succeeded: the draft of `kunde` now holds `google_tasks` with its task list, Google is connected\nthrough Inboxstride, and the initial setup is still open. Rollback: set the task service back to Todoist and remove the\ngrant in the Google account.",
   "title": "kunde with Google Tasks, Google verification video (2 Dec 2026)"
+ },
+ {
+  "id": "betrieb/produktion-demo-und-kunde-auf-940-03122026",
+  "path": [
+   "Operation and updates",
+   "Production, demo and `kunde` on 9.4.0 (3 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's instruction, 9.4.0 (`32182ca9`) was pushed and production, demo and `kunde` moved to\n`mailhelp-production:9.4.0-32182ca`; the sign-in service stays on `9.3.8-42162fe` because 9.4 does not change it. Host:\n17 packages upgraded (util-linux family, libnghttp2, libgpgme), `nginx -t` successful, no reboot required. Backups:\n`upgrade-9.4.0-20261203T055624Z` (production/demo) and `kunde-upgrade-9.4.0-20261203T055709Z`. All hosts are healthy and\nreport 9.4.0; the landing page was already current. Production now reports the missing calendar access with its cause\n`target_pending` (profile 1 signed in, no target calendar chosen). Rollback: compose files from the backup or\n`compose.yaml.before-9.4.0` (image `9.3.8-42162fe`).",
+  "title": "Production, demo and `kunde` on 9.4.0 (3 Dec 2026)"
  }
 ]

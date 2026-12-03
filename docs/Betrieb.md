@@ -1417,3 +1417,42 @@ umgestellt und das Video für die Google-Verifizierung mit dem Tasks-Scope neu a
 
 Rückkehrverfahren: In der Ersteinrichtung von `kunde` den Aufgabendienst wieder auf Todoist stellen und speichern; die
 Freigabe im Google-Konto unter Drittanbieter-Verbindungen entfernen.
+
+## Produktion, Demo und `kunde` auf 9.4.0 (03.12.2026)
+
+Auf Anweisung des Betreibers vom 03.12.2026 (9.4.0 pushen und ausliefern): Commit `32182ca9` nach `origin/main`
+gepusht (`23aa5147..32182ca9`), Produktion, Demo und `kunde` auf `mailhelp-production:9.4.0-32182ca`. Der Anmeldedienst
+blieb auf `inboxstride-auth:9.3.8-42162fe`, weil 9.4 weder `src/inboxstride_auth` noch `ops/auth` ändert.
+
+Host-Pakete und Grundprüfung:
+- `apt-get update && apt-get upgrade -y`: 17 Pakete aktualisiert, darunter util-linux und Verwandte (`mount`, `login`,
+  `fdisk`, `libblkid1`, `libmount1`, `libuuid1` usw.) 2.41.3-3ubuntu2.4, libnghttp2-14 1.68.0-2ubuntu0.3, libgpgme45
+  2.0.1-2ubuntu0.1; 3 Pakete zurückgehalten (libdrm, Phasen-Update). needrestart startete Systemdienste neu, keine Container.
+- nginx 1.28.3, `nginx -t` erfolgreich, aktiv, laufendes Binary `/usr/sbin/nginx`; kein `/var/run/reboot-required`.
+- Freier Speicher vor dem Deployment 6,8 GB (64 %), nach dem Image 6,4 GB (65 %).
+
+Mailhelp:
+- `git archive 32182ca9 Dockerfile README.md pyproject.toml requirements.lock src ops devtools/trial_instance.py` nach
+  `/opt/mailhelp/uploads/mailhelp-9.4.0-32182ca.tar.gz` (SHA-256 `9217989b…ecd04c67e1ce`, lokal und auf dem Server
+  gleich), entpackt nach `/opt/mailhelp/releases/9.4.0-32182ca`. Image `mailhelp-production:9.4.0-32182ca` (Version 9.4.0).
+- Produktion und Demo mit `/opt/mailhelp/uploads/deploy_mailhelp_940.py 9.4.0-32182ca` (aus `deploy_mailhelp_938.py`:
+  alte Version `9.3.8-42162fe`, Sicherungsname und Versionsprüfung `9.4.0`): konsistente Sicherung
+  `/opt/mailhelp/backups/upgrade-9.4.0-20261203T055624Z`, beide Hosts gesund, Version 9.4.0 in beiden Containern.
+- `kunde`: Container gestoppt, Sicherung `/opt/mailhelp/backups/kunde-upgrade-9.4.0-20261203T055709Z/mailhelp-kunde.tar.gz`,
+  Rückkehrdatei `compose.yaml.before-9.4.0`, Image umgestellt, `config --quiet`, `up -d`: `/anmelden` 200, Version 9.4.0,
+  `--check-instance --online` mit allen Betreiberzeilen `OK` (offen wie zuvor nur Ersteinrichtung und Betreiberzugang).
+- HTTPS 200 für `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`, `auth.inboxstride.de/health`,
+  `inboxstride.de/`; die Demo leitet wie bisher weiter (303). Die Logs von Demo und `kunde` sind ohne Fehler. Die
+  Produktion meldet die bekannte fehlende Kalenderverbindung jetzt mit Ursache:
+  `google_calendar access_check_failed`, `TargetPending`, `cause: target_pending`, Profil 1 (angemeldet, Zielkalender
+  noch nicht gewählt). Bisher erschien das nur als `unavailable`.
+- Landingpage: `devtools.landing_release compare` gegen das aktive Release `20261202T082959Z-42162fe` meldete
+  keine Abweichung vom Git-Stand; nichts veröffentlicht. Keine Testaccounts.
+- Die neue Datei `oauth-activation-reasons` legt 9.4 erst beim nächsten Aktivierungsschritt an; 9.3.8 ignoriert sie.
+- Aufbewahrung: Es liegen jetzt je vier Update-Sicherungssätze vor (Produktion/Demo `upgrade-9.2.3` bis `upgrade-9.4.0`,
+  `kunde` 9.3.4 bis 9.4.0). Nichts gelöscht; das Entfernen des jeweils ältesten Satzes steht zur Freigabe aus.
+
+Rückkehrverfahren:
+- Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.4.0-20261203T055624Z` (Image
+  `mailhelp-production:9.3.8-42162fe`) zurückkopieren und `up -d --no-build --no-deps`.
+- `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.4.0` (Image `9.3.8-42162fe`) zurückkopieren und `up -d`.

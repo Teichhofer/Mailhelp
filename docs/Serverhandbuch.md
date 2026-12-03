@@ -17,7 +17,9 @@ Produktion, Demo und `kunde` verwenden nach dem Update vom 30.11.2026 (zweites U
 `inboxstride-auth:9.3.1-bba6803` (Aktivierungsprotokoll 2, Merkmal `slot`, Zustand Schema 3; Rückkehrpunkt `9.2.3-8c7222e`,
 siehe [Betrieb](Betrieb.md)). Seit 02.12.2026 laufen alle vier Container auf 9.3.8: Produktion, Demo und `kunde` auf
 `mailhelp-production:9.3.8-42162fe` (Rückkehrpunkt `9.3.1-bba6803`), der Auth-Dienst auf `inboxstride-auth:9.3.8-42162fe`
-(zusätzlich Merkmal `google_tasks`, Zustand unverändert; Rückkehrpunkt `9.3.1-bba6803`). Änderungen im lokalen Checkout sind damit
+(zusätzlich Merkmal `google_tasks`, Zustand unverändert; Rückkehrpunkt `9.3.1-bba6803`). Seit 03.12.2026 laufen
+Produktion, Demo und `kunde` auf `mailhelp-production:9.4.0-32182ca` (Rückkehrpunkt `9.3.8-42162fe`); der Auth-Dienst
+bleibt auf `inboxstride-auth:9.3.8-42162fe`, weil 9.4 ihn nicht ändert. Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
 Serverabgleich fand jedoch nur eine zentrale aktive Verbindung und keine lokale
@@ -28,7 +30,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.3.8-42162fe` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.4.0-32182ca` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
