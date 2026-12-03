@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.5.0 – Verschwundene Mails blockieren den Abruf nicht mehr
+
+- Regression behoben: Ein alter `processing`-Eintrag für eine inzwischen entfernte IMAP-UID
+  blockierte nach jedem Neustart erneut alle Postfächer. Erfolgreicher exakter Abwesenheitsnachweis
+  mit erneuter UIDVALIDITY-Prüfung führt jetzt zu einem dauerhaften Skip und zur Fortsetzung.
+- Leere oder defekte FETCH-Antworten allein autorisieren keinen Skip; allgemeine Abruffehler behalten
+  ihre Schutzsperre. Für bestätigte Abwesenheit wird kein Checkpoint einer vorhandenen Mail verändert.
+- Wiederaufnahme vorhandener Analysen: `message_not_found` pausiert automatische Wiederholungen,
+  erhält Analysen und Vorschläge und erklärt Ursache und nächsten Schritt auf Deutsch und Englisch.
+- Regressionstests für Adapter, alte Warteschlangen, mehrere Postfächer, Neustarts, Budgets,
+  Speicherfehler, Generationen und unklare Anbieterantworten; Umsetzung gemäß Planung 9.5.
+
 ## 9.4.1 – Produktion, Demo und kunde auf 9.4.0
 
 - Betrieb: 9.4.0 gepusht und an Produktion, Demo und `kunde` ausgeliefert (`9.4.0-32182ca`); Anmeldedienst bleibt

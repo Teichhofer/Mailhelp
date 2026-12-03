@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Die ursprüngliche Mail ist im Ordner nicht mehr vorhanden.': 'The original message is no longer in the folder.',
+    'Ursprüngliche Mail nicht mehr vorhanden': 'Original message no longer available',
+    'Die Mail wurde gelöscht oder verschoben. Vorhandene Vorschläge bleiben erhalten; bei Bedarf manuell prüfen.':
+        'The message was deleted or moved. Existing proposals are retained; review them manually if needed.',
     'Zum Inhalt springen': 'Skip to content',
     'Hauptnavigation': 'Main navigation',
     'Schnellnavigation': 'Quick navigation',

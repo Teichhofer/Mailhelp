@@ -17,6 +17,8 @@ from .views import ERROR_LABELS, STAGE_LABELS
 
 MAX_ATTEMPTS = 5
 ADVICE = {
+    ProcessingErrorCode.MESSAGE_NOT_FOUND:
+        "Die Mail wurde gelöscht oder verschoben. Vorhandene Vorschläge bleiben erhalten; bei Bedarf manuell prüfen.",
     ProcessingErrorCode.ANALYSIS_DATA_REMOVED:
         "Die Mail kann nicht fortgesetzt werden; bei Bedarf ablegen und den Vorgang von Hand erledigen.",
     ProcessingErrorCode.MIME_LIMIT_EXCEEDED:

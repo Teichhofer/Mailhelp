@@ -1,5 +1,13 @@
 # Fehler beheben
 
+Ab 9.5 blockiert eine nachweislich verschwundene Mail nicht mehr die Abrufwarteschlange.
+`mail_skipped` mit `reason: message_not_found` bedeutet: Die exakte UID fehlt im ursprünglichen
+Ordner; die Generation wurde erneut geprüft. Folgemails werden weiter bearbeitet. Dafür keine
+Queue-Dateien löschen. War bereits eine Analyse gespeichert, meldet sie „Ursprüngliche Mail nicht
+mehr vorhanden“ und stoppt automatische Wiederholungen; Vorschläge bleiben erhalten und können
+manuell geprüft werden. Allgemeine Abruffehler sind davon getrennt und dürfen nicht blind
+übersprungen werden.
+
 Geprüft für Mailhelp 9.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
 Einträge doppelt an: Mailhelp wiederholt nie eine Anlage, deren Ergebnis unklar ist, sondern
 gleicht sie zuerst mit dem Anbieter ab.

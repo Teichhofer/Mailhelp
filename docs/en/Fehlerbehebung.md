@@ -1,5 +1,12 @@
 # Troubleshooting <!-- mailhelp-id:fehlerbehebung/fehler-beheben -->
 
+Since 9.5, a verified missing message no longer blocks the mailbox queue. `mail_skipped` with
+`reason: message_not_found` means that the exact UID is absent from its original folder after
+rechecking the generation. Processing continues with later messages; do not delete queue files.
+If analysis was already saved, “Original message no longer available” pauses automatic retries
+while retaining proposals for manual review. Uncertain fetch failures remain protected and must
+not be skipped blindly.
+
 Reviewed for Mailhelp 8.1. Safe next steps for common problems. None of these steps creates duplicate entries: Mailhelp never repeats a write whose outcome is unclear; it reconciles it with the provider first.
 
 For contradictory event revisions, `answer_revision_failed` includes the content-free

@@ -1078,7 +1078,8 @@
         "permanent_adapter_error",
         "llm_rate_limited",
         "internal_error",
-        "analysis_data_removed"
+        "analysis_data_removed",
+        "message_not_found"
       ],
       "title": "ProcessingErrorCode",
       "type": "string"

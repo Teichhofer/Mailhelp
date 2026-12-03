@@ -80,6 +80,13 @@ class ImapLoginRejected(RuntimeError):
     """6.1: the server refused the login (wrong user, password or IMAP not enabled)."""
 
 
+class MessageNotFound(RuntimeError):
+    """The exact UID is absent in the expected, rechecked mailbox generation."""
+
+    def __init__(self) -> None:
+        super().__init__("IMAP-Nachricht nicht mehr vorhanden")
+
+
 class StartTlsFailed(RuntimeError):
     """6.1: the server did not switch the connection to TLS."""
 
@@ -413,7 +420,17 @@ class ImapReader:
         status, body = self._uid("fetch", str(uid).encode(), "(BODY.PEEK[] INTERNALDATE)")
         if status != "OK":
             raise RuntimeError(f"IMAP-Abruf fehlgeschlagen: UID {uid}")
-        return _fetched_mail(folder, uidvalidity, uid, body, self.account_id)
+        try:
+            return _fetched_mail(folder, uidvalidity, uid, body, self.account_id)
+        except RuntimeError:
+            # A malformed FETCH is not evidence of deletion. Verify the exact
+            # identity, and reject generation changes before AND after SEARCH.
+            self._select_generation(folder, expected_uidvalidity)
+            search_status, matches = self._uid("search", None, "UID", str(uid))
+            self._select_generation(folder, expected_uidvalidity)
+            if search_status == "OK" and matches == [b""]:
+                raise MessageNotFound() from None
+            raise
 
     def discover_since(self, folder: str, after_uid: int = 0,
                        expected_uidvalidity: int | None = None,

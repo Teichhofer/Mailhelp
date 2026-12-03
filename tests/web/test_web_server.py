@@ -101,10 +101,22 @@ def test_responses_only_redirect_inside_the_application():
 
 
 
-def test_server_answers_and_logs_without_query_strings(running):
+def test_server_answers_and_logs_without_query_strings(running, monkeypatch):
+    from threading import Event
+
     server, logger = running()
+    logged = Event()
+    original_event = logger.event
+    def record(level, module, event, **fields):
+        original_event(level, module, event, **fields)
+        if event == "request" and fields["method"] == "GET":
+            logged.set()
+    monkeypatch.setattr(logger, "event", record)
     status, headers, body = call(server, "GET", "/health?token=geheim")
     assert (status, body) == (200, b'{"status": "ok"}')
+    # Sending a response and recording its log are separate server-thread
+    # operations. Wait for this event before starting concurrent requests.
+    assert logged.wait(5)
     # No Server header: the version is not disclosed.
     assert "Server" not in headers and headers["X-Frame-Options"] == "DENY"
     status, _, body = call(server, "HEAD", "/health")

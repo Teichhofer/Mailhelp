@@ -138,6 +138,7 @@ class ProcessingErrorCode(StrEnum):
     LLM_RATE_LIMITED = "llm_rate_limited"
     INTERNAL_ERROR = "internal_error"
     ANALYSIS_DATA_REMOVED = "analysis_data_removed"
+    MESSAGE_NOT_FOUND = "message_not_found"
 
 
 class ProcessingError(StrictModel):

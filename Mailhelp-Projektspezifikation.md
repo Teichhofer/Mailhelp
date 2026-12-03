@@ -3,6 +3,27 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.5: Verschwundene IMAP-Nachrichten
+
+- Nach einer unbrauchbaren erfolgreichen FETCH-Antwort prüft der Adapter schreibfrei die exakte
+  UID. Nur `OK` mit genau einer leeren Byte-Trefferliste (`[b""]`) bestätigt Abwesenheit; vor und nach
+  SEARCH muss die erneut gelesene UIDVALIDITY der gespeicherten Generation entsprechen.
+- Bestätigte Abwesenheit ist `MessageNotFound`, kein allgemeiner Verbindungsfehler. Ein Queue-Eintrag
+  wird dauerhaft `skipped` mit `analysis_terminal: skipped`, ohne offene Benutzeraktion und mit neu
+  berechneten Zählern. Erst nach erfolgreichem Speichern wird weitergearbeitet.
+- **Checkpoint-Entscheidung:** Ein Skip benötigt keine Checkpoint-Fortschreibung: Die bestätigte UID
+  ist in der unveränderten Generation nicht mehr vorhanden. Der terminale Queue-Zustand allein
+  verhindert erneute Verarbeitung nach Neustart. Keine Lücken oder fremden Generationen abschließen.
+- Eine alte `processing`-Queue wird ohne manuelle Zustandsbereinigung regulär fortgesetzt. Nach ihrem
+  Abschluss entdeckt der nächste Poll wieder neue Nachrichten über alle aktivierten Postfächer.
+- Bei der Wiederaufnahme eines gespeicherten MailState bleibt dessen Analyse samt Vorschlägen
+  erhalten. `message_not_found` an Stufe `preparation`, `retryable: false` und ein gespeicherter
+  aufgegebener Wiederholungsstand verhindern blinde automatische Versuche. Kein Schritt und keine
+  externe Aktion wird dadurch als erfolgreich ausgeführt markiert.
+- Ungültige Antworten, vorhandene UID, Rechte-/Transportfehler und Generationswechsel gelten nicht
+  als Abwesenheit. Ihre bestehenden Schutzmechanismen bleiben bestehen. Logs enthalten feste
+  Ursachen und technische Identitäten, niemals Mailinhalte, Geheimnisse oder Anbietertexte.
+
 ## Ergänzung 9.3: Ersteinrichtung von Kundeninstanzen ohne KI-Schlüssel des Kunden (9.3.1)
 
 - **Instanzmodus ab dem ersten Start.** Die Ersteinrichtung liest `operator.yaml` wie der Normalbetrieb; eine

@@ -1,6 +1,6 @@
 {
- "app_version": "9.4.1",
- "revision": "a0adf26528e3410e5bae98dda9fdff40a60b60a00e6cd454b22b014b7bfe15af",
+ "app_version": "9.5.0",
+ "revision": "0c548043bac69fff534d750a54d229a1a3397808e9808bc3817800f04c3ca4ea",
  "schema_version": 1,
  "sections": 163,
  "sources": [
@@ -26,7 +26,7 @@
   },
   {
    "path": "docs/Fehlerbehebung.md",
-   "sha256": "f8217869c19730d50feaa505b4310a1df3c258df0750150b098c51a68bf24ae8"
+   "sha256": "0449e6d1ad88c40eea96e1b0836bb5c4b0e040ac570f3c43963b0ea3267a17ec"
   },
   {
    "path": "docs/Betrieb.md",

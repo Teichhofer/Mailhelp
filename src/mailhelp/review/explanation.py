@@ -53,6 +53,7 @@ RULE_REASONS = {
 RULE_PREFIXES = ("Vorfilter: ", "VIP-Absender: ")
 
 ERROR_TEXTS = {
+    ProcessingErrorCode.MESSAGE_NOT_FOUND: msg("Die ursprüngliche Mail ist im Ordner nicht mehr vorhanden."),
     ProcessingErrorCode.ANALYSIS_DATA_REMOVED: msg(
         "Aktionserkennung nicht nachholbar – Analyse-Daten nach Aufbewahrung entfernt."
     ),

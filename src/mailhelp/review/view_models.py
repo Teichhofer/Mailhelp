@@ -236,6 +236,7 @@ STAGE_LABELS = {
     "completion": "Abschluss",
 }
 ERROR_LABELS = {
+    "message_not_found": "Ursprüngliche Mail nicht mehr vorhanden",
     "analysis_data_removed": "Aktionserkennung nicht nachholbar – Analyse-Daten nach Aufbewahrung entfernt",
     "mime_limit_exceeded": "Mail zu groß oder zu komplex",
     "llm_schema_validation_exhausted": "KI-Antwort wiederholt ungültig",

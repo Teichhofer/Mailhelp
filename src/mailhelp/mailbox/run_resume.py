@@ -9,8 +9,10 @@ from ..domain.mail import MailState
 from ..domain.processing import ProcessingError, ProcessingErrorCode, ProcessingStage
 from ..domain.run import ImapCheckpoint, MailRunEntry, MailRunEntryStatus, MailRunState
 from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
+from ..processing.retry import blocked, failed
 from ..state_names import mail_state_names
 from . import mailbox_run as mailbox_run_module
+from .imap import MessageNotFound
 
 if TYPE_CHECKING:
     from .mailbox_run import MailboxRunService, MailboxSource, _Contexts, _MailBudget, _Run
@@ -42,6 +44,18 @@ def _process_queued(service: MailboxRunService, source: MailboxSource, run_name:
             current.folder, current.uid, current.uidvalidity
         )
         result = service.process_mail(mail)
+    except MessageNotFound:
+        current.status = MailRunEntryStatus.SKIPPED
+        current.analysis_terminal = "skipped"
+        persisted.counters = service.run_counters(persisted.entries)
+        # No checkpoint is necessary for an absent UID. Persist the terminal
+        # entry first; a failed save must leave it eligible for verification.
+        service.store.save(run_name, persisted.model_dump(mode="json"))
+        service.logger.event("WARNING", "imap", "mail_skipped",
+                             account_id=current.account_id, folder=current.folder,
+                             uid=current.uid, uidvalidity=current.uidvalidity,
+                             reason="message_not_found")
+        return True
     except TimeoutError:
         # A connection-level timeout is not a result for this mail.  Keep
         # the durable ``processing`` entry intact so a newly constructed
@@ -185,8 +199,6 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
                 continue
             if state.awaiting_relevance:
                 continue
-            # Late: against the layer direction, named in tests/unit/test_layers.py.
-            from ..processing.retry import blocked
             fingerprint = state.config_fingerprint
             active = getattr(service.orchestrator, "fingerprint_for", lambda _, fp=fingerprint: fp)(
                 state.imap.account_id)
@@ -234,6 +246,9 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
                 service.logger.event("ERROR", "orchestrator", "resume_failed", state_name=name,
                                   error=result.state.get("error"))
                 continue
+        except MessageNotFound:
+            assert state is not None
+            _abandon_missing_source(service, name, state, active, now)
         except Exception as exc:
             failure = getattr(service.orchestrator, "failure", None)
             if state is not None and failure is not None:
@@ -242,6 +257,18 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
                         "Wiederaufnahme fehlgeschlagen; bitte Verbindung und Konfiguration prüfen.")
             service.logger.event("ERROR", "orchestrator", "resume_failed", state_name=name, error=type(exc).__name__)
     return results
+
+
+def _abandon_missing_source(service: MailboxRunService, name: str, state: MailState,
+                            configuration: str, now: datetime) -> None:
+    """Retain analysis and proposals without reporting unavailable work as done."""
+    state.error = ProcessingError(code=ProcessingErrorCode.MESSAGE_NOT_FOUND,
+                                  stage=ProcessingStage.PREPARATION,
+                                  occurred_at=now, retryable=False)
+    failed(state, configuration, now)
+    service.store.save(name, state.model_dump(mode="json"))
+    service.logger.event("WARNING", "orchestrator", "resume_abandoned",
+                         mail_id=state.id, reason="message_not_found")
 
 
 def _unfinished_run(service: MailboxRunService, source: MailboxSource, waiting: set[str]) -> _Run | None:
