@@ -1631,7 +1631,7 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 8.1.\n\nHistorical verified server update on 19 November 2026: production and demo ran Mailhelp\n7.9.3 from commit `70f671b04b84b91c2ddaab4b2a63b4a567aabbb7` using image\n`mailhelp-production:7.9.3-70f671b`. Production configuration, credentials, sessions\nand action receipts were preserved; public HTTPS, both demo languages, demo network\nisolation and Google access were verified. At that point the central OAuth service was not enabled.\nThe later verified inventory and current limits are recorded in the\n[server handbook](../Serverhandbuch.md); this historical entry does not supersede it.\nSee the [German operating record](../Betrieb.md) and [server templates](../../ops/server/README.md)\nfor exact paths, consistent backups, update order and rollback restrictions. Never\noverwrite newer action receipts with a pre-update runtime backup.\n\nServer changes also follow the documentation requirement in [AGENTS.md](../../AGENTS.md).\nOnce setup, a change or a repair has been verified as successful, update the confirmed\nstate, reproducible steps, affected versions, checks and rollback procedure before\nreporting the work complete. This includes DNS, nginx, TLS, containers, systemd,\nfirewall rules, file permissions, backups and OAuth configuration. Clearly label\nfailed or reverted attempts rather than describing them as the active setup.\nKeep secrets outside Git.\n\n[The server handbook](../Serverhandbuch.md) and secret-free templates under `ops/server/`\ncombine the verified inventory with rebuild and recovery instructions. Documented\ninstructions do not prove a recovery drill; this document retains historical\noperational evidence. Local notes and\nserver-only configuration files do not replace a Git-backed source of truth.",
+  "text": "Reviewed for Mailhelp 9.5.0 (server state 3 Dec 2026).\n\nHistorical verified server update on 19 November 2026: production and demo ran Mailhelp\n7.9.3 from commit `70f671b04b84b91c2ddaab4b2a63b4a567aabbb7` using image\n`mailhelp-production:7.9.3-70f671b`. Production configuration, credentials, sessions\nand action receipts were preserved; public HTTPS, both demo languages, demo network\nisolation and Google access were verified. At that point the central OAuth service was not enabled.\nThe later verified inventory and current limits are recorded in the\n[server handbook](../Serverhandbuch.md); this historical entry does not supersede it.\nSee the [German operating record](../Betrieb.md) and [server templates](../../ops/server/README.md)\nfor exact paths, consistent backups, update order and rollback restrictions. Never\noverwrite newer action receipts with a pre-update runtime backup.\n\nServer changes also follow the documentation requirement in [AGENTS.md](../../AGENTS.md).\nOnce setup, a change or a repair has been verified as successful, update the confirmed\nstate, reproducible steps, affected versions, checks and rollback procedure before\nreporting the work complete. This includes DNS, nginx, TLS, containers, systemd,\nfirewall rules, file permissions, backups and OAuth configuration. Clearly label\nfailed or reverted attempts rather than describing them as the active setup.\nKeep secrets outside Git.\n\n[The server handbook](../Serverhandbuch.md) and secret-free templates under `ops/server/`\ncombine the verified inventory with rebuild and recovery instructions. Documented\ninstructions do not prove a recovery drill; this document retains historical\noperational evidence. Local notes and\nserver-only configuration files do not replace a Git-backed source of truth.",
   "title": "Operation and updates"
  },
  {
@@ -2205,5 +2205,52 @@
   "source": "docs/en/Betrieb.md",
   "text": "On the operator's instruction, 9.4.0 (`32182ca9`) was pushed and production, demo and `kunde` moved to\n`mailhelp-production:9.4.0-32182ca`; the sign-in service stays on `9.3.8-42162fe` because 9.4 does not change it. Host:\n17 packages upgraded (util-linux family, libnghttp2, libgpgme), `nginx -t` successful, no reboot required. Backups:\n`upgrade-9.4.0-20261203T055624Z` (production/demo) and `kunde-upgrade-9.4.0-20261203T055709Z`. All hosts are healthy and\nreport 9.4.0; the landing page was already current. Production now reports the missing calendar access with its cause\n`target_pending` (profile 1 signed in, no target calendar chosen). Rollback: compose files from the backup or\n`compose.yaml.before-9.4.0` (image `9.3.8-42162fe`).",
   "title": "Production, demo and `kunde` on 9.4.0 (3 Dec 2026)"
+ },
+ {
+  "id": "betrieb/produktion-demo-und-kunde-auf-950-03122026",
+  "path": [
+   "Operation and updates",
+   "Production, demo and `kunde` on 9.5.0 (3 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "On the operator's explicit instruction, commit `ddaf5a12` was pushed to `origin/main` and all three\nMailhelp instances moved to `mailhelp-production:9.5.0-ddaf5a1`. Auth remains on `9.3.8-42162fe`.",
+  "title": "Production, demo and `kunde` on 9.5.0 (3 Dec 2026)"
+ },
+ {
+  "id": "betrieb/pruefungen-vor-dem-wechsel",
+  "path": [
+   "Operation and updates",
+   "Production, demo and `kunde` on 9.5.0 (3 Dec 2026)",
+   "Checks before deployment"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Python: 7,207 passed, one skipped, 100% line and branch coverage, then five separate load tests passed.\nBrowsers: 1,036 passed, 234 parameter-dependent skips, 100% JavaScript block coverage. Static checks passed.\nThe initial failed full run and its corrections are documented separately in Planung 9.5.\n\nHost updates: `apt-get update && apt-get upgrade -y`, no packages upgraded, three libdrm packages\nstill deferred by Ubuntu phasing, no holds. nginx 1.28.3 active, configuration valid, live binary\n`/usr/sbin/nginx`, no reboot required. Docker 29.1.3, Compose 2.40.3, Ubuntu 26.04.1 LTS. Certbot\nv5.10.0 is current; pinned Python 3.12.16 image checked/pulled. Landing comparison reports\n**LANDING_AKTUELL** for `20261202T082959Z-42162fe`; no landing/legal text changes published.",
+  "title": "Checks before deployment"
+ },
+ {
+  "id": "betrieb/bereitstellung-und-konsistente-sicherung",
+  "path": [
+   "Operation and updates",
+   "Production, demo and `kunde` on 9.5.0 (3 Dec 2026)",
+   "Release and consistent backups"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Release archive SHA-256: `8d400e4632db78d764d8b66463f7f05a6fea406fd25b0020cdbc553eb70b7975`.\nBuilt from the committed sources in `/opt/mailhelp/releases/9.5.0-ddaf5a1`. Offline image version\nand configuration check passed. The first read-only check failed only because its log directory\nwas also read-only; rerunning with `--log-directory /tmp/mailhelp-95-check` succeeded without changing\nproduction data. Consistent backups with containers stopped: `upgrade-9.5.0-20261203T072938Z`\n(production/demo) and `kunde-upgrade-9.5.0-20261203T073049Z`; previous image `9.4.0-32182ca`.\nCompose validation, version checks, health and HTTPS succeeded. See the German entry for exact\npaths and reproducible deployment steps. Archives contain private state and remain outside Git.",
+  "title": "Release and consistent backups"
+ },
+ {
+  "id": "betrieb/ergebnis-nach-dem-wechsel",
+  "path": [
+   "Operation and updates",
+   "Production, demo and `kunde` on 9.5.0 (3 Dec 2026)",
+   "Results after deployment"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "At 07:31:09 UTC the old vanished draft identity was durably skipped with `message_not_found`.\nThe next cycle searched 53 folders across all three IMAP accounts, queued 25 messages and successfully\nprocessed at least 20 without another `mail_failed`. No queue files were manually deleted.\nThe separate calendar `target_pending` warning is unchanged. All operator online checks of `kunde`\npass; initial setup and operator access remain open as before. No calendar/task writes were triggered.\n\nAll five backup sets per updated target passed gzip integrity and tar readability checks. The four\nolder sets (production/demo 9.2.3/9.3.1, `kunde` 9.3.4/9.3.5) remain pending explicit deletion approval.\nDisk after deployment before pruning: 5.7 GB free. Before rollback, stop the services and inspect\nJSON mail states for `error.code: message_not_found`: 9.4 cannot read that new value. Refuse an\nautomatic rollback if found or if state cannot be read. Otherwise restore the backed-up compose\nfiles and verify version, health and HTTPS; do not overwrite newly processed state with an old full\nbackup, which could permit duplicate actions. See the server manual for the compatibility guard.\n\nThe secret-free server documentation copy was synchronized: 26 explicitly selected documentation\nand Git-tracked `ops/server` files, archive hash and every extracted SHA-256 verified.\n`MANIFEST.txt` records the documentation version, Git state and deployed images; the final committed\nstate is synchronized again from `git archive`. The active backup configuration explicitly includes\n`/opt/mailhelp/server-docs`.",
+  "title": "Results after deployment"
  }
 ]

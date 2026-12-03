@@ -1,6 +1,6 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 8.1.
+Reviewed for Mailhelp 9.5.0 (server state 3 Dec 2026).
 
 Historical verified server update on 19 November 2026: production and demo ran Mailhelp
 7.9.3 from commit `70f671b04b84b91c2ddaab4b2a63b4a567aabbb7` using image
@@ -363,3 +363,53 @@ On the operator's instruction, 9.4.0 (`32182ca9`) was pushed and production, dem
 report 9.4.0; the landing page was already current. Production now reports the missing calendar access with its cause
 `target_pending` (profile 1 signed in, no target calendar chosen). Rollback: compose files from the backup or
 `compose.yaml.before-9.4.0` (image `9.3.8-42162fe`).
+
+## Production, demo and `kunde` on 9.5.0 (3 Dec 2026) <!-- mailhelp-id:betrieb/produktion-demo-und-kunde-auf-950-03122026 -->
+
+On the operator's explicit instruction, commit `ddaf5a12` was pushed to `origin/main` and all three
+Mailhelp instances moved to `mailhelp-production:9.5.0-ddaf5a1`. Auth remains on `9.3.8-42162fe`.
+
+### Checks before deployment <!-- mailhelp-id:betrieb/pruefungen-vor-dem-wechsel -->
+
+Python: 7,207 passed, one skipped, 100% line and branch coverage, then five separate load tests passed.
+Browsers: 1,036 passed, 234 parameter-dependent skips, 100% JavaScript block coverage. Static checks passed.
+The initial failed full run and its corrections are documented separately in Planung 9.5.
+
+Host updates: `apt-get update && apt-get upgrade -y`, no packages upgraded, three libdrm packages
+still deferred by Ubuntu phasing, no holds. nginx 1.28.3 active, configuration valid, live binary
+`/usr/sbin/nginx`, no reboot required. Docker 29.1.3, Compose 2.40.3, Ubuntu 26.04.1 LTS. Certbot
+v5.10.0 is current; pinned Python 3.12.16 image checked/pulled. Landing comparison reports
+**LANDING_AKTUELL** for `20261202T082959Z-42162fe`; no landing/legal text changes published.
+
+### Release and consistent backups <!-- mailhelp-id:betrieb/bereitstellung-und-konsistente-sicherung -->
+
+Release archive SHA-256: `8d400e4632db78d764d8b66463f7f05a6fea406fd25b0020cdbc553eb70b7975`.
+Built from the committed sources in `/opt/mailhelp/releases/9.5.0-ddaf5a1`. Offline image version
+and configuration check passed. The first read-only check failed only because its log directory
+was also read-only; rerunning with `--log-directory /tmp/mailhelp-95-check` succeeded without changing
+production data. Consistent backups with containers stopped: `upgrade-9.5.0-20261203T072938Z`
+(production/demo) and `kunde-upgrade-9.5.0-20261203T073049Z`; previous image `9.4.0-32182ca`.
+Compose validation, version checks, health and HTTPS succeeded. See the German entry for exact
+paths and reproducible deployment steps. Archives contain private state and remain outside Git.
+
+### Results after deployment <!-- mailhelp-id:betrieb/ergebnis-nach-dem-wechsel -->
+
+At 07:31:09 UTC the old vanished draft identity was durably skipped with `message_not_found`.
+The next cycle searched 53 folders across all three IMAP accounts, queued 25 messages and successfully
+processed at least 20 without another `mail_failed`. No queue files were manually deleted.
+The separate calendar `target_pending` warning is unchanged. All operator online checks of `kunde`
+pass; initial setup and operator access remain open as before. No calendar/task writes were triggered.
+
+All five backup sets per updated target passed gzip integrity and tar readability checks. The four
+older sets (production/demo 9.2.3/9.3.1, `kunde` 9.3.4/9.3.5) remain pending explicit deletion approval.
+Disk after deployment before pruning: 5.7 GB free. Before rollback, stop the services and inspect
+JSON mail states for `error.code: message_not_found`: 9.4 cannot read that new value. Refuse an
+automatic rollback if found or if state cannot be read. Otherwise restore the backed-up compose
+files and verify version, health and HTTPS; do not overwrite newly processed state with an old full
+backup, which could permit duplicate actions. See the server manual for the compatibility guard.
+
+The secret-free server documentation copy was synchronized: 26 explicitly selected documentation
+and Git-tracked `ops/server` files, archive hash and every extracted SHA-256 verified.
+`MANIFEST.txt` records the documentation version, Git state and deployed images; the final committed
+state is synchronized again from `git archive`. The active backup configuration explicitly includes
+`/opt/mailhelp/server-docs`.

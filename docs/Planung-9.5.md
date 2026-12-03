@@ -1,6 +1,6 @@
 # Mailhelp 9.5 – Mailabruf nach verschwundenen Nachrichten fortsetzen
 
-**Stand:** 3. Dezember 2026. **Status:** Vollständig lokal geprüft; Deployment und Produktionskontrolle offen.
+**Stand:** 3. Dezember 2026. **Status:** Umgesetzt, vollständig lokal geprüft und produktiv bestätigt.
 **Zielversion:** 9.5.
 **Ausgangsbasis:** Produktion 9.4.0 (`32182ca`), lokal 9.4.1 mit bereits vorhandenen Änderungen.
 **Ziel:** Eine nach der Entdeckung gelöschte oder verschobene Nachricht blockiert weder die
@@ -176,4 +176,8 @@ Inventur der weiteren `fetch_uid`-Aufrufer (AP5):
 | `llm/decision_test.py` | Bestehender isolierter Fehlerfall pro Kandidat. |
 | `llm/learning.py` und `runtime/learning_worker.py` | Bestehende Fehlergrenze bzw. pausierter Lernlauf; keine globale Abrufsperre. |
 
-AP8 bleibt bis zur belegten Produktionskontrolle offen.
+AP8: Commit `ddaf5a12` gepusht, Produktion/Demo/`kunde` auf `9.5.0-ddaf5a1` ausgerollt und geprüft.
+Der alte Queue-Eintrag wurde am 03.12.2026 um 07:31:09 UTC als `message_not_found` übersprungen.
+Im nächsten Zyklus wurden 53 Ordner über alle drei Postfächer entdeckt, 25 Folgemails aufgenommen
+und mindestens 20 davon erfolgreich verarbeitet; kein neues `mail_failed` im Beobachtungszeitraum.
+Sicherungen, Host-/HTTPS-Prüfungen, Rückkehr und Aufbewahrungsstand stehen in [Betrieb](Betrieb.md).

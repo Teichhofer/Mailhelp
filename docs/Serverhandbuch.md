@@ -1,8 +1,8 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.2.1 (Produktion, Demo, Kundeninstanz `kunde`; Anmeldedienst 9.1.32)
+Geprüft für Mailhelp 9.5.0 (Produktion, Demo, Kundeninstanz `kunde`; Anmeldedienst 9.3.8)
 
-Stand: 29. November 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 3. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
@@ -10,7 +10,7 @@ aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 ## Bestätigter Bestand und Grenzen
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3. Stand 29.11.2026: nginx und Formulardienst aktiv,
+Compose 2.40.3, nginx 1.28.3. Stand 03.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
 Produktion, Demo und `kunde` verwenden nach dem Update vom 30.11.2026 (zweites Update des Tages) tatsächlich
 `mailhelp-production:9.3.1-bba6803` (Commit `bba68036`, Rückkehrpunkt `9.2.3-8c7222e`), der Auth-Dienst
@@ -19,7 +19,12 @@ siehe [Betrieb](Betrieb.md)). Seit 02.12.2026 laufen alle vier Container auf 9.3
 `mailhelp-production:9.3.8-42162fe` (Rückkehrpunkt `9.3.1-bba6803`), der Auth-Dienst auf `inboxstride-auth:9.3.8-42162fe`
 (zusätzlich Merkmal `google_tasks`, Zustand unverändert; Rückkehrpunkt `9.3.1-bba6803`). Seit 03.12.2026 laufen
 Produktion, Demo und `kunde` auf `mailhelp-production:9.4.0-32182ca` (Rückkehrpunkt `9.3.8-42162fe`); der Auth-Dienst
-bleibt auf `inboxstride-auth:9.3.8-42162fe`, weil 9.4 ihn nicht ändert. Änderungen im lokalen Checkout sind damit
+bleibt auf `inboxstride-auth:9.3.8-42162fe`, weil 9.4 ihn nicht ändert.
+Seit dem zweiten Update vom 03.12.2026 laufen Produktion, Demo und `kunde` auf
+`mailhelp-production:9.5.0-ddaf5a1` (Commit `ddaf5a12`, Rückkehrpunkt `9.4.0-32182ca`), Auth weiterhin auf 9.3.8.
+Der alte hängende Queue-Eintrag einer verschwundenen Mail wurde regulär übersprungen; danach wurden alle drei
+Postfächer durchsucht und Folgemails verarbeitet. Der Betriebsnachweis nennt Sicherungen und Prüfungen.
+Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
 Serverabgleich fand jedoch nur eine zentrale aktive Verbindung und keine lokale
@@ -30,7 +35,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.4.0-32182ca` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.5.0-ddaf5a1` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
@@ -317,6 +322,26 @@ sonst ist HTTP 421 erwartbar. Google-Pilot prüft Anmeldung und Kalenderliste,
 erst eine gesonderte bestätigte Vorschlagsversion erlaubt Kalender-/Todoist-Schreiben.
 Bei fehlerhafter neuer Anwendung zunächst den vorherigen Image-/Compose-Stand
 verwenden; Daten nur nach gesondertem Kompatibilitätsabgleich zurückspielen.
+
+### Besonderheit bei Rückkehr von 9.5 auf 9.4
+
+9.5 kann in einem vorhandenen MailState `error.code: message_not_found` speichern. 9.4 kennt diesen
+Enumwert nicht. Vor einem Rückwechsel die betroffenen Dienste stoppen und die JSON-MailStates in
+ihren `runtime/data`-Verzeichnissen prüfen (JSON parsen und `error.code` vergleichen, keine Inhalte
+ausgeben). Bei einem Treffer keinen automatischen Wechsel auf 9.4 durchführen; zunächst ein
+kompatibles Reparaturimage oder eine gezielt geprüfte Rückmigration bereitstellen. Auch beschädigte
+oder nicht lesbare Zustände erlauben keinen ungeprüften Rückwechsel. Der beim Deployment verwendete
+Rückkehrpfad hält deshalb zuerst an und prüft diesen Wert vor der Wiederherstellung der Compose-Dateien.
+Der reine Queue-Skip verwendet bereits unter 9.4 bekannte Felder und Werte.
+
+Für 9.5.0: Produktion/Demo haben die ursprünglichen Compose-Dateien im Sicherungssatz
+`upgrade-9.5.0-20261203T072938Z`; `kunde` in `kunde-upgrade-9.5.0-20261203T073049Z/compose.yaml`
+und zusätzlich `/opt/mailhelp-kunde/compose.yaml.before-9.5.0`. Nach bestandenem Kompatibilitätsabgleich
+die ursprünglichen Compose-Dateien zurückkopieren, `config --quiet`, danach `up -d --no-build --no-deps`
+mit den jeweiligen Projekten ausführen und Version, Health und HTTPS prüfen. Das alte Image ist
+`mailhelp-production:9.4.0-32182ca`. Keinen gesamten alten Datenbestand über inzwischen bearbeitete
+Mails zurückspielen; das könnte bereits bestätigte Aktionen erneut ausführbar machen. Ein Rückwechsel
+kann die ursprüngliche Blockade wiederherstellen und ersetzt keine Fehlerbehebung.
 
 ### Aufbewahrung der Update-Sicherungen: drei je Deployment-Ziel
 

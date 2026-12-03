@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.5.1 – Deployment von 9.5.0 und Mailabruf bestätigt
+
+- Betrieb: Commit `ddaf5a12` gepusht; Produktion, Demo und `kunde` auf `9.5.0-ddaf5a1` ausgeliefert.
+  Alte verschwundene UID regulär übersprungen; anschließend 53 Ordner über drei Postfächer durchsucht
+  und mindestens 20 Folgemails erfolgreich verarbeitet, kein neues `mail_failed` im Beobachtungszeitraum.
+- Serverhandbuch, Betriebsnachweis DE/EN, Planung 9.5 und Kunden-Compose-Vorlage auf den geprüften Stand
+  gebracht; Rückkehrgrenze für den neuen gespeicherten Fehlercode dokumentiert.
+
 ## 9.5.0 – Verschwundene Mails blockieren den Abruf nicht mehr
 
 - Regression behoben: Ein alter `processing`-Eintrag für eine inzwischen entfernte IMAP-UID

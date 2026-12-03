@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.5.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.5.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.5.1: Betriebsnachweis für das geprüfte Deployment von 9.5.0 auf Produktion, Demo und `kunde`.
+Der bisher blockierte Mailabruf arbeitet wieder; Serverhandbuch und Vorlagen beschreiben den verifizierten Stand.
 
 Version 9.5.0: Eine nachweislich gelöschte oder verschobene Mail wird in der Abrufwarteschlange
 übersprungen, damit Folgemails und andere Postfächer weiter verarbeitet werden. Mailhelp prüft die

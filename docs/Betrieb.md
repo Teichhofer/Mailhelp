@@ -1,6 +1,6 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.1.
+Geprüft für Mailhelp 9.5.0 (Serverstand 03.12.2026).
 
 Für Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):
 Nach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten
@@ -1456,3 +1456,85 @@ Rückkehrverfahren:
 - Produktion und Demo: Compose-Dateien aus `/opt/mailhelp/backups/upgrade-9.4.0-20261203T055624Z` (Image
   `mailhelp-production:9.3.8-42162fe`) zurückkopieren und `up -d --no-build --no-deps`.
 - `kunde`: `/opt/mailhelp-kunde/compose.yaml.before-9.4.0` (Image `9.3.8-42162fe`) zurückkopieren und `up -d`.
+
+## Produktion, Demo und `kunde` auf 9.5.0 (03.12.2026)
+
+Auf ausdrückliche Anweisung des Betreibers wurden Planung 9.5 umgesetzt, Commit `ddaf5a12` nach
+`origin/main` gepusht und Produktion, Demo sowie `kunde` auf `mailhelp-production:9.5.0-ddaf5a1`
+umgestellt. Auth bleibt auf `inboxstride-auth:9.3.8-42162fe`; sein Code wurde nicht geändert.
+
+### Prüfungen vor dem Wechsel
+
+- Die beiden Produktionsregressionen schlugen vor dem Fix fehl und bestehen danach. Abschließende
+  Python-Vollprüfung mit zwölf Workern: 7.207 bestanden, ein Test übersprungen; 46.463 Zeilen und
+  12.998 Branches zu 100 % abgedeckt. Anschließend fünf Lasttests bestanden. Browsersuite getrennt
+  mit sechs Workern: 1.036 bestanden, 234 parameterbedingt übersprungen, alle JavaScript-Blöcke abgedeckt.
+  Ruff und Mypy bestanden. Der erste Vollprüfungslauf mit drei Befunden ist im Versionsplan getrennt dokumentiert.
+- `apt-get update && apt-get upgrade -y`: 0 aktualisiert, keine Holds; dieselben drei libdrm-Pakete
+  durch Ubuntu-Phasing zurückgestellt (2.4.131-1 → 2.4.134-3~ubuntu0.26.04.1). Log
+  `/opt/mailhelp/uploads/host-update-9.5.0-20261203T070444Z.log`.
+- Ubuntu 26.04.1 LTS, Docker 29.1.3, Compose 2.40.3; nginx 1.28.3, `nginx -t` erfolgreich,
+  aktiv, laufendes Binary `/usr/sbin/nginx`, kein `/var/run/reboot-required`.
+- Hilfsimages: `certbot/certbot:v5.10.0` aktuell (Digest `c5698da8…e06d`);
+  gepinntes Basisimage `python:3.12.16-slim` geprüft/geholt (Digest `5b5fe805…5016`).
+- Landing-Abgleich mit `python -m devtools.landing_release compare` gegen
+  `20261202T082959Z-42162fe`: **LANDING_AKTUELL**. Keine Änderungen an Landingpage/Rechtstexten veröffentlicht.
+
+### Bereitstellung und konsistente Sicherung
+
+1. `git archive ddaf5a12 Dockerfile README.md pyproject.toml requirements.lock src ops
+   devtools/trial_instance.py` als `/opt/mailhelp/uploads/mailhelp-9.5.0-ddaf5a1.tar.gz`
+   übertragen. SHA-256 lokal und auf dem Server:
+   `8d400e4632db78d764d8b66463f7f05a6fea406fd25b0020cdbc553eb70b7975`.
+2. Nach `/opt/mailhelp/releases/9.5.0-ddaf5a1` entpackt, mit `docker build -t
+   mailhelp-production:9.5.0-ddaf5a1` gebaut. Image-Version ohne Netz geprüft: 9.5.0.
+   Offline-Konfiguration mit schreibgeschütztem Runtime-Mount und
+   `--log-directory /tmp/mailhelp-95-check --check`: gültig. **Fehlgeschlagener Vorversuch:**
+   Ohne das separate Logverzeichnis scheiterte ausschließlich das Logschreiben am Read-only-Mount;
+   keine Produktionsdaten verändert und kein Containerwechsel in diesem Vorversuch.
+3. Produktion/Demo: ursprüngliche Compose-Dateien separat gesichert; Image und Produktions-Buildkontext
+   auf das neue Release gesetzt, beide `config --quiet` erfolgreich. Projekte `mailhelp-update`
+   (`/opt/mailhelp/compose.setup.yaml`) und `mailhelp-demo` (`/opt/mailhelp-demo/compose.yaml`)
+   angehalten, Runtime-Archive bei gestoppten Containern erstellt. Sicherungssatz:
+   `/opt/mailhelp/backups/upgrade-9.5.0-20261203T072938Z`, darin `production-compose.yaml`,
+   `demo-compose.yaml`, `production-runtime.tar.gz`, `demo-runtime.tar.gz`, `deployment.json`.
+   Anschließend `up -d --no-build --no-deps` für die jeweiligen Dienste.
+   Ausgeführt mit `deploy_mailhelp_950.py` (aus 940: bisheriges Image 9.4.0, Zielversion/Sicherungsname
+   9.5.0; vor Rückwechsel Dienste stoppen und neue Fehlercodes in JSON-MailStates prüfen).
+4. `kunde`: Projekt `mailhelp-kunde` mit `/opt/mailhelp-kunde/compose.yaml` gestoppt, vollständiges
+   Verzeichnis archiviert unter
+   `/opt/mailhelp/backups/kunde-upgrade-9.5.0-20261203T073049Z/mailhelp-kunde.tar.gz`;
+   ursprüngliche Compose-Datei daneben und als `compose.yaml.before-9.5.0` gesichert.
+   Image ersetzt, `config --quiet`, `up -d --no-build --no-deps`; Version 9.5.0 bestätigt.
+   Archive enthalten private Laufzeitdaten und bleiben in der geschützten Serversicherung, niemals in Git.
+
+### Ergebnis nach dem Wechsel
+
+- Version 9.5.0 in allen drei Mailhelp-Containern; Health von Produktion und Demo erfolgreich;
+  HTTPS 200 für `stefan.inboxstride.de/anmelden`, `kunde.inboxstride.de/anmelden`,
+  `auth.inboxstride.de/health` und `inboxstride.de/`.
+- Der seit 30.11. hängende Queue-Eintrag im Ordner „Entwurf“ wurde am 03.12. um 07:31:09 UTC
+  regulär als `mail_skipped`, `reason: message_not_found` dauerhaft abgeschlossen. Keine Queue manuell gelöscht.
+- Nächster Abruf: 53 konfigurierte Ordner über alle drei IMAP-Konten durchsucht; 25 neue Queue-Einträge
+  (10/7/8 je Konto), mindestens 20 davon erfolgreich verarbeitet, kein neues `mail_failed` im
+  Beobachtungszeitraum. Damit ist die Wiederaufnahme des echten Mailabrufs bestätigt.
+- Unverändert separat: Google Calendar `target_pending` (Zielkalender noch nicht gewählt).
+  `kunde --check-instance --online`: sämtliche Betreiberzeilen `OK`; offen wie zuvor nur
+  Ersteinrichtungsabschluss und Betreiberzugang. Keine Kalender-/Aufgabenanlage durch die Prüfung.
+- Alle je fünf Update-Sicherungssätze von Produktion/Demo und `kunde` mit `gzip -t` und lesbarer
+  Tar-Struktur geprüft. Die vier alten Sätze (Produktion/Demo 9.2.3/9.3.1, `kunde` 9.3.4/9.3.5)
+  bleiben bis zur ausdrücklich angefragten Löschfreigabe erhalten; Aufbewahrungsbereinigung offen.
+  Speicher nach Deployment vor Bereinigung: 5,7 GB frei (69 % belegt).
+- Geheimnisfreie Serverkopie unter `/opt/mailhelp/server-docs`: 26 Anleitungs-/Vorlagendateien
+  aus der expliziten Dokumentationsliste und den Git-erfassten `ops/server`-Dateien übertragen;
+  Archiv-SHA und SHA-256 jeder extrahierten Datei erfolgreich geprüft. `MANIFEST.txt` nennt
+  Dokumentationsversion, Git-Stand und tatsächlich laufende Images. Der endgültige Git-Stand wird
+  nach dem Dokumentationscommit erneut aus `git archive` abgeglichen. Die aktive Backup-Konfiguration
+  `/etc/mailhelp-backup/config.yaml` enthält `/opt/mailhelp/server-docs` weiterhin ausdrücklich.
+
+Rückkehr: zunächst Dienste stoppen und den aktuellen Zustand auf `error.code: message_not_found`
+prüfen. Bei Treffern oder unlesbaren Zuständen kein automatischer Wechsel auf 9.4. Nach erfolgreicher
+Kompatibilitätsprüfung die genannten gesicherten Compose-Dateien (Image `9.4.0-32182ca`) wiederherstellen,
+`config --quiet`, `up -d --no-build --no-deps`, Health/Version/HTTPS prüfen. Keine alte Gesamtdatenkopie
+über inzwischen verarbeitete Mails zurückspielen. Einzelheiten im Serverhandbuch, „Besonderheit bei
+Rückkehr von 9.5 auf 9.4“. Eine Rückkehr kann den ursprünglichen Abrufstillstand wiederherstellen.

@@ -1,5 +1,5 @@
 # Mailhelp 8.7: Kundeninstanz „kunde“ (Betreiber-Testinstanz, Planung-8.7-Lernen.md §6).
-# Verifizierter Stand 01.12.2026, Mailhelp 9.3.5, Commit a2c2e27e (eingerichtet 25.11.2026).
+# Verifizierter Stand 03.12.2026, Mailhelp 9.5.0, Commit ddaf5a12 (eingerichtet 25.11.2026).
 # Zielpfad auf dem Host: /opt/mailhelp-kunde/compose.yaml, Compose-Projekt mailhelp-kunde.
 # Laufzeitdaten: /opt/mailhelp-kunde/runtime (Eigentümer 65532, 0700) mit eigener privater .env.
 # operator.yaml liegt außerhalb der Laufzeitdaten (root, 0644) und wird schreibgeschützt eingebunden,
@@ -10,7 +10,7 @@
 # Ablauf und Prüfung: Serverhandbuch, „Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber“.
 services:
   mailhelp:
-    image: mailhelp-production:9.4.0-32182ca
+    image: mailhelp-production:9.5.0-ddaf5a1
     restart: unless-stopped
     env_file:
       - ./operator.env   # root, 0600; KI-Zugang und zentrale Anmeldung (Planung 9.3, AP6)
