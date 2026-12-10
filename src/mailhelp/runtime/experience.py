@@ -5,6 +5,7 @@ from __future__ import annotations
 import imaplib
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
+from functools import partial
 from threading import Event, Thread
 from typing import TYPE_CHECKING, Any
 
@@ -21,6 +22,7 @@ from ..notifications.briefing_drafts import BriefingDraftService
 from ..notifications.briefing_scheduler import BriefingScheduler
 from ..notifications.drafts import DraftService, DraftTarget
 from ..notifications.webpush import PushService
+from ..reports.source import ReportReader
 
 ACTIVITY_PROMPTS = {"activity_relevance", "activity_events"}
 if TYPE_CHECKING:
@@ -61,6 +63,7 @@ class ExperienceRuntime:
         self.notifications: NotificationRuntime | None = None
         self.stop_event, self.thread = Event(), None
         settings = app.settings
+        self.site.pdf_reports.service.sources = self.pdf_sources
         feature = self.site.experience
         if settings.push.enabled:
             feature.push = PushService(app.store, components.auth, settings.push.subject, logger=app.logger)
@@ -189,6 +192,10 @@ class ExperienceRuntime:
         except Exception as exc:
             self.app.logger.event("WARNING", "experience", f"{name}_failed", error_class=type(exc).__name__)
 
+    def pdf_sources(self) -> list[tuple[str, Callable[[], AbstractContextManager[ReportReader]]]]:
+        return [(box.label, partial(_reader, self.app.settings, self.secrets, box))
+                for box in self.app.settings.imap.enabled_mailboxes()]
+
     def _push(self) -> None:
         overview = self.site.views.overview()
         identities = sorted([f"{v.mail_id}:{v.proposal_id}:{v.version}" for v in overview.open]
@@ -199,6 +206,8 @@ class ExperienceRuntime:
             self.site.experience.push.notify()
 
     def tick(self) -> None:
+        self.site.pdf_reports.service.settings = self.app.settings.web.pdf_reports
+        self._section("pdf_cleanup", self.site.pdf_reports.service.cleanup)
         feature = self.site.experience
         self._section("mailbox_briefings", self.mailbox_briefings.tick)
         if self.notifications is not None:

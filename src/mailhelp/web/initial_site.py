@@ -17,6 +17,7 @@ from .app import WebApp
 from .auth import PairingLimited, WebAuth, WebSession
 from .http import Request, Response
 from .initial_pages import initial_page
+from .invitation_site import InvitationSite
 from .local_pairing import issue
 from .login_site import SESSION_COOKIE, LoginSite
 from .pages import error_page, layout
@@ -25,12 +26,13 @@ from .server import EventLogger
 
 class InitialSite:
     def __init__(self, app: WebApp, auth: WebAuth, settings: WebSettings, logger: EventLogger,
-                 setup: InitialSetup, stop: Callable[[], None]) -> None:
+                 setup: InitialSetup, stop: Callable[[], None], link_base: Callable[[], str]) -> None:
         self.app, self.auth, self.settings, self.logger = app, auth, settings, logger
-        self.setup, self.stop = setup, stop
+        self.setup, self.stop, self.link_base = setup, stop, link_base
         self.checks = InitialChecks(setup)
         self.configured_timezone = "Europe/Berlin"
         self.login_pages = LoginSite(self)
+        self.invitations = InvitationSite(self)
         for method, path, public_handler in (
             ("GET", "/anmelden", self.login_pages.login), ("POST", "/anmelden", self.login_pages.pair),
             ("POST", "/anmelden/code", self.login_pages.request_code),

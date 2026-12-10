@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..llm.openrouter import RateLimitExceeded
 from ..processing.analysis import Completer
-from .models import ReportStatus
+from .models import ActivityReport, ReportStatus
 
 if TYPE_CHECKING:
     from .service import ActivityService
@@ -18,6 +18,15 @@ if TYPE_CHECKING:
 
 class ReportPaused(Exception):
     """The report cannot authorize another model call right now."""
+
+
+def report_call_limit(report: ActivityReport, limits: Any) -> int:
+    """At most 1.5 calls per listed mail within the scan limit, rounded down, and 7500 in total.
+
+    Older configurations may specify a larger ceiling; a smaller configured limit
+    still applies. Persisted call counters are never reset by resume or restart.
+    """
+    return min(limits.max_llm_calls, 7500, min(report.total, limits.max_mails) * 3 // 2)
 
 
 class BudgetedCompleter:
@@ -76,7 +85,7 @@ class ReportCalls:
                 current.message = "Angehalten. Bitte mit gültiger Sitzung fortsetzen."
                 self.service.store.save(current)
                 raise ReportPaused()
-            limit = self.settings().activity_report.max_llm_calls
+            limit = report_call_limit(current, self.settings().activity_report)
             if current.counters.llm_calls >= limit:
                 current.status = ReportStatus.PAUSED
                 current.message = f"Höchstzahl von {limit} KI-Aufrufen erreicht."

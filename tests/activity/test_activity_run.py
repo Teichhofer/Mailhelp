@@ -155,11 +155,11 @@ def test_a_restart_repeats_only_the_interrupted_call(setup):
 
 
 def test_limits_pause_and_mailbox_failures_end_in_a_failed_report(setup):
-    setup.cfg.activity_report = setup.cfg.activity_report.model_copy(update={"max_mails": 1})
+    setup.cfg.activity_report = setup.cfg.activity_report.model_copy(update={"max_mails": 2})
     report = started(setup)
     setup.runner.tick()
     report = setup.service.store.load(report.id)
-    assert report.status == ReportStatus.PAUSED and "Höchstzahl von 1 Mails" in report.message
+    assert report.status == ReportStatus.PAUSED and "Höchstzahl von 2 Mails" in report.message
     setup.cfg.activity_report = setup.cfg.activity_report.model_copy(update={"max_mails": 100, "max_llm_calls": 2})
     setup.service.act(report.id, report.version, "resume-001", "resume")
     setup.runner.tick()
@@ -491,6 +491,82 @@ def test_call_limit_stops_between_steps_and_resume_does_not_repeat_relevance(set
     setup.runner.tick()
     assert [stage for stage, _ in setup.model.requests] == ["activity_relevance", "activity_events"]
     assert setup.service.store.load(report.id).counters.llm_calls == 2
+
+
+@pytest.mark.parametrize("listed,max_mails,configured,expected", [
+    (3, 5000, 7500, 4), (4, 5000, 7500, 6), (3648, 5000, 7500, 5472),
+    (6000, 5000, 7500, 7500), (6000, 20000, 50000, 7500), (8, 5000, 2, 2),
+])
+def test_report_call_budget_uses_mail_count_and_survives_restart(setup, listed, max_mails, configured, expected):
+    """The last allowed provider call succeeds; neither resume nor restart renews the budget."""
+    from mailhelp.activity.budget import ReportPaused
+    from mailhelp.activity.models import FolderProgress
+
+    report = started(setup)
+    report.folders = [FolderProgress(folder="INBOX", uids=list(range(1, listed + 1)))]
+    report.counters.listed = listed
+    report.counters.llm_calls = expected - 1
+    setup.service.store.save(report)
+    setup.cfg.activity_report.max_mails = max_mails
+    setup.cfg.activity_report.max_llm_calls = configured
+    setup.model.answers["activity_relevance"] = IRRELEVANT
+
+    def provider_call():
+        return setup.runner.calls.call(lambda: setup.runner.analyzer.client.complete(
+            "synthetic", {}, "synthetic", {}, stage="activity_relevance"), report.id)
+
+    provider_call()
+    with pytest.raises(ReportPaused):
+        provider_call()
+    current = setup.service.store.load(report.id)
+    assert current.counters.llm_calls == expected and len(setup.model.requests) == 1
+    assert current.status == ReportStatus.PAUSED
+    assert current.message == f"Höchstzahl von {expected} KI-Aufrufen erreicht."
+    assert setup.runner._limit_reached(current) == current.message
+    setup.service.act(report.id, current.version, "resume-count-limit", "resume")
+    setup.runner.recover()
+    current = setup.service.store.load(report.id)
+    setup.service.act(report.id, current.version, "resume-count-restart", "resume")
+    with pytest.raises(ReportPaused):
+        provider_call()
+    assert len(setup.model.requests) == 1
+
+
+def test_empty_report_finishes_without_model_calls(setup):
+    setup.box.folders = {"INBOX": ("inbox", [])}
+    report = started(setup, include_sent=False)
+    run_all(setup)
+    current = setup.service.store.load(report.id)
+    assert current.status == ReportStatus.DONE
+    assert current.counters.llm_calls == 0 and not setup.model.requests
+
+
+def test_mail_count_budget_stops_between_relevance_and_events_without_repeating_results(setup):
+    setup.box.folders = {"INBOX": ("inbox", [
+        (uid, JAN, raw_mail(f"Einladung {uid}", "am 20. Januar um 19 Uhr")) for uid in (1, 2)])}
+    setup.model.answers["activity_relevance"] = RELEVANT
+    report = started(setup, include_sent=False)
+    setup.runner.tick()
+    current = setup.service.store.load(report.id)
+    assert current.status == ReportStatus.PAUSED and current.counters.llm_calls == 3
+    assert current.processed == 1
+    second = setup.service.store.mails(report.id)[1]
+    assert second.relevant and not second.events_extracted
+    assert [stage for stage, _ in setup.model.requests] == [
+        "activity_relevance", "activity_events", "activity_relevance"]
+    setup.service.act(report.id, current.version, "resume-between-steps", "resume")
+    setup.runner.tick()
+    assert len(setup.model.requests) == 3
+    assert setup.service.store.load(report.id).status == ReportStatus.PAUSED
+
+
+def test_empty_report_cannot_authorize_requested_extraction(setup):
+    from mailhelp.activity.budget import ReportPaused
+
+    report = setup.service.create(definition(), [], [])
+    with pytest.raises(ReportPaused):
+        setup.runner.calls._reserve(report.id)
+    assert setup.service.store.load(report.id).counters.llm_calls == 0
 
 
 def test_explicit_sent_folder_still_filters_recipients(setup):

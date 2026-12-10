@@ -490,12 +490,15 @@ CATALOG: dict[str, str] = {
         'class="event-list">{p7}{p8}</ul><h2>Email</h2>{p9}{p10}'
     ),
     (
-        '{p0} Mails im Zeitraum. Der Start verursacht höchstens {p1} KI-Aufrufe für die '
-        'Relevanzprüfung und je relevanter Mail einen weiteren für die Termine.'
+        '{p0} Mails im Zeitraum. Relevanzprüfung, Terminsuche und Reparaturen teilen sich '
+        'ein Budget von höchstens 1,5 KI-Aufrufen je gezählter Mail innerhalb der '
+        'Mailgrenze, abgerundet, insgesamt maximal 7500. Kleinere konfigurierte '
+        'Grenzen gelten weiterhin.'
     ):
         (
-        '{p0} Mails in the time range. Starting causes at most {p1} AI calls for the '
-        'relevance check and one more for the events for each relevant email.'
+        '{p0} emails in the time range. Relevance checks, event extraction and repairs share '
+        'a budget of at most 1.5 AI calls per listed email within the mail limit, rounded down, '
+        'and at most 7500 in total. Smaller configured limits still apply.'
     ),
     '<p class="meta">Noch keine Termine erkannt.</p>': '<p class="meta">No events detected yet.</p>',
     (
@@ -548,12 +551,12 @@ CATALOG: dict[str, str] = {
         'value="{p8}"></label><button class="button small">{p9}</button></form>{p10}</li>'
     ),
     (
-        '<div class="table-scroll"><table><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th'
+        '<div class="table-scroll"><table class="report-events"><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th'
         '><th>Termin</th><th>Ort</th><th>Quelle</th><th>Hinweis</th></tr></thead><tbody>{p0}</'
         'tbody></table></div>'
     ):
         (
-        '<div class="table-scroll"><table><thead><tr><th>No.</th><th>Date</th><th>Time</th><th'
+        '<div class="table-scroll"><table class="report-events"><thead><tr><th>No.</th><th>Date</th><th>Time</th><th'
         '>Event</th><th>Location</th><th>Source</th><th>Note</th></tr></thead><tbody>{p0}</tbo'
         'dy></table></div>'
     ),

@@ -126,8 +126,10 @@ GENERAL_HELP: dict[str, str] = {
         'Werte erfassen längere Zeiträume und erhöhen Laufzeit und KI-Kosten.'
     ),
     'activity_report.max_llm_calls': msg(
-        'Ein Bericht pausiert nach so vielen KI-Aufrufen: 1–50000; Standard 3000. Die Grenze '
-        'schützt vor unerwartet hohen Kosten; ein pausierter Bericht lässt sich fortsetzen.'
+        'Zusätzliche Obergrenze je Bericht; Standard 7500. Es gelten höchstens 1,5 KI-Aufrufe '
+        'je gezählter Mail innerhalb der Mailgrenze, abgerundet, und insgesamt höchstens 7500. '
+        'Kleinere konfigurierte Grenzen gelten weiterhin; alte Werte bis 50000 bleiben lesbar. '
+        'Reparaturen und nachgeforderte Terminsuchen zählen mit; Fortsetzen setzt den Zähler nicht zurück.'
     ),
     'activity_report.max_share_of_llm_budget': msg(
         'Anteil von limits.llm_calls_per_minute, den ein laufender Bericht nutzen darf: größer '

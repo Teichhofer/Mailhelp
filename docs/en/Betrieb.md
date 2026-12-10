@@ -1,6 +1,225 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.5.0 (server state 3 Dec 2026).
+Reviewed for Mailhelp 9.6.1 in production, demo and `kunde` (10 Dec 2026).
+
+## Version 9.6.1 and host update (10 Dec 2026) <!-- mailhelp-id:betrieb/version-961-und-host-update-10122026 -->
+
+At the user's explicit request, production, demo and `kunde` were updated to
+`mailhelp-production:9.6.1`. Sources: `/opt/mailhelp/releases/9.6.1`; final Git
+revision and file hashes: `/opt/mailhelp/server-docs/MANIFEST.txt`. Auth remains
+on `inboxstride-auth:9.3.8-42162fe`. The [German record](../Betrieb.md) is the detailed
+operational record, including archive hashes, commands and rollback instructions.
+
+Full local acceptance: 7255 Python tests passed, one skipped, 100% line and branch
+coverage, then five separate load tests passed. The browser suite ran afterwards
+with six workers: 1045 passed, 234 expected skips, full JavaScript coverage.
+Ruff, mypy, wheel/source builds and help validation passed. An isolated Docker
+smoke used synthetic invitations and a PDF with its byte-exact original attachment;
+customer roles, CSRF, replay, restart and session revocation were checked.
+
+Consistent rollback sets were created with all four containers stopped at
+06:14:12 UTC: `upgrade-9.6.1-20261210T061412Z`,
+`kunde-upgrade-9.6.1-20261210T061412Z` and
+`auth-host-maintenance-9.6.1-20261210T061412Z` below `/opt/mailhelp/backups`.
+Private secrets remain separate from the documentation. Previous application
+images remain available: production 9.5.3-worktree-1198d94d, demo/customer 9.5.0-ddaf5a1.
+
+Host packages were updated with apt update/upgrade, including phased updates;
+seven packages upgraded and none remaining. A pre-existing reboot request was
+resolved by a controlled reboot to kernel 7.0.0-48-generic. Swap remained active,
+nginx 1.28.3 passed configuration and running-binary checks, Docker 29.1.3 and
+Compose 2.40.3 were verified. Certbot v5.10.0 was pulled again. No reboot remains
+required. The paused daily backup timer was enabled again after maintenance.
+
+All application/auth HTTPS health endpoints returned 200, login/invitation
+pages and static JavaScript were checked, and the production PDF route requires
+a session. `kunde` remains in initial setup; reports become available after setup.
+The landing release compare returned LANDING_AKTUELL, including unchanged legal
+pages; release 20261202T082959Z-42162fe remains active. All three applications run
+9.6.1 without OOM or Docker restarts. The trial image template was updated.
+
+### Retention, rollback and verification <!-- mailhelp-id:betrieb/version-961-und-host-update-10122026-2 -->
+
+Retention was applied after successful verification: production/demo and customer
+retain 9.4.0, 9.5.0 and 9.6.1 update sets; Auth retains 9.3.1, 9.3.8 and the new
+complete host-maintenance set. Only older matching sets and exclusively associated
+metadata were deleted after path and archive checks. Special backups, releases,
+images, daily backups and unchanged landing backups remain intact. Exact IDs are
+recorded in `/opt/mailhelp/uploads/retention-961.json`.
+
+Rollback restores the backed-up Compose files and previous images while keeping
+current action/idempotency data. Do not blindly restore old runtime data; use the
+handbook's consistent data recovery procedure only when required. An application
+rollback does not downgrade host packages or the kernel. Handbook, operational
+record and templates were committed and mirrored without secrets to server-docs,
+which remains included in daily Dropbox backups.
+
+Failed preliminary attempts are separate from the verified state: a source/hash
+mismatch stopped before build or runtime changes. The first rollout exposed a
+404 invitation route in unfinished customer setup. A regression test failed before
+the fix; initial-setup routes and explicit operator checks were added, followed by
+full acceptance and a verified corrected rollout. No real invitations were sent
+and no calendar/task writes were performed by deployment checks.
+
+The first repeated browser run had one existing chart-tooltip hover failure
+(1044 passed, 234 skipped). The identical targeted desktop case passed without
+changes. A second full run encountered Chromium ERR_NO_BUFFER_SPACE while
+loading a help-chat file; that mobile case also passed unchanged in a targeted
+rerun. Host memory was sufficient and other users' browsers were left untouched.
+The final complete rerun passed with 1045 cases and full JavaScript coverage.
+No check was disabled or weakened and no application changes were made for these
+isolated failures.
+
+## Swap buffer installed and report resumed (4 Dec 2026) <!-- mailhelp-id:betrieb/swap-puffer-eingerichtet-und-bericht-fortgesetzt-04122026 -->
+
+The user explicitly approved the prepared 1 GiB swap buffer. The 04:39 UTC
+precheck found 1805 MiB RAM, no swap and 5.3 GiB free disk space. The report
+remained paused at 1923 emails and 1812 calls. Production still used
+`mailhelp-production:9.5.3-worktree-1198d94d`, started at 02:31:03 UTC with
+RestartCount 0. No application release or deployment was performed.
+
+At 04:40 UTC, the original fstab was backed up with its permissions to
+`/opt/mailhelp/backups/swap-20261204T044020Z/fstab.before`; `setup.json` records
+paths, size, approval and before/after hashes. A regular 1073741824-byte file
+at `/swapfile-mailhelp` was created as root/0600, initialized and enabled.
+Exactly one `/swapfile-mailhelp none swap sw 0 0` entry was added atomically
+to the existing fstab. Verification before and after replacement found no
+parse/validation errors; the regular-file warning is expected for a swap file.
+After `systemctl daemon-reload`, the generated swap unit is loaded and active.
+The host reports 1023 MiB usable swap (a 1 GiB file), with 4.3 GiB disk space free.
+
+The report resumed at 04:41 UTC through valid HTTPS session, CSRF, version and
+idempotency checks, preserving progress: status `running`, version 6. HTTPS
+health passed. At 04:41:52 UTC it remained running with 1813 calls; swap use was
+765 MiB, available RAM about 859 MiB, with no additional container start. The
+buffer is being used. This does not claim that high application memory use is
+fixed. No reboot test was performed; fstab validation and the active generated
+systemd unit confirm the persistent setup.
+
+At 04:44:48 UTC, the report had advanced to 1957 emails and 1845 calls, still
+running, with about 501 MiB swap used and 520 MiB RAM available. No Docker OOM
+event occurred after setup; RestartCount remained 0. Results and consumed calls
+were preserved.
+
+Rollback: compare swap use with available RAM, stopping consumers safely if
+needed before disabling swap. After successful `swapoff`, verify inactivity,
+remove only the added fstab entry or restore the backup without overwriting
+later changes, validate and reload systemd. Remove only the verified regular
+inactive swap file. Check services, HTTPS and authenticated report resumption.
+The handbook and secret-free template were updated; the server documentation
+copy remains included in daily backup. No commit/push has been requested.
+Documentation/help-resource checks passed. An additional localization inventory
+check found a stale key in the concurrently present report-table change; that
+separate finding is unrelated to swap setup and remains open.
+
+## Memory exhaustion after the budget update (3 Dec 2026) <!-- mailhelp-id:betrieb/speichermangel-nach-dem-budgetupdate-03122026 -->
+
+The later final check found the report paused with the normal restart message,
+1923 emails read and 1812 calls consumed, below its effective 5472-call budget.
+Docker records an OOM at 21:11:03 UTC, exit 137 and automatic restart at 21:11:04
+UTC (RestartCount 1). Kernel records checked in an explicit UTC window confirm
+global memory exhaustion and termination of Mailhelp with roughly 1 GiB RSS.
+There was no preceding application error record.
+
+The host has about 1805 MiB RAM, no swap and 4.8 GiB free on the root filesystem.
+After restart, production used about 371 MiB, demo 87 MiB, `kunde` 82 MiB and
+auth 39 MiB. Report progress and call counters were preserved; version 9.5.3 and
+the new budget remain active. HTTPS health is reachable. The report remains
+paused pending mitigation. The earlier 1904-email observation was the successful
+initial check before this OOM, not evidence of a stable resumed run.
+
+A reversible 1 GiB swap buffer (root/0600, one fstab entry) is prepared in
+`ops/server/swap.example.txt`, including backup, validation and rollback steps.
+Automatic approval review rejected execution because this additional persistent
+host change was not explicitly authorized by the user. The rejected command did
+not run: no swap file or fstab change was made at that time. The later explicit
+approval and installation on 4 December are documented in the current record above.
+No memory fix is claimed and the report is not repeatedly resumed without a
+mitigation. Swap would buffer peaks; investigating application memory use is
+a separate task.
+
+## AI call budget for activity reports (3 Dec 2026) <!-- mailhelp-id:betrieb/ki-aufrufbudget-fuer-taetigkeitsberichte-03122026 -->
+
+Production was switched at 21:08 UTC to `mailhelp-production:9.5.3-worktree-1198d94d`.
+This is a tested, uncommitted working tree based on `0c5d4205`, identified by the
+source archive SHA-256 `1198d94df6589c75b6835b7989b066c439aceb93338acb38592ccbccadd35481`
+and the adjacent file-digest manifest in `/opt/mailhelp/uploads`. All 765 extracted
+source files were verified. The earlier preliminary image `9.5.3-worktree-d57fbbf5`
+was tested offline only and never activated.
+
+Production retains `max_mails: 5000`; only `activity_report.max_llm_calls` was
+changed from 3000 to 7500. The effective budget is the lower of the configured
+ceiling, 7500, and 1.5 times the listed emails within the mail limit, rounded down.
+Relevance, event extraction, repairs and requested extractions share the budget.
+Resume and restart preserve consumed calls. The running image confirmed a budget
+of 5472 calls for the existing 3648-email report.
+
+Validation: 121 targeted report/Web tests passed. The full Python check with 12
+workers passed 7216 tests with one platform skip and 100% line and branch coverage
+(46466 statements, 12998 branches). Five documentation/inventory failures from the
+initial run were corrected. A subsequent isolated latency check measured 511 ms
+against a 500 ms limit; rerunning all four load-test files passed all five tests,
+with a 448 ms median for that case. Ruff and Mypy (464 source files) passed.
+
+The full browser run used six workers separately from Python: 1022 passed and 234
+expected skips; twelve cases initially lacked WebKit and two encountered resource/
+hover failures. After installing WebKit, all 14 affected cases passed with `--lf`.
+The unchanged harness verified 100% block coverage of all ten scripts from the
+full run's six worker records. No tests or coverage regions were excluded.
+Dedicated temporary/cache paths addressed the Windows temp-directory access error.
+
+Required host update commands succeeded; no packages were upgraded, and the three
+libdrm packages remain deferred by Ubuntu phasing, with no manual holds. nginx
+1.28.3 passed configuration/service/running-binary checks; no reboot is required.
+Docker 29.1.3 and Compose 2.40.3 remain installed. Python and certbot helper images
+were checked/pulled. The landing release comparison found no differences.
+
+Only production was stopped. Compose and the complete runtime were backed up
+consistently under `/opt/mailhelp/backups/production-report-budget-9.5.3-20261203T210811Z`;
+gzip integrity and tar structure passed. Configuration was replaced atomically
+with original permissions, validated offline, and Compose image/build context
+updated. Production was started without building dependencies. HTTPS health is
+`ok`; the report resumed through valid session, CSRF, version and idempotency
+checks at 1899 emails read. It then advanced to 1904 emails and 1795 calls with
+status `running`. Demo, customer instance and auth were unchanged.
+
+Rollback: stop production, restore the saved `production-compose.yaml`, set the
+call ceiling back to 3000, validate and start 9.5.0. Restore the complete saved
+configuration only if later settings will not be overwritten. Preserve current
+JSON state; resume through the authenticated report action where applicable.
+
+The handbook, DE/EN operating record and affected templates were synchronized to
+`/opt/mailhelp/server-docs`: 31 files transferred, all 40 file digests verified,
+production Compose template validated and backup inclusion confirmed.
+No commit/push has been requested; neither the archive nor server
+documentation copy replaces the outstanding Git backup.
+
+## Production report limit raised to 5000 emails (3 Dec 2026) <!-- mailhelp-id:betrieb/produktionsgrenze-fuer-taetigkeitsberichte-auf-5000-mails-erhoeht-03122026 -->
+
+At the user's request, `activity_report.max_mails` in
+`/opt/mailhelp/runtime/config.yaml` was changed from 2000 to 5000. At this stage,
+the separate `max_llm_calls` limit remained 3000. Production continued to run
+Mailhelp 9.5.0, image `mailhelp-production:9.5.0-ddaf5a1`; demo and customer
+instances were unchanged. The configuration was backed up with its original
+permissions at `config.yaml.before-report-5000-20261203T193314Z`, changed atomically,
+and validated using the Settings model before restarting only the production container.
+
+The running report paused normally with 688 emails read. It was resumed through
+the regular HTTPS login and report action, checking session, CSRF, version and
+idempotency key. A previous loopback login attempt with a different Host header
+failed with HTTP 403; the HTTPS login succeeded without disabling any checks.
+Subsequent checks confirmed 712 emails read, 663 AI calls, continued processing
+and HTTPS health `ok`.
+
+Rollback: change only `activity_report.max_mails` back to 2000, validate, restart
+production and resume through the authenticated report action where applicable.
+Do not reset report progress. Restore the entire private configuration backup
+only if no later configuration changes need preserving.
+
+The German server handbook and secret-free template were synchronized to
+`/opt/mailhelp/server-docs`; 37 checksums were verified and the active backup
+configuration still includes that path. These documentation changes remain
+uncommitted until an explicit commit/push request.
 
 Historical verified server update on 19 November 2026: production and demo ran Mailhelp
 7.9.3 from commit `70f671b04b84b91c2ddaab4b2a63b4a567aabbb7` using image

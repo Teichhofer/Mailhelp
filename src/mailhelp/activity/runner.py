@@ -16,7 +16,7 @@ from typing import Any
 from ..domain.revision_errors import TechnicalRevisionError
 from ..logging import log_and_continue
 from ..mailbox.imap import FolderNotReadable, UIDValidityChanged
-from .budget import ReportCalls, ReportPaused
+from .budget import ReportCalls, ReportPaused, report_call_limit
 from .llm import ActivityAnalyzer
 from .models import ActivityReport, FolderProgress, ReportMail, ReportStatus
 from .scan import default_folders, list_folder, period, read_mail, received_day, sent_folders
@@ -144,8 +144,9 @@ class ActivityRunner:
         limits = self.settings.activity_report
         if report.counters.read >= limits.max_mails:
             return f"Höchstzahl von {limits.max_mails} Mails erreicht; Fortsetzen erhöht sie nicht."
-        if report.counters.llm_calls >= limits.max_llm_calls:
-            return f"Höchstzahl von {limits.max_llm_calls} KI-Aufrufen erreicht."
+        call_limit = report_call_limit(report, limits)
+        if report.counters.llm_calls >= call_limit:
+            return f"Höchstzahl von {call_limit} KI-Aufrufen erreicht."
         return None
 
     def _settle(self, report_id: str, update: Callable[[ActivityReport], None]) -> ActivityReport | None:
@@ -168,8 +169,8 @@ class ActivityRunner:
         report = self.service.store.load(report_id)
         if report is None or report.status != ReportStatus.RUNNING:
             return False
-        reason = self._limit_reached(report)
         following = self._next(report)
+        reason = self._limit_reached(report) if following is not None else None
         if reason is not None or following is None:
             def finish(current: ActivityReport) -> None:
                 if current.status == ReportStatus.RUNNING:

@@ -130,6 +130,9 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/verlauf` | Verlauf und Revisionen | [Bedienung](Bedienung.md) |
 | `/berichte` | Tätigkeitsberichte, Export | Web-Einstellungen (activity_report) |
 | `/berichte/neu` | Neuen Tätigkeitsbericht starten | Web-Einstellungen (activity_report) |
+| `/berichte/absender-pdf` | Absender und Stichtag, Vorschau, Erstellung und PDF-Download | [Version 9.6](Version-9.6.md) |
+| `/einstellungen/kundeneinladungen` | Kundeneinladungen erstellen und widerrufen | [Version 9.6](Version-9.6.md) |
+| `/anmelden/einladung` | Einladung im Browser ausdrücklich bestätigen | [Version 9.6](Version-9.6.md) |
 | `/auswertung` | Auswertung und Kennzahlen | [Bedienung](Bedienung.md) |
 | `/auswertung/aufrufe` | Aufrufliste hinter jeder Kennzahl (5.9.10) | [Bedienung](Bedienung.md) |
 | `/auswertung/schritte` | Langsamste Durchläufe je Verarbeitungsschritt (6.1.8) | [Bedienung](Bedienung.md) |
@@ -174,14 +177,14 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **311 Einstellungen**, davon **311** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **316 Einstellungen**, davon **316** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
 | `activity_report.enabled` | bool | False |  | Weboberfläche | ja |
 | `activity_report.export_mails_without_events` | bool | True |  | Weboberfläche | ja |
 | `activity_report.max_fulltext_chars` | int | 30000 | ≥ 1000, ≤ 32000 | Weboberfläche | ja |
-| `activity_report.max_llm_calls` | int | 3000 | ≥ 1, ≤ 50000 | Weboberfläche | ja |
+| `activity_report.max_llm_calls` | int | 7500 | ≥ 1, ≤ 50000 | Weboberfläche | ja |
 | `activity_report.max_mails` | int | 2000 | ≥ 1, ≤ 20000 | Weboberfläche | ja |
 | `activity_report.max_share_of_llm_budget` | float | 0.5 | > 0, ≤ 1 | Weboberfläche | ja |
 | `attachments.max_original_bytes` | int | 26214400 | ≥ 1024, ≤ 104857600 | Weboberfläche | ja |
@@ -484,6 +487,11 @@ Erzeugt mit `python -m devtools.inventory`: **311 Einstellungen**, davon **311**
 | `web.host` | str | '127.0.0.1' |  | Datei | ja |
 | `web.lan_access` | bool | False |  | Weboberfläche | ja |
 | `web.notion_redirect_uri` | str | 'http://localhost:8765/auth/notion/call… |  | Datei | ja |
+| `web.pdf_reports.max_bytes` | int | 25000000 | ≥ 1000, ≤ 100000000 | Datei | ja |
+| `web.pdf_reports.max_messages` | int | 500 | ≥ 1, ≤ 5000 | Datei | ja |
+| `web.pdf_reports.max_pages` | int | 500 | ≥ 1, ≤ 2000 | Datei | ja |
+| `web.pdf_reports.retention_minutes` | int | 30 | ≥ 1, ≤ 1440 | Datei | ja |
+| `web.pdf_reports.timeout_seconds` | int | 120 | ≥ 1, ≤ 600 | Datei | ja |
 | `web.port` | int | 8765 | ≥ 1, ≤ 65535 | Datei | ja |
 | `web.session_days` | int | 30 | ≥ 1, ≤ 365 | Weboberfläche | ja |
 | `write_verification.max_attempts` | int | 5 | ≥ 1, ≤ 10 | Datei | ja |

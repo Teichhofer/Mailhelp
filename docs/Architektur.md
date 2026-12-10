@@ -21,7 +21,7 @@ mit Begründung, und eine nicht mehr benötigte Ausnahme lässt den Test ebenfal
 | 2 | `config` | Einstellungsmodelle (`base`, `mail_settings`, `target_settings`, `runtime_settings`, `notifications`, `topics`, `prompts`), Laden, bestätigte Konfigurationsänderungen |
 | 3 | `external`, `llm` | Kalender- und Aufgabenanbieter (Google Kalender, Google Tasks, Outlook, Microsoft To Do, CalDAV, Apple Erinnerungen, Notion), Erinnerungen (`reminders.py`), OAuth & Hosted-OAuth-Client (`hosted_oauth.py`), bestätigtes Schreiben; OpenRouter, Ollama, Laya |
 | 4 | `mailbox`, `proposals` | IMAP und IServ, Postfachlauf; Vorschläge bauen, normalisieren, abgleichen, Zielprofile |
-| 5 | `processing`, `review`, `rule_learning`, `notifications`, `activity` | Verarbeitung einer Mail (inkl. Vision-OCR mit JPEG/MPO/PNG/WebP), Prüfbefehle, Regellernen, Benachrichtigungen und Push, Aktivitätsberichte |
+| 5 | `processing`, `review`, `rule_learning`, `notifications`, `activity`, `reports` | Verarbeitung einer Mail (inkl. Vision-OCR mit JPEG/MPO/PNG/WebP), Prüfbefehle, Regellernen, Benachrichtigungen und Push, Aktivitätsberichte und Absender-PDF-Berichte |
 | 6 | `runtime` | Betrieb: Instanzmodus (`instance_mode.py` / `operator.yaml`), Einrichtung, Diagnose, Aufbewahrung, Lern- und Nachanalyse-Worker, Erlebnisdienste |
 | 7 | `telegram`, `web`, `helpdocs` | Bedienoberflächen (inkl. Rollen/Berechtigungen `permissions.py`, Demo Deny-by-Default `demo_site.py`, seitenübergreifende Systembanner `banners.py`) und Hilfe |
 | 8 | `app` | Zusammenbau (`composition`), laufende Anwendung (`run_loop.py`), Zugangsprüfungen, Nachladen der Konfiguration |
@@ -37,6 +37,12 @@ Daneben liegt der zentrale gehostete Anmeldedienst als eigenständiges Top-Level
 `notion`, `ca`, `secret_store`, `state_file`, `models`). Er verwaltet zentrale OAuth-Zugänge
 getrennt vom Anwendungscode und spricht mit Mailhelp-Instanzen intern über mTLS
 (`external/hosted_oauth.py`).
+
+Absender-PDF-Berichte (`reports`) verwenden einen kleinen Autorisierungsvertrag
+für aktive Sitzungen und die JSON-Ablage. Die Schicht importiert keine Weboberfläche;
+`src/mailhelp/web/pdf_report_site.py` übergibt die Autorisierung. Der Konvertierungsprozess wird
+über `python -m mailhelp.reports` gestartet und erhält ausschließlich einen
+begrenzten synthetisch testbaren Berichtssnapshot über die Standardeingabe.
 
 Weitere dauerhafte Grenzen:
 

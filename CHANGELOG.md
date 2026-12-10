@@ -1,5 +1,49 @@
 # Änderungen
 
+## 9.6.1 – Veröffentlichung von Kundeneinladungen und PDF-Berichten
+
+- Vollständig geprüften 9.6-Funktionsstand für Commit, Push und Serverbereitstellung
+  versioniert; bestehende Budget- und Betriebsänderungen des geprüften Arbeitsstands
+  eingeschlossen.
+- Regression behoben: Einladungsseiten und Betreiberverwaltung stehen auch während
+  der Ersteinrichtung zur Verfügung. Kunden erhalten keine Verwaltungsrechte.
+- Produktion, Demo und `kunde` auf 9.6.1 aktualisiert; Host-Pakete aktualisiert und
+  den erforderlichen Neustart auf Kernel 7.0.0-48 durchgeführt. Landingpage abgeglichen,
+  Rückkehrsicherungen geprüft und Serverdokumentation samt Vorlagen synchronisiert.
+
+## 9.6.0 – Kundeneinladungen und PDF-Berichte
+
+- Einmalige Kundeneinladungen im Kundenmodus: Betreiber erstellen und widerrufen
+  Links mit Versionsprüfung, CSRF-Schutz und Idempotenzschlüssel. Zehn Minuten
+  Gültigkeit, Bindung an Instanz und Kundenrolle, persistierte Prüfabdrücke,
+  begrenzte Fehlversuche und ausdrückliche Bestätigung vor der Anmeldung.
+- Einladungstoken bleiben im URL-Fragment und werden vor weiteren Navigationen
+  aus der Adresszeile entfernt; HTTP-Anfrage-URLs enthalten sie nicht.
+- PDF-Berichte für eine genaue Absenderadresse ab einem einschließlich geltenden
+  Stichtag: sämtliche erreichbaren IMAP-Ordner, auch bereits verarbeitete E-Mails,
+  Vorschau der Treffer und Abruflücken, vollständiger Text, PDF-/Bild-/Textanhänge
+  als Seiten sowie sämtliche Originalanhänge und Original-E-Mails eingebettet.
+- Konvertierung im separaten Prozess, konfigurierbare Daten-, Zeit- und Seitengrenzen,
+  sitzungsgebundene Downloads und automatische Bereinigung temporärer JSON-Snapshots.
+  Keine KI-Aufrufe und keine externen Kalender- oder Aufgabenänderungen.
+- Deutsche und englische Oberfläche, synthetische Sicherheits- und Funktionstests,
+  Browserabläufe sowie aktualisierte Spezifikation und Konfigurationsbeispiele.
+  Umsetzung lokal; kein Deployment mit diesem Eintrag dokumentiert.
+
+## 9.5.3 – KI-Budget der Tätigkeitsberichte nach Mailzahl
+
+- Je Bericht höchstens 1,5 KI-Aufrufe pro gezählter Mail innerhalb der Mailgrenze,
+  abgerundet, insgesamt maximal 7500; kleinere konfigurierte Aufrufgrenzen bleiben wirksam.
+- Einheitliche Prüfung vor Verarbeitung und jedem Provideraufruf einschließlich Reparaturen
+  und nachgeforderten Terminsuchen; Fortsetzen und Neustarts erhalten den verbrauchten Zähler.
+- Standard der zusätzlichen Aufrufgrenze auf 7500 erhöht; ältere Konfigurationen bleiben lesbar.
+  Leere und vollständig verarbeitete Berichte enden ohne weitere KI-Aufrufe.
+- Regressionstests für Rundung, Mailgrenze, absolute Obergrenze, Neustart und Fortsetzen;
+  Spezifikation, Konfigurationsbeispiele und Hinweise auf Deutsch/Englisch aktualisiert.
+- Produktion auf den geprüften Arbeitsstand `9.5.3-worktree-1198d94d` umgestellt,
+  Bericht fortgesetzt und wirksame Grenze 5472 für 3648 Mails bestätigt; Demo und `kunde`
+  bleiben auf 9.5.0. Sicherung, Prüfungen und Rückkehr im Betriebsnachweis dokumentiert.
+
 ## 9.5.2 – Erweiterte Produktionsbeobachtung
 
 - Betriebsnachweis präzisiert: Der fehlerfreie anfängliche Beobachtungszeitraum reicht bis 07:33 UTC.

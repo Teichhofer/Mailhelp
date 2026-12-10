@@ -1,6 +1,326 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.5.0 (Serverstand 03.12.2026).
+Geprüft für Mailhelp 9.6.1 (Produktion, Demo und `kunde`), 10.12.2026.
+
+## Version 9.6.1 und Host-Update (10.12.2026)
+
+Auf ausdrücklichen Nutzerauftrag gepusht und bereitgestellt: Produktion, Demo
+und Kundeninstanz `kunde` verwenden `mailhelp-production:9.6.1`, Quelle
+`/opt/mailhelp/releases/9.6.1`. Die Git-Revision und Prüfsummen der endgültigen
+Quelldateien stehen in `/opt/mailhelp/server-docs/MANIFEST.txt`; die konkrete
+Image-ID und HTTPS-Ergebnisse in `/opt/mailhelp/uploads/deployment-961-result.json`.
+Auth bleibt unverändert auf `inboxstride-auth:9.3.8-42162fe`.
+
+Vorherige Images: Produktion `mailhelp-production:9.5.3-worktree-1198d94d`,
+Demo und `kunde` `mailhelp-production:9.5.0-ddaf5a1`. Kein Fremdstand überschrieben;
+private Konfiguration, Volumes, Zertifikate und Rollen blieben erhalten.
+
+Die vollständige lokale Python-Prüfung mit zwölf Workern bestand mit 7255 Tests,
+einem Skip und 100 % Zeilen-/Branch-Abdeckung; anschließend fünf getrennte
+Lasttests bestanden. Die danach getrennt ausgeführte Browsersuite mit sechs
+Workern: 1045 bestanden, 234 vorgesehene Skips, vollständige Abdeckung aller elf
+überwachten JavaScript-Dateien. Ruff und mypy fehlerfrei. Paketbau und Hilfeindex
+mit Versionsstand 9.6.1 geprüft.
+
+Konsistente Rückkehrsicherungen vor dem Wechsel: alle vier Container kontrolliert
+angehalten und anschließend wieder gestartet; Verzeichnisse root/0700, Archive
+0600. Satzkennung `20261210T061412Z`, jeweils mit `deployment.json`:
+
+| Ziel / Verzeichnis unter `/opt/mailhelp/backups/` | Archiv | SHA-256 |
+| --- | --- | --- |
+| `upgrade-9.6.1-20261210T061412Z` | `production-runtime.tar.gz` | `01dd6cf7b58eddcfc8df9bbe81f610f1fdfe5ce8b3507b57b3dcb83286b009dd` |
+| gleicher Satz | `demo-runtime.tar.gz` | `5a47b6f1d4ded25f1ffeb445cdee44416043353e414a1dcc97fea1b5b67e352b` |
+| `kunde-upgrade-9.6.1-20261210T061412Z` | `mailhelp-kunde.tar.gz` | `9a13450c1a9fe39b5bb53c73eb92c758787bb8da87af1b280fc0872d00a13214` |
+| `auth-host-maintenance-9.6.1-20261210T061412Z` | `auth-state-and-compose.tar.gz` | `39178df7bac310c00515a7f84f7c6eafc34aa619b78667c1885475109f23cf3c` |
+| gleicher Satz, Geheimnisse getrennt | `auth-secrets-separate.tar.gz` | `bfb52ccf75b408f158560a6a8906a4dc504c008037ac140fdc5095173cc554ed` |
+
+Hostpflege: `apt-get update` und `apt-get upgrade -y` erfolgreich ausgeführt,
+inklusive phasenweise angebotener Updates. Sieben Pakete aktualisiert, danach
+keine ausstehenden Upgrades oder Holds: `apt`/`libapt-pkg7.0` auf 3.2.2ubuntu0.1,
+`tar` auf 1.35+dfsg-4ubuntu0.5, `libdrm-common`/`libdrm2`/`libdrm-amdgpu1` auf
+2.4.134-3~ubuntu0.26.04.1 und `libpopt0` auf 1.19+dfsg-2ubuntu0.26.04.1.
+Die schon vor Beginn vorhandene Neustartanforderung betraf unter anderem libc6,
+Kernel und dbus. Backup-Timer für das Wartungsfenster angehalten, Container
+kontrolliert gestoppt und Host neu gestartet. Danach Kernel `7.0.0-48-generic`
+statt 7.0.0-44, `/var/run/reboot-required` nicht vorhanden, Swap aktiv.
+Docker 29.1.3, Compose 2.40.3 und nginx 1.28.3 bestätigt; `nginx -t` erfolgreich
+und laufender Master verwendet `/usr/sbin/nginx` ohne gelöschtes Binary.
+`certbot/certbot:v5.10.0` erneut abgerufen, Digest
+`sha256:c5698da859429ccee0fcc299a8000368198222d1f9e789ab6e388b491e8ce06d`.
+Hostprotokolle: `/opt/mailhelp/uploads/apt-961.log` und `host-update-961.log`.
+
+Bereitstellung reproduzierbar: Dateien des geprüften Git-Stands über eine
+Positivliste ohne private `.env`, Schlüssel oder Laufzeitdaten archivieren,
+SHA-256 von Archiv und jeder Datei auf dem Host prüfen; Image mit
+`docker build --pull -t mailhelp-production:9.6.1 /opt/mailhelp/releases/9.6.1`
+bauen. Vor Umschalten im isolierten Container Version/Hilfe und die vorhandene
+Produktionseinstellung mit schreibgeschütztem Config-Mount und `--check` prüfen.
+In den drei vorhandenen Compose-Dateien nur Image und den Produktions-Buildpfad
+aktualisieren, `docker compose ... config --quiet` ausführen und die Dienste mit
+`up -d --no-build --no-deps` neu anlegen. Projekte und Dienstnamen stehen im
+Serverhandbuch. Testaccount-Vorlage mit `mailhelp-trial set-image
+mailhelp-production:9.6.1` aktualisiert; weiterhin keine bestehenden Testaccounts.
+
+Der Docker-Smoke ohne Netzwerk verwendete ausschließlich temporäre synthetische
+Daten: Einladung in der Ersteinrichtung erstellen/einlösen, Einmaligkeit, CSRF,
+Kundenrolle und verweigerte Betreiberverwaltung; PDF im separaten Prozess mit
+bytegenau eingebettetem Originalanhang, Laden nach Service-Neustart und Sperre
+für fremde/entzogene Sitzungen. Keine echten Kundeneinladungen erzeugt oder
+verschickt, keine Kalender-/AufgabenÄnderung ausgelöst.
+
+Live-Prüfung: HTTPS-Health von Produktion, Demo, `kunde` und Auth jeweils 200;
+Anmeldeseiten und neue öffentliche Einladungsseite erreichbar, Einladungs-JavaScript
+ausgeliefert und `Cache-Control: no-store` geprüft. Der PDF-Bereich der Produktion
+verlangt Anmeldung. `kunde` befindet sich weiterhin in der offenen Ersteinrichtung;
+PDF-Berichte sind dort erst im Normalbetrieb verfügbar. Container laufen mit
+9.6.1 ohne OOM oder neue Docker-Restarts. nginx, Formulardienst und Swap aktiv.
+
+Landing-Abgleich mit `python -m devtools.landing_release compare` gegen den
+veröffentlichten Hashbestand: LANDING_AKTUELL. Keine Änderung an `landing/`;
+Release `/opt/inboxstride/releases/20261202T082959Z-42162fe` bleibt aktiv.
+Start-, Sprach- und Rechtsseiten über HTTPS geprüft.
+
+Aufbewahrung nach erfolgreicher Prüfung: für Produktion/Demo die Sätze 9.4.0,
+9.5.0 und 9.6.1 behalten; 9.2.3, 9.3.1 und 9.3.8 entfernt. Für `kunde` 9.4.0,
+9.5.0 und 9.6.1 behalten; 9.3.4, 9.3.5 und 9.3.8 einschließlich ausschließlich
+zugehöriger `compose.yaml.before-<version>` entfernt. Für Auth 9.3.1, 9.3.8 und
+den neuen vollständigen Hostwartungssatz behalten; 9.2.3 entfernt. Die Archive
+der behaltenen Sätze wurden vollständig geöffnet und gelesen; aufgelöste Pfade
+vor dem Löschen gegen `/opt/mailhelp/backups` geprüft, keine Symlinks verfolgt.
+Einzelkennungen: `/opt/mailhelp/uploads/retention-961.json`. Spezialsicherungen,
+aktive Releases, benötigte Images, tägliche Backups und Landing-Sicherungen
+blieben erhalten.
+
+Rückkehr: zunächst Dienste kontrolliert stoppen. Compose-Dateien aus dem oben
+genannten 9.6.1-Vorab-Sicherungssatz wiederherstellen und mit den dokumentierten
+vorherigen Images starten; die Images sind erhalten. Anwendung ignoriert beim
+Rückwechsel neue Einladungs-/PDF-Zustandsdateien. Laufzeitdaten nicht pauschal
+zurücksetzen: bereits erfolgte Aktionen und aktuelle Idempotenzdaten erhalten.
+Nur bei nachgewiesenem Datenfehler die getrennte, konsistente Wiederherstellung
+nach Serverhandbuch anwenden. Hostpakete separat behandeln; ein Anwendungsrollback
+setzt den Kernel nicht zurück. Anmeldedienst musste nicht zurückgesetzt werden.
+
+Serverhandbuch, Betriebsnachweis und Vorlagen in Git erfasst und die geheimnisfreie
+Serverkopie unter `/opt/mailhelp/server-docs` mit Dateiprüfsummen synchronisiert.
+Backup-Timer anschließend wieder aktiv; die Serverkopie ist weiterhin Bestandteil
+des täglichen Dropbox-Backups. Private Archive und Zugangsdaten sind getrennt
+vom Dokumentationsbestand gesichert.
+
+Getrennte fehlgeschlagene Vorprüfungen: Ein früher Quelltransfer hatte zunächst
+nicht zum neu erzeugten Manifest gepasst; die SHA-Prüfung brach vor Imagebau und
+LaufzeitÄnderung ab. Der erste 9.6.1-Rollout bestand die allgemeinen Health-Checks,
+zeigte aber in der noch offenen Kunden-Ersteinrichtung einen Einladungslink auf
+eine nicht registrierte Route (404). Dies war kein gültiger Abschlusszustand.
+Ein Regressionstest reproduzierte den Fehler vor dem Fix; anschließend wurden
+Routen für die Ersteinrichtung ergänzt, Betreiberrechte explizit geprüft und die
+vollständigen Prüfungen sowie der korrigierte Rollout erfolgreich wiederholt.
+
+Erster erneuter Browserlauf: 1044 bestanden, 234 übersprungen, ein Fehler beim
+Hover auf den vorhandenen Diagramm-Tooltip (Hinweistext fing den Mauszeiger ab).
+Der gezielte Wiederholungslauf desselben Desktop-Falls bestand unverändert.
+Der zweite Gesamtlauf hatte einen anderen Fehler beim Laden einer Hilfschat-Datei
+in Chromium (ERR_NO_BUFFER_SPACE); auch dieser mobile Einzelfall bestand
+unverändert im gezielten Wiederholungslauf. Rund 14 GiB freier Host-RAM und
+keine liegen gebliebenen Firefox-/WebKit-Prozesse festgestellt; fremde Browser
+wurden nicht geschlossen. Abschließend bestand die vollständig wiederholte
+Browsersuite mit 1045 Fällen und 100 % JavaScript-Abdeckung. Keine Abschwächung
+oder Ausschaltung der Prüfung, keine Anwendungsänderung wegen dieser Einzelfehler.
+
+## Swap-Puffer eingerichtet und Bericht fortgesetzt (04.12.2026)
+
+Der Nutzer hat den zuvor vorbereiteten 1-GiB-Swap-Puffer ausdrücklich
+freigegeben. Vorprüfung um 04:39 UTC: 1805 MiB RAM, kein Swap, 5,3 GiB frei
+auf `/`; der Bericht war weiterhin bei 1923 gelesenen Mails und 1812 Aufrufen
+nach Neustart pausiert. Produktion lief unverändert auf
+`mailhelp-production:9.5.3-worktree-1198d94d`; letzter Containerstart 02:31:03 UTC,
+RestartCount 0. Keine neue Anwendungsversion und kein Deployment.
+
+Umsetzung um 04:40 UTC: Original-fstab unter
+`/opt/mailhelp/backups/swap-20261204T044020Z/fstab.before` mit bisherigen Rechten
+gesichert; `setup.json` hält Pfade, Größe, Freigabe und Vorher-/Nachher-Prüfsummen
+fest. Reguläre Datei `/swapfile-mailhelp` mit exakt 1073741824 Bytes angelegt,
+root/0600 gesetzt, `mkswap` und `swapon` erfolgreich ausgeführt. Genau ein Eintrag
+`/swapfile-mailhelp none swap sw 0 0` wurde der vorhandenen fstab atomar hinzugefügt.
+Vorheriger Inhalt war bis zur Übernahme unverändert. `findmnt --verify` vor und
+nach der Übernahme: keine Parse-/Validierungsfehler; der Hinweis auf die reguläre
+Swapdatei ist erwartbar. `systemctl daemon-reload` ausgeführt; die generierte
+Swap-Unit ist geladen und aktiv. `swapon --show` und `free -m` bestätigen
+1023 MiB nutzbaren Swap (Dateigröße 1 GiB); danach 4,3 GiB frei auf `/`.
+
+Bericht um 04:41 UTC mit gültiger HTTPS-Sitzung, CSRF, aktueller Version und
+neuem Idempotenzschlüssel bei unverändertem Fortschritt fortgesetzt: Status
+`running`, Version 6. HTTPS-Health bestätigt. Erste Nachkontrolle um 04:41:52 UTC:
+Status weiterhin `running`, 1813 Aufrufe; 765 MiB Swap genutzt, rund 859 MiB RAM
+verfügbar, kein zusätzlicher Containerstart. Der Puffer wird tatsächlich genutzt.
+Weitere Kontrolle um 04:44:48 UTC: 1957 gelesene Mails, 1845 KI-Aufrufe, Status
+`running`; rund 501 MiB Swap genutzt und 520 MiB RAM verfügbar. Seit Einrichtung
+kein Docker-OOM-Ereignis, RestartCount unverändert 0. Die bisherigen Ergebnisse
+und der Aufrufverbrauch blieben erhalten.
+Die Behebung des hohen Anwendungsspeicherverbrauchs wird damit nicht behauptet.
+Eine Bootprobe wurde nicht durchgeführt; die dauerhafte Aktivierung ist durch
+den geprüften fstab-Eintrag und die geladene aktive systemd-Unit vorbereitet.
+
+Rückkehr: aktuellen Swapverbrauch und verfügbaren RAM vergleichen; bei zu wenig
+RAM zuvor Verbraucher kontrolliert anhalten. Swap nicht unter Speicherdruck
+abschalten. Danach `swapoff /swapfile-mailhelp`, Inaktivität prüfen, ausschließlich
+den eigenen fstab-Eintrag entfernen oder die Sicherung ohne Überschreiben späterer
+Änderungen übernehmen, validieren und systemd neu laden. Erst dann die verifizierte
+reguläre Swapdatei entfernen. Dienste, HTTPS und gegebenenfalls authentifiziert
+fortgesetzten Bericht prüfen. Serverhandbuch und geheimnisfreie Vorlage sind
+aktualisiert; die Kopie unter `/opt/mailhelp/server-docs` bleibt im täglichen
+Backup. Der Arbeitsstand ist ohne Commit-/Push-Auftrag noch nicht in Git gesichert.
+Die Dokumentations-/Hilfebestandsprüfungen sind bestanden. Ein zusätzlich
+ausgeführter Lokalisierungsinventartest fand separat einen veralteten
+Inventarschlüssel der gleichzeitig vorhandenen Berichtstabellenänderung;
+dieser Befund betrifft nicht die Swap-Einrichtung und bleibt gesondert offen.
+
+## Speichermangel nach dem Budgetupdate (03.12.2026)
+
+Die spätere Schlusskontrolle fand den Bericht pausiert mit der regulären
+Neustartmeldung, 1923 gelesenen Mails und 1812 KI-Aufrufen. Die Budgetgrenze
+5472 war nicht erreicht. Docker-Ereignisse belegen um 21:11:03 UTC einen OOM,
+danach Exit 137 und automatischen Neustart um 21:11:04 UTC (RestartCount 1).
+Kernelmeldungen im ausdrücklich auf UTC eingegrenzten Zeitfenster bestätigen
+globalen Speichermangel und die Beendigung von Mailhelp mit rund 1 GiB RSS.
+Keine Anwendungsfehlermeldung wurde vor dem Prozessabbruch protokolliert.
+
+Lesender Ressourcenbefund: rund 1805 MiB RAM, kein Swap, 4,8 GiB freier
+Root-Dateisystemplatz. Nach Neustart belegte Produktion rund 371 MiB, Demo
+87 MiB, `kunde` 82 MiB und Auth 39 MiB. Bericht und Aufrufzähler bleiben
+erhalten; die neue Version und die wirksame Budgetregel sind weiterhin aktiv.
+HTTPS-Health ist erreichbar, der Bericht bleibt bis zur Abhilfe pausiert.
+Der frühere Laufnachweis bei 1904 Mails beschreibt die erfolgreiche erste
+Nachkontrolle vor diesem OOM und ist kein Nachweis einer stabilen Wiederaufnahme.
+
+Vorbereitet ist ein zusätzlicher 1-GiB-Swap-Puffer mit root/0600 und einem
+fstab-Eintrag, einschließlich Sicherungs-, Prüf- und Rückkehrschritten in
+`ops/server/swap.example.txt`. Die automatische Freigabeprüfung lehnte die
+Ausführung ab, weil diese zusätzliche dauerhafte Hoständerung nicht ausdrücklich
+vom Nutzer autorisiert war. Der abgelehnte Befehl wurde nicht ausgeführt:
+keine Swapdatei angelegt und keine fstab geändert. Die damals ausstehende
+Nutzerfreigabe und Umsetzung vom 04.12.2026 sind im späteren aktuellen
+Betriebsstand oben dokumentiert.
+Es wird kein behobener Speicherfehler behauptet und der Bericht nicht wiederholt
+ohne Abhilfe gestartet. Der Vorschlag puffert Speicherspitzen; eine Untersuchung
+des hohen Anwendungsspeicherverbrauchs bleibt davon getrennt.
+
+## KI-Aufrufbudget für Tätigkeitsberichte (03.12.2026)
+
+Seit 21:08 UTC läuft Produktion auf `mailhelp-production:9.5.3-worktree-1198d94d`.
+Bereitgestellt wurde ein geprüfter Arbeitsstand auf Basis `0c5d4205`, ohne neuen
+Commit oder Push. Quellarchiv auf dem Server:
+`/opt/mailhelp/uploads/mailhelp-9.5.3-worktree-1198d94d.tar.gz`, SHA-256
+`1198d94df6589c75b6835b7989b066c439aceb93338acb38592ccbccadd35481`.
+Das benachbarte `source-9.5.3-worktree-1198d94d.json` enthält die Prüfsummen
+aller 765 Quelldateien. Archiv und jede extrahierte Datei wurden abgeglichen.
+Das erste Vorabimage `9.5.3-worktree-d57fbbf5` wurde nur offline geprüft und
+nach Dokumentationskorrekturen durch den genannten Stand ersetzt, nie aktiviert.
+
+Die Produktionskonfiguration enthält weiterhin `max_mails: 5000`; geändert wurde
+nur `activity_report.max_llm_calls` von 3000 auf 7500. Tatsächlich gelten je
+Bericht höchstens 1,5 Aufrufe pro gezählter Mail innerhalb der Mailgrenze,
+abgerundet, maximal 7500. Kleinere konfigurierte Aufrufgrenzen gelten weiterhin.
+Neustart und Fortsetzen setzen den Verbrauch nicht zurück. Relevanzprüfung,
+Terminsuche, Reparaturen und nachgeforderte Extraktionen nutzen dasselbe Budget.
+
+Prüfungen vor Aktivierung:
+
+- Regression vor Umsetzung reproduziert: vier neue Grenzfälle schlugen mit dem
+  alten Programm fehl. Danach 121 gezielte Berichts-/Webtests bestanden.
+- Vollständige Python-Prüfung mit `python -m devtools.check full --workers 12`:
+  7216 Tests bestanden, ein plattformbedingter Skip, 100 % Zeilen und Branches
+  (46466 Anweisungen, 12998 Branches). Der erste Lauf fand fünf korrigierte
+  Dokumentations-/Inventarfehler. Beim abschließenden getrennten Lastlauf lag
+  eine Messung bei 511 ms statt unter 500 ms; isolierte Wiederholung aller
+  vier Lasttestdateien: fünf Tests bestanden, betreffender Median 448 ms.
+- Browsersuite mit sechs Workern getrennt von Python ausgeführt: 1022 bestanden,
+  234 vorgesehene Skips; zwölf Fälle scheiterten zunächst am fehlenden WebKit,
+  zwei an einem Ressourcen-/Hoverfehler. Nach WebKit-Installation alle 14
+  betroffenen Fälle mit derselben Suite und `--lf` bestanden. Die echten
+  Abdeckungsdaten aller sechs Worker des vollständigen Laufs wurden mit dem
+  unveränderten Harness zusammengeführt: 100 % aller Blöcke der zehn Skripte.
+  Kein Test und kein Abdeckungsbereich ausgeschlossen. Eigene Temp-/Cachepfade
+  umgingen ausschließlich einen Zugriffsfehler des vorhandenen Windows-Temppfads.
+- Ruff ohne Befund; Mypy für alle 464 Quelldateien ohne Befund. Neues Image
+  ohne Netz gegen schreibgeschützte Runtime geprüft: Konfiguration gültig,
+  Version 9.5.3, errechnete Berichtsgrenze 5472 für 3648 Mails.
+
+Hostprüfung: `apt-get update` und `apt-get upgrade -y` erfolgreich; keine Pakete
+aktualisiert. `libdrm-amdgpu1`, `libdrm-common` und `libdrm2` bleiben durch die
+Ubuntu-Phasenverteilung zurückgestellt, keine manuellen Holds. Log:
+`/opt/mailhelp/uploads/host-update-9.5.3-20261203T202728Z.log`.
+Docker 29.1.3, Compose 2.40.3, nginx 1.28.3; Konfiguration gültig, Dienst aktiv,
+laufendes nginx-Binary `/usr/sbin/nginx`, kein `/var/run/reboot-required`.
+Basisimage `python:3.12.16-slim` und `certbot/certbot:v5.10.0` geprüft/geholt.
+Landing-Abgleich gegen das veröffentlichte Release mit
+`python -m devtools.landing_release compare` erfolgreich: keine Abweichung,
+kein neues Landingpage- oder Rechtstextrelease erforderlich.
+
+Aktivierung: ausschließlich Produktionsdienst gestoppt, Compose sowie vollständige
+Runtime konsistent unter
+`/opt/mailhelp/backups/production-report-budget-9.5.3-20261203T210811Z`
+gesichert; `gzip -t` und lesbare Tar-Struktur bestätigt. Konfiguration atomar mit
+bisherigen Eigentümer-/Dateirechten geändert, mit neuem Image validiert,
+Compose-Image und Buildkontext angepasst, `config --quiet` bestanden und Dienst
+mit `up -d --no-build --no-deps mailhelp` gestartet. HTTPS-Health meldet `ok`;
+Version 9.5.3 und wirksame Grenze 5472 im laufenden Image bestätigt.
+Der bisher laufende Bericht wurde mit gültiger Sitzung, CSRF, aktueller Version
+und Idempotenzschlüssel bei 1899 gelesenen Mails fortgesetzt. Nachkontrolle:
+1904 gelesene Mails, 1795 Aufrufe, Status `running`; Fortschritt erhalten.
+Demo, Kundeninstanz und Auth wurden nicht umgestellt.
+
+Rückkehr: Produktionsdienst stoppen, `production-compose.yaml` aus diesem
+Sicherungssatz übernehmen, Aufrufgrenze auf 3000 zurücksetzen, validieren und
+9.5.0 starten. `production-config.yaml` nur vollständig zurückspielen, wenn keine
+späteren Konfigurationsänderungen überschrieben werden. Der JSON-Zustand bleibt
+kompatibel; keine Laufzeitdaten über neuere Bearbeitungen zurückspielen.
+Nach Neustart gegebenenfalls über die authentifizierte Berichtsaktion fortsetzen.
+
+Serverhandbuch, Betriebsnachweis DE/EN und betroffene Vorlagen unter
+`/opt/mailhelp/server-docs` synchronisiert: 31 Dateien übertragen, alle 40
+Dateiprüfsummen im Manifest verifiziert. Produktions-Compose-Vorlage mit
+`config --quiet` gültig; Aufnahme des Dokumentationspfads in die aktive
+Backup-Konfiguration bestätigt. Der lokale Stand
+einschließlich dieser Nachweise ist noch nicht committed/gepusht; das Quellarchiv
+und die Serverkopie ersetzen die ausstehende Git-Sicherung nicht.
+
+## Produktionsgrenze für Tätigkeitsberichte auf 5000 Mails erhöht (03.12.2026)
+
+Auf ausdrücklichen Nutzerauftrag `activity_report.max_mails` in
+`/opt/mailhelp/runtime/config.yaml` von 2000 auf 5000 erhöht. Der semantische
+YAML-Vergleich bestätigt ausschließlich diese Änderung; `max_llm_calls` bleibt
+3000. Produktion weiterhin Mailhelp 9.5.0, Image `mailhelp-production:9.5.0-ddaf5a1`.
+Keine neue Version und kein Deployment; Demo und Kundeninstanz unverändert.
+
+- Private Sicherung mit erhaltenen Rechten:
+  `/opt/mailhelp/runtime/config.yaml.before-report-5000-20261203T193314Z`.
+- Den einzelnen Wert ersetzt, atomar mit bisherigen Eigentümer-/Dateirechten
+  gespeichert und im laufenden Produktionscontainer mit dem Settings-Modell
+  validiert (geprüfter Wert: `max_mails=5000`). Danach ausschließlich
+  `docker restart --timeout 45 mailhelp-update-mailhelp-1`.
+- Der laufende Bericht pausierte regulär beim Neustart mit 688 bereits
+  gelesenen Mails. Über lokale Hostkopplung, reguläre HTTPS-Anmeldung und die
+  Berichtsaktion `resume` mit gültiger Sitzung, CSRF, aktueller Version und
+  Idempotenzschlüssel fortgesetzt: Status `running`, Version 3, 688 gelesene
+  Mails beim Fortsetzen; HTTPS `/health` meldet `ok`.
+- Separater fehlgeschlagener Versuch: Die Anmeldung per Loopback-URL mit
+  abweichendem Hostheader scheiterte mit HTTP 403; dabei wurde der Bericht
+  nicht fortgesetzt. Anschließend über den regulären HTTPS-Host erfolgreich
+  angemeldet und fortgesetzt. Keine Sicherheitsprüfung abgeschaltet.
+
+Rückkehr: nur `activity_report.max_mails` auf 2000 zurücksetzen, Modellvalidierung
+wiederholen und Produktionscontainer neu starten. Alternativ die private
+Sicherung nur dann vollständig zurückspielen, wenn seitdem keine weiteren
+Konfigurationsänderungen erfolgt sind. Berichtsfortschritt nicht zurücksetzen;
+nach Neustart gegebenenfalls authentifiziert fortsetzen. Die KI-Aufrufgrenze
+bleibt unabhängig von der erhöhten Mailgrenze bestehen.
+
+Nachkontrolle: Der Bericht lief über den gespeicherten Stand hinaus weiter
+(712 gelesene Mails, 663 KI-Aufrufe). Anleitungen und neue geheimnisfreie Vorlage
+unter `/opt/mailhelp/server-docs` synchronisiert; alle 37 Dateiprüfsummen im
+Manifest verifiziert. Die aktive Backup-Konfiguration enthält diesen Pfad
+weiterhin ausdrücklich. Dieser Dokumentationsstand wird ohne
+Commit-/Push-Auftrag lokal vorbereitet und ist noch nicht in Git gesichert.
 
 Für Serveränderungen gilt zusätzlich die Dokumentationspflicht aus [AGENTS.md](../AGENTS.md):
 Nach nachgewiesen erfolgreicher Einrichtung, Änderung oder Reparatur den bestätigten
@@ -1478,7 +1798,7 @@ umgestellt. Auth bleibt auf `inboxstride-auth:9.3.8-42162fe`; sein Code wurde ni
 - Hilfsimages: `certbot/certbot:v5.10.0` aktuell (Digest `c5698da8…e06d`);
   gepinntes Basisimage `python:3.12.16-slim` geprüft/geholt (Digest `5b5fe805…5016`).
 - Landing-Abgleich mit `python -m devtools.landing_release compare` gegen
-  `20261202T082959Z-42162fe`: **LANDING_AKTUELL**. Keine Änderungen an Landingpage/Rechtstexten veröffentlicht.
+  `20261202T082959Z-42162fe`: Landingpage aktuell. Keine Änderungen an Landingpage/Rechtstexten veröffentlicht.
 
 ### Bereitstellung und konsistente Sicherung
 

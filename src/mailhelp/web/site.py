@@ -40,6 +40,7 @@ from .command_cards import anchor, visible
 from .connection_warnings import connection_warnings
 from .experience import ExperienceSite
 from .http import Request, Response
+from .invitation_site import InvitationSite
 from .iserv_site import IServSite
 from .learning_overview import LearningOverviewSite
 from .login_site import PAIR_COOKIE, SESSION_COOKIE, LoginSite
@@ -55,6 +56,7 @@ from .pages import (
     notice,
     shows_help_button,
 )
+from .pdf_report_site import PdfReportSite
 from .permissions import customer_may
 from .proposal_evaluation_site import ProposalEvaluationSite
 from .reconciliation_site import ReconciliationSite
@@ -107,6 +109,7 @@ class MailhelpSite:
         self.configured_timezone, self.logger = configured_timezone, logger
         self.local_hosts = {f"127.0.0.1:{settings.port}", f"localhost:{settings.port}"}
         self.login_pages = LoginSite(self)
+        self.invitations = InvitationSite(self)
         self.review = ReviewSite(self)
         self.series = SeriesSite(self)
         register_core_routes(self)
@@ -114,6 +117,8 @@ class MailhelpSite:
         self.senders = SenderSite(self)
         self.experience = ExperienceSite(self)
         self.activity = ActivitySite(self)
+        self.pdf_reports = PdfReportSite(self)
+        self.pdf_reports.service.settings = settings.pdf_reports
         self.setup_page = SetupSite(self)
         self.mailbox_page = MailboxSite(self)
         self.mailbox_add = MailboxAddSite(self)

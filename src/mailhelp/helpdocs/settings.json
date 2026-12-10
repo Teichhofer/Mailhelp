@@ -1781,6 +1781,56 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "Originalmail-Bytes insgesamt, Standard 25000000, zulässig 1000–100000000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_bytes",
+  "key": "web.pdf_reports.max_bytes",
+  "label": "web.pdf_reports.max_bytes",
+  "path": "Datei",
+  "summary": "Datei: Originalmail-Bytes insgesamt, Standard 25000000, zulässig 1000–100000000"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "Insgesamt untersuchte Nachrichten, Standard 500, zulässig 1–5000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_messages",
+  "key": "web.pdf_reports.max_messages",
+  "label": "web.pdf_reports.max_messages",
+  "path": "Datei",
+  "summary": "Datei: Insgesamt untersuchte Nachrichten, Standard 500, zulässig 1–5000"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "PDF-Seiten einschließlich Anhängen, Standard 500, zulässig 1–2000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_pages",
+  "key": "web.pdf_reports.max_pages",
+  "label": "web.pdf_reports.max_pages",
+  "path": "Datei",
+  "summary": "Datei: PDF-Seiten einschließlich Anhängen, Standard 500, zulässig 1–2000"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "Aufbewahrung ab Suche, Standard 30, zulässig 1–1440 Minuten",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.retention_minutes",
+  "key": "web.pdf_reports.retention_minutes",
+  "label": "web.pdf_reports.retention_minutes",
+  "path": "Datei",
+  "summary": "Datei: Aufbewahrung ab Suche, Standard 30, zulässig 1–1440 Minuten"
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "Suchbudget und Konvertierungstimeout, Standard 120, zulässig 1–600 Sekunden",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.timeout_seconds",
+  "key": "web.pdf_reports.timeout_seconds",
+  "label": "web.pdf_reports.timeout_seconds",
+  "path": "Datei",
+  "summary": "Datei: Suchbudget und Konvertierungstimeout, Standard 120, zulässig 1–600 Sekunden"
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Port 1–65535; Standard 8765.",
   "href": "/hilfe/dokumentation/web-einstellungen/pfade-protokolle-und-webserver",
   "id": "setting:web.port",

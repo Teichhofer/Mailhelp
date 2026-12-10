@@ -1781,6 +1781,56 @@
  },
  {
   "area": "Other settings",
+  "help": "Total original email bytes, default 25000000, range 1000–100000000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_bytes",
+  "key": "web.pdf_reports.max_bytes",
+  "label": "web.pdf_reports.max_bytes",
+  "path": "File",
+  "summary": "Total original email bytes, default 25000000, range 1000–100000000"
+ },
+ {
+  "area": "Other settings",
+  "help": "Examined messages, default 500, range 1–5000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_messages",
+  "key": "web.pdf_reports.max_messages",
+  "label": "web.pdf_reports.max_messages",
+  "path": "File",
+  "summary": "Examined messages, default 500, range 1–5000"
+ },
+ {
+  "area": "Other settings",
+  "help": "Total PDF pages, default 500, range 1–2000",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.max_pages",
+  "key": "web.pdf_reports.max_pages",
+  "label": "web.pdf_reports.max_pages",
+  "path": "File",
+  "summary": "Total PDF pages, default 500, range 1–2000"
+ },
+ {
+  "area": "Other settings",
+  "help": "Retention since search start, default 30, range 1–1440 minutes",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.retention_minutes",
+  "key": "web.pdf_reports.retention_minutes",
+  "label": "web.pdf_reports.retention_minutes",
+  "path": "File",
+  "summary": "Retention since search start, default 30, range 1–1440 minutes"
+ },
+ {
+  "area": "Other settings",
+  "help": "Scan budget and conversion timeout, default 120, range 1–600 seconds",
+  "href": "/hilfe/dokumentation/web-einstellungen/kundeneinladungen-und-pdf-berichte",
+  "id": "setting:web.pdf_reports.timeout_seconds",
+  "key": "web.pdf_reports.timeout_seconds",
+  "label": "web.pdf_reports.timeout_seconds",
+  "path": "File",
+  "summary": "Scan budget and conversion timeout, default 120, range 1–600 seconds"
+ },
+ {
+  "area": "Other settings",
   "help": "Port 1–65535; default 8765.",
   "href": "/hilfe/dokumentation/web-einstellungen/pfade-protokolle-und-webserver",
   "id": "setting:web.port",

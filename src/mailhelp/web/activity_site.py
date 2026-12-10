@@ -93,6 +93,7 @@ class ActivitySite:
             p0=system.already_done,
             p1=rejected,
         )
+        decisions += ('<p><a href="/berichte/absender-pdf">' + tr("E-Mails eines Absenders als PDF") + '</a></p>')
         if self.service is None:
             return Response.html(200, disabled_page(decisions=decisions))
         return Response.html(200, list_page(self.service.store.reports(), decisions=decisions))

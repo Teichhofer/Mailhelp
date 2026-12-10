@@ -539,7 +539,7 @@
   "surface": "activity_pages",
   "producer": "src/mailhelp/web/activity_pages.py",
   "line": 16,
-  "key": "<div class=\"table-scroll\"><table><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th><th>Termin</th><th>Ort</th><th>Quelle</th><th>Hinweis</th></tr></thead><tbody>{p0}</tbody></table></div>",
+  "key": "<div class=\"table-scroll\"><table class=\"report-events\"><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th><th>Termin</th><th>Ort</th><th>Quelle</th><th>Hinweis</th></tr></thead><tbody>{p0}</tbody></table></div>",
   "kind": "owned-interface-text",
   "test": "tests/unit/test_localization_inventory.py"
  },
@@ -779,7 +779,7 @@
   "surface": "activity_pages",
   "producer": "src/mailhelp/web/activity_pages.py",
   "line": 219,
-  "key": "{p0} Mails im Zeitraum. Der Start verursacht höchstens {p1} KI-Aufrufe für die Relevanzprüfung und je relevanter Mail einen weiteren für die Termine.",
+  "key": "{p0} Mails im Zeitraum. Relevanzprüfung, Terminsuche und Reparaturen teilen sich ein Budget von höchstens 1,5 KI-Aufrufen je gezählter Mail innerhalb der Mailgrenze, abgerundet, insgesamt maximal 7500. Kleinere konfigurierte Grenzen gelten weiterhin.",
   "kind": "owned-interface-text",
   "test": "tests/unit/test_localization_inventory.py"
  },
@@ -15859,7 +15859,7 @@
   "surface": "setting_help",
   "producer": "src/mailhelp/web/setting_help.py",
   "line": 507,
-  "key": "Ein Bericht pausiert nach so vielen KI-Aufrufen: 1–50000; Standard 3000. Die Grenze schützt vor unerwartet hohen Kosten; ein pausierter Bericht lässt sich fortsetzen.",
+  "key": "Zusätzliche Obergrenze je Bericht; Standard 7500. Es gelten höchstens 1,5 KI-Aufrufe je gezählter Mail innerhalb der Mailgrenze, abgerundet, und insgesamt höchstens 7500. Kleinere konfigurierte Grenzen gelten weiterhin; alte Werte bis 50000 bleiben lesbar. Reparaturen und nachgeforderte Terminsuchen zählen mit; Fortsetzen setzt den Zähler nicht zurück.",
   "kind": "owned-interface-text",
   "test": "tests/unit/test_localization_inventory.py"
  },
@@ -20030,5 +20030,365 @@
   "key": "Wird abgeglichen",
   "kind": "owned-interface-text",
   "test": "tests/golden/test_english_output.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 121,
+  "key": "Als Seiten dargestellt und als Originaldatei eingebettet.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 77,
+  "key": "Kein darstellbarer Nachrichtentext. Original-E-Mail ist eingebettet.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 126,
+  "key": "E-Mail-Bericht",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 126,
+  "key": "Inhaltsverzeichnis",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 130,
+  "key": "Durchsuchte Quellen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 120,
+  "key": "Seitendarstellung fehlgeschlagen; verfügbare Originaldatei ist eingebettet.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 132,
+  "key": "Unvollständiger Bericht: Folgende Quellen oder Anhänge sind nicht vollständig verfügbar.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 146,
+  "key": "Anhangsverzeichnis",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 156,
+  "key": "Einige Schriftzeichen sind nicht darstellbar. Vollständige Original-E-Mails sind eingebettet.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 118,
+  "key": "Nur als Originaldatei eingebettet; keine Seitendarstellung für dieses Format.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 140,
+  "key": "Absender",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 141,
+  "key": "Empfänger",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 143,
+  "key": "Empfangen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "render",
+  "producer": "src/mailhelp/reports/render.py",
+  "line": 152,
+  "key": "Anhang",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 32,
+  "key": "Kundeneinladungen sind nur im Kundenmodus verfügbar.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 36,
+  "key": "Kundeneinladungen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 39,
+  "key": "Kundeneinladung erstellen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 61,
+  "key": "Dieser Link wird nur einmal angezeigt und gilt 10 Minuten. Über einen vereinbarten Kanal teilen.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 63,
+  "key": "Kundeneinladung",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 76,
+  "key": "Mit Einladung anmelden",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 56,
+  "key": "Einladung nicht geändert. Bitte die Seite neu laden.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 68,
+  "key": "Die Einladung meldet dieses Gerät als Kunde der Instanz {instance} an.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 72,
+  "key": "Einladungscode aus dem Link",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 74,
+  "key": "Einladung bestätigen und anmelden",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 88,
+  "key": "Einladung ungültig oder nicht verfügbar. Beim Betreiber einen neuen Link anfordern und nach mehreren Fehlversuchen später erneut versuchen.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "invitation_site",
+  "producer": "src/mailhelp/web/invitation_site.py",
+  "line": 45,
+  "key": "Einladung widerrufen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 99,
+  "key": "Bericht nicht erstellt. Eingaben, Sitzung und Grenzen prüfen; bei laufender Erstellung später erneut versuchen.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 43,
+  "key": "PDF-Bericht",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 76,
+  "key": "Temporäre Daten und Downloads werden nach {minutes} Minuten gelöscht.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 33,
+  "key": "Alle eingebundenen IMAP-Postfächer und Ordner, auch bereits verarbeitete E-Mails. Der Stichtag gilt einschließlich ab Mitternacht in {timezone}.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 39,
+  "key": "Absenderadresse",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 41,
+  "key": "Stichtag",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 42,
+  "key": "E-Mails suchen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 57,
+  "key": "Bericht nicht vorhanden oder abgelaufen.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 64,
+  "key": "Unvollständiger Bericht: Folgende Quellen oder Anhänge sind nicht vollständig verfügbar.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 68,
+  "key": "PDF herunterladen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 61,
+  "key": "Durchsuchte Quellen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 73,
+  "key": "PDF-Bericht erstellen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 75,
+  "key": "Keine passenden E-Mails gefunden.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 32,
+  "key": "E-Mails eines Absenders als PDF",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pdf_report_site",
+  "producer": "src/mailhelp/web/pdf_report_site.py",
+  "line": 59,
+  "key": "{mails} E-Mails und {attachments} Anhänge gefunden.",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pages",
+  "producer": "src/mailhelp/web/pages.py",
+  "line": 315,
+  "key": "Mit Einladung anmelden",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "pages",
+  "producer": "src/mailhelp/web/pages.py",
+  "line": 316,
+  "key": "Betreiber- und Selbsthosting-Hilfe",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "login_site",
+  "producer": "src/mailhelp/web/login_site.py",
+  "line": 179,
+  "key": "Kundeneinladungen",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
+ },
+ {
+  "surface": "activity_site",
+  "producer": "src/mailhelp/web/activity_site.py",
+  "line": 96,
+  "key": "E-Mails eines Absenders als PDF",
+  "kind": "owned-interface-text",
+  "test": "tests/unit/test_localization_inventory.py"
  }
 ]

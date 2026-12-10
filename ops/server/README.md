@@ -1,8 +1,18 @@
 # Verifizierte Servervorlagen
 
-Stand: 29. November 2026. Produktion, Demo und `kunde`: Mailhelp 9.0.1, Quellcommit
-`85352be`, Image `mailhelp-production:9.0.1-85352be`; zentraler Anmeldedienst
-`inboxstride-auth:9.0.1-85352be` (seit 29.11.2026, vorher `7.9.5-2073ef0`).
+Seit 04.12.2026 nach ausdrücklicher Nutzerfreigabe eingerichtet:
+[`swap.example.txt`](swap.example.txt) für den reversiblen 1-GiB-Swap-Puffer
+nach dem nachgewiesenen OOM vom 03.12.2026. Aktive Swapdatei root/0600,
+fstab geprüft, generierte systemd-Unit geladen und aktiv; Einzelheiten und
+Rückkehr im Serverhandbuch. Der hohe Anwendungsspeicherverbrauch ist damit
+nicht als behoben nachgewiesen.
+
+Stand: 10. Dezember 2026. Produktion, Demo und `kunde`: Mailhelp 9.6.1,
+`mailhelp-production:9.6.1`, Quellpfad `/opt/mailhelp/releases/9.6.1`.
+Host-Updates und erforderlicher Neustart auf Kernel 7.0.0-48 erfolgreich,
+Swap nach Boot aktiv; zentraler Anmeldedienst:
+`inboxstride-auth:9.3.8-42162fe`. Ältere Vorlagen nennen ihren eigenen Prüfstand;
+vor Übernahme mit dem aktuellen Bestand im Serverhandbuch abgleichen.
 
 | Vorlage | Installationsort | Compose-Projekt |
 | --- | --- | --- |
@@ -32,6 +42,14 @@ Landingpage-/Formulardienstvorlagen liegen unter `landing/ops/`. Private Werte f
 Postfach-OAuth: [Einrichtung und Freigaben](OAuth-Postfaecher.md).
 Produktions-Konfiguration und Kundendaten sind nicht enthalten.
 
+Produktionsgrenze für Tätigkeitsberichte seit 03.12.2026:
+[`production.activity-report.example.yaml`](production.activity-report.example.yaml)
+enthält den geheimnisfreien Ausschnitt mit 5000 Mails und der Aufrufobergrenze
+7500. Seit 9.5.3 gilt zusätzlich das abgerundete 1,5-Fache der gezählten Mails
+innerhalb der Mailgrenze. Nur in die bestehende Konfiguration übernehmen. Validierung,
+Neustart, authentifiziertes Fortsetzen und Rückkehr sind im
+[Serverhandbuch](../../docs/Serverhandbuch.md) beschrieben.
+
 Seit 19.11.2026 ist zusätzlich das [tägliche Dropbox-Backup](Dropbox-Backup.md)
 eingerichtet und per Rückdownload/Prüfsumme getestet. Vorlagen:
 `backup-config.example.yaml`, `mailhelp-dropbox-backup.service` und
@@ -43,8 +61,10 @@ Backup-Dateien berücksichtigt werden.
 
 Die aktuelle Anleitungs-/Vorlagenkopie liegt zusätzlich auf dem Server unter
 `/opt/mailhelp/server-docs/`. Dieser Pfad ist im täglichen Backup verpflichtend.
-`INDEX.md` nennt Einstieg und bekannte Grenzen; `manifest.json` enthält Quellcommit,
-Snapshot-Zeitpunkt und Dateiprüfsummen. Bei bestätigten Serveränderungen nachführen.
+Einstieg ist `docs/Serverhandbuch.md`; `MANIFEST.txt` enthält Quellcommit,
+Arbeitsstand, Aktualisierungszeitpunkt, laufende Images und Dateiprüfsummen.
+Bei bestätigten Serveränderungen nachführen. Ein als geändert markierter
+Arbeitsstand ist noch keine Git-Sicherung.
 
 Vor jeder Übernahme die tatsächliche Installation und Abweichungen prüfen. Die relative
 Produktionsablage `./runtime` ist bezogen auf `/opt/mailhelp/compose.setup.yaml`.

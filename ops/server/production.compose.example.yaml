@@ -1,12 +1,13 @@
-# Verifizierter Stand 29.11.2026, Mailhelp 9.0.1, Commit 85352be.
+# Verifizierter Stand 10.12.2026, Mailhelp 9.6.1; siehe Serverhandbuch und Betrieb.
+# Git-Revision und Dateiprüfsummen: /opt/mailhelp/server-docs/MANIFEST.txt.
 # Zielpfad auf dem Host: /opt/mailhelp/compose.setup.yaml.
 # Zugangsdaten liegen privat unter /opt/mailhelp/runtime/.env; das Instanzzertifikat für den
 # zentralen Anmeldedienst unter /opt/mailhelp/runtime/hosted-auth/ (Eigentümer 65532, 0600).
 services:
   mailhelp:
     build:
-      context: /opt/mailhelp/releases/9.0.1-85352be
-    image: mailhelp-production:9.0.1-85352be
+      context: /opt/mailhelp/releases/9.6.1
+    image: mailhelp-production:9.6.1
     restart: unless-stopped
     init: true
     stop_grace_period: 45s

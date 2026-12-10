@@ -40,6 +40,7 @@ CUSTOMER_SECTIONS = frozenset({
     "ziele-einrichten/ziel-sicher-wechseln",
     # Settings a customer may change
     "web-einstellungen/themenuebersicht",
+    "web-einstellungen/e-mails-eines-absenders-als-pdf",
     "web-einstellungen/tagesueberblick",
     "web-einstellungen/postfach-briefings-49",
     "web-einstellungen/weitere-zielprofile-targetprofiles",

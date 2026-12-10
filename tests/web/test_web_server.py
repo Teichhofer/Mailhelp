@@ -189,6 +189,8 @@ def test_bind_with_exclusive_option(running, monkeypatch):
 def test_web_settings_defaults_and_validation():
     assert WebSettings().model_dump() == {
         "enabled": False, "host": "127.0.0.1", "port": 8765,
+        "pdf_reports": {"max_messages": 500, "max_bytes": 25000000, "max_pages": 500,
+                        "timeout_seconds": 120, "retention_minutes": 30},
         "allowed_hosts": ["127.0.0.1:8765", "localhost:8765"], "session_days": 30,
         "lan_access": False, "google_redirect_uri": "http://localhost:8765/auth/google/callback",
         "notion_redirect_uri": "http://localhost:8765/auth/notion/callback"}

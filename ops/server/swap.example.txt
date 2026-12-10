@@ -1,0 +1,44 @@
+GEPRÜFTER ISTZUSTAND: zusätzlicher 1-GiB-Swap-Puffer, eingerichtet 04.12.2026
+nach ausdrücklicher Nutzerfreigabe. /swapfile-mailhelp: root/0600, Dateigröße
+1073741824 Bytes; 1023 MiB nutzbarer Swap. Fstab genau um die unten genannte
+Zeile ergänzt. Generierte systemd-Unit geladen und aktiv; nach kontrolliertem
+Host-Neustart am 10.12.2026 unter Kernel 7.0.0-48 weiterhin aktiv geprüft.
+Sicherung: /opt/mailhelp/backups/swap-20261204T044020Z/fstab.before;
+setup.json daneben enthält die Prüfbelege. Kein Ersatz für die Untersuchung
+des Anwendungsspeicherverbrauchs. Nicht erneut über die aktive Datei ausführen.
+
+Vorbereitung als root auf dem Linux-Host:
+- free -m, swapon --show, df -h / prüfen; vor Einrichtung kein Swap und 5,3 GiB frei,
+  danach 4,3 GiB frei.
+- Mindestens 3 GiB frei verlangen, bevor 1 GiB reserviert wird.
+- Sicherstellen, dass /swapfile-mailhelp weder existiert noch ein Symlink ist.
+- /etc/fstab mit Datum, Eigentümer und Rechten separat sichern.
+
+Nach ausdrücklicher Freigabe:
+1. fallocate -l 1G /swapfile-mailhelp
+2. chmod 0600 /swapfile-mailhelp
+3. mkswap /swapfile-mailhelp
+4. swapon /swapfile-mailhelp
+5. Genau diese Zeile der bestehenden /etc/fstab hinzufügen, nicht ersetzen:
+   /swapfile-mailhelp none swap sw 0 0
+6. findmnt --verify --tab-file /etc/fstab; swapon --show; free -m; stat des
+   Swapfiles prüfen. Fstab nur atomar und nach erfolgreicher Prüfung übernehmen.
+   systemctl daemon-reload ausführen und generierte Swap-Unit auf geladen/aktiv
+   prüfen. Der Hinweis auf eine reguläre Datei ist beim Swapfile erwartbar.
+7. HTTPS und Containerzustand prüfen, Bericht mit gültiger Sitzung, CSRF,
+   aktueller Version und Idempotenzschlüssel fortsetzen; Fortschritt,
+   RAM-/Swap-Nutzung und weitere OOM-Ereignisse beobachten.
+8. Erst nach überprüftem Erfolg Serverhandbuch, Betriebsnachweis und Serverkopie
+   auf den tatsächlichen Istzustand aktualisieren; keine Secrets dokumentieren.
+
+Rückkehr:
+- Vor swapoff den aktuellen Swapverbrauch und verfügbaren RAM vergleichen.
+  Bei unzureichendem RAM zunächst Verbraucher kontrolliert anhalten; swapoff
+  nicht unter Speicherdruck erzwingen.
+- swapoff /swapfile-mailhelp; anschließend in swapon --show prüfen, dass der
+  Pfad nicht mehr aktiv ist.
+- Nur den eigenen fstab-Eintrag entfernen oder die Sicherung übernehmen,
+  sofern keine späteren Änderungen überschrieben werden; erneut validieren.
+- Nur das verifizierte reguläre, nicht verlinkte /swapfile-mailhelp entfernen,
+  nachdem es nicht mehr als Swap aktiv ist. Keine rekursiven Löschbefehle.
+- Dienste und gegebenenfalls authentifiziert fortgesetzten Bericht prüfen.

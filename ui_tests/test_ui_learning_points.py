@@ -25,6 +25,7 @@ def test_learning874_customer_run_in_points_with_keyboard(page, learning_server)
     h = learning_server
     customer_mode(h)
     page.goto(h.url + "/lernen/postfach")
+    page.get_by_text("Betreiber- und Selbsthosting-Hilfe", exact=True).click()
     page.get_by_label("Code aus der Mailhelp-Konsole").fill(h.code)
     page.get_by_role("button", name="Gerät koppeln", exact=True).click()
     page.goto(h.url + "/lernen/postfach")

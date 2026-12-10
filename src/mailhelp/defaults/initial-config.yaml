@@ -97,7 +97,7 @@ activity_report:
   # geschrieben. Benötigt die Prompts activity_relevance und activity_events.
   enabled: false
   max_mails: 2000                  # Bericht pausiert bei Erreichen
-  max_llm_calls: 3000              # Bericht pausiert bei Erreichen
+  max_llm_calls: 7500              # Zusätzlich höchstens 1,5 Aufrufe je gezählter Mail innerhalb max_mails (abgerundet)
   max_share_of_llm_budget: 0.5     # Anteil von limits.llm_calls_per_minute
   max_fulltext_chars: 30000        # Volltext je Mail in Bericht und xlsx (1000–32000)
   export_mails_without_events: true  # Blatt „Ohne Termin“ in der xlsx-Liste
@@ -414,6 +414,13 @@ proposal_reconciliation:
   # Mehr mögliche Treffer blockieren die automatische Zuordnung.
   max_semantic_candidates: 8
 web:
+  # Absender-PDF-Berichte ohne KI; temporäre Daten werden automatisch gelöscht.
+  pdf_reports:
+    max_messages: 500
+    max_bytes: 25000000
+    max_pages: 500
+    timeout_seconds: 120
+    retention_minutes: 30
   # Direkte Google-Webanmeldung: exakt als Redirect-URI eines Webanwendungs-Clients registrieren.
   # Bei entferntem Zugriff HTTPS und den Host zusätzlich unter allowed_hosts zulassen.
   # Alternativ Google-Playground-Anleitung in der Einrichtung; CLI verwendet einen Desktop-Client.

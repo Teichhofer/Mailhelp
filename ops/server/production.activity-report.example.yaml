@@ -1,0 +1,9 @@
+# Geprüfter Produktionsstand 03.12.2026, Mailhelp 9.5.3.
+# Ausschnitt für /opt/mailhelp/runtime/config.yaml; keine vollständige Konfiguration.
+# Nur in die vorhandene activity_report-Sektion übernehmen, Datei nicht ersetzen.
+# Dienstneustart erforderlich; laufenden Bericht danach authentifiziert fortsetzen.
+activity_report:
+  max_mails: 5000
+  # Zusätzlich höchstens 1,5 Aufrufe je gezählter Mail innerhalb max_mails,
+  # abgerundet, absolut maximal 7500; kleinere konfigurierte Werte gelten weiter.
+  max_llm_calls: 7500

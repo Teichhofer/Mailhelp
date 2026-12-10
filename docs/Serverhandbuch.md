@@ -1,17 +1,44 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.5.0 (Produktion, Demo, Kundeninstanz `kunde`; Anmeldedienst 9.3.8)
+Geprüft für Mailhelp 9.6.1 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
 
-Stand: 3. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 10. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
+Aktuell seit 10.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
+`mailhelp-production:9.6.1`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.6.1`;
+Git-Revision und Dateiprüfsummen stehen im Servermanifest. Auth bleibt auf
+`inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
+(`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
+englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
+
+Rückkehr zur geprüften Version vor diesem Update: konsistente Sicherungen vom
+10.12.2026, 06:14:12 UTC, unter `/opt/mailhelp/backups/upgrade-9.6.1-20261210T061412Z`,
+`kunde-upgrade-9.6.1-20261210T061412Z` und `auth-host-maintenance-9.6.1-20261210T061412Z`.
+Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
+Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 10.12.2026.
+
+
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3. Stand 03.12.2026: nginx und Formulardienst aktiv,
+Compose 2.40.3, nginx 1.28.3. Host-Pakete zuletzt am 10.12.2026 aktualisiert;
+Neustart auf Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
+Swap nach dem Neustart weiterhin aktiv. Stand 10.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
+Der Host hat rund 1,8 GiB RAM und seit 04.12.2026 zusätzlich 1 GiB Swap
+unter `/swapfile-mailhelp` (root/0600), aktiv und dauerhaft in fstab eingetragen.
+Am 03.12.2026 um
+21:11:03 UTC beendete der Kernel den Produktionsprozess wegen globalen
+Speichermangels; Docker startete ihn automatisch neu. Der Tätigkeitsbericht
+pausierte dadurch bei 1923 gelesenen Mails und 1812 Aufrufen, mit erhaltenen
+Teilergebnissen. Nach ausdrücklicher Nutzerfreigabe wurde der Puffer am
+04.12.2026 eingerichtet und der Bericht um 04:41 UTC authentifiziert fortgesetzt.
+Die zuvor abgelehnte automatische Freigabe wurde damit durch die ausdrückliche
+Nutzeranweisung abgelöst. Die Ursache des hohen Anwendungsspeicherverbrauchs
+ist durch den Puffer nicht behoben.
 Produktion, Demo und `kunde` verwenden nach dem Update vom 30.11.2026 (zweites Update des Tages) tatsächlich
 `mailhelp-production:9.3.1-bba6803` (Commit `bba68036`, Rückkehrpunkt `9.2.3-8c7222e`), der Auth-Dienst
 `inboxstride-auth:9.3.1-bba6803` (Aktivierungsprotokoll 2, Merkmal `slot`, Zustand Schema 3; Rückkehrpunkt `9.2.3-8c7222e`,
@@ -24,6 +51,14 @@ Seit dem zweiten Update vom 03.12.2026 laufen Produktion, Demo und `kunde` auf
 `mailhelp-production:9.5.0-ddaf5a1` (Commit `ddaf5a12`, Rückkehrpunkt `9.4.0-32182ca`), Auth weiterhin auf 9.3.8.
 Der alte hängende Queue-Eintrag einer verschwundenen Mail wurde regulär übersprungen; danach wurden alle drei
 Postfächer durchsucht und Folgemails verarbeitet. Der Betriebsnachweis nennt Sicherungen und Prüfungen.
+Seit 03.12.2026, 21:08 UTC, läuft ausschließlich Produktion auf
+`mailhelp-production:9.5.3-worktree-1198d94d`: geprüfter, noch nicht committeter
+Arbeitsstand auf Basis `0c5d4205`, identifiziert durch das Quellarchiv und sein
+Dateiprüfsummenmanifest. Demo und `kunde` bleiben auf 9.5.0, Auth auf 9.3.8.
+Für Tätigkeitsberichte gelten produktiv 5000 Mails und ein KI-Budget von höchstens
+1,5 Aufrufen je gezählter Mail innerhalb dieser Mailgrenze (abgerundet), maximal
+7500. Kleinere konfigurierte Aufrufgrenzen bleiben wirksam. Rückkehrpunkt: 9.5.0;
+Einzelheiten und überprüfte Ergebnisse im Betriebsnachweis.
 Änderungen im lokalen Checkout sind damit
 nicht automatisch produktiv. Der Betreiber bestätigt am 20.11.2026 den erfolgreichen
 Google-Pilotabschluss einschließlich Übernehmen der Verbindung. Der anschließende
@@ -35,8 +70,8 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.5.0-ddaf5a1` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
-| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 29.11.2026 `20261129T193535Z-988f55b`) | `inboxstride.de`, `www.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.6.1` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 02.12.2026 `20261202T082959Z-42162fe`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |
 | Sicherung | `/etc/mailhelp-backup`, `/opt/mailhelp-backup` | systemd-Timer, Dropbox |
@@ -401,6 +436,80 @@ durch die Deployment-Werkzeuge gibt es nicht; die Schritte werden von Hand ausge
 | Formular defekt | `systemctl status inboxstride`, Loopback 8877 | Richtigen Releasepfad und Dateneigentümer wiederherstellen |
 
 ## Pflegepflicht
+
+### Speicherspitzen: 1-GiB-Swap eingerichtet (04.12.2026)
+
+[`swap.example.txt`](../ops/server/swap.example.txt) beschreibt den geprüften
+Stand: 1 GiB unter `/swapfile-mailhelp`, root/0600, und genau ein zusätzlicher
+Swap-Eintrag in `/etc/fstab`. Vor Änderung waren 5,3 GiB auf `/` frei, danach
+4,3 GiB. Original-fstab und Prüfbeleg liegen unter
+`/opt/mailhelp/backups/swap-20261204T044020Z/` (`fstab.before`, `setup.json`).
+Fstab wurde vor Übernahme und danach mit `findmnt --verify` fehlerfrei geprüft;
+der Hinweis auf eine reguläre Datei ist beim Swapfile erwartbar.
+Nach `systemctl daemon-reload` ist die generierte Swap-Unit geladen und aktiv.
+Eine Bootprobe wurde nicht durchgeführt. Der bestehende Dienst wurde nicht
+neu gestartet; der Bericht wurde über gültige Sitzung, CSRF, Versionsprüfung
+und Idempotenzschlüssel fortgesetzt. Nach jeder solchen Änderung RAM-/Swap-Nutzung,
+Berichtsfortschritt und neue OOM-Ereignisse beobachten. Rückkehr und Voraussetzungen
+zum sicheren `swapoff` stehen in der Vorlage. Dies ist ein Puffer für Speicherspitzen,
+kein Nachweis einer behobenen Ursache für den hohen Anwendungsspeicherverbrauch.
+
+### Produktionsgrenze für Tätigkeitsberichte (03.12.2026)
+
+Auf Produktion gilt seit 03.12.2026 `activity_report.max_mails: 5000` in
+`/opt/mailhelp/runtime/config.yaml` (zuvor 2000). Die separate Grenze
+`max_llm_calls: 3000` galt zunächst zusätzlich. Seit der nachfolgend beschriebenen
+Umstellung auf 9.5.3 gilt die proportionale Begrenzung mit Obergrenze 7500.
+Geheimnisfreier Konfigurationsausschnitt:
+[`production.activity-report.example.yaml`](../ops/server/production.activity-report.example.yaml).
+Demo, Kundeninstanz und allgemeine Anwendungsvorgaben wurden nicht geändert.
+
+Mailhelp 9.5.0 übernimmt diese Einstellung erst beim Dienststart. Vor Änderung die
+private Konfiguration mit unveränderten Rechten sichern, nur `max_mails` ersetzen,
+mit `Settings.model_validate(read_yaml(Path('/config/config.yaml')))` im
+Produktionscontainer prüfen und ausschließlich `mailhelp-update-mailhelp-1`
+neu starten. Ein laufender Bericht pausiert beim Neustart; nach gültiger Anmeldung
+auf seiner Berichtsseite mit aktuellem Versionsstand, CSRF-Token und neuem
+Idempotenzschlüssel fortsetzen. Fortschritt und HTTPS-Health danach prüfen.
+Die erfolgreiche Anwendung und der konkrete Rückkehrpunkt stehen im
+[Betriebsnachweis](Betrieb.md).
+
+Rückkehr: denselben Konfigurationswert auf 2000 zurücksetzen, erneut validieren
+und den Produktionscontainer neu starten. Einen dadurch pausierten Bericht nur
+über die authentifizierte Berichtsaktion fortsetzen; ab 2000 gelesenen Mails
+bleibt er unter der alten Grenze pausiert. Die private Sicherung niemals in
+die Dokumentationskopie übernehmen.
+
+### Proportionales KI-Budget der Produktion (9.5.3, 03.12.2026)
+
+Produktiv steht `activity_report.max_llm_calls` auf 7500. Je Bericht gilt
+`min(max_llm_calls, 7500, floor(1,5 × min(gezählte Mails, max_mails)))`.
+Relevanzprüfung, Terminsuche, Reparaturen und nachgeforderte Extraktionen teilen
+sich das Budget. Fortsetzen und Neustarts erhalten den verbrauchten Zähler.
+Bei 3648 gezählten Mails beträgt die wirksame Grenze 5472 Aufrufe; dies wurde
+im laufenden Produktionsimage bestätigt. Alte Konfigurationswerte bis 50000
+bleiben lesbar, können die absolute Grenze von 7500 aber nicht erhöhen.
+
+Reproduzierbarer Ablauf: geheimnisfreies Quellarchiv und Dateimanifest aus dem
+Arbeitsstand erstellen und SHA-256 vor und nach der Übertragung vergleichen;
+separates Image bauen und Konfiguration sowie Berichtsgrenze ohne Netz mit
+schreibgeschütztem Runtime-Mount prüfen. Nach den automatisierten Prüfungen nur
+Produktion stoppen, Compose und vollständige Runtime konsistent sichern,
+`gzip -t` und Archivstruktur prüfen. Nur die zusätzliche Aufrufgrenze auf 7500
+setzen, Konfiguration validieren, Image/Buildkontext der Produktions-Compose
+umstellen und `up -d --no-build --no-deps mailhelp` ausführen. Anschließend
+Version, HTTPS-Health, wirksames Budget und fortlaufenden Bericht prüfen und
+gegebenenfalls über die gültig angemeldete Berichtsaktion fortsetzen.
+
+Rückkehr: Produktionsdienst stoppen, Compose aus
+`/opt/mailhelp/backups/production-report-budget-9.5.3-20261203T210811Z/production-compose.yaml`
+wiederherstellen und die Aufrufgrenze auf den vorherigen Wert 3000 setzen;
+`production-config.yaml` nur vollständig übernehmen, wenn keine späteren
+Konfigurationsänderungen verloren gehen. Konfiguration prüfen und altes Image
+9.5.0 starten. Berichts-/Mailzustand bleibt kompatibel und wird nicht zurückgesetzt.
+Nach Neustart gegebenenfalls authentifiziert fortsetzen; die alte Grenze bleibt
+wirksam. Private Sicherungen enthalten Secrets und gehören nicht in Git oder
+die Dokumentationskopie.
 
 Nach erfolgreich verifizierter Serveränderung dieses Handbuch, passende Vorlagen
 und [Betriebsnachweis](Betrieb.md) aktualisieren. Danach geheimnisfreie Kopie unter

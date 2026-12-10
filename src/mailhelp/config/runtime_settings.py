@@ -204,10 +204,19 @@ def _redirect(value: str, provider: str, path: str) -> str:
     return value
 
 
+class PdfReportSettings(ConfigModel):
+    max_messages: int = Field(default=500, ge=1, le=5000)
+    max_bytes: int = Field(default=25_000_000, ge=1000, le=100_000_000)
+    max_pages: int = Field(default=500, ge=1, le=2000)
+    timeout_seconds: int = Field(default=120, ge=1, le=600)
+    retention_minutes: int = Field(default=30, ge=1, le=1440)
+
+
 class WebSettings(ConfigModel):
     """Optional web interface; disabled by default (Mailhelp then behaves like 1.0)."""
 
     enabled: bool = False
+    pdf_reports: PdfReportSettings = Field(default_factory=PdfReportSettings)
     # 127.0.0.1 on Windows; 0.0.0.0 only inside a container whose port is
     # published on 127.0.0.1 of the host.
     host: str = "127.0.0.1"
@@ -277,7 +286,8 @@ class ActivityReportSettings(ConfigModel):
     enabled: bool = False
     # A report pauses when one of these limits is reached.
     max_mails: int = Field(default=2000, ge=1, le=20000)
-    max_llm_calls: int = Field(default=3000, ge=1, le=50000)
+    # Legacy values above 7500 remain readable; the effective per-report cap is always <= 7500.
+    max_llm_calls: int = Field(default=7500, ge=1, le=50000)
     # Share of limits.llm_calls_per_minute a running report may use.
     max_share_of_llm_budget: float = Field(default=0.5, gt=0, le=1)
     # Excel allows 32,767 characters per cell; the marker "… gekürzt" must fit as well.

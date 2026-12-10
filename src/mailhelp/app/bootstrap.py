@@ -26,6 +26,7 @@ from ..runtime.onboarding import OnboardingService
 from ..runtime.setup_checks import SetupChecks
 from ..web.app import WebApp
 from ..web.auth import WebAuth
+from ..web.factory import base_url
 from ..web.hosted_google_site import HostedGoogleSite, HostedProfiles
 from ..web.hosted_targets_site import HostedTargetContext, HostedTargetsSite
 from ..web.initial_site import InitialSite
@@ -73,7 +74,8 @@ def create_initial(directory: Path, store: JsonStore, settings: WebSettings, sto
     if not (store.directory / "initial-setup.json").exists():
         setup._save(setup.state())
     app = WebApp(settings.allowed_hosts, settings.port if settings.lan_access else None)
-    site = InitialSite(app, auth, settings, logger, setup, stopped.set)
+    site = InitialSite(app, auth, settings, logger, setup, stopped.set,
+                       lambda: base_url(Settings.model_validate(setup.state().config)))
     def oauth_settings(profile: int, provider: str) -> Any:
         cfg = oauth_config(Settings.model_validate(setup.state().config), setup.environment(), profile, provider)
         cfg = replace(cfg, context=json.dumps(setup.state().config["targets"], sort_keys=True))

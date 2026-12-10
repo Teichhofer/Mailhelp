@@ -35,6 +35,8 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         # 8.7.7: activity reports of the instance's mailboxes, estimates in points only
         ("GET", r"/berichte|/berichte/neu|" + _REPORT + r"(?:/export\.xlsx)?"),
         ("POST", r"/berichte|" + _REPORT + r"/aktion"),
+        ("GET POST", r"/berichte/absender-pdf(?:/[a-f0-9]{32})?"),
+        ("GET", r"/berichte/absender-pdf/[a-f0-9]{32}/download\.pdf"),
         ("GET POST", _REPORT + r"/mail/[0-9]{1,6}"),
         ("POST", r"/themen/(?:pruefen|speichern)"),
         ("GET POST", r"/einstellungen/(?:absender|ignorierte-absender)(?:/.*)?"),

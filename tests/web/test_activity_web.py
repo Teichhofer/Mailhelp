@@ -163,7 +163,8 @@ def test_create_counts_first_and_a_replayed_form_creates_nothing_twice(web, repo
     other = post(web, "/berichte", new_form(web) | NEW | {"skip_automated": "on"})
     assert reports.store.load(other.headers["Location"].rsplit("/", 1)[1]).blocked_addresses == []
     status, html = page(web, "/berichte")
-    assert html.count('<a href="/berichte/') == 2 and "0 von 0 Mails" in html
+    assert len(re.findall(r'<a href="/berichte/[a-f0-9]{32}">', html)) == 2 and "0 von 0 Mails" in html
+    assert 'href="/berichte/absender-pdf"' in html
 
 
 @pytest.mark.parametrize("change", [{"topic": "kurz"}, {"since": "gestern"}, {"until": "2025-01-01"},

@@ -2,6 +2,35 @@
 
 Geprüft für Mailhelp 9.0; Inventur aller Schlüssel: [Prüfbericht 7.0](Pruefung-Dokumentation-7.0.md).
 
+## Kundeneinladungen und PDF-Berichte
+
+Die neuen Abläufe von 9.6 sind unter [Kundeneinladungen und PDF-Berichte](Version-9.6.md)
+beschrieben. Betreiber einer Kundeninstanz öffnen **Geräte → Kundeneinladungen**.
+Unter **Berichte → E-Mails eines Absenders als PDF** stehen Suche ab Stichtag,
+Treffervorschau und PDF-Download einschließlich Originalanhängen zur Verfügung.
+Die Grenzen werden in `config.yaml` gesetzt, nicht im Webformular:
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `web.pdf_reports.max_messages` | Insgesamt untersuchte Nachrichten, Standard 500, zulässig 1–5000 |
+| `web.pdf_reports.max_bytes` | Originalmail-Bytes insgesamt, Standard 25000000, zulässig 1000–100000000 |
+| `web.pdf_reports.max_pages` | PDF-Seiten einschließlich Anhängen, Standard 500, zulässig 1–2000 |
+| `web.pdf_reports.timeout_seconds` | Suchbudget und Konvertierungstimeout, Standard 120, zulässig 1–600 Sekunden |
+| `web.pdf_reports.retention_minutes` | Aufbewahrung ab Suche, Standard 30, zulässig 1–1440 Minuten |
+
+## E-Mails eines Absenders als PDF
+
+Unter **Berichte → E-Mails eines Absenders als PDF** eine vollständige Absenderadresse
+und einen Stichtag wählen. Die Suche berücksichtigt alle Ordner der eingebundenen
+IMAP-Postfächer einschließlich bereits verarbeiteter E-Mails, ab Mitternacht des
+Stichtags in deiner Zeitzone. Vor der Erstellung erscheinen Treffer, Anhänge und
+erkennbare Abruflücken. Danach **PDF-Bericht erstellen** und **PDF herunterladen**
+wählen. Sämtliche verfügbaren Originalanhänge sind eingebettet; PDF-, Einzelbild-
+und Textanhänge sind zusätzlich als Seiten lesbar. Nicht darstellbare Formate werden
+im Anhangsverzeichnis benannt. Zum Öffnen eingebetteter Dateien ein PDF-Programm mit
+Unterstützung für Dateianhänge verwenden. Berichte sind nur in der erstellenden
+Sitzung verfügbar und werden nach einer begrenzten Frist automatisch gelöscht.
+
 ## Themenübersicht
 
 `/themen` zeigt relevante Themen und Ausschlussthemen in getrennten Reitern mit Anzahlen.
@@ -416,7 +445,7 @@ Der Ordner ist ein IMAP-Ordnername oder `null` für die bisherige Postfachvorgab
 | --- | --- | --- |
 | Tätigkeitsberichte aktivieren (`activity_report.enabled`) | ja (true) erlaubt Tätigkeitsberichte in der Weboberfläche: ein reiner Lesedurchlauf durch ein Postfach zu einem Thema mit XLSX-Export; benötigt die Schritte activity_relevance und activity_events in prompts.yaml. nein (false) blendet die Funktion aus. | Nach Neustart |
 | Tätigkeitsbericht: höchstens Mails (`activity_report.max_mails`) | Ein Bericht pausiert nach so vielen gelesenen Mails: 1–20000; Standard 2000. Größere Werte erfassen längere Zeiträume und erhöhen Laufzeit und KI-Kosten. | Nach Neustart |
-| Tätigkeitsbericht: höchstens KI-Aufrufe (`activity_report.max_llm_calls`) | Ein Bericht pausiert nach so vielen KI-Aufrufen: 1–50000; Standard 3000. Die Grenze schützt vor unerwartet hohen Kosten; ein pausierter Bericht lässt sich fortsetzen. | Nach Neustart |
+| Tätigkeitsbericht: höchstens KI-Aufrufe (`activity_report.max_llm_calls`) | Zusätzliche Obergrenze je Bericht; Standard 7500. Es gelten höchstens 1,5 KI-Aufrufe je gezählter Mail innerhalb der Mailgrenze, abgerundet, und insgesamt höchstens 7500. Kleinere konfigurierte Grenzen gelten weiterhin; alte Werte bis 50000 bleiben lesbar. Reparaturen und nachgeforderte Terminsuchen zählen mit; Fortsetzen setzt den Zähler nicht zurück. | Nach Neustart |
 | Tätigkeitsbericht: Anteil am KI-Budget (`activity_report.max_share_of_llm_budget`) | Anteil von limits.llm_calls_per_minute, den ein laufender Bericht nutzen darf: größer als 0 bis 1; Standard 0.5. Kleinere Werte lassen der normalen Mailverarbeitung mehr Spielraum und verlangsamen den Bericht. | Nach Neustart |
 | Tätigkeitsbericht: Zeichen je Volltext (`activity_report.max_fulltext_chars`) | Volltexte im Export werden auf so viele Zeichen gekürzt: 1000–32000; Standard 30000, passend zur Zellgrenze von Excel. | Nach Neustart |
 | Tätigkeitsbericht: Mails ohne Termine exportieren (`activity_report.export_mails_without_events`) | ja (true) exportiert auch relevante Mails ohne erkannte Termine. nein (false) exportiert nur Mails mit erkannten Terminen. | Nach Neustart |

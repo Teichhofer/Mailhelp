@@ -38,7 +38,7 @@ from tests.scenarios.web_scenario import Revisions, populate  # noqa: E402
 
 STATIC = ROOT / "src/mailhelp/web/static"
 COVERED_SCRIPTS = tuple(name for name in ("app.js", "open-list.js", "dialogs.js", "push.js", "settings.js", "help.js",
-                                         "sw.js", "setup.js", "topics.js", "learning.js")
+                                         "sw.js", "setup.js", "topics.js", "learning.js", "invitation.js")
                         if (STATIC / name).exists())
 DEVICES = {
     "desktop": dict(viewport={"width": 1366, "height": 900}),
@@ -418,7 +418,11 @@ def wait_until(page, predicate: str, arg=None, timeout: float = 10000) -> None:
 def sign_in(page: Page, mailhelp: Mailhelp, device_label: str = "") -> None:
     """Pair the browser through the login pages, exactly as a user would."""
     page.goto(f"{mailhelp.url}/anmelden")
+    if mailhelp.auth.customer_mode:
+        page.get_by_text("Betreiber- und Selbsthosting-Hilfe", exact=True).click()
     page.get_by_role("button", name="Code per Telegram senden").click()
+    if mailhelp.auth.customer_mode:
+        page.get_by_text("Betreiber- und Selbsthosting-Hilfe", exact=True).click()
     page.get_by_label("Code aus Telegram").fill(mailhelp.pairing_code())
     if device_label:
         page.get_by_label("Gerätename").fill(device_label)

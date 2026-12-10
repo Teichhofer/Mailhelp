@@ -273,7 +273,8 @@ LOGIN_CHANNELS = {
 
 
 def login_page(csrf: str, code_requested: bool, error: str | None = None,
-               code: str = "", channel: str = "telegram", password_available: bool = False) -> str:
+               code: str = "", channel: str = "telegram", password_available: bool = False,
+               customer_mode: bool = False) -> str:
     """Login; *code* pre-fills the field when the page was opened from the /web link."""
     message = notice(error, "error") if error else ""
     text = LOGIN_CHANNELS[channel]
@@ -310,14 +311,17 @@ def login_page(csrf: str, code_requested: bool, error: str | None = None,
             p1=f"{e(csrf)}",
             p2=f"{text['button']}",
         )
-    body += tr(
-        
+    if customer_mode:
+        body = ('<p><a href="/anmelden/einladung">' + tr("Mit Einladung anmelden") + '</a></p>' +
+                ('<details><summary>' + tr("Betreiber- und Selbsthosting-Hilfe") + '</summary>' + body +
+                 '</details>'))
+    else:
+        body += tr(
             "<details><summary>Code aus dem Terminal verwenden</summary><p>Am Host "
             "<code>mailhelp --pair</code> ausführen; bei Docker <code>docker compose "
             "exec mailhelp mailhelp --pair --config-directory /config</code>. Der Code "
             "funktioniert auch ohne Telegram.</p></details>"
-        
-    )
+        )
     if password_available:
         body += tr(
             (

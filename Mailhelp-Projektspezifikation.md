@@ -3,6 +3,42 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.6: Kundeneinladungen und Absender-PDF-Berichte
+
+- Ein Betreiber einer Kundeninstanz erstellt und widerruft zehn Minuten gültige,
+  einmalige Einladungen über `/einstellungen/kundeneinladungen`. Erstellung und
+  Widerruf prüfen die aktive Betreiberrolle, CSRF, Zustandversion und Idempotenz.
+  Der rohe Token wird nur einmal angezeigt, liegt ausschließlich im URL-Fragment
+  und wird nicht persistiert oder protokolliert. Die Einlösung benötigt eine
+  browsergebundene Bestätigung und erzeugt ausschließlich eine Kundensitzung der
+  festgelegten Instanz. Fehlversuche sind begrenzt. Verbrauch wird vor Sitzung
+  gespeichert; ein Prozessabbruch kann einen neuen Link erfordern, niemals aber
+  die erneute Nutzung erlauben. Bestehende Sitzungsformate bleiben unverändert.
+  Einladungsseiten und Betreiberverwaltung stehen auch während der Ersteinrichtung
+  zur Verfügung; die Verwaltung bleibt dort ebenfalls Betreibern vorbehalten.
+  Eingeladene Kunden gelangen in die offene Einrichtung. PDF-Berichte setzen
+  den anschließenden Normalbetrieb mit eingerichteten Postfächern voraus.
+- `/berichte/absender-pdf` sucht die exakte From-Adresse ab einem einschließlich
+  geltenden Stichtag nach Empfangszeit, 00:00 Uhr in der konfigurierten Zeitzone.
+  Alle auswählbaren Ordner aller aktivierten IMAP-Postfächer werden schreibfrei
+  gelesen, unabhängig von Verarbeitungsstand, Themen und Absenderregeln. Quellen,
+  Treffer, Anhangszahl und Abruflücken werden vor Erstellung angezeigt.
+  UID-/Empfangsmetadaten werden vor Anwendung der Mailgrenze vollständig abgeglichen;
+  nachträglich importierte ältere Mails dürfen keine passenden Treffer verdrängen.
+- Der vollständige Nachrichtentext und die Metadaten erscheinen chronologisch im
+  PDF. Unterstützte PDF-, Einzelbild- und Textanhänge werden als passive Seiten
+  eingefügt, sämtliche verfügbaren Originalanhänge und Original-E-Mails zusätzlich
+  eingebettet. Anhangsverzeichnis und Hinweise weisen nicht darstellbare Formate,
+  defekte Anhänge und fehlende Schriftzeichen aus. Kein externer Ressourcenabruf,
+  keine Skript-/Makroausführung und keine KI-Verarbeitung.
+- `web.pdf_reports` begrenzt untersuchte Nachrichten, Originaldaten, Seiten,
+  Konvertierungsdauer und Aufbewahrung. Die Konvertierung läuft im separaten
+  Prozess. Temporäre JSON-Snapshots überleben Neustarts nur bis zum Ablauf und
+  sind an Instanz sowie erstellende Sitzung gebunden; Zugriff und Speicherung
+  nach langsamen Schritten prüfen die aktuelle Sitzung erneut. Ablaufbereinigung
+  erfolgt im Hintergrund und vor Zugriffen. Downloadantworten sind `no-store`.
+  Funktionsumfang, Grenzen und Rückkehr beschreibt [Version 9.6](docs/Version-9.6.md).
+
 ## Ergänzung 9.5: Verschwundene IMAP-Nachrichten
 
 - Nach einer unbrauchbaren erfolgreichen FETCH-Antwort prüft der Adapter schreibfrei die exakte
@@ -3480,10 +3516,20 @@ ausdrücklich auch vergangene.
   Mail vermerkt und nie automatisch wiederholt; der Nutzer entscheidet selbst bzw.
   ergänzt Termine von Hand. Ist der KI-Dienst dreimal in Folge nicht erreichbar,
   pausiert der Bericht vor der betroffenen Mail.
-- **Harte Grenzen:** `max_llm_calls` wird vor jedem einzelnen Provideraufruf
+- **Harte Grenzen:** Das KI-Aufrufbudget eines Berichts beträgt
+  `min(max_llm_calls, 7500, floor(1,5 × min(gezählte Mails, max_mails)))`.
+  Grundlage sind die aufgelisteten Mails des Berichts, nicht nur die bereits
+  verarbeiteten oder relevanten Mails. Ungerade Mailzahlen werden abgerundet;
+  ein leerer Bericht endet ohne KI-Aufruf. `max_llm_calls` hat den Standard 7500;
+  kleinere konfigurierte Grenzen bleiben wirksam, alte Werte bis 50000 bleiben
+  lesbar und können die absolute Grenze von 7500 nicht erhöhen.
+  Das gemeinsame Budget wird vor jedem einzelnen Provideraufruf
   geprüft, auch vor Reparaturversuchen und nachgeforderten Terminsuchen. Jeder
   Aufruf prüft außerdem erneut, ob die auslösende Websitzung noch gültig ist;
-  sonst pausiert der Bericht. Zählfehler des Postfachs enden nach drei Versuchen
+  sonst pausiert der Bericht. Bereits gezählte Aufrufe bleiben bei Fortsetzen
+  und Neustarts erhalten; Erreichen des Budgets pausiert auch mitten zwischen
+  Relevanzprüfung und Terminsuche, ohne gespeicherte Teilergebnisse zu verwerfen.
+  Zählfehler des Postfachs enden nach drei Versuchen
   im Status „fehlgeschlagen“, eine geänderte UIDVALIDITY führt zu einer neuen
   Auflistung des Ordners, bereits bewertete Mails werden über die Message-ID
   wiederverwendet. Wartende Berichte werden in Anlagereihenfolge bearbeitet.

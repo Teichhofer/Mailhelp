@@ -14,7 +14,7 @@ from .pages import CUSTOMER_VIEW, e, layout, notice, page_head
 from .settings_search import setting_href
 
 __RESULTS_TEXT_1 = msg(
-    '<div class="table-scroll"><table><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th'
+    '<div class="table-scroll"><table class="report-events"><thead><tr><th>Nr.</th><th>Datum</th><th>Uhrzeit</th'
     "><th>Termin</th><th>Ort</th><th>Quelle</th><th>Hinweis</th></tr></thead><tbody>{p0}</"
     "tbody></table></div>"
 )
@@ -224,12 +224,12 @@ def _estimate(report: ActivityReport) -> str:
     return notice(
         tr(
             (
-                "{p0} Mails im Zeitraum. Der Start verursacht höchstens {p1} "
-                "KI-Aufrufe für die Relevanzprüfung und je relevanter Mail einen "
-                "weiteren für die Termine."
+                "{p0} Mails im Zeitraum. Relevanzprüfung, Terminsuche und Reparaturen teilen sich "
+                "ein Budget von höchstens 1,5 KI-Aufrufen je gezählter Mail innerhalb der "
+                "Mailgrenze, abgerundet, insgesamt maximal 7500. Kleinere konfigurierte "
+                "Grenzen gelten weiterhin."
             ),
             p0=report.total,
-            p1=report.total,
         ),
         "warn",
     )

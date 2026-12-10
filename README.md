@@ -13,7 +13,27 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.5.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.6.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.6.1: Veröffentlichung des vollständig lokal geprüften 9.6-Funktionsstands
+einschließlich der nachgeführten Betriebsanleitungen und Konfigurationsvorlagen.
+Einladungen funktionieren auch während der Ersteinrichtung; die Verwaltung bleibt
+Betreibern vorbehalten. Produktion, Demo und die Kundeninstanz `kunde` wurden am
+10. Dezember 2026 auf 9.6.1 aktualisiert.
+Der tatsächliche Serverstand und die Deployment-Prüfungen stehen im
+[Betriebsnachweis](docs/Betrieb.md).
+
+Version 9.6.0: Betreiber können im Kundenmodus unter Geräte → Kundeneinladungen
+einmalige, zehn Minuten gültige Anmeldelinks erstellen und widerrufen. Kunden
+melden ihr Gerät nach ausdrücklicher Bestätigung im Browser an, ohne Serverkonsole.
+Unter Berichte → E-Mails eines Absenders als PDF lassen sich eine Absenderadresse
+und ein Stichtag wählen, Treffer prüfen und alle gefundenen Mails mit Originalanhängen
+als ein PDF herunterladen. Diese Berichte benötigen keine KI-Aufrufe.
+Einrichtung, Grenzen und Rückkehr: [Anleitung zu 9.6](docs/Version-9.6.md).
+
+Version 9.5.3: Tätigkeitsberichte erhalten höchstens 1,5 KI-Aufrufe je gezählter Mail innerhalb
+der Mailgrenze (abgerundet), insgesamt maximal 7.500. Relevanzprüfung, Terminsuche und Reparaturen
+teilen sich dieses Budget; Fortsetzen und Neustarts setzen den Aufrufzähler nicht zurück.
 
 Version 9.5.2: Erweiterte Produktionskontrolle zu 9.5.0: mindestens 58 Mails erfolgreich verarbeitet.
 Ein späterer KI-Fehler wegen des Ausgabetokenlimits bei einer Zusammenfassung bleibt isoliert; der Abruf läuft weiter.

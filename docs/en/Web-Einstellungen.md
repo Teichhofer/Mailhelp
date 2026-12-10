@@ -2,6 +2,45 @@
 
 Verified for Mailhelp 8.1; inventory of all keys: [Test report 7.0](../Pruefung-Dokumentation-7.0.md).
 
+## Customer invitations and PDF reports <!-- mailhelp-id:web-einstellungen/kundeneinladungen-und-pdf-berichte -->
+
+Version 9.6 adds **Devices → Customer invitations** for operators in customer mode.
+Invitation links last ten minutes, require explicit browser confirmation and can
+be used once. **Reports → Emails from a sender as PDF** searches all enabled IMAP
+mailboxes and folders, including processed emails, by exact From address and an
+inclusive start date at midnight in the configured time zone. Preview the sources,
+matches and gaps, then create and download one PDF with the full emails and all
+available original attachments. PDFs, single images and text files are also rendered
+as pages; other formats and conversion failures are identified in the attachment
+index. Original emails are embedded too. No AI calls or external writes occur.
+
+The following `config.yaml` settings are edited in the file, not in the web form:
+
+| Key | Meaning |
+| --- | --- |
+| `web.pdf_reports.max_messages` | Examined messages, default 500, range 1–5000 |
+| `web.pdf_reports.max_bytes` | Total original email bytes, default 25000000, range 1000–100000000 |
+| `web.pdf_reports.max_pages` | Total PDF pages, default 500, range 1–2000 |
+| `web.pdf_reports.timeout_seconds` | Scan budget and conversion timeout, default 120, range 1–600 seconds |
+| `web.pdf_reports.retention_minutes` | Retention since search start, default 30, range 1–1440 minutes |
+
+Snapshots and downloads belong to the creating session and instance; expiry or
+revocation prevents access. Temporary data is cleaned in the background and before
+access. Version 9.5 requires removing the new `web.pdf_reports` block when restoring
+an older configuration. See the [German 9.6 guide](../Version-9.6.md) for details.
+
+## Emails from a sender as PDF <!-- mailhelp-id:web-einstellungen/e-mails-eines-absenders-als-pdf -->
+
+Under **Reports → Emails from a sender as PDF**, enter a complete sender address and
+a start date. Search includes every folder in the connected IMAP mailboxes and
+previously processed emails, from midnight on that date in your time zone. Preview
+the matches, attachments and any retrieval gaps, then select **Create PDF report**
+and **Download PDF**. Every available original attachment is embedded; PDFs, single
+images and text files are also readable as pages. The attachment index identifies
+formats that cannot be rendered. To open embedded files, use a PDF application with
+file attachment support. Reports are available only in the creating session and
+are deleted automatically after a limited period.
+
 ## Topics overview <!-- mailhelp-id:web-einstellungen/themenuebersicht -->
 
 `/themen` shows relevant topics and exclusion topics in separate tabs with counts.
@@ -419,7 +458,7 @@ The folder is an IMAP folder name or `null` for the previous mailbox default.
 | --- | --- | --- |
 | Enable activity reports (`activity_report.enabled`) | yes (true) allows activity reports in the Web interface: a pure read-only pass through a mailbox on a topic with XLSX export; requires the stages activity_relevance and activity_events in prompts.yaml. no (false) hides the function. | After restart |
 | Activity report: at most Mails (`activity_report.max_mails`) | A report pauses after this many read Mails: 1–20000; default 2000. Larger values cover longer time periods and increase runtime and AI costs. | After restart |
-| Activity report: at most AI calls (`activity_report.max_llm_calls`) | A report pauses after this many AI calls: 1–50000; default 3000. The limit protects against unexpectedly high costs; a paused report can be continued. | After restart |
+| Activity report: at most AI calls (`activity_report.max_llm_calls`) | Additional ceiling per report; default 7500. At most 1.5 AI calls per listed email within the mail limit, rounded down, and at most 7500 in total. Smaller configured limits still apply; legacy values up to 50000 remain readable. Repairs and requested event extractions count towards the limit; resuming does not reset the counter. | After restart |
 | Activity report: share of AI budget (`activity_report.max_share_of_llm_budget`) | Share of limits.llm_calls_per_minute that a running report may use: greater than 0 to 1; default 0.5. Smaller values leave normal Mail processing more leeway and slow down the report. | After restart |
 | Activity report: characters per full text (`activity_report.max_fulltext_chars`) | Full texts in the export are truncated to this many characters: 1000–32000; default 30000, matching Excel's cell limit. | After restart |
 | Activity report: export Mails without Events (`activity_report.export_mails_without_events`) | yes (true) also exports relevant Mails without recognized Events. no (false) exports only Mails with recognized Events. | After restart |

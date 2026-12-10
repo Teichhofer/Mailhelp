@@ -63,7 +63,8 @@ class LoginSite:
         response.body = login_page(self.site.auth.csrf_token(f"pair:{nonce}"),
                                    self.site.auth.code_requested(nonce),
                                    code=link_code(request.query), channel=self.site.auth.channel,
-                                   password_available=bool(WebPassword(self.site.auth.store).state().digest)).encode("utf-8")
+                                   password_available=bool(WebPassword(self.site.auth.store).state().digest),
+                                   customer_mode=self.site.auth.customer_mode).encode("utf-8")
         return response
 
     def password(self, request: Request) -> Response:
@@ -155,7 +156,8 @@ class LoginSite:
             # Shown again with the error; a normal page, not a failed request.
             return Response.html(200, login_page(self.site.auth.csrf_token(f"pair:{nonce}"),
                                                  self.site.auth.code_requested(nonce), str(exc),
-                                                 channel=self.site.auth.channel))
+                                                 channel=self.site.auth.channel,
+                                                 customer_mode=self.site.auth.customer_mode))
         self.site.logger.event("INFO", "web", "device_paired")
         response = Response.redirect("/")
         response.cookies.append(self._cookie(request, SESSION_COOKIE, token,
@@ -169,9 +171,13 @@ class LoginSite:
         return self._signed_out(request)
 
     def devices(self, request: Request, session: WebSession) -> Response:
-        return Response.html(200, devices_page(
+        page = devices_page(
             self.site.auth.sessions(session), session, self.site.auth.csrf_token(session.id),
-            self.site.configured_timezone))
+            self.site.configured_timezone)
+        if self.site.auth.customer_mode and self.site.auth.is_operator(session):
+            page = page.replace('</main>', '<p><a href="/einstellungen/kundeneinladungen">' +
+                                tr("Kundeneinladungen") + '</a></p></main>')
+        return Response.html(200, page)
 
     def revoke(self, request: Request, session: WebSession, _form: dict[str, str],
                session_id: str) -> Response:

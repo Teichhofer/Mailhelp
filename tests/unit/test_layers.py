@@ -19,7 +19,7 @@ LAYERS = (
     ("config",),
     ("external", "llm"),
     ("mailbox", "proposals"),
-    ("processing", "review", "rule_learning", "notifications", "activity"),
+    ("processing", "review", "rule_learning", "notifications", "activity", "reports"),
     ("runtime",),
     ("telegram", "web", "helpdocs"),
     ("app",),

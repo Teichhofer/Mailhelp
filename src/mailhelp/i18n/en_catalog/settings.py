@@ -387,12 +387,16 @@ CATALOG: dict[str, str] = {
         'capture longer periods and increase runtime and AI costs.'
     ),
     (
-        'Ein Bericht pausiert nach so vielen KI-Aufrufen: 1–50000; Standard 3000. Die Grenze '
-        'schützt vor unerwartet hohen Kosten; ein pausierter Bericht lässt sich fortsetzen.'
+        'Zusätzliche Obergrenze je Bericht; Standard 7500. Es gelten höchstens 1,5 KI-Aufrufe '
+        'je gezählter Mail innerhalb der Mailgrenze, abgerundet, und insgesamt höchstens 7500. '
+        'Kleinere konfigurierte Grenzen gelten weiterhin; alte Werte bis 50000 bleiben lesbar. '
+        'Reparaturen und nachgeforderte Terminsuchen zählen mit; Fortsetzen setzt den Zähler nicht zurück.'
     ):
         (
-        'A report pauses after this many AI calls: 1–50000; default 3000. The limit protects '
-        'against unexpectedly high costs; a paused report can be resumed.'
+        'Additional ceiling per report; default 7500. At most 1.5 AI calls per listed email within '
+        'the mail limit, rounded down, and at most 7500 in total. Smaller configured limits still '
+        'apply; legacy values up to 50000 remain readable. Repairs and requested event extractions '
+        'count towards the limit; resuming does not reset the counter.'
     ),
     (
         'Anteil von limits.llm_calls_per_minute, den ein laufender Bericht nutzen darf: '
