@@ -70,7 +70,7 @@ class ProposalEditSite:
                                     version=int(form["version"]), patch=patch)
         except (ValueError, KeyError):
             return self.edit(request, session, mail_id, proposal_id, form, msg("Ungültige Eingaben; bitte prüfen."))
-        stale = self.site._stale(command)
+        stale = self.site.command_site.stale(command)
         if stale is not None and not any(entry.command == command for entry in self.site.commands._entries()):
             return self.site._reply(request, 409, stale)
         return self.archive.queue(request, command)

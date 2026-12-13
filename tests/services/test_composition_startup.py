@@ -77,7 +77,7 @@ def test_composition_cleanup_and_build_failure(tmp_path, monkeypatch, mode, star
             "f" * 64 if diagnostics else relevance_fingerprint("f" * 64, load_relevance_prompts(tmp_path)))
         assert isinstance(made.analyzer, JevRelevanceAnalyzer) is not diagnostics
         assert FakeImap.kwargs["starttls"] is starttls
-        assert FakeImap.kwargs["batch_size"] == 25
+        assert FakeImap.kwargs["options"].batch_size == 25
         assert FakeImap.kwargs["factory"].__name__ == ("IMAP4_SSL" if mode=="ssl" else "IMAP4")
         assert FakeOAuth.calls[-1][0][:3] == ("i", "s", "r")
         calendar_args, calendar_kwargs = FakeWriter.calls[-1]

@@ -5,6 +5,14 @@ Geprüft für Mailhelp 9.0 (Stand der Regeln: 28. November 2026). Verbindlicher 
 
 ## Review und Command-Inbox
 
+Seit 9.7 verwenden `review/incoming.py` und `review/inbox.py` dasselbe
+Eintragsmodell aus `review/command_entry.py`. Bei der Serialisierung eines
+Änderungsbefehls bleiben ausgelassene Felder von ausdrücklich geleerten
+Feldern unterscheidbar. Der Telegram-Adapter erhält die Freigabeprüfung als
+Funktion. Die Tests `test_incoming.py`, `test_command_inbox.py`,
+`test_review_write_safety.py` und `test_provider_safety_matrix.py` prüfen
+Wiederholungen, Widerruf, Neustarts und konkurrierende Bestätigungen.
+
 Der Bedien-Thread serialisiert Web und Telegram mit der Dialogsperre. Der Mailabruf kann
 gleichzeitig Vorschläge abgleichen. Nach langsamen Vorprüfungen wird deshalb die gesamte
 maßgebliche Vorschlagsakte unter `store.locked()` erneut mit dem zuvor geprüften Stand

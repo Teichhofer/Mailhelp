@@ -32,3 +32,53 @@ def test_regression_v632_first_navigation_uses_new_css_with_old_worker(browser, 
         expect(page.locator(".swipeable article.card").first).to_have_css("touch-action", "pan-y pinch-zoom")
     finally:
         page.context.close()
+
+
+def test_every_served_script_is_packaged_and_measured():
+    from conftest import COVERED_SCRIPTS, STATIC, Coverage
+    from mailhelp.web.app import ROOT_FILES, STATIC_FILES
+
+    scripts = {name for name in STATIC_FILES | ROOT_FILES if name.endswith(".js")}
+    assert scripts == {file.name for file in STATIC.glob("*.js")}
+    assert scripts == set(COVERED_SCRIPTS)
+    assert Coverage().uncovered() == dict.fromkeys(scripts, ["nie geladen"])
+
+
+def test_oauth_redirect_and_confirmation_use_the_current_origin(browser):
+    from conftest import STATIC
+
+    context = browser.new_context()
+    page = Page(context.new_page(), "desktop")
+    origin = "https://auth.example.test"
+    received = []
+
+    def respond(route):
+        request = route.request
+        if request.url.endswith("/oauth.js"):
+            route.fulfill(path=STATIC / "oauth.js", content_type="application/javascript")
+            return
+        received.append((request.method, request.url))
+        markup = {
+            "/fragment": '<a href="#done" data-oauth-return>Return</a>',
+            "/form": '<form data-oauth-continue onsubmit="document.title=\'sent\'; return false"></form>',
+            "/return": '<a href="/finished" data-oauth-return>Return</a>',
+            "/continue": '<form method="post" action="/confirmed" data-oauth-continue></form>',
+        }.get(request.url.removeprefix(origin), "<p>Done</p>")
+        route.fulfill(content_type="text/html", body=markup + '<script src="/oauth.js"></script>')
+
+    context.route("**/*", respond)
+    try:
+        page.goto(origin + "/fragment")
+        page.wait_for_url(origin + "/fragment#done")
+        page.goto(origin + "/form")
+        expect(page.page).to_have_title("sent")
+        received.clear()
+        page.goto(origin + "/return", wait_until="commit")
+        page.wait_for_url(origin + "/finished")
+        page.goto(origin + "/continue", wait_until="commit")
+        page.wait_for_url(origin + "/confirmed")
+        assert received == [("GET", origin + "/return"), ("GET", origin + "/finished"),
+                            ("GET", origin + "/continue"), ("POST", origin + "/confirmed")]
+        assert not page.errors
+    finally:
+        page.context.close()

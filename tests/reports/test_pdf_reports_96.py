@@ -421,7 +421,7 @@ def test_runtime_connects_every_enabled_mailbox_to_pdf_reports(web, tmp_path, mo
     class Connection:
         def __init__(self, *_args, **kwargs): opened.append(kwargs)
         def close(self): closed.append(True)
-    monkeypatch.setattr('mailhelp.runtime.experience.ImapReader', Connection)
+    monkeypatch.setattr('mailhelp.mailbox.session.ImapReader', Connection)
     runtime = ExperienceRuntime(app, SimpleNamespace(site=web.site, auth=web.auth), secrets)
     configured = web.site.pdf_reports.service.sources()
     assert len(configured) == len(cfg.imap.enabled_mailboxes())

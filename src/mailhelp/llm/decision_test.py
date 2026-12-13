@@ -21,7 +21,7 @@ import httpx
 from ..config import MailboxSettings, PromptConfig, Secrets, Settings, Topic
 from ..domain.relevance import IrrelevantSenders, Relevance
 from ..logging import NullLogger, redact
-from ..mailbox.imap import FolderNotReadable, ImapReader, MailCandidate, reader_arguments
+from ..mailbox.imap import FolderNotReadable, ImapReader, MailCandidate, ReadOptions, reader_arguments
 from ..mailbox.mailbox_settings import effective_topics
 from ..mailbox.mime import prepare
 from ..mailbox.sender_filter import prefilter
@@ -357,11 +357,9 @@ def _comparison_reader(settings: Settings, secrets: Secrets, recorder: Compariso
                        stack: ExitStack, mailbox: MailboxSettings) -> ImapReader:
     cfg = settings.timeouts.imap
     address, options = reader_arguments(mailbox, secrets.imap_credentials(mailbox.id), settings.hosted_auth)
-    reader = ImapReader(
-        *address, cfg.timeout_seconds, **options,
-        policy=RetryPolicy(cfg.retries, cfg.initial_backoff_seconds, cfg.max_backoff_seconds,
-                           _pause),
-        batch_size=settings.imap.batch_size, logger=recorder)
+    policy = RetryPolicy(cfg.retries, cfg.initial_backoff_seconds, cfg.max_backoff_seconds, _pause)
+    reader = ImapReader(*address, cfg.timeout_seconds, **options,
+                        options=ReadOptions(policy, settings.imap.batch_size, recorder))
     stack.callback(reader.close)
     return reader
 

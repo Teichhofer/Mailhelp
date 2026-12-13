@@ -1,6 +1,22 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.6.1 in production, demo and `kunde` (10 Dec 2026).
+Reviewed for Mailhelp 9.7.1 in production, demo and `kunde` (13 Dec 2026).
+
+## Version 9.7.1 and host update (13 Dec 2026) <!-- mailhelp-id:betrieb/version-971-und-host-update-13122026 -->
+
+Production, demo and `kunde` moved from 9.6.1 to `mailhelp-production:9.7.1`.
+Auth stayed on `inboxstride-auth:9.3.8-42162fe`. All four HTTPS health checks
+passed. The host received 13 package upgrades. The nginx configuration and
+running binary passed inspection. No reboot was required. The published
+landing pages matched Git. The production calendar still needs a target
+selection. Customer setup and operator access remain open, while both
+online operator checks passed. No trial instances were present.
+
+For rollback, stop processing and preserve current receipts. Restore the
+Compose files for 9.6.1 from the 20261213T060006Z backup sets, validate
+the configuration and restart the services. Reconcile pending writes before
+retrying. The [German record](../Betrieb.md) lists the exact paths, host
+package versions, verification steps and backup retention results.
 
 ## Version 9.6.1 and host update (10 Dec 2026) <!-- mailhelp-id:betrieb/version-961-und-host-update-10122026 -->
 

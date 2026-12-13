@@ -94,7 +94,7 @@ class FailureBatchSite:
             mail_id, version = match.group(1), int(match.group(2))
             command = ReviewCommand(kind=kind, source=CommandSource.WEB, actor=f"web:{session.id}",
                                     mail_id=mail_id, version=version, idempotency_key=f"{key}-{index}")
-            if self.site._stale(command) is not None:
+            if self.site.command_site.stale(command) is not None:
                 continue  # changed or already handled since the confirmation
             try:
                 _entry, new = self.site.commands.submit(command)

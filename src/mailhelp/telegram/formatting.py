@@ -31,14 +31,9 @@ from ..review.cards import (
     sender_name,
     shorten,
 )
+from ..review.cards import mail_line as mail_line
 
 _VERSION = re.compile(r" \(Version \d+\)")
-
-
-def mail_line(sender: str, subject: str, mailbox: str = "") -> str:
-    """One line of mail context; *mailbox* is the label shown with several mailboxes (3.1)."""
-    prefix = f"[{mailbox}] " if mailbox else ""
-    return f"✉️ {prefix}{sender_name(sender)} · {shorten(subject, SUBJECT_LIMIT)}"
 
 
 def split_message(text: str, limit: int = 4000) -> list[str]:

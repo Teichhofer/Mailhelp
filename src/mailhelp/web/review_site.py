@@ -31,7 +31,7 @@ from ..review.proposal_evaluation import SenderHint
 from ..review.views import ProposalView
 from .actions import recheck_form, relevance_actions, result_kind
 from .pages import error_page
-from .review_pages import detail_page, mail_page, overview_page
+from .review_pages import OverviewDisplay, detail_page, mail_page, overview_page
 
 
 def refresh_target(request: Request) -> str:
@@ -88,14 +88,15 @@ class ReviewSite:
         overview = replace(overview, fingerprint=self.site.open_fingerprint(overview))
         # 4.4: every review result is shown on its card (or as "Deine Aktion"); no second
         # copy from ?ergebnis= on top, which would be announced twice.
-        page = overview_page(overview, actions=cards.proposal,
-                             relevance_actions=cards.relevance,
+        display = OverviewDisplay(
+            empty=self.site.empty_state() if finished else None,
+            count=tools.count(len(overview.open) + len(overview.relevance), total, choice),
+            sections=tools.groups(overview.relevance, overview.open) if choice.group else None,
+            no_match=tools.no_match("/offen") if choice.narrowed else None,
+        )
+        page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
                              before=connections + warning + hint_banner + tools.toolbar("/offen", choice),
-                             empty=self.site.empty_state() if finished else None,
-                             after=cards.detached(references),
-                             count=tools.count(len(overview.open) + len(overview.relevance), total, choice),
-                             sections=tools.groups(overview.relevance, overview.open) if choice.group else None,
-                             no_match=tools.no_match("/offen") if choice.narrowed else None)
+                             after=cards.detached(references), display=display)
         return Response.html(200, page)
 
     def _result_notice(self, request: Request, session: WebSession) -> tuple[str | None, str]:
@@ -203,7 +204,7 @@ class ReviewSite:
         form.setdefault("kind", CommandKind.REMOVE_CREATED.value)
         form.setdefault("mail_id", mail_id)
         form.setdefault("proposal_id", proposal_id)
-        return self.site.act(request, session, form)
+        return self.site.command_site.act(request, session, form)
 
     def _sender_hint(self, mail_id: str,
                      request_cache: dict[tuple[int, int, float], list[SenderHint]] | None = None) -> Any:

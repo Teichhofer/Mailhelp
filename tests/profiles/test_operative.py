@@ -13,7 +13,7 @@ from mailhelp.app.application import Application
 from mailhelp.domain.relevance import IrrelevantSenders
 from mailhelp.logging import NullLogger
 from mailhelp.mailbox.imap import FetchedMail
-from mailhelp.notifications.drafts import DraftService
+from mailhelp.notifications.drafts import DraftService, DraftTarget
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.processing.analysis import Analyzer
 from tests.fakes.activity_fakes import Model, activity_prompts, definition, raw_mail
@@ -51,7 +51,7 @@ def test_disabled_mailbox_drafts_cannot_be_generated_even_by_old_form(tmp_path):
     with JsonStore(tmp_path) as store:
         mail = state("a" * 24)
         store.save("mail-" + mail.id, mail.model_dump(mode="json"))
-        svc = DraftService(store, lambda _: True, lambda: None, "me@example.test", "Drafts", True,
+        svc = DraftService(store, lambda _: True, DraftTarget(lambda: None, "me@example.test", "Drafts"), True,
             mailbox_policy=lambda _: (False, "Work"))
         assert not svc.available(mail.id)
         with pytest.raises(ValueError, match="ausgeschaltet"):

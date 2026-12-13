@@ -8,7 +8,7 @@ import re
 import time
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
 
@@ -250,10 +250,23 @@ def mailbox_account_id(mailbox: MailboxSettings, credentials: ImapCredentials) -
     return account_id(mailbox.host, mailbox.port, credentials.username)
 
 
+@dataclass(frozen=True)
+class ReadOptions:
+    """Retry and batching policy, independent of authentication and transport."""
+
+    policy: RetryPolicy | None = None
+    batch_size: int = 25
+    logger: EventLogger | None = field(default=None, repr=False)
+
+
+DEFAULT_READ_OPTIONS = ReadOptions()
+
+
 class ImapReader:
     def __init__(self, host: str, port: int, username: str, password: str, timeout: float = 30,
-                 factory: Callable[..., imaplib.IMAP4] = imaplib.IMAP4_SSL, policy: RetryPolicy | None = None,
-                 logger: EventLogger | None = None, starttls: bool = False, batch_size: int = 25,
+                 factory: Callable[..., imaplib.IMAP4] = imaplib.IMAP4_SSL,
+                 starttls: bool = False,
+                 options: ReadOptions = DEFAULT_READ_OPTIONS,
                  token_provider: ImapTokenProvider | None = None) -> None:
         # Connection material deliberately remains in memory only.  In
         # particular it is never included in events or persistent state.
@@ -265,9 +278,9 @@ class ImapReader:
             raise ValueError("Unsicheres OAuth-Ziel oder ungültige Anmeldekennung")
         self._username, self._password = username, password
         self._timeout, self._factory, self._starttls = timeout, factory, starttls
-        self.policy = policy or RetryPolicy(2, 1, 4, lambda _delay: False)
-        self.logger = logger or NullLogger()
-        self.batch_size = batch_size
+        self.policy = options.policy or RetryPolicy(2, 1, 4, lambda _delay: False)
+        self.logger = options.logger or NullLogger()
+        self.batch_size = options.batch_size
         self._reconnect_required = False
         try:
             self.connection = self._connect()

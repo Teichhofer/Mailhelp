@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
@@ -46,6 +47,12 @@ class ProposalRevisions(Protocol):
     def resume(self) -> None: ...
 
 
+@dataclass(frozen=True)
+class RevisionRetry:
+    attempts: int
+    backoff_seconds: int
+
+
 class ProposalRevisionProcessor:
     """Own authorized answers, revision retries, and restart recovery."""
 
@@ -59,18 +66,16 @@ class ProposalRevisionProcessor:
         logger: EventLogger,
         configured_timezone: str,
         *,
-        interpretation_attempts: int,
-        interpretation_backoff_seconds: int,
-        revision_attempts: int,
-        revision_backoff_seconds: int,
+        interpretation: RevisionRetry,
+        revision: RevisionRetry,
     ) -> None:
         self.store, self.revision_service = store, revision_service
         self.persistence, self.telegram, self.chat_id = persistence, telegram, chat_id
         self.logger, self.configured_timezone = logger, configured_timezone
-        self.interpretation_attempts = interpretation_attempts
-        self.interpretation_backoff_seconds = interpretation_backoff_seconds
-        self.revision_attempts = revision_attempts
-        self.revision_backoff_seconds = revision_backoff_seconds
+        self.interpretation_attempts = interpretation.attempts
+        self.interpretation_backoff_seconds = interpretation.backoff_seconds
+        self.revision_attempts = revision.attempts
+        self.revision_backoff_seconds = revision.backoff_seconds
 
     def resume(self) -> None:
         recovery = RevisionRecovery(

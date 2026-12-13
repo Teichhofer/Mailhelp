@@ -6,6 +6,7 @@ from typing import Any
 from ..config import ImapCredentials, MailboxSettings, Secrets, Settings, imap_secret_names
 from .connection_activation import ActivationProblem, ConnectionActivation
 from .imap import FolderNotReadable, account_id
+from .session import open_session
 
 # Folder names come from the server; only this many are listed in a message.
 SHOWN_FOLDERS = 30
@@ -29,8 +30,6 @@ class MailboxActivation(ConnectionActivation[MailboxSettings]):
         return keys.imap
 
     def probe(self, cfg: Settings, item: MailboxSettings, keys: Secrets) -> None:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..runtime.experience import _reader
         own = account_id(item.host, item.port, keys.imap[item.id].username)
         environment = self.runtime.environment()
         for other in cfg.imap.configured_mailboxes():
@@ -41,7 +40,7 @@ class MailboxActivation(ConnectionActivation[MailboxSettings]):
                 raise ActivationProblem(f"Dieses Konto ist bereits als Postfach {other.id} eingerichtet.")
         required = list(dict.fromkeys([*item.folders, item.drafts_folder]))
         try:
-            with _reader(cfg, keys, item) as reader:
+            with open_session(cfg, keys, item) as reader:
                 folders = [folder.name for folder in reader.list_folders()]
                 missing = [folder for folder in required if folder not in folders]
                 if missing:

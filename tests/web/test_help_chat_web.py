@@ -8,7 +8,7 @@ import pytest
 
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import HelpAnswer, HelpUnavailable, load
-from mailhelp.helpdocs.chat import HelpChat
+from mailhelp.helpdocs.chat import ChatSessions, HelpChat
 from tests.fakes.shared_web_actions import web as web  # noqa: F401 - the fixture
 from tests.fakes.shared_web_v12 import configure
 
@@ -26,7 +26,7 @@ class Analyzer:
 @pytest.fixture
 def chat(web):
     settings = HelpChatSettings()
-    service = HelpChat(web.store, lambda: settings, load, Analyzer, web.auth.active)
+    service = HelpChat(web.store, lambda: settings, load, Analyzer, ChatSessions(web.auth.active))
     web.site.archive.help.chat = service
     return SimpleNamespace(web=web, service=service, settings=settings)
 

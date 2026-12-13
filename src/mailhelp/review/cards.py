@@ -245,3 +245,9 @@ __all__ = [
     "display_date", "display_question", "event_time", "full_description", "sender_name",
     "shorten", "yes_no_question",
 ]
+
+
+def mail_line(sender: str, subject: str, mailbox: str = "") -> str:
+    """One line of mail context; *mailbox* is the label shown with several mailboxes (3.1)."""
+    prefix = f"[{mailbox}] " if mailbox else ""
+    return f"✉️ {prefix}{sender_name(sender)} · {shorten(subject, SUBJECT_LIMIT)}"

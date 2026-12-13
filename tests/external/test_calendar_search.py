@@ -93,3 +93,30 @@ def test_task_targets_have_no_calendar_events():
     todoist = HttpWriter(service="todoist", token="tok", target="inbox", transport=httpx.MockTransport(
         lambda request: httpx.Response(500)))
     assert todoist.fetch_events_in_window(*WINDOW) == []
+
+
+@pytest.mark.parametrize("provider", ["caldav", "outlook"])
+def test_candidate_window_caches_empty_results_but_strict_reads_are_fresh(provider, monkeypatch):
+    transport = httpx.MockTransport(lambda request: pytest.fail("unexpected request"))
+    writer = (CalDavCalendar(COLLECTION, "anna", "test", transport=transport) if provider == "caldav"
+              else OutlookCalendar(Token(), "default", transport=transport))
+    calls = []
+
+    def candidates(start, end):
+        calls.append((start, end))
+        if len(calls) > 1:
+            raise OSError("offline")
+        return iter(())
+
+    monkeypatch.setattr(writer, "_calendar_candidates", candidates)
+    start, end = date(2026, 12, 1), datetime.fromisoformat("2026-12-03T12:00:00+01:00")
+    try:
+        assert writer.fetch_events_in_window(start, end) == []
+        assert writer.fetch_events_in_window(start, end) == []
+        assert calls == [("2026-12-01T00:00:00+00:00", end.isoformat())]
+        with pytest.raises(OSError, match="offline"):
+            writer.fetch_events_in_window(start, end, strict=True)
+        assert writer.fetch_events_in_window(*WINDOW) == []
+        assert len(calls) == 3 and calls[0] == calls[1]
+    finally:
+        writer.close()

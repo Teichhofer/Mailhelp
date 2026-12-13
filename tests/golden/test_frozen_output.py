@@ -55,7 +55,7 @@ def compare(name: str, actual: str) -> None:
 
 @pytest.fixture
 def frozen(tmp_path, monkeypatch):
-    monkeypatch.setattr("mailhelp.web.site.SETTLE_SECONDS", 0)
+    monkeypatch.setattr("mailhelp.web.command_site.SETTLE_SECONDS", 0)
     with time_machine.travel(FIXED, tick=False), JsonStore(tmp_path) as store:
         populate(store)
         yield Web(store)

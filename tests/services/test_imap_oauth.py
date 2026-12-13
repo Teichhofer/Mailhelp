@@ -5,7 +5,7 @@ import pytest
 
 from mailhelp.config import ImapCredentials, MailboxSettings
 from mailhelp.external.contracts import OAuthTokenError
-from mailhelp.mailbox.imap import ImapLoginRejected, ImapReader, reader_arguments
+from mailhelp.mailbox.imap import ImapLoginRejected, ImapReader, ReadOptions, reader_arguments
 
 
 class Tokens:
@@ -109,7 +109,7 @@ def test_logout_failure_never_logs_an_untrusted_server_response():
             raise imaplib.IMAP4.abort("synthetic-access-must-not-be-logged")
     logger = SimpleNamespace(event=lambda *args, **fields: events.append((args, fields)))
     reader = ImapReader("imap.gmail.com", 993, "user", "", factory=BrokenLogout,
-                        token_provider=Tokens(), logger=logger)
+                        token_provider=Tokens(), options=ReadOptions(logger=logger))
     reader.close()
     assert "synthetic-access-must-not-be-logged" not in repr(events)
     assert events[0][1]["error_class"] == "abort"

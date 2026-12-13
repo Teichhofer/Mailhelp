@@ -20,7 +20,7 @@ from mailhelp.config import DailyBriefingSettings, ImapCredentials, Secrets, Set
 from mailhelp.domain.mail import MailState
 from mailhelp.llm.adapter import RetryableError
 from mailhelp.notifications.briefing import DailyBriefingService
-from mailhelp.notifications.drafts import DraftService, ReplyDraft, message
+from mailhelp.notifications.drafts import DraftService, DraftTarget, ReplyDraft, message
 from mailhelp.notifications.webpush import NoRedirectSession, PushService, b64, subscription
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.processing.attachments import AttachmentCache
@@ -129,8 +129,7 @@ def draft(tmp_path):
     populate(store)
     conn = Connection()
     writer = Writer()
-    service = DraftService(store, lambda actor: actor == "valid", lambda: nullcontext(conn), "me@example.test",
-                           "Entwürfe", analyzer=writer)
+    service = DraftService(store, lambda actor: actor == "valid", DraftTarget(lambda: nullcontext(conn), "me@example.test", "Entwürfe"), analyzer=writer)
     source = store.load_model(f"mail-{MAIL1}", MailState)
     source.mail["headers"].update(message_id="<source@example.test>", reply_to="reply@example.test", references="<older@example.test>")
     store.save(f"mail-{MAIL1}", source.model_dump(mode="json"))
@@ -173,7 +172,7 @@ def test_draft_generate_edit_save_replay_and_restart(draft):
     assert conn.folder == b'"Entw&APw-rfe"'
     assert conn.writes[0][1] == "(\\Draft \\Seen)"
     assert b"In-Reply-To: <source@example.test>" in conn.writes[0][3] and b"Neue Antwort" in conn.writes[0][3]
-    restarted = DraftService(service.store, service.authorize, service.connection, service.sender, analyzer=writer)
+    restarted = DraftService(service.store, service.authorize, service.default_target, analyzer=writer)
     assert restarted.act("valid", MAIL1, 1, "save-0001", "Neue Antwort")["status"] == "saved"
     assert restarted.act("valid", MAIL1, 1, "save-0002", "Neue Antwort")["status"] == "saved"
     assert len(conn.writes) == 1
@@ -243,7 +242,7 @@ def test_uncertain_append_is_reconciled_and_never_duplicated_after_restart(draft
     service, conn, _, writer = draft
     conn.appended = failure
     assert service.act("valid", MAIL1, 1, "save-0001", "Geändert.")["status"] == "uncertain"
-    restarted = DraftService(service.store, service.authorize, service.connection, service.sender, analyzer=writer)
+    restarted = DraftService(service.store, service.authorize, service.default_target, analyzer=writer)
     # The possibly written text is locked and no new draft may hide the unclear result.
     with pytest.raises(ValueError, match="unverändert"): restarted.act("valid", MAIL1, 1, "save-0002", "Anders.")
     with pytest.raises(ValueError, match="unklar"): restarted.generate("valid", MAIL1, 1, "gen-0002", "decline")
@@ -260,7 +259,7 @@ def test_uncertain_append_proven_missing_is_appended_exactly_once_more(draft):
     conn.appended = OSError("lost")
     assert service.act("valid", MAIL1, 1, "save-0001", "Vielen Dank.")["status"] == "uncertain"
     conn.appended, conn.search = "OK", None
-    restarted = DraftService(service.store, service.authorize, service.connection, service.sender)
+    restarted = DraftService(service.store, service.authorize, service.default_target)
     assert restarted.act("valid", MAIL1, 1, "save-0001", "Vielen Dank.")["status"] == "saved"
     assert conn.search[-1] == "<mailhelp-" + MAIL1 + "-v1@draft.local>" and len(conn.writes) == 2
     assert restarted.act("valid", MAIL1, 1, "save-0002", "Vielen Dank.")["status"] == "saved"
@@ -503,7 +502,7 @@ def test_web_reply_buttons_generate_edit_save_and_error_paths(web):
     page = web.browser.request("GET", f"/mail/{MAIL1}").body.decode()
     assert web.browser.request("POST", path, form).status == 503 and "Zusagen" not in page
     conn, writer = Connection(), Writer("<test>")
-    feature.drafts = DraftService(web.store, web.auth.active, lambda: nullcontext(conn), "me@test", analyzer=writer)
+    feature.drafts = DraftService(web.store, web.auth.active, DraftTarget(lambda: nullcontext(conn), "me@test"), analyzer=writer)
     # The three intents are always offered, also without open decisions and on the proposal page.
     page = web.browser.request("GET", f"/mail/{MAIL1}").body.decode()
     for label in ("Zusagen", "Absagen", "Rückfrage"):
@@ -545,7 +544,7 @@ def test_unclear_save_locks_the_reply_and_removed_mail_hides_it(web):
     csrf = web.form("/", kind="confirm", proposal_id="formular")["csrf"]
     conn = Connection()
     conn.appended = OSError("lost")
-    feature.drafts = DraftService(web.store, web.auth.active, lambda: nullcontext(conn), "me@test", analyzer=Writer())
+    feature.drafts = DraftService(web.store, web.auth.active, DraftTarget(lambda: nullcontext(conn), "me@test"), analyzer=Writer())
     session = web.auth.sessions()[0].id
     feature.drafts.generate(session, MAIL1, 0, "gen-0001", "decline")
     feature.drafts.act(session, MAIL1, 1, "key-0001", "Leider nicht.")
@@ -639,7 +638,7 @@ def test_runtime_composes_services_and_ticks_without_external_io(web, tmp_path, 
             connections.append(kwargs)
             self.connection = Connection()
         def close(self): closed.append(True)
-    monkeypatch.setattr("mailhelp.runtime.experience.ImapReader", Reader)
+    monkeypatch.setattr("mailhelp.mailbox.session.ImapReader", Reader)
     app = NS(settings=cfg, store=web.store, telegram=NS(send=lambda chat, text: sent.append(text)),
         calendar=NS(fetch_events_in_window=lambda *a, **kw: []), todoist=NS(fetch_active_tasks=lambda: []),
         analyzer=NS(draft_reply=lambda mail, intent, info: ("call", ReplyDraft(text="Danke")),
@@ -845,7 +844,7 @@ def test_draft_editor_explains_refusal_and_form_errors(web):
     form = web.form("/", kind="confirm", proposal_id="formular")
     conn = Connection()
     conn.appended = "NO"
-    feature.drafts = DraftService(web.store, web.auth.active, lambda: nullcontext(conn), "me@test", analyzer=Writer("Danke"))
+    feature.drafts = DraftService(web.store, web.auth.active, DraftTarget(lambda: nullcontext(conn), "me@test"), analyzer=Writer("Danke"))
     feature.drafts.generate(web.auth.sessions()[0].id, MAIL1, 0, "gen-0001", "accept")
     path = f"/mail/{MAIL1}/entwurf"
     payload = {"csrf": form["csrf"], "version": "1", "key": "key-0001", "text": "Danke", "mode": "save"}

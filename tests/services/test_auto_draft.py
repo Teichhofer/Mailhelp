@@ -8,7 +8,7 @@ import pytest
 from mailhelp import state_names
 from mailhelp.config import PromptStep
 from mailhelp.domain.mail import ActionRoute, MailState
-from mailhelp.notifications.drafts import AUTO_KEY, DraftService, ReplyDraft
+from mailhelp.notifications.drafts import AUTO_KEY, DraftService, DraftTarget, ReplyDraft
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.processing.analysis import Analyzer
 from mailhelp.processing.mail_pipeline import MailPipeline, ProcessingRun
@@ -48,7 +48,7 @@ def service(store, imap, *, auto=True, smart=True, test_mode=False, policy=True)
     def connection():
         yield imap
 
-    drafts = DraftService(store, lambda actor: False, connection, "Ich <ich@example.test>", "Drafts", test_mode,
+    drafts = DraftService(store, lambda actor: False, DraftTarget(connection, "Ich <ich@example.test>", "Drafts"), test_mode,
                           Writer(), lambda: "Global", mailbox_policy=(lambda account: (smart, "Postfach-Signatur"))
                           if policy else None)
     drafts.auto_policy = lambda account: auto

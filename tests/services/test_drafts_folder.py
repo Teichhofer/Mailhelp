@@ -62,23 +62,23 @@ class Connection:
 
 
 def test_a_draft_is_saved_in_the_marked_folder_and_the_folder_is_recorded(tmp_path):
-    from mailhelp.notifications.drafts import DraftService
-    service = DraftService(None, lambda actor: True, None, "ich@example.test")
+    from mailhelp.notifications.drafts import DraftOperation, DraftService, DraftTarget
+    service = DraftService(None, lambda actor: True, DraftTarget(None, "ich@example.test"))
     service._save = lambda mail_id, draft: None
     draft = {"operations": {}}
     connection = Connection()
-    service._append(connection, "Drafts", "web:x", "a" * 24, "key-00001", "d", draft, "<id@draft.local>", b"x")
+    service._append(connection, "Drafts", "web:x", DraftOperation("a" * 24, "key-00001", "d"), draft, "<id@draft.local>", b"x")
     assert connection.selected == ["Drafts", "Entwurf"] and connection.appended == ["Entwurf"]
     assert draft["status"] == "saved" and draft["folder"] == "Entwurf"
 
 
 def test_without_a_usable_drafts_folder_nothing_is_written(tmp_path):
-    from mailhelp.notifications.drafts import DraftService
-    service = DraftService(None, lambda actor: True, None, "ich@example.test")
+    from mailhelp.notifications.drafts import DraftOperation, DraftService, DraftTarget
+    service = DraftService(None, lambda actor: True, DraftTarget(None, "ich@example.test"))
     for connection, configured in ((Connection(fallback="NO"), "Drafts"), (Connection(), "Entwurf")):
         if configured == "Entwurf":
             connection.fallback = "NO"  # the configured folder itself is refused: no other folder is tried
         with pytest.raises(ValueError, match="Entwurfsordner"):
-            service._append(connection, configured, "web:x", "a" * 24, "key-00001", "d", {"operations": {}},
+            service._append(connection, configured, "web:x", DraftOperation("a" * 24, "key-00001", "d"), {"operations": {}},
                             "<id@draft.local>", b"x")
         assert connection.appended == []

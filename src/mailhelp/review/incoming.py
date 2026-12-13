@@ -21,8 +21,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..config.configuration import AdminCommand
-from .commands import ReviewCommand
-from .inbox import (
+from .command_entry import (
     FINISHED,
     CommandConflict,
     CommandEntry,
@@ -31,6 +30,7 @@ from .inbox import (
     command_payload,
     entry_payload,
 )
+from .commands import ReviewCommand
 from .results import ResultStatus
 
 SUCCESS = {ResultStatus.DONE, ResultStatus.WRITTEN}

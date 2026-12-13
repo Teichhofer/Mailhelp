@@ -73,7 +73,7 @@ def test_result_notice_only_for_the_own_finished_action(web):
 
 
 def test_the_progress_page_waits_briefly_for_a_quick_result(web, monkeypatch):
-    monkeypatch.setattr("mailhelp.web.site.SETTLE_SECONDS", 3)
+    monkeypatch.setattr("mailhelp.web.command_site.SETTLE_SECONDS", 3)
     location = web.submit(web.form("/", kind="reject", proposal_id="formular")).headers["Location"]
     worker = threading.Timer(0.2, web.run)
     worker.start()

@@ -1,6 +1,70 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.6.1 (Produktion, Demo und `kunde`), 10.12.2026.
+Geprüft für Mailhelp 9.7.1 (Produktion, Demo und `kunde`), 13.12.2026.
+
+## Version 9.7.1 und Host-Update (13.12.2026)
+
+Produktion, Demo und `kunde` wechselten von `mailhelp-production:9.6.1` auf
+`mailhelp-production:9.7.1`. Auth blieb auf `inboxstride-auth:9.3.8-42162fe`.
+Keine Änderung an Zugangsdaten, Anbieterauswahl oder gespeicherten Zustandsformaten.
+Die [lokale Abnahme](Release-9.7.md) gilt für 9.7.0. Für 9.7.1 wurden Paketbau,
+Hilfe, Dokumentations- und Strukturprüfungen wiederholt (149 Tests bestanden).
+
+Für das Deployment Dateien aus dem Git-Index per Positivliste ohne private Konfiguration
+archivieren, Archiv und Dateiprüfsummen auf dem Host prüfen. Quellpfad
+`/opt/mailhelp/releases/9.7.1`. Image mit `docker build --pull` unter separatem
+Kandidatentag bauen. Version, Hilfe und `--check` mit schreibgeschützter
+Produktionskonfiguration ohne Netzwerk prüfen. Der isolierte Test mit synthetischen
+Daten prüfte Einladungen, CSRF, Kundensicht, PDF-Originale und Sitzungsentzug.
+Nach konsistenter Sicherung und Hostpflege in den drei Compose-Dateien nur
+Image und Produktions-Buildpfad umstellen, jeweils `config --quiet` und anschließend
+`up -d --no-build --no-deps` für Demo, `kunde` und Produktion ausführen.
+Der Kandidat wurde um 06:02 UTC geprüft. Für den abschließenden Git-Stand
+mit Betriebsnachweis und aktualisierter Hilfe dieselben Imageprüfungen und
+den Versionsvergleich wiederholen. Nachweise unter `/opt/mailhelp/uploads/`
+in `deployment-971-preflight.json` und `deployment-971-result.json`, Git-Revision
+und Prüfsummen in `/opt/mailhelp/server-docs/MANIFEST.txt`.
+
+Am 13.12.2026 aktualisierten `apt-get update` und `apt-get upgrade -y`
+13 Pakete. GnuPG-Pakete einschließlich gpgv und dirmngr auf 2.4.8-4ubuntu3.2,
+libldap2 und libldap-common auf 2.6.13+dfsg-0ubuntu0.26.04.1, tmux auf
+3.6a-2ubuntu0.3. Keine offenen Upgrades oder Holds. Kernel 7.0.0-48-generic,
+kein `/var/run/reboot-required`, kein Neustart. Docker 29.1.3, Compose 2.40.3,
+nginx 1.28.3 aktiv. `nginx -t` erfolgreich, Master verwendet `/usr/sbin/nginx`.
+Certbot v5.10.0 erneut abgerufen, Digest
+`sha256:c5698da859429ccee0fcc299a8000368198222d1f9e789ab6e388b491e8ce06d`.
+Hostprotokolle unter `/opt/mailhelp/uploads/` in `apt-971.log` und `host-update-971.log`.
+
+Alle vier HTTPS-Healthchecks und beide Anmeldeseiten
+lieferten 200. Die Einladung ist ohne Cache abrufbar, die PDF-Route verlangt
+Anmeldung. Keine OOM-Ereignisse oder Containerneustarts nach dem Wechsel.
+Produktion meldete drei IMAP-Ordnerlisten und bestätigte KI, Telegram, Todoist
+und IServ. Google Kalender meldete schon vor dem Wechsel `target_pending`
+(Zielkalender noch nicht gewählt). Bei `kunde` bestätigte `--check-instance --online`
+KI und zentrale Anmeldung über mTLS. Ersteinrichtung und Betreiberzugang bleiben
+offen. `mailhelp-trial set-image mailhelp-production:9.7.1` meldete IMAGE_UPDATED 0.
+Der Landing-Abgleich mit `python -m devtools.landing_release compare` meldete
+LANDING_AKTUELL. Release `20261202T082959Z-42162fe` blieb aktiv. Start-, Sprach-,
+Datenschutz-, Impressums- und Nutzungsseiten sowie Formulardienst lieferten 200.
+
+Für die konsistente Sicherung wurden alle vier Container gestoppt und
+anschließend gestartet. Satzkennung 20261213T060006Z unter `/opt/mailhelp/backups/`.
+Die jeweilige `deployment.json` enthält die vorherigen Image-IDs und SHA-256-Werte.
+Für die Rückkehr aktuelle Zustände und Quittungen sichern, Verarbeitung anhalten,
+Compose-Dateien aus `upgrade-9.7.1-20261213T060006Z` und
+`kunde-upgrade-9.7.1-20261213T060006Z` wiederherstellen und nach Compose-Prüfung
+9.6.1 starten. Offene Schreibvorgänge abgleichen. Keine pauschale Rücksetzung
+der Laufzeitdaten. Auth-Zustand und Geheimnisse liegen in getrennten Archiven
+unter `auth-host-maintenance-9.7.1-20261213T060006Z`. Betriebssystempakete
+werden durch eine Anwendungsrückkehr nicht zurückgesetzt.
+
+Alle 15 verbleibenden Archive waren vor und nach der Bereinigung lesbar.
+Produktion/Demo und `kunde` behalten je 9.7.1, 9.6.1 und 9.5.0, Auth die beiden
+Hostwartungssätze und 9.3.8. Entfernt wurden ausschließlich
+`upgrade-9.4.0-20261203T055624Z`, `kunde-upgrade-9.4.0-20261203T055709Z` mit
+`compose.yaml.before-9.4.0` und `auth-upgrade-9.3.1-20261130T162334Z`.
+Die Einzelkennungen stehen in `/opt/mailhelp/uploads/retention-971.json`.
+Tägliche Backups, Spezial- und Landing-Sicherungen blieben erhalten.
 
 ## Version 9.6.1 und Host-Update (10.12.2026)
 

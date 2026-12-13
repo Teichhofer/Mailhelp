@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
@@ -79,21 +79,22 @@ _STATUS_MESSAGES = {
     ResultStatus.WRITE_FAILED: de("Bestätigt; die externe Anlage ist fehlgeschlagen."),
     ResultStatus.NOT_WRITTEN: de("Bestätigt; keine externe Anlage ausgeführt."),
 }
-_DECISION_ACTIONS = {
-    CommandKind.CONFIRM: "confirm",
-    CommandKind.CONFIRM_DUPLICATE: "confirm_duplicate",
-    CommandKind.REJECT: "reject",
-    CommandKind.ALREADY_DONE: "already_done",
-    CommandKind.START_CLARIFICATION: "edit",
-}
+
+
+class ReviewActions(Protocol):
+    """Apply validated decisions through the active dialog, preserving late authorization."""
+
+    def decide(self, command: ReviewCommand, authorize: Callable[[], bool]) -> tuple[ResultStatus, str]: ...
+    def relevance(self, command: ReviewCommand, offset: int) -> str | None: ...
+    def cancel(self) -> None: ...
 
 
 class ReviewService:
     """Authorize, check and apply one review command at a time."""
 
-    def __init__(self, controller: Any,
+    def __init__(self, controller: Any, actions: ReviewActions,
                  web_authorizer: Callable[[str], bool] | None = None) -> None:
-        self.controller = controller
+        self.controller, self.actions = controller, actions
         # Confirms that a web session is still valid when the command runs,
         # so a session revoked after submitting cannot act any more.
         self.web_authorizer = web_authorizer
@@ -327,22 +328,10 @@ class ReviewService:
         return command_reconciliation._reconcile_proposal(self, command)
 
     def _decide(self, command: ReviewCommand) -> ReviewResult:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..telegram.callbacks import Decision, DecisionAction
-
         if command.source == CommandSource.WEB:
             # Named in web terms; Telegram's own check speaks of buttons.
             self._target(command)
-        assert command.proposal_id is not None  # decisions always name a proposal
-        decision = Decision(
-            mail_id=command.mail_id, proposal_id=command.proposal_id,
-            version=command.version,
-            action=DecisionAction(_DECISION_ACTIONS[command.kind]),
-        )
-        status, text = self.controller.decision_service.decide_with_status(
-            decision, self.controller.user_id, self.controller.chat_id,
-            write_authorizer=lambda: self._authorized(command),
-            web_actor=command.actor if command.source == CommandSource.WEB else None)
+        status, text = self.actions.decide(command, lambda: self._authorized(command))
         if command.source == CommandSource.TELEGRAM:
             return ReviewResult(status=status, message=text)
         # 5.2: a written but not yet verified entry is not reported as created.
@@ -350,15 +339,10 @@ class ReviewService:
         return ReviewResult(status=status, message=message)
 
     def _relevance(self, command: ReviewCommand) -> ReviewResult:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..telegram.callbacks import RelevanceDecision
-
         assert command.decision is not None
         offset = command.replay_offset or max(self.controller.receive_offset(), 1)
         try:
-            text = self.controller.decide_relevance(
-                RelevanceDecision(mail_id=command.mail_id, version=command.version,
-                                  decision=command.decision), offset)
+            text = self.actions.relevance(command, offset)
         except ReviewError:
             raise
         except ValueError as exc:
@@ -455,18 +439,12 @@ class ReviewService:
         return ReviewResult(status=ResultStatus.DONE, message=_DONE_MESSAGES[command.kind])
 
     def _cancel(self, command: ReviewCommand) -> ReviewResult:
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..telegram.commands import TelegramCommands
-
         proposal = self._target(command)
         pointer = self._pointer()
         if (pointer.mail_id, pointer.proposal_id, pointer.version) != (
                 proposal.source_mail_id, proposal.id, proposal.version):
             raise StaleCommand(de("Für diesen Vorschlag läuft keine Bearbeitung"))
-        controller = self.controller
-        TelegramCommands(controller.store, controller.repository, controller.presenter,
-                         controller.telegram, controller.chat_id, controller.relevance,
-                         controller.outbox).cancel()
+        self.actions.cancel()
         return ReviewResult(status=ResultStatus.DONE, message=_DONE_MESSAGES[command.kind])
 
 

@@ -1,9 +1,4 @@
-"""7.0 (R3): imports follow the layers of the application; every exception is named with its reason.
-
-A module may import from its own layer and from lower layers. Function-level imports count as well:
-they are dependencies too. The test fails on a new import against the direction and on an exception
-that is no longer needed.
-"""
+"""Imports including local and type-only dependencies must follow the project layers."""
 from __future__ import annotations
 
 import ast
@@ -36,24 +31,6 @@ MODULE_LEVELS = {
     "mailhelp.llm.quality_metrics": 5, "mailhelp.llm.stage_contract": 5,
     # Catalogue of every stored schema for the checking tools; no application module imports it.
     "mailhelp.persistence.schemas": 8,
-}
-CONFIG_RULES = "Validierung der Einstellungen nutzt die Fachregel dieses Bereichs"
-EDITING = "Konfigurationsänderungen laufen als bestätigte Befehle mit demselben Ergebnisformat"
-MAIL_RUN = "Der Abruf übergibt jede Mail der Verarbeitung und wertet deren Ergebnis aus"
-EXCEPTIONS = {
-    ("mailhelp.mailbox.connection_activation", "mailhelp.review.results"): EDITING,
-    ("mailhelp.mailbox.iserv", "mailhelp.processing.orchestrator"): MAIL_RUN,
-    ("mailhelp.mailbox.mailbox_activation", "mailhelp.runtime.experience"): "neues Postfach mit dem laufenden Leser prüfen",
-    ("mailhelp.mailbox.mailbox_run", "mailhelp.processing.orchestrator"): MAIL_RUN,
-    ("mailhelp.mailbox.run_polling", "mailhelp.processing.orchestrator"): MAIL_RUN,
-    ("mailhelp.mailbox.run_resume", "mailhelp.processing.orchestrator"): MAIL_RUN,
-    ("mailhelp.mailbox.run_resume", "mailhelp.processing.retry"): MAIL_RUN,
-    ("mailhelp.processing.analysis", "mailhelp.helpdocs"): "Hilfeantworten werden wie Analyseantworten geprüft",
-    ("mailhelp.processing.orchestrator_failures", "mailhelp.telegram.formatting"): "Mailzeile der Fehlermeldung",
-    ("mailhelp.processing.orchestrator_proposals", "mailhelp.telegram.formatting"): "Mailzeile der Meldung",
-    ("mailhelp.processing.orchestrator_failures", "mailhelp.web.factory"): "Link zur Mail in Meldungen",
-    ("mailhelp.review.service", "mailhelp.telegram.callbacks"): "Telegram-Entscheidungen sind Prüfbefehle",
-    ("mailhelp.review.service", "mailhelp.telegram.commands"): "Telegram-Entscheidungen sind Prüfbefehle",
 }
 
 
@@ -109,13 +86,12 @@ def test_every_area_has_a_layer():
     assert areas - {"__init__"} <= set(LEVEL)
 
 
-def test_imports_follow_the_layers_except_the_named_cases():
-    assert violations() == set(EXCEPTIONS)
-    assert all(reason for reason in EXCEPTIONS.values())
+def test_imports_follow_the_layers_without_exceptions():
+    assert not violations()
 
 
-# 7.0 (R4) / 9.1.32: imports inside functions are the exception. Each one names its reason on the line above.
-LATE_IMPORT_LIMIT = 14
+# 9.7: imports inside functions are the exception. Each one names its reason on the line above.
+LATE_IMPORT_LIMIT = 5
 
 
 def late_imports() -> list[tuple[str, int, str]]:

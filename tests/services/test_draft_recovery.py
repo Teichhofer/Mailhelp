@@ -1,7 +1,7 @@
 """An uncertain APPEND stays bound to its original folder across configuration changes."""
 import pytest
 
-from mailhelp.notifications.drafts import DraftService
+from mailhelp.notifications.drafts import DraftOperation, DraftService, DraftTarget
 
 
 class Imap:
@@ -24,13 +24,13 @@ class Imap:
 
 
 def service():
-    drafts = DraftService(None, lambda _: True, None, "me@example.test")
+    drafts = DraftService(None, lambda _: True, DraftTarget(None, "me@example.test"))
     drafts._save = lambda mail_id, draft: None
     return drafts
 
 
 def append(drafts, server, draft):
-    drafts._append(server, "Changed", "reviewer", "a" * 24, "save-0001", "digest", draft,
+    drafts._append(server, "Changed", "reviewer", DraftOperation("a" * 24, "save-0001", "digest"), draft,
                    "<mailhelp-a-v1@draft.local>", b"synthetic message")
 
 

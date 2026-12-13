@@ -54,10 +54,9 @@ def test_a_version_follows_the_kind_label(web):
 
 
 def test_the_reply_draft_box_is_marked_as_a_draft(web):
-    from mailhelp.notifications.drafts import DraftService
+    from mailhelp.notifications.drafts import DraftService, DraftTarget
     save_mail(web.store, 61, "verein@example.test", "Einladung", [proposal(61, "a")], text="Kommst du?")
-    web.site.experience.drafts = DraftService(web.store, web.auth.active, lambda: nullcontext(None),
-                                              "me@test", analyzer=None)
+    web.site.experience.drafts = DraftService(web.store, web.auth.active, DraftTarget(lambda: nullcontext(None), "me@test"), analyzer=None)
     page = web.browser.request("GET", f"/mail/{mail_id(61)}").body.decode()
     assert '<section class="card draft-box kind-draft" id="antwort"' in page
     assert '<p class="kind"><span class="kind-label">✍️ Antwortentwurf</span></p>' in page

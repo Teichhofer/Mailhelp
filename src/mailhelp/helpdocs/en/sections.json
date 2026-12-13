@@ -1247,7 +1247,7 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Bedienung.md",
-  "text": "**Open** shows all proposals that need a decision. Each card names kind (task\nor event), title, times, target and the evidence from the email. On large screens the\nlist is on the left and the selected proposal on the right; the `A` key creates the selected proposal.\nThe **Source evidence** (the email with attachments) is expanded immediately from 1024 px width, on\nnarrower screens initially collapsed; its heading names the sender and number of images.\n\nAbove the list are the quick filters and below them search, sort order and grouping.\nThe search finds proposal titles, subject and sender. The number in the heading then reads\nsomething like “4 of 12”. The sort order offers “Newest email first” (default, by receipt at\nMailhelp), “Oldest email first” and “Next event / next deadline first”; entries without a date\nare at the end. “Group by what is needed” divides into “Question needed”, “Ready to\nconfirm” and “Further check needed”. All settings are in the address and remain on\nreload; “Reset” shows everything again. The bar only changes the display.\n\n| Button | Effect |\n| --- | --- |\n| **Add as task** / **Add to calendar** | creates exactly this version immediately (no undo) |\n| **Dismiss** | no creation |\n| **Already done** | mark as done, no creation |\n| **Send answer** | answers a question or changes fields (“Title: …”, “Location: …”) |\n| **End editing** | discards a started change |\n| **Repeat duplicate check** | after a failed check for existing entries |\n| **Create again** | only after a question, if the same entry was already created earlier |\n\nThe bottom navigation remains on the phone even when scrolling at the visible\nscreen edge. The safe distance to the Home indicator remains clear. Via “More”\namong other things Status and Settings can be reached.",
+  "text": "**Open** shows all proposals that need a decision. Each card names kind (task\nor event), title, times, target and the evidence from the email. On large screens the\nlist is on the left and the selected proposal on the right; the `A` key creates the selected proposal.\nThe **Source evidence** (the email with attachments) is expanded immediately from 1024 px width, on\nnarrower screens initially collapsed; its heading names the sender and number of images.\n\nAbove the list are the quick filters and below them search, sort order and grouping.\nThe search covers proposal titles, subjects and senders. If four of twelve proposals match\nyour search, the heading shows 4 of 12. The sort order offers “Newest email first” (default, by receipt at\nMailhelp), “Oldest email first” and “Next event / next deadline first”; entries without a date\nare at the end. “Group by what is needed” divides into “Question needed”, “Ready to\nconfirm” and “Further check needed”. All settings are in the address and remain on\nreload; “Reset” shows everything again. The bar only changes the display.\n\n| Button | Effect |\n| --- | --- |\n| **Add as task** / **Add to calendar** | creates exactly this version immediately (no undo) |\n| **Dismiss** | no creation |\n| **Already done** | mark as done, no creation |\n| **Send answer** | answers a question or changes fields (“Title: …”, “Location: …”) |\n| **End editing** | discards a started change |\n| **Repeat duplicate check** | after a failed check for existing entries |\n| **Create again** | only after a question, if the same entry was already created earlier |\n\nThe bottom navigation remains on the phone even when scrolling at the visible\nscreen edge. The safe distance to the Home indicator remains clear. Via “More”\namong other things Status and Settings can be reached.",
   "title": "Open decisions"
  },
  {
@@ -1659,8 +1659,19 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 9.6.1 in production, demo and `kunde` (10 Dec 2026).",
+  "text": "Reviewed for Mailhelp 9.7.1 in production, demo and `kunde` (13 Dec 2026).",
   "title": "Operation and updates"
+ },
+ {
+  "id": "betrieb/version-971-und-host-update-13122026",
+  "path": [
+   "Operation and updates",
+   "Version 9.7.1 and host update (13 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Production, demo and `kunde` moved from 9.6.1 to `mailhelp-production:9.7.1`.\nAuth stayed on `inboxstride-auth:9.3.8-42162fe`. All four HTTPS health checks\npassed. The host received 13 package upgrades. The nginx configuration and\nrunning binary passed inspection. No reboot was required. The published\nlanding pages matched Git. The production calendar still needs a target\nselection. Customer setup and operator access remain open, while both\nonline operator checks passed. No trial instances were present.\n\nFor rollback, stop processing and preserve current receipts. Restore the\nCompose files for 9.6.1 from the 20261213T060006Z backup sets, validate\nthe configuration and restart the services. Reconcile pending writes before\nretrying. The [German record](../Betrieb.md) lists the exact paths, host\npackage versions, verification steps and backup retention results.",
+  "title": "Version 9.7.1 and host update (13 Dec 2026)"
  },
  {
   "id": "betrieb/version-961-und-host-update-10122026",

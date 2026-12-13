@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING, Literal
 from .. import state_names
 from ..domain.mail import MailState
 from ..domain.processing import ProcessingError, ProcessingErrorCode, ProcessingStage
+from ..domain.processing_result import ProcessingOutcome, ProcessingResult
+from ..domain.processing_retry import blocked, failed
 from ..domain.run import ImapCheckpoint, MailRunEntry, MailRunEntryStatus, MailRunState
-from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
-from ..processing.retry import blocked, failed
 from ..state_names import mail_state_names
 from . import mailbox_run as mailbox_run_module
 from .imap import MessageNotFound

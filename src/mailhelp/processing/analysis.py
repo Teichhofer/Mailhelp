@@ -23,6 +23,7 @@ from ..domain.extraction import (
     TelegramClarification,
     VisionExtractionResult,
 )
+from ..domain.help_answer import HelpAnswer, answer_validator
 from ..domain.prepared import PreparedAttachment
 from ..domain.proposal import (
     Proposal,
@@ -173,8 +174,6 @@ class Analyzer:
                       settings: list[dict[str, str]], *,
                       before_call: Callable[[], None] = lambda: None) -> tuple[str, Any]:
         """5.3: an answer from the given help sections only, over the active model path."""
-        # Late: against the layer direction, named in tests/unit/test_layers.py.
-        from ..helpdocs import HelpAnswer, answer_validator
         payload = {"question": question, "history": history, "settings": settings, "language": current().value,
                    "sources": [{"id": item.id, "title": " › ".join(item.path), "text": item.text} for item in sources]}
         validate = answer_validator([item.id for item in sources], [item["id"] for item in settings])

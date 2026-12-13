@@ -9,6 +9,7 @@ Mailhelp created itself are clickable.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -311,17 +312,26 @@ def swipe_hint(first_is_relevance: bool = False) -> str:
 SWIPE_HINT = swipe_hint(False)
 
 
+@dataclass(frozen=True)
+class OverviewDisplay:
+    """Optional grouping, count and empty-state messages for a filtered overview."""
+
+    count: str | None = None
+    sections: list[Section] | None = None
+    empty: str | None = None
+    no_match: str | None = None
+
+
+DEFAULT_DISPLAY = OverviewDisplay()
+
+
 def overview_page(overview: Overview, *, actions: Actions | None = None,
                   relevance_actions: RelevanceActions | None = None,
                   message: str | None = None, message_kind: str = "ok",
-                  before: str = "", empty: str | None = None, after: str = "",
-                  count: str | None = None, sections: list[Section] | None = None,
-                  no_match: str | None = None) -> str:
-    """*before* places filters below the heading; *empty* replaces the default empty state.
-
-    6.0.6: *count* replaces the number in the heading ("4 von 12"); *sections* group the decisions
-    under their own headings; *no_match* is shown when a search or filter leaves nothing.
-    """
+                  before: str = "", after: str = "", display: OverviewDisplay = DEFAULT_DISPLAY) -> str:
+    """Place filters above the list and detached results below it."""
+    count, sections = display.count, display.sections
+    empty, no_match = display.empty, display.no_match
     count = count if count is not None else str(len(overview.open) + len(overview.relevance))
     parts = [
         page_head(
@@ -529,4 +539,4 @@ from .status_pages import ANALYSIS_LABELS, COMMAND_LABELS, RUN_LABELS, ServiceIn
 
 __all__ = ["ANALYSIS_LABELS", "COMMAND_LABELS", "RUN_LABELS", "ServiceInfo",
            "detail_page", "disclosure", "https_link", "mail_page", "mail_section",
-           "overview_page", "proposal_card", "relevance_card", "status_page"]
+           "OverviewDisplay", "overview_page", "proposal_card", "relevance_card", "status_page"]

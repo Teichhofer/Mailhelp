@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import SHORT_ANSWER, HelpAnswer, concise, derive_short_answer, load
-from mailhelp.helpdocs.chat import ChatState, HelpChat, Turn
+from mailhelp.helpdocs.chat import ChatSessions, ChatState, HelpChat, Turn
 from mailhelp.persistence.storage import JsonStore
 
 
@@ -68,7 +68,7 @@ def test_the_stored_short_answer_is_redacted(tmp_path):
                                       source_ids=[sources[0].id])
 
     with JsonStore(tmp_path) as store:
-        chat = HelpChat(store, HelpChatSettings, load, Analyzer, lambda session: True,
+        chat = HelpChat(store, HelpChatSettings, load, Analyzer, ChatSessions(lambda session: True),
                         redact=lambda text: text.replace("geheim123", "[entfernt]"))
         chat.submit("s" * 16, "Was bewirkt das Abrufintervall?", "a" * 32, 1, None)
         chat.run_once()

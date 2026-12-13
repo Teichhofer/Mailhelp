@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from threading import Event
@@ -22,6 +23,7 @@ from ..config import (
 from ..domain.duplicate import MailImapIdentity
 from ..domain.mail import MailState, next_updated_at
 from ..domain.processing import ProcessingErrorCode, ProcessingStage
+from ..domain.processing_retry import blocked, succeeded
 from ..domain.proposal import Proposal
 from ..domain.relevance import IrrelevantSenders, RelevanceDialog
 from ..llm.decisions import DecisionPrompts, relevance_fingerprint
@@ -38,7 +40,6 @@ from .identity import addresses_in
 from .mail_duplicates import DuplicateMailCheck
 from .mail_pipeline import MailPipeline, ProcessingOutcome, ProcessingResult, ProcessingRun
 from .mail_questions import MailQuestions
-from .retry import blocked, succeeded
 from .stage_timing import StageClock
 from .vision import VisionExtractor
 
@@ -54,6 +55,7 @@ class Notifier(Protocol):
 class OrchestratorOptions:
     """Bundled optional dependencies and settings for ``Orchestrator`` (Planung 9.1)."""
 
+    web_base_url: Callable[[Settings], str] | None = None
     mime_limits: object | None = None
     config_fingerprint: str = "0" * 64
     targets: TargetSettings | None = None
@@ -73,6 +75,7 @@ class Orchestrator:
         opt = options or OrchestratorOptions(**kwargs)
         self.analyzer, self.store, self.notifier, self.chat_id = analyzer, store, notifier, chat_id
         self.topics, self.max_bytes = topics, opt.mime_limits or max_mail_bytes
+        self.web_base_url = opt.web_base_url
         self.stop_event = Event()
         self.logger = logger or NullLogger()
         self.clock = clock

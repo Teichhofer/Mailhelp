@@ -7,7 +7,7 @@ import pytest
 
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import HelpAnswer, load
-from mailhelp.helpdocs.chat import HelpChat
+from mailhelp.helpdocs.chat import ChatSessions, HelpChat
 from mailhelp.web.help_window import WindowState, return_path, window_name
 from tests.fakes.shared_web_actions import web as web  # noqa: F401
 from tests.fakes.shared_web_auth import Browser
@@ -177,7 +177,7 @@ def test_window54_chat_json_submission_clear_and_safe_sources(web):
             before_call()
             return "call", HelpAnswer(answer="<script>unsicher</script>", source_ids=[sources[0].id])
 
-    chat = HelpChat(web.store, HelpChatSettings, load, Analyzer, web.auth.active, redact=lambda s: s.replace("token", "X"))
+    chat = HelpChat(web.store, HelpChatSettings, load, Analyzer, ChatSessions(web.auth.active), redact=lambda s: s.replace("token", "X"))
     web.site.archive.help.chat = chat
     ui = web.browser.request("POST", "/hilfe/fenster", fields(web, draft="token"), accept="application/json")
     assert json.loads(ui.body)["ui"]["draft"] == "X"

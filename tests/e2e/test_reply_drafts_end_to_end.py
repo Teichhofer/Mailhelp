@@ -10,7 +10,7 @@ from mailhelp import state_names
 from mailhelp.config import Topic
 from mailhelp.domain.mail import ActionRoute, MailState
 from mailhelp.mailbox.imap import FetchedMail
-from mailhelp.notifications.drafts import DraftService, ReplyDraft
+from mailhelp.notifications.drafts import DraftService, DraftTarget, ReplyDraft
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.processing.orchestrator import Orchestrator
 from tests.fakes.shared_services import AnalyzerStub, Notify
@@ -68,8 +68,7 @@ class OfflineImap:
 
 
 def compose(store, server, model):
-    drafts = DraftService(store, lambda actor: actor == "reviewer", lambda: nullcontext(server),
-                          "me@example.test", analyzer=model, personal_info=lambda: "Alex Beispiel")
+    drafts = DraftService(store, lambda actor: actor == "reviewer", DraftTarget(lambda: nullcontext(server), "me@example.test"), analyzer=model, personal_info=lambda: "Alex Beispiel")
     drafts.auto_policy = lambda account: True
     orchestrator = Orchestrator(model, store, Notify(), 1,
                                 [Topic(id="schule", name="Beruf", description="Beruf", enabled=True)], 50_000)

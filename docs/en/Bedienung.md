@@ -12,8 +12,8 @@ The **Source evidence** (the email with attachments) is expanded immediately fro
 narrower screens initially collapsed; its heading names the sender and number of images.
 
 Above the list are the quick filters and below them search, sort order and grouping.
-The search finds proposal titles, subject and sender. The number in the heading then reads
-something like “4 of 12”. The sort order offers “Newest email first” (default, by receipt at
+The search covers proposal titles, subjects and senders. If four of twelve proposals match
+your search, the heading shows 4 of 12. The sort order offers “Newest email first” (default, by receipt at
 Mailhelp), “Oldest email first” and “Next event / next deadline first”; entries without a date
 are at the end. “Group by what is needed” divides into “Question needed”, “Ready to
 confirm” and “Further check needed”. All settings are in the address and remain on

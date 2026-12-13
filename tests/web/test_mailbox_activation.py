@@ -39,7 +39,7 @@ class Reader:
 @pytest.fixture
 def activation(profiled, monkeypatch):
     Reader.calls, Reader.error, Reader.folders = [], None, ["INBOX", "Archiv", "Drafts"]
-    monkeypatch.setattr("mailhelp.runtime.experience.ImapReader", Reader)
+    monkeypatch.setattr("mailhelp.mailbox.session.ImapReader", Reader)
     for number in range(1, 12):
         for suffix in ("USERNAME", "PASSWORD"):
             monkeypatch.delenv(f"IMAP_{number}_{suffix}", raising=False)
@@ -296,7 +296,7 @@ def test_legacy_configuration_is_migrated_without_losing_the_old_mailbox(configu
     from mailhelp.config import Secrets
     ctx = configured
     Reader.calls, Reader.error, Reader.folders = [], None, ["INBOX", "Archiv", "Drafts"]
-    monkeypatch.setattr("mailhelp.runtime.experience.ImapReader", Reader)
+    monkeypatch.setattr("mailhelp.mailbox.session.ImapReader", Reader)
     ctx.runtime.secrets = Secrets.model_validate(secrets().model_dump())
     ctx.app.mailbox_runtime = NS(request=lambda *args: None)
     assert ctx.web.browser.request("POST", ACTIVATE, {**form(ctx), "id": "2"}).status == 303

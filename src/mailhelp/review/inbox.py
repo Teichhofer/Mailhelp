@@ -23,76 +23,31 @@ import time
 from collections import deque
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from enum import StrEnum
 from statistics import median
-from typing import Any, Literal
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
 from ..config.configuration import AdminCommand
 from ..persistence.storage import JsonStore
+from .command_entry import (
+    FINISHED,
+    CommandConflict,
+    CommandEntry,
+    CommandInboxFull,
+    CommandInboxState,
+    CommandStatus,
+    command_payload,
+    finished_status,
+)
+from .command_entry import entry_payload as entry_payload
 from .commands import ReviewCommand
-from .results import REJECTED_STATUSES, ResultStatus, ReviewResult
+from .incoming import IncomingCommands, requires_ack
+from .results import ReviewResult
 
 COMMAND_INBOX = "command-inbox"
 RETENTION = timedelta(days=1)
 MAX_QUEUED = 50
-
-
-class CommandStatus(StrEnum):
-    QUEUED = "queued"
-    RUNNING = "running"
-    DONE = "done"
-    REJECTED = "rejected"
-    FAILED = "failed"
-
-
-FINISHED = frozenset({CommandStatus.DONE, CommandStatus.REJECTED, CommandStatus.FAILED})
-
-
-def _finished_status(result: ReviewResult) -> CommandStatus:
-    return (CommandStatus.FAILED if result.status == ResultStatus.FAILED
-            else CommandStatus.REJECTED if result.status in REJECTED_STATUSES else CommandStatus.DONE)
-
-
-class CommandEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: str = Field(pattern=r"^[a-f0-9]{32}$")
-    command: ReviewCommand | AdminCommand
-    received_at: datetime
-    status: CommandStatus = CommandStatus.QUEUED
-    result: ReviewResult | None = None
-    finished_at: datetime | None = None
-    timings: dict[str, float] = Field(default_factory=dict)
-    acknowledged: bool = False
-
-
-def command_payload(command: ReviewCommand | AdminCommand) -> dict[str, Any]:
-    """Preserve the distinction between omitted edit fields and explicit deletion."""
-    value = command.model_dump(mode="json")
-    if isinstance(command, ReviewCommand) and command.patch is not None:
-        value["patch"] = command.patch.model_dump(mode="json", exclude_unset=True)
-    return value
-
-
-def entry_payload(entry: CommandEntry) -> dict[str, Any]:
-    value = entry.model_dump(mode="json")
-    value["command"] = command_payload(entry.command)
-    return value
-
-
-class CommandInboxState(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    schema_version: Literal[1] = 1
-    entries: list[CommandEntry] = Field(default_factory=list)
-
-
-class CommandConflict(ValueError):
-    """The idempotency key was already used for a different command."""
-
-
-class CommandInboxFull(RuntimeError):
-    """Too many commands are waiting; the main thread is busy or stopped."""
 
 
 class ArrivalClock:
@@ -135,8 +90,6 @@ class CommandInbox:
         # notification thread reads the inbox while holding the store lock, and a web
         # page holding a separate inbox lock and waiting for the store deadlocked with it.
         self.store, self.wake, self.clock = store, wake, clock or _now
-        # Late: incoming imports the inbox at load time.
-        from .incoming import IncomingCommands
         self.changed: Callable[[], None] | None = None
         self._snapshot: tuple[CommandEntry, ...] = ()
         self.accepted: deque[tuple[str, float, bool]] = deque(maxlen=20)
@@ -228,7 +181,7 @@ class CommandInbox:
                                             received_at=self.clock())
             if result is not None:
                 entry.result, entry.finished_at = result, self.clock()
-                entry.status = _finished_status(result)
+                entry.status = finished_status(result)
             state.entries.append(entry)
             self._save(state)
         if self.wake is not None and result is None and original is None:
@@ -258,7 +211,7 @@ class CommandInbox:
         self._update(entry_id, status=CommandStatus.RUNNING)
 
     def finish(self, entry_id: str, result: ReviewResult, *, timings: dict[str, float] | None = None) -> None:
-        status = _finished_status(result)
+        status = finished_status(result)
         entry = self.get(entry_id)
         self._update(entry_id, status=status, result=result, finished_at=self.clock(),
                      timings={**(entry.timings if entry else {}), **(timings or {})})
@@ -302,8 +255,6 @@ class CommandInbox:
         return sorted(entries.values(), key=lambda entry: (entry.received_at, entry.id))
 
     def _update(self, entry_id: str, **changes: object) -> None:
-        # Late: incoming imports the inbox at load time.
-        from .incoming import requires_ack
         if not any(entry.id == entry_id for entry in self._snapshot):
             self.drain()
         with self.store.locked():

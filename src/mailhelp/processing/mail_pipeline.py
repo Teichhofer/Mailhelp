@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import TYPE_CHECKING, Any, cast
 
 from ..config import TargetSettings
@@ -11,6 +10,8 @@ from ..domain.extraction import ActionRoute, Summary
 from ..domain.mail import DisplayHeaders, MailState
 from ..domain.prepared import PreparedMail
 from ..domain.processing import ProcessingStage, ProposalNotification
+from ..domain.processing_result import ProcessingOutcome as ProcessingOutcome
+from ..domain.processing_result import ProcessingResult as ProcessingResult
 from ..domain.proposal import Proposal
 from ..domain.relevance import ListSignals, Relevance, RelevanceDialog
 from ..mailbox.imap import FetchedMail
@@ -43,42 +44,6 @@ def _with_perspective(state: MailState) -> dict[str, Any]:
 def _prepared(state: MailState) -> PreparedMail:
     assert state.prepared is not None  # prepared together with the content
     return state.prepared
-
-
-class ProcessingOutcome(StrEnum):
-    """Extern sichtbares Ergebnis eines Verarbeitungsversuchs."""
-
-    COMPLETED = "completed"
-    COMPLETED_WITH_ACTION_ERROR = "completed_with_action_error"
-    WAITING = "waiting"
-    FAILED = "failed"
-
-
-@dataclass(frozen=True)
-class ProcessingResult:
-    outcome: ProcessingOutcome
-    state: dict[str, Any]
-
-    @property
-    def user_action_open(self) -> bool:
-        return self.outcome is ProcessingOutcome.WAITING or any(
-            item["status"] in {"pending_confirmation", "needs_clarification"}
-            for item in self.state.get("proposals", [])
-        )
-
-    @property
-    def abandoned(self) -> bool:
-        """8.5.3: a failure that is not retried automatically; only a manual retry resumes it,
-        and that retry starts from the durable mail state, not from the IMAP checkpoint."""
-        retry = self.state.get("processing_retry") or {}
-        return self.outcome is ProcessingOutcome.FAILED and bool(retry.get("abandoned"))
-
-    def __getitem__(self, key: str) -> Any:
-        """Keep state inspection concise while making the outcome explicit."""
-        return self.state[key]
-
-    def __contains__(self, key: object) -> bool:
-        return key in self.state
 
 
 @dataclass

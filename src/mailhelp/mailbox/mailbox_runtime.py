@@ -50,11 +50,14 @@ class MailboxRuntime(PendingConnections):
                 policy = RetryPolicy(timeouts.retries, timeouts.initial_backoff_seconds,
                                      timeouts.max_backoff_seconds, app.stop_event.wait)
                 # Connects and signs in here; a failure leaves the running mailboxes as they are.
-                reader = (PendingMailboxReader(mailbox_account_id(mailbox, credentials)) if mailbox.oauth_pending else
-                          imap_module.ImapReader(*address, timeouts.timeout_seconds, **options, policy=policy,
-                                                logger=MailboxConnectionLogger(app.logger, mailbox,
-                                                    mailbox_account_id(mailbox, credentials)),
-                                                batch_size=imap.batch_size))
+                account = mailbox_account_id(mailbox, credentials)
+                reader: PendingMailboxReader | imap_module.ImapReader
+                if mailbox.oauth_pending:
+                    reader = PendingMailboxReader(account)
+                else:
+                    log = MailboxConnectionLogger(app.logger, mailbox, account)
+                    reader = imap_module.ImapReader(*address, timeouts.timeout_seconds, **options,
+                                                    options=imap_module.ReadOptions(policy, imap.batch_size, log))
                 resources.callback(reader.close)
                 sources.append(MailboxSource(mailbox, reader))
             if any(not self.authorize_mailbox(box) for box in added):

@@ -31,7 +31,7 @@ from ..llm.fingerprints import (
 from ..llm.ollama import LocalLlm, OllamaClient
 from ..llm.openrouter import OpenRouterClient
 from ..logging import JsonlLogger, LoggingConfig
-from ..mailbox.imap import ImapReader, mailbox_account_id, reader_arguments
+from ..mailbox.imap import ImapReader, ReadOptions, mailbox_account_id, reader_arguments
 from ..mailbox.iserv import IServRunService
 from ..mailbox.iserv_runtime import IServRuntime
 from ..mailbox.mailbox_run import MailboxSource
@@ -54,7 +54,9 @@ from ..support.connection_health import ConnectionHealthRecorder
 from ..support.metrics import DECISION_TEST_FILE, PRODUCTION_FILE, MetricsRecorder, adopt_legacy, metrics_directory
 from ..telegram import TelegramClient, TelegramDialogController
 from ..telegram.receiver import TelegramInbox
+from ..telegram.review_actions import DialogActions
 from ..usage.valuations import USAGE_DIRECTORY, UsageMeter
+from ..web.factory import base_url
 from .application import Application
 from .composition_web import (
     _apply_instance_mode as _apply_instance_mode,
@@ -142,9 +144,9 @@ def _build_imap(mailbox: MailboxSettings, settings: Settings, secrets: Secrets, 
         return PendingMailboxReader(mailbox_account_id(mailbox, credentials))
     address, options = reader_arguments(mailbox, credentials, settings.hosted_auth)
     try:
+        log = MailboxConnectionLogger(logger, mailbox, mailbox_account_id(mailbox, credentials))
         imap = ImapReader(*address, settings.timeouts.imap.timeout_seconds, **options,
-                          policy=policy("imap"), logger=MailboxConnectionLogger(logger, mailbox,
-                              mailbox_account_id(mailbox, credentials)), batch_size=settings.imap.batch_size)
+                          options=ReadOptions(policy("imap"), settings.imap.batch_size, log))
     except Exception as exc:
         if not access_diagnostics and not settings.web.enabled:
             raise
@@ -233,6 +235,7 @@ def _build_dialog(settings: Settings, store: JsonStore, telegram: Any, logger: J
         revision_backoff_seconds=settings.retries.revision_backoff_seconds,
         sequential_questions=settings.telegram.sequential_questions,
         inbox=telegram_inbox,
+        review_actions=DialogActions,
         commands=CommandInbox(store, wake=telegram_inbox.wake) if web_enabled else None,
         write_verification=settings.write_verification,
     )
@@ -273,7 +276,8 @@ def _build_orchestrator(analysis: _AnalysisConfiguration, store: JsonStore, send
         # A prompts.yaml from before 1.4: no image is sent anywhere.
         logger.event("WARNING", "application", "vision_prompt_missing")
     orchestrator = Orchestrator(analyzer, store, dialog, settings.telegram.chat_id, topics,
-                                settings.limits.max_mail_bytes, logger, mime_limits=settings.limits,
+                                settings.limits.max_mail_bytes, logger, web_base_url=base_url,
+                                mime_limits=settings.limits,
                                 config_fingerprint=fingerprint, targets=settings.targets,
                                 user_timezone=settings.timezone, sender_store=sender_store, precheck=precheck,
                                 vision=vision, event_defaults=settings.event_defaults,

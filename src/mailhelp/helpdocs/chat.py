@@ -11,6 +11,7 @@ import hashlib
 import secrets
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
@@ -109,22 +110,27 @@ def chat_name(session_id: str, locale: Locale | None = None) -> str:
     return PREFIX + _hash(session_id + ("\0en" if selected == Locale.EN else ""))[:32]
 
 
+@dataclass
+class ChatSessions:
+    """Live checks, evaluated for each job and cleanup pass."""
+
+    authorized: Callable[[str], bool]
+    active: Callable[[], list[str]] = lambda: []
+    customer: Callable[[str], bool] = lambda _session: False
+
+
 class HelpChat:
     def __init__(self, store: JsonStore, settings: Callable[[], HelpChatSettings], base: Callable[[], HelpBase],
-                 analyzer: Callable[[], Any], authorized: Callable[[str], bool],
+                 analyzer: Callable[[], Any], sessions: ChatSessions,
                  redact: Callable[[str], str] = lambda text: text, now: Callable[[], datetime] | None = None,
-                 logger: EventLogger | None = None, sessions: Callable[[], list[str]] = lambda: [],
-                 cleanup_extra: Callable[[], None] = lambda: None,
-                 customer: Callable[[str], bool] = lambda _session: False) -> None:
+                 logger: EventLogger | None = None, cleanup_extra: Callable[[], None] = lambda: None) -> None:
         self.store, self.settings, self.base, self.analyzer = store, settings, base, analyzer
-        self.customer = customer  # 8.7.8: checked when the job runs, like the session itself
-        self.authorized, self.redact, self.active_sessions = authorized, redact, sessions
-        self.cleanup_extra = cleanup_extra
+        self.sessions, self.redact, self.cleanup_extra = sessions, redact, cleanup_extra
         self.now = now or (lambda: datetime.now(UTC))
         self.logger = logger or NullLogger()
         self.lock = threading.Lock()
         self.wake = threading.Event()
-        self.sessions: dict[str, str] = {}  # job id -> session id, only in this process
+        self.job_sessions: dict[str, str] = {}  # job id -> session id, only in this process
         self._threads: list[threading.Thread] = []
         self._stop = threading.Event()
 
@@ -174,7 +180,7 @@ class HelpChat:
                       question=question, setting_id=setting_id, created_at=now, updated_at=now, locale=current())
             jobs = [item for item in state.jobs if item.created_at > now - KEEP][-20:] + [job]
             self._save(session_id, state.model_copy(update={"jobs": jobs}))
-            self.sessions[job.id] = session_id
+            self.job_sessions[job.id] = session_id
         self.logger.event("INFO", "help_chat", "question_queued", job_id=job.id)
         self.wake.set()
         return job
@@ -198,7 +204,7 @@ class HelpChat:
     # --- worker ------------------------------------------------------------------------------
     def _queued(self) -> list[tuple[str, Job]]:
         found = []
-        for job_id, session_id in list(self.sessions.items()):
+        for job_id, session_id in list(self.job_sessions.items()):
             for locale in Locale:
                 job = next((item for item in self.state(session_id, locale=locale).jobs if item.id == job_id), None)
                 if job is not None and job.status == "queued":
@@ -215,7 +221,7 @@ class HelpChat:
             if turn is not None and state.version == job.chat_version:
                 turns = (turns + [turn])[-MAX_TURNS:]
             self._save(session_id, state.model_copy(update={"jobs": jobs, "turns": turns}))
-        self.sessions.pop(job.id, None)
+        self.job_sessions.pop(job.id, None)
         self.logger.event("INFO", "help_chat", "question_finished", job_id=job.id, status=status, error=error)
 
     def run_once(self) -> bool:
@@ -236,7 +242,7 @@ class HelpChat:
         return True
 
     def _answer(self, session_id: str, job: Job, history: list[str], state: ChatState) -> None:
-        if not self.authorized(session_id):
+        if not self.sessions.authorized(session_id):
             self._finish(session_id, job, "failed", "session_ended")
             return
         try:
@@ -244,7 +250,7 @@ class HelpChat:
         except HelpUnavailable:
             self._finish(session_id, job, "failed", "help_unavailable")
             return
-        if self.customer(session_id):
+        if self.sessions.customer(session_id):
             base = base.for_customer()
         settings = self.settings()
         if not settings.enabled:
@@ -279,7 +285,7 @@ class HelpChat:
 
     def _before_call(self, session_id: str, job: Job) -> None:
         """Recheck every paid attempt, including provider and structured-answer retries."""
-        if not self.authorized(session_id):
+        if not self.sessions.authorized(session_id):
             raise ChatRefused("session_ended")
         if not self.settings().enabled:
             raise ChatRefused("disabled")
@@ -289,7 +295,7 @@ class HelpChat:
     def cleanup(self) -> int:
         """Chats of ended sessions (logout, revocation) and chats idle for 24 hours are deleted."""
         self.cleanup_extra()
-        keep = {chat_name(session_id, locale) for session_id in self.active_sessions() for locale in Locale}
+        keep = {chat_name(session_id, locale) for session_id in self.sessions.active() for locale in Locale}
         removed = 0
         for name in self.store.names(PREFIX):
             try:

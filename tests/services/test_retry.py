@@ -92,12 +92,13 @@ def test_rate_limit_failure_notification_suppression_and_web_link(tmp_path):
         notifier=SimpleNamespace(send=lambda *args: messages.append(args)),
         chat_id=1,
         mailbox_settings=settings,
+        web_base_url=lambda config: f"http://localhost:{config.web.port}",
     )
     for _attempt in range(5):
         Orchestrator.failure(owner, 'mail-a', state, ProcessingErrorCode.INTERNAL_ERROR,
                              ProcessingStage.RELEVANCE, 'Synthetic')
     assert len(messages) == 1
-    assert f"/mail/{state.id}" in messages[0][1]
+    assert f"http://localhost:8080/mail/{state.id}" in messages[0][1]
 
     state_rl = errored()
     state_rl.processing_retry = None
@@ -169,3 +170,19 @@ def test_telegram_status_reports_abandoned_mails(tmp_path):
         commands.overview(counted=True)
         assert any("1 aufgegebene Mails – Handlungsbedarf im Webstatus." in text for _, text in telegram.sent)
 
+
+
+def test_disabled_and_unconfigured_web_links_are_omitted(tmp_path):
+    from tests.fakes.factories import minimal_settings
+
+    for enabled in (True, False):
+        state, messages = terminal(), []
+        owner = SimpleNamespace(
+            fingerprint_for=lambda _: "config", save=lambda *_: None, chat_id=1,
+            notifier=SimpleNamespace(send=lambda *args, log=messages: log.append(args)),
+            mailbox_settings=minimal_settings(tmp_path, web={"enabled": enabled}),
+            web_base_url=None if enabled else lambda _: "unused",
+        )
+        Orchestrator.failure(owner, "mail-a", state, ProcessingErrorCode.INTERNAL_ERROR,
+                             ProcessingStage.RELEVANCE, "Synthetic", retryable=False)
+        assert len(messages) == 1 and "/mail/" not in messages[0][1]

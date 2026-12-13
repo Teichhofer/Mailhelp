@@ -31,9 +31,9 @@ from pydantic import Field
 
 from ..config import ImapCredentials, IServAccountSettings
 from ..domain._base import StrictModel
+from ..domain.processing_result import ProcessingOutcome, ProcessingResult
 from ..logging import EventLogger
 from ..persistence.storage import JsonStore
-from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
 from .imap import FetchedMail
 
 FOLDER = "Elternbriefe"

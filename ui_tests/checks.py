@@ -12,13 +12,13 @@ CORE_PAGES = ("/", "/mails", "/abgleich", "/verlauf", "/berichte", "/auswertung"
 
 # Computes layout, tap target, font size, label and contrast findings in the page.
 _AUDIT = r"""
-(mobile) => {
+({mobile, language}) => {
   const findings = [];
   const doc = document.documentElement;
   if (doc.scrollWidth > window.innerWidth + 1) {
     findings.push(`horizontaler Überlauf: ${doc.scrollWidth}px > ${window.innerWidth}px`);
   }
-  if (doc.lang !== "de") findings.push("html lang ist nicht de");
+  if (doc.lang !== language) findings.push(`html lang ist ${doc.lang}, erwartet ${language}`);
   if (document.querySelectorAll("h1").length !== 1) findings.push("nicht genau eine h1");
   const visible = (element) => {
     const box = element.getBoundingClientRect();
@@ -84,13 +84,13 @@ _AUDIT = r"""
 """
 
 
-def audit(page, label: str, mobile: bool) -> list[str]:
+def audit(page, label: str, mobile: bool, *, language: str = "de") -> list[str]:
     """Take a full-page screenshot and return every usability finding."""
     SCREENSHOTS.mkdir(parents=True, exist_ok=True)
     # A sticky header would otherwise appear in the middle of a full-page image.
     page.evaluate("window.scrollTo(0, 0)")
     page.screenshot(path=str(SCREENSHOTS / f"{label}.png"), full_page=True)
-    return page.evaluate(_AUDIT, mobile) + axe_findings(page)
+    return page.evaluate(_AUDIT, {"mobile": mobile, "language": language}) + axe_findings(page)
 
 
 # WCAG 2.1 A/AA rules of axe-core complement the own checks above (Planung 2.1, T7).

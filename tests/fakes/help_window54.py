@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import HelpAnswer, load
-from mailhelp.helpdocs.chat import HelpChat
+from mailhelp.helpdocs.chat import ChatSessions, HelpChat
 
 
 class Analyzer:
@@ -16,6 +16,6 @@ class Analyzer:
 
 
 def chat_service(mailhelp):
-    service = HelpChat(mailhelp.store, HelpChatSettings, load, Analyzer, mailhelp.auth.active)
+    service = HelpChat(mailhelp.store, HelpChatSettings, load, Analyzer, ChatSessions(mailhelp.auth.active))
     mailhelp.site.archive.help.chat = service
     return service

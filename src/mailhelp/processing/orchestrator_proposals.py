@@ -17,7 +17,7 @@ from ..domain.proposal import Proposal
 from ..mailbox.sender_filter import prefilter
 from ..proposals.action_normalization import DEADLINE_DATE_PATTERN, MailDateContext, resolve_day
 from ..proposals.proposal_builder import ProposalBuilder
-from ..telegram.formatting import mail_line
+from ..review.cards import mail_line
 from ..text.source_dates import date_source
 from .attachments import AttachmentCache
 

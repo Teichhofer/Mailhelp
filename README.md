@@ -13,7 +13,16 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.6.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.7.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.7.1 veröffentlicht die Trennung von Mailabruf, Verarbeitung und Bedienoberflächen. Web und
+Telegram nutzen weiterhin denselben Bestätigungsweg. Bestehende Konfigurationen,
+Vorschlagsversionen und gespeicherte Befehle bleiben gültig. Für das Update
+ist keine Datenmigration vorgesehen. Einzelheiten stehen in der
+[Planung 9.7](docs/Planung-9.7.md) und im [Prüfbericht](docs/Release-9.7.md).
+Produktion, Demo und die Kundeninstanz `kunde` laufen seit dem 13. Dezember 2026
+auf 9.7.1. Die [Betriebsdokumentation](docs/Betrieb.md) nennt die Prüfungen
+und die Rückkehrpunkte.
 
 Version 9.6.1: Veröffentlichung des vollständig lokal geprüften 9.6-Funktionsstands
 einschließlich der nachgeführten Betriebsanleitungen und Konfigurationsvorlagen.

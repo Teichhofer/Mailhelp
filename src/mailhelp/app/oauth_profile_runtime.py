@@ -84,6 +84,11 @@ class ProfileOAuthRuntime:
             raise ValueError("Anmeldedienst nicht eingerichtet")
         return client
 
+    def notion_token(self, profile: int) -> str:
+        connection = target_profiles(self.settings())[profile].notion_connection
+        result = self._client().post("/intern/token", {"connection": connection, "purpose": "notion"})
+        return str(result["access_token"])
+
     def _remote_target(self, operation: ActivationOperation) -> str:
         return self._remote(operation.target)
 

@@ -14,9 +14,10 @@ from ..activity.runner import ActivityRunner, available_report_folders, default_
 from ..activity.service import ActivityService
 from ..activity.store import ActivityReportStore
 from ..config import MailboxSettings, Secrets, Settings
-from ..mailbox.imap import ImapReader, mailbox_account_id, reader_arguments
+from ..mailbox.imap import ImapReader, mailbox_account_id
 from ..mailbox.mailbox_briefing import configure
 from ..mailbox.mailbox_settings import effective_settings
+from ..mailbox.session import open_session as _reader
 from ..notifications.briefing import DailyBriefingService
 from ..notifications.briefing_drafts import BriefingDraftService
 from ..notifications.briefing_scheduler import BriefingScheduler
@@ -27,17 +28,6 @@ from ..reports.source import ReportReader
 ACTIVITY_PROMPTS = {"activity_relevance", "activity_events"}
 if TYPE_CHECKING:
     from ..notifications.notification_runtime import NotificationRuntime
-
-
-@contextmanager
-def _reader(settings: Settings, secrets: Secrets, mailbox: MailboxSettings) -> Iterator[ImapReader]:
-    """One IMAP session of *mailbox*; closed again on every exit."""
-    address, options = reader_arguments(mailbox, secrets.imap_credentials(mailbox.id), settings.hosted_auth)
-    reader = ImapReader(*address, settings.timeouts.imap.timeout_seconds, **options)
-    try:
-        yield reader
-    finally:
-        reader.close()
 
 
 def _draft_targets(settings: Settings, secrets: Secrets) -> dict[str, DraftTarget]:
@@ -79,8 +69,8 @@ class ExperienceRuntime:
                                     for box in settings.imap.enabled_mailboxes()}
             targets = self.draft_targets = _draft_targets(settings, secrets)
             first = next(iter(targets.values()))
-            feature.drafts = DraftService(app.store, components.auth.active, first.connection, first.sender,
-                first.folder, settings.test_mode, app.analyzer, lambda: app.settings.personal_info,
+            feature.drafts = DraftService(app.store, components.auth.active, first,
+                settings.test_mode, app.analyzer, lambda: app.settings.personal_info,
                 targets=self.draft_target, mailbox_policy=self.draft_policy)
             # 4.8: automatic drafts per mailbox (auto_draft, off by default); read per mail.
             feature.drafts.auto_policy = self.auto_draft_policy

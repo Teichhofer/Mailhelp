@@ -1,5 +1,25 @@
 # Änderungen
 
+## 9.7.1 – Veröffentlichung des Refactorings
+
+- Den lokal geprüften Stand 9.7.0 für die Veröffentlichung paketiert und die
+  deutschen und englischen Hilfedaten für 9.7.1 neu erzeugt.
+- Produktion, Demo und `kunde` auf 9.7.1 umgestellt. 13 Hostpakete aktualisiert,
+  Landingpage abgeglichen und Rückkehrsicherungen geprüft. Serverhandbuch,
+  Betriebsnachweis und Compose-Vorlagen aktualisiert.
+
+## 9.7.0 – Refactoring von Mailabruf und Befehlsverarbeitung
+
+- Notion-Einrichtung ausgelagert und die Strukturprüfung für die Ersteinrichtung wiederhergestellt.
+- Gemeinsame IMAP-Sitzungen, Verarbeitungsergebnisse, Wiederholungsregeln und
+  Hilfevalidierung von den Bedienoberflächen getrennt.
+- Befehlsdaten, Webaktionen und Telegram-Adapter getrennt. Sitzungsprüfung,
+  Versionsbindung, Bestätigung und Abgleich nach Neustart bleiben erhalten.
+- Optionen für Hilfe, Übersicht, IMAP, Revisionen und Antwortentwürfe gebündelt.
+  CalDAV und Outlook teilen die Abfrage von Kalenderzeitfenstern.
+- Schicht- und Parametergrenzen ohne Ausnahmen durchgesetzt. Browsermessung
+  um OAuth und Demo-Statistik erweitert und mit dem Skriptbestand abgeglichen.
+
 ## 9.6.1 – Veröffentlichung von Kundeneinladungen und PDF-Berichten
 
 - Vollständig geprüften 9.6-Funktionsstand für Commit, Push und Serverbereitstellung

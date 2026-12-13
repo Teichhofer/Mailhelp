@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING, Literal, cast
 from .. import state_names
 from ..domain.mail import MailState
 from ..domain.processing import ProcessingError, ProcessingErrorCode, ProcessingStage
+from ..domain.processing_retry import failed
 from ..domain.relevance import Relevance, RelevanceDialogStatus
-from ..telegram.formatting import mail_line
+from ..review.cards import mail_line
 from .mail_pipeline import ProcessingOutcome
-from .retry import failed
 
 if TYPE_CHECKING:
     from .orchestrator import Orchestrator
@@ -35,10 +35,8 @@ def failure(orchestrator: Orchestrator, name: str, state: MailState, code: Proce
         retry.notification_marked_at = now
         text = "Mail wird nicht weiter versucht. " + text
         settings = getattr(orchestrator, "mailbox_settings", None)
-        if settings is not None and settings.web.enabled:
-            # Late: against the layer direction, named in tests/unit/test_layers.py.
-            from ..web.factory import base_url
-            text += "\n" + base_url(settings) + "/mail/" + state.id
+        if settings is not None and settings.web.enabled and orchestrator.web_base_url is not None:
+            text += "\n" + orchestrator.web_base_url(settings) + "/mail/" + state.id
         error.notification_marked_at = None
     if error.notification_marked_at is not None:
         orchestrator.save(name, state)

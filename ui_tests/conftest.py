@@ -1,10 +1,9 @@
 """Browser tests of the web interface: real server, synthetic state, Chrome.
 
 Run with ``python -m pytest ui_tests --no-cov``.  Every page is opened on a
-desktop and an iPhone-sized viewport, screenshots are written to
-``.test-tmp/ui-screens`` and the JavaScript coverage of ``app.js`` and
-``sw.js`` is measured through the Chrome DevTools protocol; the run fails
-unless every block was executed.
+desktop and mobile viewports. Screenshots are written to ``.test-tmp/ui-screens``.
+The Chrome DevTools protocol measures all packaged application scripts.
+The full run fails unless every block of every script was executed.
 """
 from __future__ import annotations
 
@@ -37,9 +36,7 @@ from pages import Overview  # noqa: E402
 from tests.scenarios.web_scenario import Revisions, populate  # noqa: E402
 
 STATIC = ROOT / "src/mailhelp/web/static"
-COVERED_SCRIPTS = tuple(name for name in ("app.js", "open-list.js", "dialogs.js", "push.js", "settings.js", "help.js",
-                                         "sw.js", "setup.js", "topics.js", "learning.js", "invitation.js")
-                        if (STATIC / name).exists())
+COVERED_SCRIPTS = tuple(sorted(file.name for file in STATIC.glob("*.js")))
 DEVICES = {
     "desktop": dict(viewport={"width": 1366, "height": 900}),
     "mobile": dict(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True,

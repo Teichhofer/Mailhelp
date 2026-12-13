@@ -62,6 +62,18 @@ def _initial_auth(directory: Path, store: JsonStore, settings: WebSettings, mode
     return auth
 
 
+def _attach_notion(site: InitialSite, directory: Path, setup: InitialSetup, activation: ProfileOAuthRuntime) -> None:
+    def save_notion(actor: str, profile: int, values: dict[str, Any], version: int, key: str) -> Any:
+        operation = activation.save_choice(actor, profile, values, version, key)
+        if operation is None:
+            raise ValueError("Zuerst Notion anmelden")
+        return operation
+
+    NotionSite(site, directory, lambda profile: (target_profiles(activation.settings())[profile],
+               setup.state().version), save_notion, setup_path="/einrichtung/start",
+               hosted_token=activation.notion_token)
+
+
 def create_initial(directory: Path, store: JsonStore, settings: WebSettings, stopped: Event,
                    logger: Any) -> tuple[WebServer, WebAuth, InitialSetup, BrowserOAuth]:
     mode = load_instance_mode(directory)
@@ -119,19 +131,7 @@ def create_initial(directory: Path, store: JsonStore, settings: WebSettings, sto
     client = cached_client(hosted_settings)
     activation = ProfileOAuthRuntime(site, setup, directory, store)
     oauth.activation, activation.direct = activation, oauth
-    def save_notion(actor: str, profile: int, values: dict[str, Any], version: int, key: str) -> Any:
-        operation = activation.save_choice(actor, profile, values, version, key)
-        if operation is None:
-            raise ValueError("Zuerst Notion anmelden")
-        return operation
-
-    def notion_token(profile: int) -> str:
-        connection = target_profiles(activation.settings())[profile].notion_connection
-        return str(activation._client().post("/intern/token", {"connection": connection,
-                                                              "purpose": "notion"})["access_token"])
-
-    NotionSite(site, directory, lambda profile: (target_profiles(activation.settings())[profile],
-               setup.state().version), save_notion, setup_path="/einrichtung/start", hosted_token=notion_token)
+    _attach_notion(site, directory, setup, activation)
     OAuthSite(site, oauth, calendar_context, save_calendar)
     HostedGoogleSite(site, store, client,
                      HostedProfiles(hosted_draft, hosted_save, hosted_target, activation), "/einrichtung/start",

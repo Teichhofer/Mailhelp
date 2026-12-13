@@ -8,7 +8,7 @@ from checks import audit
 from conftest import sign_in
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import HelpAnswer, load
-from mailhelp.helpdocs.chat import HelpChat
+from mailhelp.helpdocs.chat import ChatSessions, HelpChat
 
 
 class Analyzer:
@@ -21,7 +21,7 @@ class Analyzer:
 
 
 def test_a_question_from_a_setting_is_answered_with_sources(page, mailhelp):
-    service = HelpChat(mailhelp.store, HelpChatSettings, load, Analyzer, mailhelp.auth.active)
+    service = HelpChat(mailhelp.store, HelpChatSettings, load, Analyzer, ChatSessions(mailhelp.auth.active))
     mailhelp.site.archive.help.chat = service
     sign_in(page, mailhelp)
     page.goto(f"{mailhelp.url}/einstellungen?bereich=allgemein")

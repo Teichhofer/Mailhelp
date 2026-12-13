@@ -1,32 +1,32 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.6.1 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.7.1 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
 
-Stand: 10. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 13. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
-Aktuell seit 10.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
-`mailhelp-production:9.6.1`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.6.1`;
+Aktuell seit 13.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
+`mailhelp-production:9.7.1`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.7.1`;
 Git-Revision und Dateiprüfsummen stehen im Servermanifest. Auth bleibt auf
 `inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
 (`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
 englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
 
-Rückkehr zur geprüften Version vor diesem Update: konsistente Sicherungen vom
-10.12.2026, 06:14:12 UTC, unter `/opt/mailhelp/backups/upgrade-9.6.1-20261210T061412Z`,
-`kunde-upgrade-9.6.1-20261210T061412Z` und `auth-host-maintenance-9.6.1-20261210T061412Z`.
+Rückkehr zur geprüften Version 9.6.1 vor diesem Update: konsistente Sicherungen vom
+13.12.2026, 06:00:06 UTC, unter `/opt/mailhelp/backups/upgrade-9.7.1-20261213T060006Z`,
+`kunde-upgrade-9.7.1-20261213T060006Z` und `auth-host-maintenance-9.7.1-20261213T060006Z`.
 Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
-Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 10.12.2026.
+Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 13.12.2026.
 
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3. Host-Pakete zuletzt am 10.12.2026 aktualisiert;
-Neustart auf Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
-Swap nach dem Neustart weiterhin aktiv. Stand 10.12.2026: nginx und Formulardienst aktiv,
+Compose 2.40.3, nginx 1.28.3. Host-Pakete zuletzt am 13.12.2026 aktualisiert;
+Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
+Swap aktiv, kein Neustart erforderlich. Stand 13.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
 Der Host hat rund 1,8 GiB RAM und seit 04.12.2026 zusätzlich 1 GiB Swap
 unter `/swapfile-mailhelp` (root/0600), aktiv und dauerhaft in fstab eingetragen.
@@ -70,7 +70,7 @@ zentralen Zugang `4008b84a…` (siehe [Betrieb](Betrieb.md), „Google-Zugang de
 | --- | --- | --- |
 | Produktion | `/opt/mailhelp/releases/`, `/opt/mailhelp/runtime` | nginx → `127.0.0.1:8765`, `stefan.inboxstride.de` |
 | Demo | `/opt/mailhelp-demo/compose.yaml`, Volume `mailhelp-demo-runtime` | nginx → `172.30.86.2:8765`, `demo.inboxstride.de` |
-| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.6.1` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
+| Kundeninstanz (8.7, Test) | `/opt/mailhelp-kunde/compose.yaml`, `/opt/mailhelp-kunde/runtime`, `operator.yaml` (mit Preisannahme `learning_usd_per_million_tokens`); seit 01.12.2026 `operator.env` (root, 0600, `env_file`), `hosted-auth/` (65532, 0700/0600) und Netz `inboxstride-auth` (Planung 9.3, AP6); Image `mailhelp-production:9.7.1` (wie Produktion und Demo) | nginx → `127.0.0.1:8766`, `kunde.inboxstride.de` |
 | Landingpage | Git `landing/`; `/opt/inboxstride/current` → Release (seit 02.12.2026 `20261202T082959Z-42162fe`) | `inboxstride.de`, `www.inboxstride.de` |
 | Formulardienst | systemd `inboxstride`, `/var/lib/inboxstride/leads` | Loopback-Port 8877, nginx |
 | OAuth | `/opt/inboxstride-auth/`, Compose `inboxstride-auth` | nginx → `127.0.0.1:8780`; intern mTLS `auth-intern:8443` |

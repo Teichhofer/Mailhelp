@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from mailhelp.config import HelpChatSettings
 from mailhelp.helpdocs import HelpAnswer, load
-from mailhelp.helpdocs.chat import HelpChat
+from mailhelp.helpdocs.chat import ChatSessions, HelpChat
 from mailhelp.persistence.storage import JsonStore
 
 QUESTION = "Was bewirkt das Abrufintervall?"
@@ -39,7 +39,7 @@ def run(directory, point, connection, coverage_file):
                 return "synthetic-call", HelpAnswer(answer="Das Intervall steuert den Abruf.",
                                                      source_ids=[sources[0].id])
 
-        service = HelpChat(store, HelpChatSettings, load, Analyzer, lambda sid: True, sessions=lambda: ["session"])
+        service = HelpChat(store, HelpChatSettings, load, Analyzer, ChatSessions(lambda sid: True, lambda: ["session"]))
         changed = service.recover()
         if point is None:
             assert service.run_once() is False

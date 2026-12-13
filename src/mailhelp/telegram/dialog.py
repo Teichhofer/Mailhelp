@@ -28,7 +28,7 @@ from ..review.commands import CommandKind, CommandSource
 from ..review.inbox import CommandInbox
 from ..review.learning_log import DecisionLearningLog
 from ..review.results import ResultStatus, ReviewResult
-from ..review.service import ReviewService
+from ..review.service import ReviewActions, ReviewService
 from ..support.lock_metrics import measure_lock_waits, measured_lock
 from .authorization import AuthorizedUpdateValidator, UpdateValidation
 from .callbacks import RelevanceDecision
@@ -41,8 +41,9 @@ from .outbox import TelegramOutbox, revision_paused
 from .presenter import ProposalPresenter
 from .receiver import TelegramInbox
 from .relevance import RelevanceDialogProcessor, RelevanceHandler
+from .review_actions import DialogActions
 from .revision_contracts import EventLogger, ProposalRevisionService
-from .revisions import ProposalRevisionProcessor, ProposalRevisions
+from .revisions import ProposalRevisionProcessor, ProposalRevisions, RevisionRetry
 from .series import offer_confirmation
 from .update_handling import (  # noqa: F401
     INBOX_MAX_ATTEMPTS,
@@ -85,6 +86,7 @@ class TelegramDialogOptions:
     inbox: TelegramInbox | None = None
     commands: CommandInbox | None = None
     write_verification: WriteVerificationSettings | None = None
+    review_actions: Callable[[TelegramDialogController], ReviewActions] = DialogActions
 
 
 class TelegramDialogController:
@@ -132,17 +134,15 @@ class TelegramDialogController:
         self.revision_backoff_seconds = opt.revision_backoff_seconds
         self.write_verification = opt.write_verification
         self.updates = TelegramUpdateHandler(self)
-        self._compose(opt.sequential_questions)
+        self._compose(opt.sequential_questions, opt.review_actions)
 
-    def _compose(self, sequential_questions: bool) -> None:
+    def _compose(self, sequential_questions: bool,
+                 review_actions: Callable[[TelegramDialogController], ReviewActions]) -> None:
         """Wire the services that share this dialog's state and transport."""
 
         store, telegram, user_id, chat_id = self.store, self.telegram, self.user_id, self.chat_id
         logger, test_mode, configured_timezone = self.logger, self.test_mode, self.configured_timezone
         revision_service = self.revision_service
-        interpretation_attempts = self.interpretation_attempts
-        interpretation_backoff_seconds = self.interpretation_backoff_seconds
-        revision_attempts, revision_backoff_seconds = self.revision_attempts, self.revision_backoff_seconds
         self.validator: UpdateValidation = AuthorizedUpdateValidator(
             store, user_id, chat_id
         )
@@ -201,13 +201,11 @@ class TelegramDialogController:
             chat_id,
             logger,
             configured_timezone,
-            interpretation_attempts=interpretation_attempts,
-            interpretation_backoff_seconds=interpretation_backoff_seconds,
-            revision_attempts=revision_attempts,
-            revision_backoff_seconds=revision_backoff_seconds,
+            interpretation=RevisionRetry(self.interpretation_attempts, self.interpretation_backoff_seconds),
+            revision=RevisionRetry(self.revision_attempts, self.revision_backoff_seconds),
         )
 
-        self.review = ReviewService(self)
+        self.review = ReviewService(self, review_actions(self))
         # Set by the composition; records manual decisions as learning material.
         self.learning: DecisionLearningLog | None = None
         self.stop_requested: Callable[[], bool] = lambda: False

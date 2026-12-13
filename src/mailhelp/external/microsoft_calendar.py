@@ -194,23 +194,6 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
 
     def fetch_events_in_window(self, start: datetime | date, end: datetime | date, *,
                                strict: bool = False) -> list[CalendarOverlapEvent]:
-        def moment(value: datetime | date) -> str:
-            if not isinstance(value, datetime):
-                value = datetime.combine(value, datetime.min.time(), UTC)
-            return value.isoformat()
-
-        cache_key = (self.service, self.target, moment(start), moment(end))
-        cached = None if strict else self._get_cached(cache_key)
-        if cached is not None:
-            return cached
-        try:
-            events = list(self._calendar_candidates(moment(start), moment(end)))
-        except Exception as exc:
-            if strict:
-                raise
-            self.logger.event("WARNING", self.service, "fetch_events_failed", error=str(exc))
-            return []
-        self._set_cached(cache_key, events)
-        return events
+        return self._fetch_candidate_window(start, end, strict=strict)
 
 

@@ -4,6 +4,7 @@ import json
 import pytest
 from playwright.sync_api import expect
 
+from conftest import Page
 from demo_server import serve
 
 
@@ -29,13 +30,15 @@ def test_consent_start_success_and_withdrawal(browser, measured_demo, language, 
         route.fulfill(status=200, content_type="application/javascript", body="window.syntheticGoogle = true;")
 
     context.route("https://**/*", google)
-    page = context.new_page()
+    page = Page(context.new_page(), "desktop" if width >= 1024 else "mobile")
     page.goto(measured_demo.url + "/" + language + "/")
     expect(page.locator("[data-demo-consent]")).to_be_visible()
     assert not external
     assert "inboxstride Demo" in page.title()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("document.cookie = '_ga_pre=1; Path=/'")
     page.locator("[data-demo-reject]").click()
+    assert "_ga_pre" not in page.evaluate("document.cookie")
     page.reload()
     expect(page.locator("[data-demo-consent]")).not_to_be_visible()
     assert not external
@@ -63,13 +66,16 @@ def test_consent_start_success_and_withdrawal(browser, measured_demo, language, 
     assert not events(page), "Reload must not repeat a successful action or demo start"
     page.locator("[data-demo-settings]").click()
     page.locator("[data-demo-close]").click()
+    page.collect()
     page.locator("[data-demo-settings]").click()
+    page.evaluate("document.cookie = '_ga_test=1; Path=/'")
     count = len(external)
     with page.expect_navigation():
         page.locator("[data-demo-reject]").click()
+    assert "_ga_test" not in page.evaluate("document.cookie")
     assert len(external) == count
     assert not events(page)
-    context.close()
+    page.context.close()
 
 
 def test_no_javascript_and_rejected_consent_do_not_block_demo(browser, measured_demo):
@@ -96,3 +102,45 @@ def test_invalid_or_expired_consent_never_loads_google(browser, measured_demo, v
     expect(page.locator("[data-demo-consent]")).to_be_visible()
     assert not requests
     context.close()
+
+
+def test_consent_with_blocked_storage_and_changed_choice(browser):
+    from conftest import STATIC
+    from mailhelp.web.demo_analytics import consent_panel
+
+    context = browser.new_context()
+    page = Page(context.new_page(), "desktop")
+    calls = []
+
+    def respond(route):
+        url = route.request.url
+        if url.endswith("/demo-analytics.js"):
+            route.fulfill(path=STATIC / "demo-analytics.js", content_type="application/javascript")
+        elif url.startswith("https://www.googletagmanager.com/"):
+            calls.append(url)
+            route.fulfill(content_type="application/javascript", body="window.syntheticGoogle = true;")
+        else:
+            body = "" if url.endswith("/plain") else consent_panel("G-DEMO1234", False)
+            route.fulfill(content_type="text/html", body='<main data-demo-stage="2"></main>' + body +
+                          '<script src="/demo-analytics.js"></script>')
+
+    context.route("**/*", respond)
+    try:
+        page.goto("https://demo.example.test/plain")
+        assert not calls and not events(page)
+        page.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
+            get() {throw new Error('blocked')}});
+            Object.defineProperty(document, 'cookie', {get() { return '' }, set() {throw new Error('blocked')}});""")
+        page.goto("https://demo.example.test/start")
+        page.locator("[data-demo-accept]").click()
+        page.wait_for_function("() => window.syntheticGoogle === true")
+        assert [e[1] for e in events(page)] == ["demo_reset"]
+        assert len(calls) == 1
+        page.collect()
+        with page.expect_navigation():
+            page.evaluate("window.dispatchEvent(new Event('focus'))")
+        expect(page.locator("[data-demo-consent]")).to_be_visible()
+        assert len(calls) == 1 and not events(page)
+        assert not page.errors
+    finally:
+        page.context.close()

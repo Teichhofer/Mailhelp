@@ -65,7 +65,7 @@ class Web:
 @pytest.fixture
 def web(tmp_path, monkeypatch):
     # Without a running main thread, waiting for a quick result only slows tests down.
-    monkeypatch.setattr("mailhelp.web.site.SETTLE_SECONDS", 0)
+    monkeypatch.setattr("mailhelp.web.command_site.SETTLE_SECONDS", 0)
     with JsonStore(tmp_path) as store:
         populate(store)
         yield Web(store)

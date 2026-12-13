@@ -80,7 +80,8 @@ def test_review_legacy_writer_lookup_and_missing_timestamps(tmp_path):
     with JsonStore(tmp_path) as store:
         assert proposal_creation_time(store, task) is None
         controller = SimpleNamespace(store=store)
-        service = ReviewService(controller)
+        from mailhelp.telegram.review_actions import DialogActions
+        service = ReviewService(controller, DialogActions(controller))
         assert service._is_within_removal_window(task)
         assert ReviewViews(store, 'UTC')._is_within_removal_window(task)
 
@@ -159,7 +160,7 @@ def test_detached_confirmation_has_no_remove_link_if_proposal_disappeared():
 
 
 def test_empty_groups_keep_proposal_swipe_hint(web):
-    from mailhelp.web.review_pages import overview_page
+    from mailhelp.web.review_pages import OverviewDisplay, overview_page
     overview = web.site.views.overview()
-    html = overview_page(overview, sections=[('Empty first', (), ())])
+    html = overview_page(overview, display=OverviewDisplay(sections=[('Empty first', (), ())]))
     assert 'Nach rechts wischen: anlegen' in html and 'Empty first' in html

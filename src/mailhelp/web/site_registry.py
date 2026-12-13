@@ -55,10 +55,10 @@ def register_core_routes(site: MailhelpSite) -> None:
         ("GET", r"/mail/(?P<mail_id>[a-f0-9]{24})/original/(?P<index>[0-9]{1,5})", site.review.original),
         ("GET", "/status", site.status),
         ("GET", "/api/stand", site.state),
-        ("POST", "/aktion", site.act),
-        ("GET", r"/aktion/(?P<entry_id>[a-f0-9]{32})", site.progress),
-        ("GET", r"/api/aktion/(?P<entry_id>[a-f0-9]{32})", site.command_status),
-        ("POST", r"/aktion/(?P<entry_id>[a-f0-9]{32})/gesehen", site.acknowledge),
+        ("POST", "/aktion", site.command_site.act),
+        ("GET", r"/aktion/(?P<entry_id>[a-f0-9]{32})", site.command_site.progress),
+        ("GET", r"/api/aktion/(?P<entry_id>[a-f0-9]{32})", site.command_site.command_status),
+        ("POST", r"/aktion/(?P<entry_id>[a-f0-9]{32})/gesehen", site.command_site.acknowledge),
     )
     for method, path, signed_handler in signed:
         app.route(method, path, site.signed_in(signed_handler))

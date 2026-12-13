@@ -16,7 +16,7 @@ from ..config import ImapCredentials, IServAccountSettings, MailboxSettings, Sec
 from ..config.configuration import AdminCommand, AdminKind, ConfigurationConflict, ConfigurationService, file_hash
 from ..config.env_file import EnvFileConflict, set_values, validate
 from ..config.env_file import file_hash as env_hash
-from ..review.results import ResultStatus
+from ..domain.review_types import ResultStatus
 
 
 class ActivationProblem(ValueError):

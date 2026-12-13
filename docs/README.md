@@ -1,6 +1,6 @@
 # Dokumentation
 
-Geprüft für Mailhelp 9.1
+Geprüft für Mailhelp 9.1, ergänzt bis Mailhelp 9.7
 
 Hier stehen die Dokumente, die den aktuellen Stand beschreiben. Abgeschlossene Pläne,
 Release-Berichte, Konzepte und frühere Prüfberichte liegen im [Archiv](archiv/); sie beschreiben
@@ -48,6 +48,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 
 | Dokument | Inhalt |
 | :--- | :--- |
+| [Planung 9.7](Planung-9.7.md), [Release 9.7](Release-9.7.md) | Refactoring der Ersteinrichtung, Schichtgrenzen und Befehlsverarbeitung mit messbaren Zielen und Prüfungen je Arbeitspaket |
 | [CI-Admission reparieren](Planung-CI-Admission.md) | Windows-Zeitüberschreitung eingrenzen, Sperrunabhängigkeit und Antwortzeit getrennt prüfen, vollständige Coverage erhalten |
 | [Release 9.3](Release-9.3.md) | Umsetzung von Planung 9.3: Ersteinrichtung von Kundeninstanzen ohne KI-Schritt, Betreiberprüfung, Testaccounts mit zentraler Anmeldung; Prüfnachweise |
 | [Release 9.2](Release-9.2.md) | Umsetzung von Planung 9.2: Leistungsmatrix, Stand der Arbeitspakete, Aktivierung der Demo-Statistik, Prüfnachweise |

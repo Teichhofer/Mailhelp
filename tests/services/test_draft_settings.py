@@ -111,7 +111,7 @@ def test_runtime_rechecks_switches_and_uses_live_folder(configured):
 
 
 def test_disabling_automatic_drafts_during_connection_prevents_append(configured):
-    from mailhelp.notifications.drafts import DraftService, ReplyDraft
+    from mailhelp.notifications.drafts import DraftService, DraftTarget, ReplyDraft
     from tests.scenarios.web_scenario import save_mail
 
     save_mail(configured.app.store, 80, "person@example.test", "Frage", text="Wann?")
@@ -128,8 +128,7 @@ def test_disabling_automatic_drafts_during_connection_prevents_append(configured
             writes.append(args)
             return "OK", []
 
-    drafts = DraftService(configured.app.store, lambda _: False, lambda: nullcontext(Imap()),
-                          "me@example.test", analyzer=NS(draft_reply=lambda *a, **k: ("call", ReplyDraft(text="Danke"))))
+    drafts = DraftService(configured.app.store, lambda _: False, DraftTarget(lambda: nullcontext(Imap()), "me@example.test"), analyzer=NS(draft_reply=lambda *a, **k: ("call", ReplyDraft(text="Danke"))))
     drafts.auto_policy = lambda _: allowed[0]
     assert drafts.auto_draft(mail_id(80), "Antwort") == "editing"
     assert writes == [] and drafts.get(mail_id(80))["text"] == "Danke"

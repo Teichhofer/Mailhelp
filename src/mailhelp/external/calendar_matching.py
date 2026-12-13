@@ -71,6 +71,28 @@ class CalendarMatchingMixin(HttpTransport):
             self, start: datetime | date, end: datetime | date, *, strict: bool = False,
         ) -> list[CalendarOverlapEvent]: ...
 
+    def _fetch_candidate_window(self, start: datetime | date, end: datetime | date, *,
+                                strict: bool = False) -> list[CalendarOverlapEvent]:
+        def moment(value: datetime | date) -> str:
+            if not isinstance(value, datetime):
+                value = datetime.combine(value, datetime.min.time(), UTC)
+            return value.isoformat()
+
+        lower, upper = moment(start), moment(end)
+        cache_key = (self.service, self.target, lower, upper)
+        cached = None if strict else self._get_cached(cache_key)
+        if cached is not None:
+            return cached
+        try:
+            events = list(self._calendar_candidates(lower, upper))
+        except Exception as exc:
+            if strict:
+                raise
+            self.logger.event("WARNING", self.service, "fetch_events_failed", error=str(exc))
+            return []
+        self._set_cached(cache_key, events)
+        return events
+
     def search_events(self, title_query: str, start: datetime | date,
                       end: datetime | date) -> list[CalendarOverlapEvent]:
         """Events in the window whose title is related to the query (Planung 4.6, 17.1).

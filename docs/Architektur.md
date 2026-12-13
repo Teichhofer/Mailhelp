@@ -1,6 +1,7 @@
 # Architektur
 
-Geprüft für Mailhelp 9.1 (Stand 29. November 2026)
+Geprüft für Mailhelp 9.7 (12. Dezember 2026)
+
 Dieses Dokument beschreibt den Aufbau der Pakete `mailhelp` und `inboxstride_auth`, den Weg einer Mail, den
 Bestätigungsweg für externe Schreibzugriffe, das Rollen- und Betriebsmodell sowie die gespeicherten Zustände. Es ersetzt die
 früheren Dokumente `Architektur-1.6`, `-2.1`, `-2.4` und `Paketstruktur` (jetzt im
@@ -11,8 +12,8 @@ teilen, in [Entkopplung von Bedienung und Abruf](Entkopplung-Web-und-Abruf.md).
 ## 1. Pakete und Schichten
 
 Ein Modul darf aus seiner eigenen Schicht und aus tieferen Schichten importieren, auch
-innerhalb von Funktionen. `tests/unit/test_layers.py` erzwingt das; jede Ausnahme steht dort
-mit Begründung, und eine nicht mehr benötigte Ausnahme lässt den Test ebenfalls scheitern.
+innerhalb von Funktionen. `tests/unit/test_layers.py` prüft diese Richtung ohne
+Ausnahmeliste, einschließlich der Importe für die Typprüfung.
 
 | Schicht | Pakete und Module | Aufgabe |
 | ---: | :--- | :--- |
@@ -46,10 +47,10 @@ begrenzten synthetisch testbaren Berichtssnapshot über die Standardeingabe.
 
 Weitere dauerhafte Grenzen:
 
-- **Größe.** Keine Funktion über 80 Zeilen, höchstens 10 Parameter; benannte Ausnahmen mit
-  Begründung (`tests/unit/test_limits.py`, geprüft für `mailhelp`, `inboxstride_auth` und
-  `devtools`). Verzögerte Importe sind auf höchstens 14 Stellen mit `# Late: `-Begründung
-  begrenzt (`tests/unit/test_layers.py`, seit 9.1 ohne `config/*`-Schichtausnahmen).
+- **Größe.** `tests/unit/test_limits.py` begrenzt Funktionen in `mailhelp`, `inboxstride_auth`
+  und `devtools` auf 80 Zeilen und zehn Parameter. In `mailhelp` sind höchstens fünf
+  verzögerte Importe mit Begründung erlaubt. Zwei davon betreffen die plattformspezifischen
+  Sperren, die übrigen das Neuladen, die Diagramme und die Einstellungssuche.
 - **Typen.** Jede Funktion ist vollständig annotiert (`mypy` prüft `mailhelp`, `devtools` und
   `inboxstride_auth` mit `disallow_untyped_defs`, `disallow_incomplete_defs`,
   `disallow_untyped_calls`); der bisherige strenge Kern verbietet zusätzlich `Any` als Rückgabe
@@ -58,6 +59,14 @@ Weitere dauerhafte Grenzen:
   `-c "from mailhelp.cli import main"`, Docker).
 
 ## 2. Der Weg einer Mail
+
+Seit 9.7 teilen sich IMAP, IServ und die Verarbeitung die Ergebnistypen aus
+`domain/processing_result.py`. Der Abruf kennt die Verarbeitung über
+`ProcessingContext` und den übergebenen Verarbeitungsaufruf. Die Regeln in
+`domain/processing_retry.py` gelten auch beim Wiederaufnehmen eines Laufs.
+Die Postfachprüfung, Berichte und Entwürfe nutzen `mailbox/session.py`.
+Die Anwendung übergibt die Berechnung der Webadresse beim Start. Für die
+Validierung von Hilfeantworten genügt das Fachmodell in `domain/help_answer.py`.
 
 1. **Abruf** (`mailbox`). `MailboxRunService` legt je Postfach eine feste UID-Warteschlange an
    und gibt jede Mail an die Verarbeitung. Der Lauf merkt sich seinen Stand in `mail-run-<konto>`;
@@ -79,6 +88,13 @@ Ausgaben werden gegen geschlossene Schemata geprüft, und kein Modell kann einen
 auslösen.
 
 ## 3. Bestätigungsweg für Schreibzugriffe
+
+Die Routen in `web/site_registry.py` binden die geschützten Aktionen an
+`web/command_site.py`. Der Dateieingang und die Warteschlange benutzen die
+gemeinsamen Einträge aus `review/command_entry.py`. Der Prüfdienst ruft über
+`ReviewActions` den Adapter in `telegram/review_actions.py` auf. Dieser gibt die
+Autorisierungsfunktion an den Entscheidungsdienst weiter, sodass ein zwischenzeitlicher
+Sitzungsentzug auch unmittelbar vor dem Schreiben berücksichtigt wird.
 
 Nichts wird in Google Kalender, Google Tasks, Microsoft (Outlook / To Do), CalDAV,
 Apple Erinnerungen, Notion oder Todoist geschrieben, ohne dass eine bestimmte Version

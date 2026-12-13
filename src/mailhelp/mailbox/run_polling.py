@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from .. import state_names
+from ..domain.processing_result import ProcessingOutcome, ProcessingResult
 from ..domain.run import ImapCheckpoint, MailRunEntry, MailRunEntryStatus, MailRunState
-from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
 from . import mailbox_run as mailbox_run_module
 from .imap import MailCandidate, UIDValidityChanged
 

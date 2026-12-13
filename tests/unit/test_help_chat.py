@@ -8,7 +8,16 @@ from pydantic import SecretStr
 
 from mailhelp.config import HelpChatSettings, ImapCredentials, Secrets
 from mailhelp.helpdocs import HelpAnswer, HelpUnavailable, load
-from mailhelp.helpdocs.chat import MAX_QUEUED, ChatRefused, HelpChat, chat_name, classify, redactor, secret_values
+from mailhelp.helpdocs.chat import (
+    MAX_QUEUED,
+    ChatRefused,
+    ChatSessions,
+    HelpChat,
+    chat_name,
+    classify,
+    redactor,
+    secret_values,
+)
 from mailhelp.llm.adapter import PermanentError, RetryableError
 from mailhelp.llm.openrouter import RateLimitExceeded
 from mailhelp.persistence.storage import JsonStore
@@ -48,8 +57,9 @@ def chat(tmp_path):
     with JsonStore(tmp_path) as store:
         clock, analyzer, active = Clock(), Analyzer(), {"s1", "s2"}
         settings = HelpChatSettings()
-        service = HelpChat(store, lambda: settings, load, lambda: analyzer, lambda sid: sid in active,
-                           redactor(["geheim-12345"]), clock, sessions=lambda: sorted(active))
+        service = HelpChat(store, lambda: settings, load, lambda: analyzer,
+                           ChatSessions(lambda sid: sid in active, lambda: sorted(active)),
+                           redactor(["geheim-12345"]), clock)
         yield SimpleNamespace(store=store, clock=clock, analyzer=analyzer, active=active, service=service,
                               settings=settings)
 
@@ -328,7 +338,7 @@ def test878_a_customer_job_draws_only_on_customer_sections_checked_when_it_runs(
     from mailhelp.helpdocs.roles import CUSTOMER_SECTIONS
     seen = []
     roles = {"s1": True}
-    chat.service.customer = lambda session_id: roles.get(session_id, False)
+    chat.service.sessions.customer = lambda session_id: roles.get(session_id, False)
 
     def answer(question, sources, history, settings, *, before_call):
         before_call()

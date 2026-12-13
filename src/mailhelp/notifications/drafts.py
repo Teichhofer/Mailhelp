@@ -83,20 +83,25 @@ class DraftTarget(NamedTuple):
 
     connection: Callable[[], AbstractContextManager[imaplib.IMAP4]]
     sender: str
-    folder: str
+    folder: str = "Drafts"
+
+
+class DraftOperation(NamedTuple):
+    mail_id: str
+    key: str
+    digest: str
 
 
 class DraftService:
     """One reply draft per mail, generated on request for a chosen reply intent."""
 
     def __init__(self, store: StateStore, authorize: Callable[[str], bool],
-                 connection: Callable[[], AbstractContextManager[imaplib.IMAP4]], sender: str,
-                 folder: str = "Drafts", test_mode: bool = False, analyzer: DraftAnalyzer | None = None,
+                 default_target: DraftTarget, test_mode: bool = False, analyzer: DraftAnalyzer | None = None,
                  personal_info: Callable[[], str] = lambda: "",
                  targets: Callable[[str], DraftTarget | None] | None = None,
                  mailbox_policy: Callable[[str], tuple[bool, str]] | None = None) -> None:
-        self.store, self.authorize, self.connection = store, authorize, connection
-        self.sender, self.folder, self.test_mode = sender, folder, test_mode
+        self.store, self.authorize = store, authorize
+        self.default_target, self.test_mode = default_target, test_mode
         # With several mailboxes (3.1): the target of the mailbox a mail came from, by account id.
         self.targets = targets
         self.mailbox_policy = mailbox_policy
@@ -110,7 +115,7 @@ class DraftService:
     def _target(self, source: MailState) -> DraftTarget:
         """The mailbox of the mail; never another one, so a reply cannot leave the wrong account."""
         if self.targets is None:
-            return DraftTarget(self.connection, self.sender, self.folder)
+            return self.default_target
         target = self.targets(source.imap.account_id)
         if target is None:
             raise ValueError("Das Postfach dieser Mail ist nicht mehr eingerichtet")
@@ -225,8 +230,8 @@ class DraftService:
                 draft.update(status="simulated", error=None)
             else:
                 with target.connection() as connection:
-                    self._append(connection, target.folder, None, mail_id, AUTO_KEY, digest, draft, message_id,
-                                 content, auto_account=account)
+                    self._append(connection, target.folder, None, DraftOperation(mail_id, AUTO_KEY, digest),
+                                 draft, message_id, content, auto_account=account)
             self._remember(draft, AUTO_KEY, digest)
             self._save(mail_id, draft)
             return cast(str, draft["status"])
@@ -277,17 +282,18 @@ class DraftService:
                     self.store.save(state_names.draft(mail_id), draft)
                     return draft
             with target.connection() as connection:
-                self._append(connection, target.folder, actor, mail_id, key, digest, draft, message_id, content)
+                self._append(connection, target.folder, actor, DraftOperation(mail_id, key, digest),
+                             draft, message_id, content)
             self._remember(draft, key, digest)
             self._save(mail_id, draft)
             return draft
 
-    def _append(self, connection: imaplib.IMAP4, drafts_folder: str, actor: str | None, mail_id: str, key: str,
-                digest: str, draft: dict[str, Any], message_id: str, content: bytes,
+    def _append(self, connection: imaplib.IMAP4, drafts_folder: str, actor: str | None,
+                operation: DraftOperation, draft: dict[str, Any], message_id: str, content: bytes,
                 *, auto_account: str | None = None) -> None:
         def checkpoint() -> None:
-            self._remember(draft, key, digest)
-            self._save(mail_id, draft)
+            self._remember(draft, operation.key, operation.digest)
+            self._save(operation.mail_id, draft)
 
         def authorized() -> bool:
             if actor is not None and not self.authorize(actor):

@@ -1,9 +1,4 @@
-"""7.0 (R5): no function over 80 lines; at most 10 parameters, except the named entry points.
-
-Functions are split along their tasks, not to meet a number. The exceptions keep their signature
-because callers and tests construct them with keyword arguments; each names its reason. The test
-fails on a new violation and on an exception that is no longer needed.
-"""
+"""All application, auth and devtool functions stay within both limits, without exceptions."""
 from __future__ import annotations
 
 import ast
@@ -20,17 +15,6 @@ PACKAGES = (
 )
 MAX_LINES = 80
 MAX_PARAMETERS = 10
-DEPENDENCIES = "Konstruktor, dem der Zusammenbau jede Abhängigkeit einzeln übergibt; Tests ersetzen sie einzeln"
-PROVIDER_CALL = "Aufruf eines KI-Anbieters mit allen Parametern einer Stufe aus prompts.yaml"
-ENTRY = "Einstiegspunkt, den Tests und der Zusammenbau mit Schlüsselwörtern aufrufen"
-PARAMETER_EXCEPTIONS = {
-    ("telegram/revisions.py", "__init__"): DEPENDENCIES,
-    ("helpdocs/chat.py", "__init__"): DEPENDENCIES,
-    ("mailbox/imap.py", "__init__"): DEPENDENCIES,
-    ("notifications/drafts.py", "__init__"): DEPENDENCIES,
-    ("notifications/drafts.py", "_append"): "Schreibschritt mit Prüfpunkt je Wert; Tests unterbrechen ihn gezielt",
-    ("web/review_pages.py", "overview_page"): ENTRY,
-}
 
 
 def _functions() -> list[tuple[str, str, int, int]]:
@@ -50,7 +34,5 @@ def test_no_function_is_longer_than_80_lines():
     assert [(where, name, lines) for where, name, lines, _ in _functions() if lines > MAX_LINES] == []
 
 
-def test_long_parameter_lists_are_only_the_named_entry_points():
-    over = {(where, name) for where, name, _, parameters in _functions() if parameters > MAX_PARAMETERS}
-    assert over == set(PARAMETER_EXCEPTIONS)
-    assert all(PARAMETER_EXCEPTIONS.values())
+def test_no_function_has_more_than_ten_parameters():
+    assert [(where, name, count) for where, name, _, count in _functions() if count > MAX_PARAMETERS] == []

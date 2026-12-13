@@ -39,6 +39,7 @@ from mailhelp.llm.adapter import RetryPolicy
 from mailhelp.logging import JsonlLogger, redact
 from mailhelp.mailbox.imap import (
     ImapReader,
+    ReadOptions,
     UIDValidityChanged,
     _decode_mailbox_name,
     _list_mailbox_name,
@@ -456,7 +457,7 @@ def test_imap_known_uid_reconnects_and_reauthenticates(disconnect):
 
     policy = RetryPolicy(2, 0.25, 1, lambda delay: waits.append(delay) or False)
     reader = ImapReader("host", 993, "user", "top-secret", factory=factory,
-                        policy=policy)
+                        options=ReadOptions(policy=policy))
 
     assert reader.fetch_uid("INBOX", 9, 7).uid == 9
     assert len(created) == 2
@@ -479,7 +480,7 @@ def test_imap_reconnect_attempts_are_bounded():
 
     reader = ImapReader(
         "h", 1, "u", "password", factory=factory,
-        policy=RetryPolicy(2, 1, 2, lambda delay: waits.append(delay) or False),
+        options=ReadOptions(policy=RetryPolicy(2, 1, 2, lambda delay: waits.append(delay) or False)),
     )
     with pytest.raises(Exception, match="ausgeschoepft"):
         reader.fetch_uid("INBOX", 4, 7)
@@ -493,7 +494,7 @@ def test_imap_closed_connection_reconnects_and_rejected_relogin_closes():
     live = FakeImap()
     connections = iter((closed, live))
     reader = ImapReader("h", 1, "u", "p", factory=lambda *_a, **_k: next(connections),
-                        policy=RetryPolicy(1, 0, 0, lambda _delay: False))
+                        options=ReadOptions(policy=RetryPolicy(1, 0, 0, lambda _delay: False)))
     assert reader.fetch_uid("INBOX", 4, 7).uid == 4
     assert live.logged
 
@@ -503,7 +504,7 @@ def test_imap_closed_connection_reconnects_and_rejected_relogin_closes():
     rejected.login = lambda *_args: (_ for _ in ()).throw(imaplib.IMAP4.error())
     connections = iter((first, rejected))
     broken = ImapReader("h", 1, "u", "p", factory=lambda *_a, **_k: next(connections),
-                        policy=RetryPolicy(1, 0, 0, lambda _delay: False))
+                        options=ReadOptions(policy=RetryPolicy(1, 0, 0, lambda _delay: False)))
     with pytest.raises(RuntimeError, match="Anmeldung"):
         broken.fetch_uid("INBOX", 4, 7)
     assert not rejected.logged
@@ -589,7 +590,7 @@ def test_imap_discovery_fetches_only_a_bounded_newest_metadata_window():
     connection = LargeMailbox()
     logger = Logger()
     reader = ImapReader("h", 1, "u", "p", factory=lambda *_a, **_k: connection,
-                        logger=logger)
+                        options=ReadOptions(logger=logger))
     candidates = reader.discover_since(
         "INBOX", max_count=3, historical_start=boundary
     )
@@ -658,7 +659,7 @@ def test_imap_logout_ignores_broken_transport_without_masking_original_error():
             self.events.append((level, module, event, fields))
 
     logger = Logger()
-    reader = ImapReader("h", 1, "u", "p", factory=BrokenLogout, logger=logger)
+    reader = ImapReader("h", 1, "u", "p", factory=BrokenLogout, options=ReadOptions(logger=logger))
     reader.close()
     assert len(logger.events) == 1
     level, module, event, fields = logger.events[0]
@@ -669,7 +670,7 @@ def test_imap_logout_ignores_broken_transport_without_masking_original_error():
     failed.login = lambda *_args: (_ for _ in ()).throw(RuntimeError("login failed"))
     with pytest.raises(RuntimeError, match="login failed"):
         ImapReader("h", 1, "u", "p", factory=lambda *_a, **_k: failed,
-                   logger=logger)
+                   options=ReadOptions(logger=logger))
 
 
 def test_imap_logout_does_not_hide_programming_errors():
@@ -692,7 +693,7 @@ def test_imap_fetch_is_batched_and_reports_progress():
         def event(self, level, module, event, **fields): self.events.append((level,module,event,fields))
 
     logger=Logger()
-    reader=ImapReader("h",1,"u","p",factory=ManyImap,logger=logger,batch_size=2)
+    reader=ImapReader("h",1,"u","p",factory=ManyImap,options=ReadOptions(batch_size=2, logger=logger))
     assert [mail.uid for mail in reader.fetch_since("INBOX")] == [6,5]
     progress=[event for event in logger.events if event[2] in {"messages_discovered","message_fetched"}]
     assert progress[0] == ("INFO","imap","messages_discovered",{"folder":"INBOX","account_id":reader.account_id,
@@ -722,7 +723,7 @@ def test_imap_newest_first_skips_completed_ranges_and_resets_on_uidvalidity():
             if action == "search": return "OK", [b"4 5 6"]
             uid=args[0]
             return "OK", [(uid+b' (INTERNALDATE "17-Sep-2026 10:11:12 +0200")',b"raw")]
-    reader=ImapReader("h",1,"u","p",factory=BacklogImap,batch_size=3)
+    reader=ImapReader("h",1,"u","p",factory=BacklogImap,options=ReadOptions(batch_size=3))
     assert [m.uid for m in reader.fetch_since("INBOX",3,7,completed_uid_ranges=((5,6),))]==[4]
     command_count=len(reader.connection.commands)
     with pytest.raises(UIDValidityChanged) as changed:

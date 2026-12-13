@@ -17,7 +17,7 @@ from tests.scenarios.web_scenario import mail_id, populate
 
 @pytest.fixture
 def pair(tmp_path, monkeypatch):
-    monkeypatch.setattr("mailhelp.web.site.SETTLE_SECONDS", 0)
+    monkeypatch.setattr("mailhelp.web.command_site.SETTLE_SECONDS", 0)
     with JsonStore(tmp_path / "a") as first, JsonStore(tmp_path / "b") as second:
         populate(first)  # only the first instance holds mails and proposals
         a, b = Web(first), Web(second)

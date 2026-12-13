@@ -5,10 +5,13 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from mailhelp.config import ImapSettings, Secrets
+from mailhelp.config import ImapCredentials, ImapSettings, Secrets
+from mailhelp.config.target_settings import HostedAuthSettings
+from mailhelp.external.contracts import ExternalUnavailable
 from mailhelp.mailbox.imap import account_id
 from mailhelp.mailbox.mailbox_run import MailboxSource
 from mailhelp.mailbox.mailbox_runtime import MailboxRuntime
+from mailhelp.mailbox.pending_reader import PendingMailboxReader
 from mailhelp.runtime.experience import ExperienceRuntime
 from tests.fakes.shared_application import Imap, Orch, Telegram, app
 from tests.fakes.shared_decision_test import secrets
@@ -87,6 +90,34 @@ def test_install_preserves_running_sources_and_connects_all_consumers(reloadable
     assert len(Reader.instances) == 3
     ctx.controller.close()
     assert source.reader.closed and not ctx.original_sources[0].reader.closed
+
+
+def test_reload_waits_for_oauth_folder_selection_before_connecting(reloadable, monkeypatch):
+    ctx = reloadable
+    monkeypatch.setattr("mailhelp.mailbox.imap.HostedAuthClient", lambda settings: NS())
+    ctx.app.settings.hosted_auth = HostedAuthSettings(
+        enabled=True, service_url="https://auth.example.test", instance_id="example",
+        certificate="client.pem", key="client.key", ca="ca.pem")
+    username = "mail@example.test"
+    ctx.keys.imap[3] = ImapCredentials(username=username, password="")
+    box = ctx.new_settings.imap.mailbox(3).model_copy(update={
+        "host": "imap.gmail.com", "port": 993, "auth_method": "gmail", "oauth_connection": "a" * 32,
+        "oauth_username": username, "oauth_pending": True})
+    ctx.new_settings.imap.mailboxes[-1] = box
+    ctx.controller.request(ctx.new_settings, ctx.keys)
+    ctx.controller.apply_pending()
+    waiting = ctx.app.sources[-1].reader
+    assert isinstance(waiting, PendingMailboxReader) and len(Reader.instances) == 2
+    assert waiting.account_id == account_id(box.host, box.port, username)
+    with pytest.raises(ExternalUnavailable, match="Postfachordner"):
+        waiting.check_access()
+    ready = ctx.new_settings.model_copy(deep=True)
+    ready.imap.mailboxes[-1] = box.model_copy(update={"oauth_pending": False, "folders": ["INBOX"]})
+    ctx.controller.request(ready, ctx.keys)
+    ctx.controller.apply_pending()
+    assert len(Reader.instances) == 3 and ctx.app.sources[-1].reader is Reader.instances[-1]
+    assert ctx.app.sources[-1].account_id == waiting.account_id
+    assert ctx.app.sources[:2] == ctx.original_sources
 
 
 def test_revoked_authorization_during_reader_creation_cannot_install_or_retry_unguarded(reloadable, monkeypatch):

@@ -9,7 +9,7 @@ from typing import Any
 from ..config import PromptConfig, Secrets, Settings
 from ..config.configuration import ConfigurationService, effective_models
 from ..external.roles import writer_for
-from ..helpdocs.chat import HelpChat, redactor, secret_values
+from ..helpdocs.chat import ChatSessions, HelpChat, redactor, secret_values
 from ..llm.ollama import LocalLlm
 from ..notifications.notification_runtime import NotificationRuntime
 from ..persistence.storage import JsonStore
@@ -166,10 +166,9 @@ def _attach_workers(application: Application, components: Any, configuration: Co
     help_site = components.site.archive.help
     help_site.chat = application.services.help_chat = HelpChat(
         store, lambda: application.settings.help_chat, help_site.base, lambda: application.analyzer,
-        components.site.auth.active, redactor(secret_values(secrets)), logger=logger,
-        sessions=lambda: [session.id for session in components.site.auth.sessions()],
-        cleanup_extra=help_site.window.cleanup,
-        customer=lambda session_id: not components.site.auth.is_operator(session_id))
+        ChatSessions(components.site.auth.active, lambda: [s.id for s in components.site.auth.sessions()],
+                     customer=lambda session_id: not components.site.auth.is_operator(session_id)),
+        redactor(secret_values(secrets)), logger=logger, cleanup_extra=help_site.window.cleanup)
     help_site.chat.recover()
     attach_accounts(application, components.site, base_directory)
 

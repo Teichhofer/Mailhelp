@@ -357,14 +357,15 @@ class Writer:
 def with_draft(mailhelp):
     from contextlib import nullcontext
 
-    from mailhelp.notifications.drafts import DraftService
+    from mailhelp.notifications.drafts import DraftService, DraftTarget
     imap = Drafts()
     state = mailhelp.store.load_model(f"mail-{mail_id(1)}", MailState)
     state.mail["headers"].update(message_id="<elternabend@schule.test>")
     mailhelp.store.save(f"mail-{mail_id(1)}", state.model_dump(mode="json"))
     imap.writer = Writer()
-    mailhelp.site.experience.drafts = DraftService(mailhelp.store, mailhelp.auth.active, lambda: nullcontext(imap),
-                                                   "ich@example.test", analyzer=imap.writer)
+    mailhelp.site.experience.drafts = DraftService(
+        mailhelp.store, mailhelp.auth.active, DraftTarget(lambda: nullcontext(imap), "ich@example.test"),
+        analyzer=imap.writer)
     return imap
 
 
