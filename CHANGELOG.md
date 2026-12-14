@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.8.0 – Testläufe messen
+
+- `python -m devtools.timing` misst beide Abnahmebefehle nacheinander, bildet den
+  Median vollständiger Läufe und lehnt fehlende oder widersprüchliche Ergebnisse ab.
+- Testinventar, Laufzeiten und Diagnose für 9.7.1 in
+  `quality-reports/tests-9.8-vorher.json` festgehalten. Planung 9.8 ergänzt.
+- Fehler behoben: Der Anmeldedienst wiederholt das Ersetzen seiner Zustands- und
+  Geheimnisdatei, wenn Windows sie kurz sperrt (`[WinError 5]`), wie der Mailhelp-Speicher seit 8.7.11.
+
 ## 9.7.1 – Veröffentlichung des Refactorings
 
 - Den lokal geprüften Stand 9.7.0 für die Veröffentlichung paketiert und die

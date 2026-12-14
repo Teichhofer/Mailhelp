@@ -1,0 +1,87 @@
+{
+  "plan": "docs/Planung-9.8.md, Abschnitt A",
+  "source": "Mailhelp 9.7.1 (94a96c5d), per git archive in ein leeres Verzeichnis exportiert; PYTHONPATH auf dessen src",
+  "measured": "2026-12-14",
+  "method": "Je Lauf beide Abnahmebefehle nacheinander, reale Zeit einschließlich Paketbau, Sammlung, Auswertung und Aufräumen. Die Python-Phase ist python -m devtools.check full --workers 12, die Browserphase python -m pytest ui_tests -n 6 --dist worksteal --no-cov. Keine anderen Testläufe gleichzeitig; die allgemeine Rechnerlast wurde nicht gesondert aufgezeichnet. Lauf 1 begann mit leerem pytest-Cache und frischem Export (kalt), die folgenden Läufe warm. Auswertung: python -m devtools.timing summary quality-reports/tests-9.8-vorher.json",
+  "context": "Läufe 1 bis 3 liefen unter einem anderen Sandbox-Benutzer als die spätere Nachher-Messung. Sie bleiben als Information erhalten; der Vergleich in F verwendet eine Wiederholung unter gleichen Bedingungen.",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": 12,
+    "python": "3.12.10",
+    "packages": {"pytest": "8.4.1", "pytest-xdist": "3.8.0", "pytest-cov": "6.2.1", "coverage": "7.16.1",
+                 "playwright": "1.62.0", "hatchling": "1.27.0"}
+  },
+  "runs": [
+    {"label": "vorher1", "cache": "kalt", "seconds": 1323.43,
+     "phases": {"python": {"seconds": 733.59, "returncode": 0}, "browser": {"seconds": 589.84, "returncode": 0}}},
+    {"label": "vorher2", "cache": "warm", "seconds": 1319.15,
+     "phases": {"python": {"seconds": 727.77, "returncode": 0}, "browser": {"seconds": 591.38, "returncode": 0}}},
+    {"label": "vorher3", "cache": "warm", "seconds": 1336.76,
+     "phases": {"python": {"seconds": 736.75, "returncode": 0}, "browser": {"seconds": 600.01, "returncode": 1}},
+     "failure": "ui_tests/test_ui_oauth_edge_cases.py::test_google_calendar_switch_consent_failure_and_disconnect[390]: Schaltfläche lag außerhalb der Ansicht; zählt nicht als Nachweis"}
+  ],
+  "earlier_reference": {
+    "version": "9.7.0, docs/Release-9.7.md",
+    "note": "Von pytest gemeldete Zeiten ohne Paketbau und Prozessstart, daher nicht mit den Summen oben vergleichbar",
+    "python_seconds": 664.5, "load_seconds": 38.19, "browser_seconds": 579.99, "sum_seconds": 1282.68
+  },
+  "inventory": {
+    "method": "pytest --collect-only -q auf 9.7.1, gezählt mit python -m devtools.timing inventory",
+    "python": {
+      "tests": 7265,
+      "areas": {"abort_matrices": 261, "load": 5, "other": 6999},
+      "markers": {"slow_process_or_e2e": 166, "process": 94},
+      "result": "7.259 bestanden, 1 übersprungen, 5 Lasttests getrennt bestanden",
+      "skips": {"POSIX permission bits have no corresponding Windows ACL semantics": 1}
+    },
+    "browser": {
+      "tests": 1288,
+      "smoke": 27,
+      "devices": {"desktop": 392, "mobile": 392, "narrow": 392, "webkit": 9, "chromium": 9, "390": 10, "1366": 8,
+                  "ohne Geräteparameter": 76},
+      "result": "1.054 bestanden, 234 gerätebedingt übersprungen",
+      "skips": {
+        "Wischen wird auf dem Telefon geprüft": 148,
+        "Native touch acceptance on the phone": 66,
+        "Der Rücksprung ist geräteunabhängig": 6,
+        "Die Kopierfehler sind geräteunabhängig": 4,
+        "Der Rückfall ist geräteunabhängig": 4,
+        "Tastenkürzel gibt es nur auf dem Desktop; das Wischen prüft der Telefon-Test": 2,
+        "Die Laufzeit wird einmal auf der Referenzansicht gemessen": 2,
+        "Der Ablauf ist geräteunabhängig; das Wischen prüft der Telefon-Test": 2
+      }
+    },
+    "critical_behaviour": "Die Zuordnung von Wirkung, Fehlerfällen und zuständigen Tests bleibt in docs/Planung-9.7.md; 9.8 ergänzt sie in docs/Release-9.8.md"
+  },
+  "diagnosis": {
+    "method": "Separater Lauf mit PYTEST_ADDOPTS=--durations=50 --durations-min=0.1 und einem temporären Zeitmessungs-Plugin. Dauer 856,54 s (Python) und 649,04 s (Browser); beide Diagnoseläufe hatten einzelne Fehlschläge und zählen nicht zur Vergleichsmessung. Summen paralleler Einzelzeiten sind Worker-Sekunden, keine Wartezeit.",
+    "python": {
+      "slowest_50": "Alle 50 langsamsten Fälle stammen aus den Abbruchmatrizen (test_process_safety, test_provider_safety_matrix, test_verification_matrix), je 68 bis 74 s",
+      "cause": "Jeder Kindprozess importiert unter Coverage pypdf mit großen Schrifttabellen. Messung je Prozess: Import 8,86 bis 10,04 s vorher, 1,26 bis 1,33 s mit spätem Import",
+      "expected_share": "Größter Einzelposten der Python-Phase; Einsparung je Neustart etwa 7,5 s"
+    },
+    "browser": {
+      "workers": {"gw0": {"tests": 164, "active_s": 636.68, "tail_idle_s": 3.88},
+                  "gw1": {"tests": 148, "active_s": 640.55, "tail_idle_s": 0.0},
+                  "gw2": {"tests": 233, "active_s": 635.18, "tail_idle_s": 5.39},
+                  "gw3": {"tests": 158, "active_s": 618.65, "tail_idle_s": 21.91},
+                  "gw4": {"tests": 303, "active_s": 618.12, "tail_idle_s": 22.45},
+                  "gw5": {"tests": 282, "active_s": 634.53, "tail_idle_s": 6.04}},
+      "collection_seconds_per_worker": "3,2 bis 3,9",
+      "worker_seconds": {"setup": 674.91, "call": 2694.5, "teardown": 406.13},
+      "costs": {
+        "server_stop": {"worker_seconds": 263.76, "calls": 1022, "note": "serve_forever prüft das Ende nur alle 500 ms"},
+        "screenshots": {"worker_seconds": 270.95, "calls": 615},
+        "accessibility_checks": {"worker_seconds": 210.75, "calls": 599},
+        "test_data": {"worker_seconds": 67.52, "calls": 940},
+        "server_start": {"worker_seconds": 3.99, "calls": 1022}
+      },
+      "slowest_files_call_seconds": {"ui_tests/test_ui_demo.py": 208.1, "ui_tests/test_ui_swipe_decide.py": 207.7,
+                                     "ui_tests/test_ui_help_window_errors.py": 135.3,
+                                     "ui_tests/test_ui_swipe_tracking.py": 100.2, "ui_tests/test_ui_setup.py": 99.9,
+                                     "ui_tests/test_ui_comfort.py": 85.4},
+      "fixed_waits": "45 Aufrufe von sleep oder wait_for_timeout in 19 Dateien",
+      "expected_share": "Serverstopp etwa 44 s Wartezeit (263,76 Worker-Sekunden auf 6 Worker); feste Wartezeiten und ungleiches Ende der Worker je etwa 20 s"
+    }
+  }
+}

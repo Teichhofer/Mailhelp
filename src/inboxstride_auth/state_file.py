@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -13,6 +14,20 @@ from pydantic import ValidationError
 from .models import AuthState
 
 _NAME = "auth-state.json"
+
+
+def replace_file(source: str, target: Path, attempts: int = 8) -> None:
+    """9.8.0: on Windows a virus scanner or indexer briefly holds the file open ([WinError 5]).
+
+    Retry for about 1.3 s like mailhelp.persistence.storage.replace_path; a persistent block is reported.
+    """
+    for attempt in range(attempts - 1):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            time.sleep(0.01 * (2 ** attempt))
+    os.replace(source, target)
 
 
 class StateConflict(RuntimeError):
@@ -51,7 +66,7 @@ class StateFile:
             try:
                 with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
                     stream.write(stored.model_dump_json(indent=1) + "\n")
-                os.replace(temporary, self.path)
+                replace_file(temporary, self.path)
             except BaseException:
                 Path(temporary).unlink(missing_ok=True)
                 raise
@@ -64,4 +79,4 @@ class StateFile:
             return self.write(change(current), current.revision)
 
 
-__all__ = ["StateConflict", "StateDamaged", "StateFile"]
+__all__ = ["StateConflict", "StateDamaged", "StateFile", "replace_file"]

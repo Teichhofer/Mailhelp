@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.7.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.8.0 beginnt die [Überarbeitung der Tests](docs/Planung-9.8.md): Ein neues
+Messwerkzeug vergleicht die Dauer der vollständigen Abnahme vor und nach dem Umbau.
+Das Verhalten der Anwendung bleibt unverändert.
 
 Version 9.7.1 veröffentlicht die Trennung von Mailabruf, Verarbeitung und Bedienoberflächen. Web und
 Telegram nutzen weiterhin denselben Bestätigungsweg. Bestehende Konfigurationen,
@@ -525,6 +529,10 @@ seriell. Python- und Browserprüfung nicht gleichzeitig starten, weil die Zeitme
 unzuverlässig werden. `full` führt auch die 300-ms-Messung der Aktionsannahme separat ohne
 parallele Worker und Coverage-Messung aus. Die funktionale Prüfung, dass eine gehaltene
 Anwendungssperre die Annahme nicht blockiert, bleibt im vollständigen Coverage-Lauf.
+
+Die Dauer der vollständigen Abnahme misst `python -m devtools.timing run <Bezeichnung>
+--output <Datei>`: beide Befehle nacheinander, reale Zeit einschließlich Paketbau.
+`summary` bildet den Median der vollständigen Läufe, `compare` die Einsparung in Prozent.
 Lint und Typprüfung:
 
 ```sh

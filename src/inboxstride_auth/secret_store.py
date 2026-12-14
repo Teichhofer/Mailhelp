@@ -16,6 +16,8 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 
+from .state_file import replace_file
+
 _NAME = "secrets.json"
 # File modes are enforced where the system has them (the Linux server); Windows has no group/other bits.
 POSIX = os.name != "nt"
@@ -45,7 +47,7 @@ def _write(path: Path, text: str) -> None:
             stream.write(text)
         if POSIX:
             os.chmod(temporary, 0o600)
-        os.replace(temporary, path)
+        replace_file(temporary, path)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)
         raise
