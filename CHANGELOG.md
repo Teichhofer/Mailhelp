@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.8.4 – Mutationsaudit
+
+- Das Mutationsaudit wählt die vorhandenen Tests der geprüften Module vollständig
+  aus und erreicht 96,39 % statt 68,02 %. 39 neue Prüfungen sichern Abgleich,
+  Quittungen, atomare Speicherung und Prüfregeln. Bericht:
+  `quality-reports/mutation-9.8.json`. Das Verhalten der Anwendung bleibt unverändert.
+
 ## 9.8.3 – Prüfungen für Kalender, PDF, Upgrade und Wiederherstellung
 
 - Neue Prüfungen decken konkurrierende Kalendereinträge und die Aktualisierung

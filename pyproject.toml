@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mailhelp"
-version = "9.8.3"
+version = "9.8.4"
 description = "Persönlicher, bestätigungspflichtiger E-Mail-Assistent"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -62,6 +62,17 @@ pytest_add_cli_args_test_selection = [
   "tests/unit/test_lock_metrics.py",
   "tests/unit/test_counts.py", "tests/unit/test_series_models.py",
   "tests/services/test_series.py", "tests/services/test_series_recovery.py",
+  # 9.8 (E1): the existing tests of the mutated modules. Without them 363 domain mutants had no test,
+  # and 71 of 87 surviving mutants of confirmed.py were caught by these files (docs/Release-9.8.md).
+  "tests/services/test_write_verification_flow.py", "tests/services/test_write_verification_operations.py",
+  "tests/services/test_write_verification_retries.py", "tests/external/test_verification_matrix.py",
+  "tests/services/test_review_write_safety.py", "tests/reconciliation/test_decision_boundaries.py",
+  "tests/external/test_existing_event.py", "tests/telegram/test_telegram_confirmation.py",
+  "tests/release/test_release_safety.py", "tests/services/test_incoming.py", "tests/services/test_retry.py",
+  "tests/unit/test_deep_links.py", "tests/unit/test_webmail_links.py", "tests/services/test_video_link_supplement.py",
+  "tests/external/test_calendar_search.py", "tests/unit/test_help_short_answer.py", "tests/unit/test_prefilter_rules.py",
+  "tests/services/test_reanalysis_adoption.py", "tests/services/test_analyzer_revisions.py",
+  "tests/reconciliation/test_conflicts.py", "tests/unit/test_source_weekday.py",
 ]
 # Project files that tests read relative to the repository root.
 also_copy = [

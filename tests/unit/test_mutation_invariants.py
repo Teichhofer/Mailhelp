@@ -1,5 +1,6 @@
 """Observable state and consent invariants exposed by the 4.1 mutation audit."""
 import errno
+import hashlib
 import json
 import os
 import stat
@@ -10,8 +11,9 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
+from mailhelp.domain.event_series import dated_title, series_key
 from mailhelp.domain.mail import MailState
 from mailhelp.domain.processing import TelegramDialogState
 from mailhelp.domain.proposal import (
@@ -25,7 +27,8 @@ from mailhelp.domain.proposal import (
     required_revision_questions,
 )
 from mailhelp.domain.proposal_sources import ProposalReference
-from mailhelp.domain.temporal import TemporalFact
+from mailhelp.domain.temporal import WEEKDAY_MISMATCH_QUESTION, TemporalFact
+from mailhelp.external.calendar import CalendarOperations
 from mailhelp.external.confirmed import _with_external_result, execute_confirmed
 from mailhelp.external.contracts import PreparedWrite, TargetWriter
 from mailhelp.llm.adapter import PermanentError, UncertainWriteError
@@ -823,3 +826,385 @@ def test_an_all_day_flag_cannot_erase_an_already_confirmed_clock_during_revision
     with pytest.raises(ValueError, match="Ein bestätigter Terminbeginn darf nicht verändert werden"):
         apply_proposal_revision(item, delta)
     assert item.known_temporal_facts.start == start and item.version == 1
+
+
+# 9.8 (E2): surviving mutants of the mutation audit with an observable effect.
+
+def _cancellation(status):
+    return build_proposal(status=status, kind="event", classification="cancellation", is_cancellation=True,
+                          target_event_id="ev-1", start=datetime(2026, 10, 15, 10, tzinfo=UTC),
+                          end=datetime(2026, 10, 15, 11, tzinfo=UTC))
+
+
+class _CalendarWriter(CalendarOperations):
+    """A calendar writer without a findable key for a cancelled entry (4.6, 17.6)."""
+
+    def __init__(self, found=None, existing=None):
+        self.found, self.existing, self.looked_up, self.writes = found, existing, [], []
+
+    def reconcile(self, key):
+        return self.found
+
+    def existing_event(self, event_id):
+        self.looked_up.append(event_id)
+        return self.existing
+
+    def create(self, proposal, key):
+        self.writes.append(key)
+        return {"id": "new"}
+
+
+def test_an_unclear_cancellation_whose_event_is_gone_counts_as_done_without_a_second_write():
+    saved, writer = [], _CalendarWriter()
+    result, receipt = execute_confirmed(_cancellation("uncertain"), writer, saved.append)
+    assert receipt == {"id": "ev-1", "operation": "event_cancelled"}
+    assert (result.status, result.external_id) == ("created", "ev-1") and saved == [result]
+    assert writer.looked_up == ["ev-1"] and writer.writes == []
+
+
+def test_an_unclear_cancellation_whose_event_still_exists_stays_unclear():
+    saved, writer = [], _CalendarWriter(existing={"id": "ev-1", "status": "confirmed"})
+    result, receipt = execute_confirmed(_cancellation("uncertain"), writer, saved.append)
+    assert (result.status, receipt, writer.writes) == ("uncertain", {}, [])
+
+
+def test_a_cancellation_found_by_its_key_keeps_that_receipt_without_looking_up_the_target():
+    saved, writer = [], _CalendarWriter(found={"id": "by-key"}, existing=None)
+    result, receipt = execute_confirmed(_cancellation("uncertain"), writer, saved.append)
+    assert receipt == {"id": "by-key"} and result.external_id == "by-key"
+    assert writer.looked_up == [] and writer.writes == []
+
+
+def test_a_found_entry_starts_verification_with_the_writer_as_its_reader():
+    item, saved, calls = build_proposal(status="confirmed"), [], []
+    class Reader:
+        def account_binding(self): return "synthetic-account"
+        def expected_facts(self, proposal, key): return None
+        def read_entry(self, external_id): return None
+        def reconcile(self, key): return {"id": "found"}
+        def create(self, *args): pytest.fail("A found entry must never be written again")
+    class Verification:
+        def begin(self, proposal, result, how, reader):
+            calls.append((how, reader))
+            return proposal.model_copy(update={"status": "verifying"})
+    writer = Reader()
+    result, receipt = execute_confirmed(item, writer, saved.append, verification=Verification())
+    assert calls == [("found_by_key", writer)] and receipt == {"id": "found", "verifying": True}
+    assert result.status == "verifying" and saved == [result]
+
+
+def test_a_written_receipt_records_when_the_entry_was_created():
+    before = datetime.now(UTC)
+    created = _with_external_result(build_proposal(status="writing"), {"id": "new"})
+    assert created.created_at is not None and before <= created.created_at <= datetime.now(UTC)
+
+
+def test_the_last_replace_attempt_after_brief_blocks_puts_the_file_in_place(tmp_path, monkeypatch):
+    source, target, pauses = tmp_path / "staged.json", tmp_path / "state.json", []
+    source.write_text("neu", encoding="utf-8")
+    target.write_text("alt", encoding="utf-8")
+    real, attempts = os.replace, []
+    def replace(*args):
+        attempts.append(args)
+        if len(attempts) < 8:
+            raise PermissionError(5, "synthetic indexer")
+        real(*args)
+    monkeypatch.setattr(storage, "os", SimpleNamespace(**{**vars(storage.os), "replace": replace}))
+    storage.replace_path(source, target, pause=pauses.append)
+    assert target.read_text(encoding="utf-8") == "neu" and not source.exists()
+    assert attempts == [(source, target)] * 8 and pauses == [0.01 * 2 ** step for step in range(7)]
+
+
+def test_a_staged_text_file_is_hidden_and_named_after_its_target_until_it_is_replaced(tmp_path, monkeypatch):
+    path, seen = tmp_path / "config.yaml", []
+    real = storage.os.fsync
+    def fsync(descriptor):
+        seen.extend(entry.name for entry in os.scandir(tmp_path))
+        real(descriptor)
+    monkeypatch.setattr(storage, "os", SimpleNamespace(**{**vars(storage.os), "fsync": fsync}))
+    atomic_replace(path, "wert: 1\n")
+    assert len(seen) == 1 and seen[0].startswith(".config.yaml.")
+    assert [entry.name for entry in os.scandir(tmp_path)] == ["config.yaml"]
+
+
+def test_a_nested_schema_error_names_the_full_key_path(tmp_path):
+    class Item(BaseModel):
+        value: int
+    class Items(BaseModel):
+        items: list[Item]
+    store = JsonStore(tmp_path)
+    store.save("items", {"items": [{"value": 1}, {"value": "keine Zahl"}]})
+    with pytest.raises(CorruptState) as error:
+        store.load_model("items", Items)
+    assert str(error.value) == "Schemawidriger Zustand isoliert: items.invalid; Schlüsselpfad: items.1.value"
+
+
+def test_an_inventory_without_prefix_lists_every_state_file(tmp_path):
+    store = JsonStore(tmp_path)
+    store.save("mail-one", {"value": 1})
+    store.save("dialog", [])
+    files, states = store.inventory()
+    assert files == {"mail-one.json", "dialog.json"} and set(states) == {"mail-one", "dialog"}
+
+
+class _Count(BaseModel):
+    value: int
+
+
+def _value(state):
+    return state.value
+
+
+def test_an_identical_save_keeps_the_file_and_revision_but_still_informs_observers(tmp_path):
+    store, seen = JsonStore(tmp_path), []
+    store.observe("counter", seen.append)
+    store.save("counter", {"value": 1})
+    path = tmp_path / "counter.json"
+    os.utime(path, ns=(1_000_000_000, 1_000_000_000))
+    revision = store.revision
+    store.save("counter", {"value": 1})
+    assert store.revision == revision and path.stat().st_mtime_ns == 1_000_000_000
+    assert seen == [{"value": 1}, {"value": 1}]
+    store.save("counter", {"value": 2})
+    assert store.revision == revision + 1 and seen[-1] == {"value": 2}
+
+
+def test_deleting_a_state_informs_its_observers_and_forgets_its_projection(tmp_path):
+    store, seen, other = JsonStore(tmp_path), [], []
+    store.observe("counter", seen.append)
+    store.observe("other", other.append)
+    store.save("counter", {"value": 1})
+    assert store.cached("counter", _Count, _value) == 1
+    store.delete("counter")
+    assert seen == [{"value": 1}, None] and other == []
+    assert store.cached("counter", _Count, _value) is None
+
+
+def test_a_projection_follows_every_save_even_with_identical_size_and_time(tmp_path):
+    store = JsonStore(tmp_path)
+    path = tmp_path / "counter.json"
+    for value in (1, 2, 3):
+        store.save("counter", {"value": value})
+        os.utime(path, ns=(1_000_000_000, 1_000_000_000))
+        assert store.cached("counter", _Count, _value) == value
+
+
+def test_a_projection_follows_a_change_by_another_program(tmp_path):
+    store = JsonStore(tmp_path)
+    store.save("counter", {"value": 1})
+    assert store.cached("counter", _Count, _value) == 1
+    (tmp_path / "counter.json").write_text('{"value": 22}', encoding="utf-8")
+    assert store.cached("counter", _Count, _value) == 22
+
+
+def test_a_damaged_state_stays_damaged_for_every_cached_read_and_a_missing_one_is_none(tmp_path):
+    store = JsonStore(tmp_path)
+    assert store.cached("counter", _Count, _value) is None
+    (tmp_path / "counter.json").write_text('{"value": "keine Zahl"}', encoding="utf-8")
+    for _ in range(2):
+        with pytest.raises(CorruptState):
+            store.cached("counter", _Count, _value)
+    assert (tmp_path / "counter.json").exists()
+
+
+def test_a_signature_from_the_directory_listing_reuses_the_projection(tmp_path):
+    store, calls = JsonStore(tmp_path), []
+    def project(state):
+        calls.append(state.value)
+        return state.value
+    store.save("written", {"value": 1})
+    (tmp_path / "foreign.json").write_text('{"value": 2}', encoding="utf-8")
+    for name, value in (("written", 1), ("foreign", 2)):
+        assert store.cached(name, _Count, project) == value
+        assert store.cached(name, _Count, project, signature=store.scan()[name]) == value
+        assert store.cached(name, _Count, project, signature=store.inventory()[1][name]) == value
+    assert calls == [1, 2]
+
+
+def test_an_inventory_with_prefix_skips_other_entries_without_stopping(tmp_path):
+    store = JsonStore(tmp_path)
+    for name in ("a-other", "mail-1", "b-other", "mail-2", "z-other"):
+        store.save(name, {"value": 1})
+    (tmp_path / "mail-dir.json").mkdir()
+    files, states = store.inventory("mail-")
+    assert files == {"mail-1.json", "mail-2.json"} and list(states) == ["mail-1", "mail-2"]
+
+
+def test_every_settings_touch_changes_the_settings_revision(tmp_path):
+    store = JsonStore(tmp_path)
+    seen = {store.settings_revision}
+    for _ in range(3):
+        store.touch()
+        seen.add(store.settings_revision)
+    assert len(seen) == 4
+
+
+def test_a_series_key_ignores_spacing_and_case_but_keeps_stored_keys_valid():
+    expected = hashlib.sha256(b"m1\0elternabend klasse 5a").hexdigest()
+    assert series_key("m1", "  Elternabend   KLASSE 5a ") == expected
+
+
+def test_a_dated_title_uses_the_whole_title_limit():
+    title = dated_title("x" * 600, date(2026, 11, 6))
+    assert len(title) == 500 and title.endswith("x – 06.11.2026")
+    assert build_proposal(title=title).title == title
+
+
+def _message(error):
+    return error.value.errors()[0]["msg"].removeprefix("Value error, ")
+
+
+@pytest.mark.parametrize("values", [
+    {"end_origin": "standard", "start": datetime(2026, 11, 6, 9, tzinfo=UTC)},
+    {"end_origin": "standard", "end": datetime(2026, 11, 6, 10, tzinfo=UTC)},
+    {"end_origin": "manual", "start": datetime(2026, 11, 6, 9, tzinfo=UTC), "end": datetime(2026, 11, 6, 10, tzinfo=UTC)},
+])
+def test_a_standard_duration_needs_a_complete_timed_interval_of_standard_origin(values):
+    with pytest.raises(ValidationError) as error:
+        build_proposal(kind="event", default_duration_minutes=60, **values)
+    assert _message(error) == "Standarddauer benötigt ein zeitgebundenes Terminintervall und Herkunft"
+
+
+def test_a_written_unverified_proposal_names_its_external_id():
+    with pytest.raises(ValidationError) as error:
+        build_proposal(status="verifying")
+    assert _message(error) == "Ein geschriebener, noch ungeprüfter Vorschlag nennt seine externe ID"
+    assert build_proposal(status="verifying", external_id="ev-1").external_id == "ev-1"
+
+
+def test_a_calendar_supplement_belongs_to_its_bound_event():
+    supplement = {"operation": "add", "proposed": "https://meet.example.test/abc", "target_event_id": "ev-1",
+                  "source_mail_id": "m" * 24}
+    event = {"kind": "event", "start": datetime(2026, 11, 6, 9, tzinfo=UTC), "end": datetime(2026, 11, 6, 10, tzinfo=UTC)}
+    assert build_proposal(**event, target_event_id="ev-1", calendar_supplement=supplement).calendar_supplement
+    with pytest.raises(ValidationError) as error:
+        build_proposal(**event, target_event_id="ev-2", calendar_supplement=supplement)
+    assert _message(error) == "Eine Terminergänzung gehört zum gebundenen Zieltermin"
+
+
+def test_calendar_candidates_and_an_earlier_date_belong_to_events_only():
+    candidate = {"event_id": "ev-1", "title": "Elternabend", "start": datetime(2026, 11, 6, 9, tzinfo=UTC),
+                 "end": datetime(2026, 11, 6, 10, tzinfo=UTC)}
+    event = {"kind": "event", "start": datetime(2026, 11, 6, 9, tzinfo=UTC), "end": datetime(2026, 11, 6, 10, tzinfo=UTC)}
+    assert build_proposal(**event, calendar_candidates=[candidate]).calendar_candidates
+    for invalid in ({"kind": "task", "calendar_candidates": [candidate]},
+                    {**event, "target_event_id": "ev-1", "calendar_candidates": [candidate]}):
+        with pytest.raises(ValidationError) as error:
+            build_proposal(**invalid)
+        assert _message(error) == "Kalenderkandidaten gibt es nur für Termine ohne gewähltes Ziel"
+    assert build_proposal(**event, original_date=date(2026, 11, 5)).original_date == date(2026, 11, 5)
+    with pytest.raises(ValidationError) as error:
+        build_proposal(kind="task", original_date=date(2026, 11, 5))
+    assert _message(error) == "Nur Termine haben ein früheres Datum"
+
+
+@pytest.mark.parametrize("kind, changes", [
+    ("event", {"temporal_date": date(2026, 11, 17)}),
+    ("task", {"due": date(2026, 11, 17)}),
+])
+def test_a_given_day_answers_the_weekday_contradiction(kind, changes):
+    item = build_proposal(kind=kind, open_questions=[WEEKDAY_MISMATCH_QUESTION])
+    revised = apply_proposal_revision(item, ProposalRevisionDelta(answered_question=WEEKDAY_MISMATCH_QUESTION,
+                                                                  changes=changes))
+    assert WEEKDAY_MISMATCH_QUESTION not in revised.open_questions and revised.version == item.version + 1
+
+
+def test_an_adoption_is_pending_only_while_requested_and_neither_run_nor_refused():
+    from mailhelp.domain.reanalysis import ReanalysisJob, adoption_pending
+    now = datetime(2026, 11, 6, 9, tzinfo=UTC)
+    job = ReanalysisJob(id="a" * 32, mail_id="b" * 24, source_round=1, config_fingerprint="f" * 64,
+                        imap={"account_id": "0" * 24, "folder": "INBOX", "uidvalidity": 1, "uid": 7},
+                        key_hash="c" * 64, max_attempts=2, max_llm_calls=5, created_at=now, updated_at=now)
+    assert not adoption_pending(job)
+    requested = job.model_copy(update={"adoption_round": 2})
+    assert adoption_pending(requested)
+    assert not adoption_pending(requested.model_copy(update={"adopted_at": now}))
+    assert not adoption_pending(requested.model_copy(update={"adoption_error": "abgelehnt"}))
+
+
+def test_a_model_summary_keeps_its_sentences_and_deadlines():
+    from mailhelp.domain.extraction import Summary, SummaryAnswer
+    answer = SummaryAnswer(sentences=["Elternabend am Freitag."], deadlines=["Anmeldung bis 3.11."])
+    assert answer.summary() == Summary(sentences=["Elternabend am Freitag."], deadlines=["Anmeldung bis 3.11."])
+
+
+def test_only_governed_write_states_restrict_their_successors():
+    from mailhelp.domain.verification import allowed
+    assert allowed("writing", "verifying") and not allowed("writing", "created")
+    assert not allowed("removed", "created") and allowed("pending_confirmation", "created")
+
+
+def test_only_start_and_end_questions_are_settled_by_an_entered_time():
+    from mailhelp.domain.proposal import END_QUESTION, START_QUESTION, time_question
+    assert time_question(START_QUESTION) and time_question(END_QUESTION)
+    assert time_question("Wann endet der Termin am 06.11.2026?")
+    assert not time_question("Welche Aufgabe?") and not time_question("Wann endet der Termin")
+
+
+def test_a_processing_result_answers_membership_from_its_state():
+    from mailhelp.domain.processing_result import ProcessingOutcome, ProcessingResult
+    result = ProcessingResult(next(iter(ProcessingOutcome)), {"proposals": []})
+    assert "proposals" in result and "summary" not in result
+
+
+
+def test_the_directory_signature_changes_with_every_save_even_with_identical_size_and_time(tmp_path):
+    store, seen = JsonStore(tmp_path), set()
+    for value in (1, 2, 3):
+        store.save("counter", {"value": value})
+        os.utime(tmp_path / "counter.json", ns=(1_000_000_000, 1_000_000_000))
+        signature = store.scan()["counter"]
+        assert signature is not None and signature == store.inventory()[1]["counter"]
+        seen.add(signature)
+    assert len(seen) == 3
+
+
+def test_a_persistent_block_is_reported_after_exactly_eight_attempts(tmp_path, monkeypatch):
+    source, target, pauses, attempts = tmp_path / "staged.json", tmp_path / "state.json", [], []
+    source.write_text("neu", encoding="utf-8")
+    def replace(*args):
+        attempts.append(args)
+        raise PermissionError(5, "synthetic permanently open target")
+    monkeypatch.setattr(storage, "os", SimpleNamespace(**{**vars(storage.os), "replace": replace}))
+    with pytest.raises(PermissionError):
+        storage.replace_path(source, target, pause=pauses.append)
+    assert len(attempts) == 8 and pauses == [0.01 * 2 ** step for step in range(7)]
+    assert sum(pauses) == pytest.approx(1.27)
+
+
+def test_a_save_without_entering_the_store_creates_missing_parent_directories(tmp_path):
+    store = JsonStore(tmp_path / "one" / "two")
+    store.save("state", {"value": 1})
+    assert store.load("state") == {"value": 1}
+
+
+def test_the_stored_fingerprint_of_expected_facts_keeps_its_format():
+    from mailhelp.domain.verification import fingerprint
+    facts = {"title": "Elternabend Grüße", "start": "2026-11-06T09:00:00+01:00"}
+    expected = hashlib.sha256('{"start":"2026-11-06T09:00:00+01:00","title":"Elternabend Grüße"}'.encode()).hexdigest()
+    assert fingerprint(facts) == fingerprint(dict(reversed(facts.items()))) == expected
+
+
+def test_a_contradictory_revision_is_logged_as_a_revision_conflict_by_default():
+    from mailhelp.domain.revision_errors import ContradictoryRevision
+    assert ContradictoryRevision("Widerspruch").code == "revision_conflict"
+    assert ContradictoryRevision("Uhrzeit", "known_clock_changed").code == "known_clock_changed"
+
+
+def test_only_open_matching_questions_make_a_proposal_reconciliation_only():
+    from mailhelp.domain.proposal import MATCHING_QUESTION, reconciliation_only
+    assert reconciliation_only(build_proposal(open_questions=[MATCHING_QUESTION]))
+    assert not reconciliation_only(build_proposal(open_questions=[MATCHING_QUESTION, "Welche Aufgabe?"]))
+    assert not reconciliation_only(build_proposal(open_questions=[]))
+
+
+
+def test_a_known_multi_day_end_date_is_the_only_accepted_end_day():
+    day, start = date(2026, 11, 6), datetime(2026, 11, 6, 9, tzinfo=UTC)
+    known = KnownTemporalFacts(date=day, start=start, end_date=date(2026, 11, 8))
+    item = build_proposal(kind="event", open_questions=["Wann endet der Termin?"], known_temporal_facts=known)
+    assert _revision_day(item, {"end": datetime(2026, 11, 8, 12, tzinfo=UTC)}) == known
+    for wrong in (datetime(2026, 11, 7, 12, tzinfo=UTC), datetime(2026, 11, 6, 12, tzinfo=UTC)):
+        with pytest.raises(ValueError) as error:
+            _revision_day(item, {"end": wrong})
+        assert str(error.value) == "end widerspricht dem validierten Datum 2026-11-06"

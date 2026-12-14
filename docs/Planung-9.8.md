@@ -355,18 +355,51 @@ Die separat gemessenen regulären Tests in `test_mutation_invariants.py` benöti
 lokal 0,69 Sekunden ohne Coverage. Der [Mutationsworkflow](../.github/workflows/mutation.yml)
 läuft wöchentlich oder manuell und gehört nicht zur täglichen Laufzeit aus A.
 
-- [ ] **E1 · Umfang beibehalten.** Keine pauschale Erweiterung oder Kürzung.
+- [x] **E1 · Umfang beibehalten.** Keine pauschale Erweiterung oder Kürzung.
   Ausführung nur für die bisherigen Bereiche aus [pyproject.toml](../pyproject.toml)
   unter Linux oder WSL mit `python -m devtools.check mutation`. Zuerst auf
   9.7.1 neu messen. Testauswahl, Aufruftiefe und fehlende Zuordnungen prüfen.
-- [ ] **E2 · Nach Wirkung sortieren.** Zuerst Freigabe, Zielbindung, Quittungen,
+- [x] **E2 · Nach Wirkung sortieren.** Zuerst Freigabe, Zielbindung, Quittungen,
   Abgleich und atomare Speicherung untersuchen. Für beobachtbare Fehlwirkungen
   präzise Prüfungen ergänzen. Gleichwertige Änderungen mit Begründung dokumentieren
   und im Nenner belassen. Keine Tests bloß für interne Implementierungsdetails.
-- [ ] **E3 · Getrennt berichten.** Die bisherigen Grenzen von mindestens 90 %
+- [x] **E3 · Getrennt berichten.** Die bisherigen Grenzen von mindestens 90 %
   insgesamt und je Kernbereich sowie die Prüfung auf unvollständige Ergebnisse
   erhalten. Nicht zugeordnete, übersprungene und abgebrochene Mutanten offen
   ausweisen. Ein fehlgeschlagenes Audit bleibt als solches sichtbar.
+
+**Ergebnis E (9.8.4).** Der [Mutationsbericht](../quality-reports/mutation-9.8.json)
+enthält alle Läufe, die Anteile je Kernbereich und die Einstufung jedes Überlebenden.
+Gemessen in WSL 2 Ubuntu mit mutmut 3.8.0 und `python -m devtools.check mutation`.
+
+| Stand | Erkannt | Überlebt | Ohne Test | Ergebnis | Audit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 9.7.1 | 1.167 | 224 | 363 | 66,53 % | gescheitert |
+| 9.8.3 | 1.193 | 198 | 363 | 68,02 % | gescheitert |
+| 9.8.4 | 1.682 | 63 | 0 | 96,39 % | bestanden |
+
+- E1: Mutierte Bereiche, Aufruftiefe und Grenzen bleiben gleich. Die Testauswahl
+  enthielt nur 12 Dateien; die vorhandenen Tests für Nachprüfung, Abgleich,
+  Wiederholungen beim Ersetzen und mehrere Domainmodule fehlten. Eine Gegenprobe
+  jedes Überlebenden gegen die zuständigen bestehenden Tests erkannte 71 von 87
+  in `confirmed.py`, 23 von 76 in `storage.py` und 9 von 35 in der Domain. Die
+  Auswahl umfasst jetzt diese 21 bestehenden Dateien zusätzlich. Ein Lauf dauert
+  rund 250 s statt 156 s.
+- E2: 39 neue Fälle in `test_mutation_invariants.py` prüfen beobachtbare Wirkungen:
+  Abgleich einer unklaren Absage über den Zieltermin, Übergabe des Lesers an die
+  Nachprüfung, Erstellzeit der Quittung, genau acht Ersetzungsversuche, verborgene
+  Zwischendatei, Signatur nach jedem Speichern, Beobachter, Zwischenspeicher,
+  gespeicherte Fingerabdrücke und Serienschlüssel, Prüfregeln mit exaktem Text und
+  ein mehrtägiges Terminende. `confirmed.py` liest `target_profile` direkt; der
+  frühere Standardwert von `getattr` war unerreichbar. Je Kernbereich: Freigabe
+  und Abgleich 100 %, Speicherung 95,06 %, Domain 96,14 %.
+- E3: Von 63 Überlebenden sind 24 begründet gleichwertig und bleiben im Nenner,
+  etwa Codecnamen in anderer Schreibweise oder `None` statt `False`. 39 sind offen:
+  30 in nicht priorisierten Helfern (Listen-ID, Hilfeantwort, Videolinks, Mail-Links),
+  9 Beschriftungen der Lockwartezeit nur für die Diagnose und 2 nur in seltenen
+  Rennen beobachtbare Fälle. Die Zuordnung der Tests durch mutmut ist nicht
+  deterministisch: Zwischen 9.7.1 und 9.8.3 wechselten bei identischem Code 36 Mutanten ihren Status,
+  zwei Läufe desselben Stands ergaben 95,99 % und 96,45 %.
 
 ## F – Abnahme und Rückkehr
 

@@ -15,7 +15,8 @@ einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
 **Version:** 9.8.3 · **Python:** 3.12.x · **Lizenz:** MIT
 
-Version 9.8.3 ergänzt Prüfungen für Kalenderabgleich, PDF-Lebensdauer, den Umstieg
+Version 9.8.4 erweitert das Mutationsaudit auf die vorhandenen Tests der geprüften
+Module und ergänzt gezielte Prüfungen; es erreicht 96,39 %. Version 9.8.3 ergänzt Prüfungen für Kalenderabgleich, PDF-Lebensdauer, den Umstieg
 von 9.6.1 und die Wiederherstellung aus einer Sicherung. Version 9.8.2 verkürzt die Testläufe und ergänzt gezielte Testgruppen für die
 Entwicklung; das Verhalten der Anwendung bleibt unverändert. Version 9.8.1 schützt vor doppelten IMAP-Entwürfen bei einer unklaren Suchantwort.
 Nach dem Abmelden können verspätete Hilfschat-Antworten den lokalen Entwurf

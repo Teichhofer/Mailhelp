@@ -1,0 +1,607 @@
+{
+  "plan": "docs/Planung-9.8.md, Abschnitt E",
+  "measured": "2026-12-14",
+  "environment": "WSL 2 Ubuntu auf demselben Windows-11-Rechner (12 Threads), Python 3.12.3, mutmut 3.8.0, Pakete aus requirements.lock, requirements-lint.lock und requirements-mutation.lock; je Stand ein git archive ohne Zeilenendumwandlung",
+  "command": "python -m devtools.check mutation",
+  "scope": "Unverändert: only_mutate = src/mailhelp/domain/*, src/mailhelp/persistence/storage.py, src/mailhelp/external/confirmed.py; max_stack_depth = 4; Grenzen 90 % insgesamt und je Kernbereich, unvollständige Ergebnisse scheitern",
+  "selection_change": "9.8.4 ergänzt pytest_add_cli_args_test_selection um 21 bestehende Testdateien der mutierten Module und test_mutation_invariants.py um 39 Fälle (145 auf 184) für beobachtbare Fehlwirkungen. confirmed.py liest target_profile direkt statt über getattr mit unerreichbarem Standardwert.",
+  "probe": "Gegenprobe vor der Änderung: jeder Überlebende auf 9.8.3 einzeln mit MUTANT_UNDER_TEST und PYTHONPATH=mutants/src gegen die fachlich zuständigen bestehenden Tests (ohne test_layers.py, das den mutierten Quelltext zählt). Erkannt: 71 von 87 in confirmed.py, 23 von 76 in storage.py, 9 von 35 in domain.",
+  "runs": {
+    "9.7.1": {
+      "total": 1754,
+      "killed": 1167,
+      "survived": 224,
+      "no_tests": 363,
+      "percent": 66.53,
+      "core": {
+        "confirmed": {
+          "total": 274,
+          "killed": 184,
+          "survived": 90,
+          "no_tests": 0,
+          "percent": 67.15
+        },
+        "storage": {
+          "total": 547,
+          "killed": 452,
+          "survived": 95,
+          "no_tests": 0,
+          "percent": 82.63
+        },
+        "domain": {
+          "total": 933,
+          "killed": 531,
+          "survived": 39,
+          "no_tests": 363,
+          "percent": 56.91
+        }
+      },
+      "seconds": 156.09,
+      "check_returncode": 1
+    },
+    "9.8.3": {
+      "total": 1754,
+      "killed": 1193,
+      "survived": 198,
+      "no_tests": 363,
+      "percent": 68.02,
+      "core": {
+        "confirmed": {
+          "total": 274,
+          "killed": 187,
+          "survived": 87,
+          "no_tests": 0,
+          "percent": 68.25
+        },
+        "storage": {
+          "total": 547,
+          "killed": 471,
+          "survived": 76,
+          "no_tests": 0,
+          "percent": 86.11
+        },
+        "domain": {
+          "total": 933,
+          "killed": 535,
+          "survived": 35,
+          "no_tests": 363,
+          "percent": 57.34
+        }
+      },
+      "seconds": 158.74,
+      "check_returncode": 1
+    },
+    "9.8.4 Zwischenstand": {
+      "total": 1745,
+      "killed": 1629,
+      "survived": 100,
+      "no_tests": 16,
+      "percent": 93.35,
+      "core": {
+        "confirmed": {
+          "total": 265,
+          "killed": 265,
+          "survived": 0,
+          "no_tests": 0,
+          "percent": 100.0
+        },
+        "storage": {
+          "total": 547,
+          "killed": 509,
+          "survived": 38,
+          "no_tests": 0,
+          "percent": 93.05
+        },
+        "domain": {
+          "total": 933,
+          "killed": 855,
+          "survived": 62,
+          "no_tests": 16,
+          "percent": 91.64
+        }
+      },
+      "seconds": 315.39,
+      "check_returncode": 1
+    },
+    "9.8.4 Lauf 1": {
+      "total": 1745,
+      "killed": 1675,
+      "survived": 70,
+      "no_tests": 0,
+      "percent": 95.99,
+      "core": {
+        "confirmed": {
+          "total": 265,
+          "killed": 265,
+          "survived": 0,
+          "no_tests": 0,
+          "percent": 100.0
+        },
+        "storage": {
+          "total": 547,
+          "killed": 514,
+          "survived": 33,
+          "no_tests": 0,
+          "percent": 93.97
+        },
+        "domain": {
+          "total": 933,
+          "killed": 896,
+          "survived": 37,
+          "no_tests": 0,
+          "percent": 96.03
+        }
+      },
+      "seconds": 243.26,
+      "check_returncode": 0
+    },
+    "9.8.4 Lauf 2": {
+      "total": 1745,
+      "killed": 1683,
+      "survived": 62,
+      "no_tests": 0,
+      "percent": 96.45,
+      "core": {
+        "confirmed": {
+          "total": 265,
+          "killed": 265,
+          "survived": 0,
+          "no_tests": 0,
+          "percent": 100.0
+        },
+        "storage": {
+          "total": 547,
+          "killed": 520,
+          "survived": 27,
+          "no_tests": 0,
+          "percent": 95.06
+        },
+        "domain": {
+          "total": 933,
+          "killed": 898,
+          "survived": 35,
+          "no_tests": 0,
+          "percent": 96.25
+        }
+      },
+      "seconds": 250.8,
+      "check_returncode": 0
+    },
+    "9.8.4 Endstand": {
+      "total": 1745,
+      "killed": 1682,
+      "survived": 63,
+      "no_tests": 0,
+      "percent": 96.39,
+      "core": {
+        "confirmed": {
+          "total": 265,
+          "killed": 265,
+          "survived": 0,
+          "no_tests": 0,
+          "percent": 100.0
+        },
+        "storage": {
+          "total": 547,
+          "killed": 520,
+          "survived": 27,
+          "no_tests": 0,
+          "percent": 95.06
+        },
+        "domain": {
+          "total": 933,
+          "killed": 897,
+          "survived": 36,
+          "no_tests": 0,
+          "percent": 96.14
+        }
+      },
+      "seconds": 254.93,
+      "check_returncode": 0
+    }
+  },
+  "nondeterminism": {
+    "observation": "Bei identischem mutiertem Code und identischer Testauswahl (9.7.1 und 9.8.3) wechselten Mutanten zwischen erkannt und überlebt, ebenso bei zwei Läufen desselben Stands 9.8.4 (10 Mutanten, 95,99 % und 96,45 %). Betroffen sind vor allem Funktionen, die auch in Threads laufen (JsonStore.cached, inventory, Proposal-Prüfungen). mutmut ordnet Tests über die beobachteten Aufrufe zu; diese Zuordnung ist hier nicht stabil.",
+    "consequence": "Ein einzelner Lauf schwankt um etwa ±0,5 Prozentpunkte. Der Endstand liegt mit 96,39 % und mindestens 95,06 % je Kernbereich deutlich über der Grenze.",
+    "changed_between_9.7.1_and_9.8.3": 36,
+    "examples": [
+      "domain.proposal.Proposal._check_merge_and_defaults__mutmut_12",
+      "domain.proposal.Proposal._check_results__mutmut_12",
+      "domain.proposal.Proposal._check_results__mutmut_16",
+      "domain.proposal.Proposal._check_results__mutmut_33",
+      "domain.proposal.Proposal._check_results__mutmut_47",
+      "domain.proposal.Proposal._check_results__mutmut_49",
+      "domain.proposal.Proposal._check_results__mutmut_50",
+      "domain.proposal.Proposal._check_results__mutmut_57",
+      "domain.proposal.x_answerable_questions__mutmut_1",
+      "domain.proposal.x_settled_conflict_questions__mutmut_1"
+    ]
+  },
+  "survivors_final": {
+    "count": 63,
+    "by_class": {
+      "open": 39,
+      "equivalent": 24
+    },
+    "items": [
+      {
+        "mutant": "domain.conference.x__replace_link__mutmut_10",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Erkennen und Ersetzen von Videolinks"
+      },
+      {
+        "mutant": "domain.conference.x__replace_link__mutmut_7",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Erkennen und Ersetzen von Videolinks"
+      },
+      {
+        "mutant": "domain.conference.x__replace_link__mutmut_8",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Erkennen und Ersetzen von Videolinks"
+      },
+      {
+        "mutant": "domain.conference.x_is_conference__mutmut_6",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Erkennen und Ersetzen von Videolinks"
+      },
+      {
+        "mutant": "domain.conference.x_with_link__mutmut_14",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Erkennen und Ersetzen von Videolinks"
+      },
+      {
+        "mutant": "domain.deep_links.x_gmail_url__mutmut_5",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Quoting und Mailprogrammwahl der Mail-Links"
+      },
+      {
+        "mutant": "domain.deep_links.x_message_uri__mutmut_5",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Quoting und Mailprogrammwahl der Mail-Links"
+      },
+      {
+        "mutant": "domain.deep_links.x_outlook_url__mutmut_5",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Quoting und Mailprogrammwahl der Mail-Links"
+      },
+      {
+        "mutant": "domain.deep_links.x_resolve_client__mutmut_8",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Quoting und Mailprogrammwahl der Mail-Links"
+      },
+      {
+        "mutant": "domain.deep_links.x_resolve_client__mutmut_9",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Quoting und Mailprogrammwahl der Mail-Links"
+      },
+      {
+        "mutant": "domain.event_titles.x_titles_related__mutmut_4",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Ohne bedeutsame Wörter in einem Titel kann kein bedeutsames Wort des anderen darin vorkommen"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_10",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_11",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_12",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_13",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_18",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_19",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_25",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.help_answer.x_answer_validator__mutmut_3",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Prüfung und Meldungstexte der Hilfeantwort"
+      },
+      {
+        "mutant": "domain.processing.TelegramDialogState.reference__mutmut_1",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Der Validator setzt Mail, Vorschlag und Version nur gemeinsam; die Zusicherung ist mit gültigen Modellen unerreichbar"
+      },
+      {
+        "mutant": "domain.proposal.x__revision_interval__mutmut_40",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "end stammt aus changes selbst und bleibt dort erhalten"
+      },
+      {
+        "mutant": "domain.proposal.x__revision_interval__mutmut_51",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Im ganztägigen Zweig kommt start nur aus changes, weil KnownTemporalFacts.start immer eine Uhrzeit hat"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_10",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_11",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_12",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_13",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_14",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_16",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_19",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_20",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_22",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_4",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.x_list_key__mutmut_7",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.SenderRule.identity__mutmut_2",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.relevance.SenderRule.identity__mutmut_3",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nicht priorisiert (E2): Listen-ID und Absenderregel-Kennung der Vorfilterung"
+      },
+      {
+        "mutant": "domain.verification.x_fingerprint__mutmut_4",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "None statt False wird gleich ausgewertet"
+      },
+      {
+        "mutant": "persistence.storage.x_atomic_replace__mutmut_23",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Codecname in anderer Schreibweise; Python löst Codecnamen unabhängig davon auf"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.__enter____mutmut_42",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Codecname in anderer Schreibweise; Python löst Codecnamen unabhängig davon auf"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.__init____mutmut_9",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Zähler werden nur auf Gleichheit verglichen; jeder andere streng wechselnde Wert wirkt gleich"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._changed__mutmut_2",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Zähler werden nur auf Gleichheit verglichen; jeder andere streng wechselnde Wert wirkt gleich"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._changed__mutmut_7",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Zähler werden nur auf Gleichheit verglichen; jeder andere streng wechselnde Wert wirkt gleich"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._changed__mutmut_9",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Nur Speicher oder Rechenzeit: die Signatur erzwingt die Neuberechnung, ein beschädigter Zustand wird erneut gemeldet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._load_model__mutmut_33",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Ausgewertet wird nur der Schlüsselpfad loc, nie die Eingabe"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._load_model__mutmut_4",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Weggelassener Standardwert ist ohnehin None, oder das Modell wird bei fehlender Datei nicht benutzt"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore._read__mutmut_18",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Codecname in anderer Schreibweise; Python löst Codecnamen unabhängig davon auf"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_11",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Weggelassener Standardwert ist ohnehin None, oder das Modell wird bei fehlender Datei nicht benutzt"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_2",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_21",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Nur Speicher oder Rechenzeit: die Signatur erzwingt die Neuberechnung, ein beschädigter Zustand wird erneut gemeldet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_38",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Nur Speicher oder Rechenzeit: die Signatur erzwingt die Neuberechnung, ein beschädigter Zustand wird erneut gemeldet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_5",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.cached__mutmut_6",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.delete__mutmut_11",
+        "status": "survived",
+        "class": "open",
+        "reason": "Nur beobachtbar, wenn ein anderes Programm dieselbe Datei mit gleicher Zeit und Größe neu anlegt"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.inventory__mutmut_3",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.inventory__mutmut_7",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.observe__mutmut_3",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.observe__mutmut_7",
+        "status": "survived",
+        "class": "open",
+        "reason": "Diagnose: falsche Beschriftung der Lockwartezeit; kein Test, weil nur ein internes Detail festgeschrieben würde"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.peek__mutmut_10",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "None statt False wird gleich ausgewertet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.peek_model__mutmut_4",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Weggelassener Standardwert ist ohnehin None, oder das Modell wird bei fehlender Datei nicht benutzt"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.save__mutmut_12",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "None statt False wird gleich ausgewertet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.save__mutmut_24",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Codecname in anderer Schreibweise; Python löst Codecnamen unabhängig davon auf"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.save__mutmut_35",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "None statt False wird gleich ausgewertet"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.save__mutmut_7",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Zwischendateien werden nie als Zustand gelesen; Zustände werden über *.json gefunden"
+      },
+      {
+        "mutant": "persistence.storage.JsonStore.touch__mutmut_11",
+        "status": "survived",
+        "class": "equivalent",
+        "reason": "Zähler werden nur auf Gleichheit verglichen; jeder andere streng wechselnde Wert wirkt gleich"
+      }
+    ]
+  }
+}
