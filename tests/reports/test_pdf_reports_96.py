@@ -17,7 +17,7 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ArrayObject, DictionaryObject, NameObject, TextStringObject
 
 from mailhelp.logging import NullLogger
-from mailhelp.mailbox.imap import FetchedMail, ImapReader, ListedMailbox
+from mailhelp.mailbox.imap import FetchedMail, ImapReader, ListedMailbox, MessageNotFound, UIDValidityChanged
 from mailhelp.reports.models import PdfReportSettings, PdfSnapshot, SnapshotMail
 from mailhelp.reports.render import Pages, _attachment, _body, _payload, render
 from mailhelp.reports.service import PREFIX, PdfReports
@@ -475,3 +475,60 @@ def test_web_report_search_preview_build_download_and_permissions(site, monkeypa
     auth.revoke(actor.id)
     assert browser.request('GET', path + '/download.pdf').status == 303
     assert 'Erste Zeile' not in str(site.logger.events)
+
+
+class VanishingMail(Reader):
+    def __init__(self, error):
+        super().__init__()
+        self.error = error
+        self.originals = {uid: fetched(message(subject=f"UID-{uid}"), uid=uid, oversized_attachments=())
+                          for uid in (1, 3, 4)}
+
+    def discover_since(self, folder, **kwargs):
+        return [SimpleNamespace(folder=folder, uid=i, uidvalidity=42)
+                for i in ((1, 2, 3) if folder == "INBOX" else (4,))]
+
+    def fetch_uid(self, folder, uid, validity):
+        assert validity == 42
+        self.calls.append(uid)
+        if uid == 2:
+            raise self.error
+        return self.originals[uid]
+
+
+def test_preview_and_pdf_keep_later_originals_after_confirmed_deletion(site):
+    reader = VanishingMail(MessageNotFound())
+    service = site.site.pdf_reports.service
+    service.sources = lambda: sources(reader)
+    site.auth.enter_customer_mode("sample")
+    browser = Browser(site)
+    token = site.auth._new_session("customer", "customer")
+    browser.cookies["mh_session"] = token
+    actor = site.auth.authenticate(token).id
+    snap = service.search(actor, "sender@example.test", "2026-12-09", "e" * 32)
+    assert reader.calls == [1, 2, 3, 4]
+    assert snap.warnings == ["Postfach / INBOX / 2"]
+    expected = [reader.originals[i].raw for i in (4, 1, 3)]  # sorted by source
+    assert [base64.b64decode(m.raw) for m in snap.mails] == expected
+    preview = browser.request("GET", BASE + "/" + snap.id)
+    assert preview.status == 200 and b"3 E-Mails" in preview.body and snap.warnings[0].encode() in preview.body
+    pdf = PdfReader(io.BytesIO(render(snap, 100)))
+    text = "\n".join(page.extract_text() for page in pdf.pages)
+    assert "Unvollständiger Bericht" in text and "UID-1" in text and "UID-3" in text
+    assert [pdf.attachments[f"mail-{n}.eml"][0] for n in range(1, 4)] == expected
+
+
+@pytest.mark.parametrize("error", [UIDValidityChanged("INBOX", 42, 43), OSError(), TimeoutError(), ValueError()])
+def test_uncertain_folder_stops_before_next_uid_but_archive_remains_readable(error):
+    state, reader = snapshot(), VanishingMail(error)
+    collect(state, NOW, PdfReportSettings(), sources(reader))
+    assert reader.calls == [1, 2, 4] and state.warnings == ["Postfach / INBOX"]
+    assert len(state.mails) == 2
+
+
+def test_disappeared_uid_still_counts_towards_scan_limit():
+    reader = VanishingMail(MessageNotFound())
+    with pytest.raises(OverflowError, match="limit"):
+        collect(snapshot(), NOW, PdfReportSettings(max_messages=2), sources(reader))
+    assert reader.calls == [1, 2]
+

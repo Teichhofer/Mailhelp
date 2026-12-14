@@ -9,6 +9,18 @@ from .draft_folders import choose_drafts_folder, listed_folders
 from .imap import mailbox_argument
 
 
+def _has_match(status: str, matches: object) -> bool:
+    """Only an explicit empty SEARCH response proves absence after a lost APPEND."""
+    if status == "OK" and isinstance(matches, list) and len(matches) == 1 and isinstance(matches[0], bytes):
+        line = matches[0]
+        if line == b"":
+            return False
+        if all(uid.isdigit() and not uid.startswith(b"0") and len(uid) <= 10 and int(uid) <= 4294967295
+               for uid in line.split(b" ")):
+            return True
+    raise ValueError("Entwurfsabgleich nicht möglich")
+
+
 class ImapDraftWriter:
     @staticmethod
     def folder(connection: imaplib.IMAP4, configured: str, record: dict[str, Any]) -> str | bytes:
@@ -36,9 +48,7 @@ class ImapDraftWriter:
         conn = cast(Any, connection)
         folder = self.folder(connection, preferred, record)
         status, matches = conn.uid("search", None, "HEADER", "Message-ID", message_id)
-        if status != "OK":
-            raise ValueError("Entwurfsabgleich nicht möglich")
-        if any(matches):
+        if _has_match(status, matches):
             record.update(status="saved", error=None)
             return "saved"
         record.update(status="uncertain", error=None)

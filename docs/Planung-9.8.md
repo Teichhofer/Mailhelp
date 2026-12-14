@@ -2,7 +2,7 @@
 
 **Plan vom 14. Dezember 2026 · Basis 9.7.1 (`94a96c5d`) · Umsetzung je Arbeitspaket ab 9.8.0**
 
-Stand der Umsetzung: A in 9.8.0.
+Stand der Umsetzung: A in 9.8.0, B in 9.8.1.
 
 Zuerst zwei reproduzierte Fehler absichern und beheben, dann das Verhalten bei
 unvollständigen PDF-Quellen präzisieren. Die weiteren Tests konzentrieren sich auf
@@ -110,16 +110,16 @@ betroffenen Anleitungen nachführen. Ausschließlich synthetische Daten verwende
 
 ### B1 – Doppelte IMAP-Entwürfe verhindern · höchste Priorität
 
-- [ ] In [test_reply_drafts_end_to_end.py](../tests/e2e/test_reply_drafts_end_to_end.py)
+- [x] In [test_reply_drafts_end_to_end.py](../tests/e2e/test_reply_drafts_end_to_end.py)
   den ersten `APPEND` vom simulierten Server annehmen lassen und die Antwort
   verlieren. Zustand `uncertain` auf Datenträger prüfen. Dienst und Speicher neu
   öffnen, dann die Suche nach derselben Message-ID gezielt variieren.
-- [ ] Im Testdoppel jeden Aufruf und jede angenommene Nachricht separat zählen.
+- [x] Im Testdoppel jeden Aufruf und jede angenommene Nachricht separat zählen.
   Ein Wörterbuch nach Message-ID überschreibt Duplikate. Bei `OK` mit `[None]`
   oder `[]` kam es im Versuch zu zwei angenommenen Schreibvorgängen, obwohl das
   Wörterbuch nur einen Eintrag enthielt. Ungültige UID-Daten führten dagegen
   irrtümlich zum Status `saved`.
-- [ ] In [draft_writer.py](../src/mailhelp/mailbox/draft_writer.py) die möglichen
+- [x] In [draft_writer.py](../src/mailhelp/mailbox/draft_writer.py) die möglichen
   Suchergebnisse fachlich unterscheiden. Automatische und manuelle Antworten
   sowie [Briefing-Entwürfe](../tests/notifications/test_briefing_drafts.py)
   über den gemeinsamen Writer prüfen. Bei unklarem Ergebnis bleiben ursprüngliches
@@ -134,20 +134,20 @@ betroffenen Anleitungen nachführen. Ausschließlich synthetische Daten verwende
 
 ### B2 – Hilfschat-Entwurf nach Abmeldung dauerhaft entfernen · höchste Priorität
 
-- [ ] Den [bestehenden Abmeldetest](../ui_tests/test_ui_help_window_completion.py)
+- [x] Den [bestehenden Abmeldetest](../ui_tests/test_ui_help_window_completion.py)
   um eine kontrolliert verzögerte Antwort von `/api/hilfe/fenster` ergänzen.
   Entwurf eingeben, Geräteansicht öffnen, Antwort zurückhalten, Abmeldung absenden
   und deren Antwort abbrechen. Direkt nach dem POST und nach Freigabe der alten
   Antwort muss `mailhelp.help-window.v1` aus `sessionStorage` verschwunden bleiben.
   Die Diagnose reproduzierte die Wiederherstellung auf Desktop, Mobilansicht und
   schmalem Bildschirm.
-- [ ] In [help.js](../src/mailhelp/web/static/help.js) prüfen, welche laufenden
+- [x] In [help.js](../src/mailhelp/web/static/help.js) prüfen, welche laufenden
   Anfragen, Zeitgeber und Speicherpfade nach dem Abmelden noch schreiben können.
   Auch verzögertes Scroll-Speichern, `pagehide`, Rückkehr aus dem Browsercache,
   Abmeldung aller Geräte, Widerruf in einem zweiten Tab und blockierten Speicher
   testen. Alte Antworten dürfen nach einer neuen Anmeldung keine alten Inhalte
   einblenden oder den neuen Entwurf überschreiben.
-- [ ] Als Gegenprobe bleibt der Entwurf bei normaler Navigation in derselben
+- [x] Als Gegenprobe bleibt der Entwurf bei normaler Navigation in derselben
   Sitzung erhalten. Bestehende Tab-Isolation und Barrierefreiheit prüfen.
   Die Reihenfolge über Ereignisse und kontrollierte Antworten steuern.
   Alle drei Ansichten wiederholt und im vollständigen Linux-Browserjob prüfen.
@@ -159,16 +159,37 @@ Die [bisherige Beschreibung](Version-9.6.md) verlangt einen Hinweis auf
 unvollständige Quellen. Diesen Hinweis gibt es bereits. Für 9.8 ist zusätzlich
 folgendes Verhalten vorgesehen.
 
-- [ ] In [test_pdf_reports_96.py](../tests/reports/test_pdf_reports_96.py)
+- [x] In [test_pdf_reports_96.py](../tests/reports/test_pdf_reports_96.py)
   drei passende UIDs im selben Ordner anbieten. Für UID 2 meldet der Leser
   `MessageNotFound` nach bestätigter Abwesenheit in derselben Ordnergeneration.
   Heute endet die Schleife bei UID 2. Künftig müssen UID 1 und 3 in Vorschau
   und PDF erscheinen, inklusive Originalbytes und sichtbarer Warnung.
-- [ ] In [reports/source.py](../src/mailhelp/reports/source.py) nur diesen
+- [x] In [reports/source.py](../src/mailhelp/reports/source.py) nur diesen
   bestätigten Einzelfall überspringen. Bei geänderter `UIDVALIDITY`, unklarer
   Suche oder Verbindungsfehler keine weiteren UIDs der fraglichen Generation
   verwenden. Andere Quellen bleiben prüfbar. Zeit-, Größen- und Mengenlimits
   müssen weiterhin ausdrücklich abbrechen. Keine Verarbeitungscursor verändern.
+
+**Ergebnis B (9.8.1).** Alle drei Fälle sind mit Regressionstests belegt, die auf
+9.7.1 scheitern und mit der Korrektur bestehen (lokal 15 rote Python-Fälle und
+6 rote Browserfälle vor, alle grün nach der Korrektur).
+
+- B1: `_has_match` in [draft_writer.py](../src/mailhelp/mailbox/draft_writer.py)
+  akzeptiert als Abwesenheit nur `OK` mit genau einer leeren SEARCH-Zeile und als
+  Treffer nur gültige positive 32-Bit-UIDs. Zwölf ungültige oder widersprüchliche
+  Antworten lassen den Vorgang `uncertain` mit unverändertem Konto, Ordner und Text;
+  der Neustarttest zählt angenommene Nachrichten getrennt. Automatische, manuelle
+  und Briefing-Entwürfe sind abgedeckt.
+- B2: [help.js](../src/mailhelp/web/static/help.js) beendet beim Absenden der
+  Abmeldung, bei Sitzungsentzug und Bereichswechsel alle laufenden Anfragen über
+  einen `AbortController`, verwirft Zeitgeber und speichert danach nichts mehr.
+  Geprüft mit zurückgehaltener Antwort, abgebrochener Abmeldung, Abmeldung aller
+  Geräte bei blockiertem Speicher, verzögertem Scrollen, Rückkehr aus dem
+  Browsercache und Widerruf aus einem zweiten Tab, jeweils in allen drei Ansichten.
+- B3: [reports/source.py](../src/mailhelp/reports/source.py) überspringt nur eine
+  UID mit `MessageNotFound`, warnt und prüft die folgenden. Geänderte UIDVALIDITY,
+  Verbindungs- und Zeitfehler beenden den Ordner; das Mengenlimit zählt die
+  verschwundene UID mit.
 
 ## C – Laufzeit verkürzen und Tests wartbarer machen
 

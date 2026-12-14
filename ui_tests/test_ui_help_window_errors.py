@@ -16,7 +16,13 @@ def test_window54_revoked_session_hides_private_content_and_clears_local_draft(p
     page.goto(mailhelp.url + "/einstellungen")
     page.get_by_label("Hilfschat öffnen", exact=True).click()
     page.get_by_label("Deine Frage zu Einstellungen und Bedienung").fill("Privater Entwurf")
-    mailhelp.auth.revoke(mailhelp.auth.sessions()[0].id)
+    peer = Page(page.context.new_page(), page.device)
+    peer.goto(mailhelp.url + "/geraete")
+    peer.get_by_role("button", name="Abmelden", exact=True).click()
+    peer.wait_for_url(lambda url: "/geraete" not in url)
+    peer.settle()
+    peer.close()
+    page.bring_to_front()
     expect(window(page)).to_be_hidden(timeout=10000)
     assert page.evaluate("sessionStorage.getItem('mailhelp.help-window.v1')") is None
     assert page.locator("#help-window-content").text_content() == ""

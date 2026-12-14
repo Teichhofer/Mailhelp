@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.8.1 – Entwurfsabgleich, Abmeldung und PDF-Suche
+
+- Eine fehlende oder ungültige IMAP-Suchantwort lässt ein unklares Speicherergebnis
+  offen. Nur eine ausdrücklich leere Suche erlaubt einen neuen autorisierten Versuch.
+- Beim Abmelden beendet der Hilfschat laufende Anfragen und verzögerte Speicherungen.
+  Eine verspätete Antwort stellt den lokalen Entwurf nicht wieder her.
+- Die Absender-PDF-Suche setzt die Arbeit nach einer nachweislich verschwundenen
+  Nachricht im selben Ordner fort und nennt die unvollständige Quelle.
+
 ## 9.8.0 – Testläufe messen
 
 - `python -m devtools.timing` misst beide Abnahmebefehle nacheinander, bildet den

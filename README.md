@@ -13,11 +13,13 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.1 · **Python:** 3.12.x · **Lizenz:** MIT
 
-Version 9.8.0 beginnt die [Überarbeitung der Tests](docs/Planung-9.8.md): Ein neues
-Messwerkzeug vergleicht die Dauer der vollständigen Abnahme vor und nach dem Umbau.
-Das Verhalten der Anwendung bleibt unverändert.
+Version 9.8.1 schützt vor doppelten IMAP-Entwürfen bei einer unklaren Suchantwort.
+Nach dem Abmelden können verspätete Hilfschat-Antworten den lokalen Entwurf
+nicht wiederherstellen. Verschwindet eine einzelne E-Mail während der PDF-Suche,
+enthält der Bericht einen Hinweis und die weiteren verfügbaren Treffer.
+Version 9.8.0 ergänzte ein Messwerkzeug für die [Überarbeitung der Tests](docs/Planung-9.8.md).
 
 Version 9.7.1 veröffentlicht die Trennung von Mailabruf, Verarbeitung und Bedienoberflächen. Web und
 Telegram nutzen weiterhin denselben Bestätigungsweg. Bestehende Konfigurationen,

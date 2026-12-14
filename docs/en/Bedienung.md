@@ -357,6 +357,7 @@ While the answer is being generated, you can search, edit Values, and confirm an
 
 Sources open in the window; **Back to conversation** returns to the same place in the History. Even after changing pages, reloading, or reopening, the conversation remains at the last-read position; if you read at the very bottom, you see new answers automatically. Drag the header (or focus the title and use the arrow keys) to reveal hidden Settings. Drag at an edge or corner for more space (by keyboard, Shift+Arrow keys on the title); the size is retained when changing pages.
 **Close help chat** hides the window. When reopened, the conversation and draft are still present as long as the session and retention apply. **Clear chat** discards the contents and keeps the window open. Mailhelp automatically saves the unsent question as you type; without JavaScript, new answers appear on the next page load. The chat only explains and does not itself change any data.
+Signing out immediately clears the unsent question in this tab. A late reply cannot restore it.
 
 ### Page overview <!-- mailhelp-id:bedienung/seitenuebersicht -->
 
@@ -388,6 +389,13 @@ Every Value in the fact table is a link. It opens the call list with the matchin
 Mailhelp measures every processing stage, not only the AI calls. The fact table states the **end-to-end time per email** (without the time in which an email waits for your decision; this is shown below). “Time per processing stage” shows how much time each stage actually takes; the flow plan states duration and AI share for each stage (“of which AI”) and marks the longest waiting time. “Preparation in detail” divides preparation into parsing, attachments, and image recognition. A click on a stage under “Slowest runs” shows the slowest emails of this stage. On **Status**, for the running stage, it states how long it usually takes.
 
 Mailhelp only places reply drafts in the Drafts folder; it never sends emails.
+After a connection loss, Mailhelp checks the original folder for a reply or briefing draft.
+An inconclusive response leaves the operation pending. Mailhelp can retry only once the server
+has confirmed that the draft is missing.
+
+If a message disappears during a sender PDF search, the preview identifies the incomplete
+source. The report still includes the remaining matches. A connection error can prevent
+Mailhelp from checking the rest of that folder.
 
 ## Web Push from 6.8.1 <!-- mailhelp-id:bedienung/web-push-ab-681 -->
 

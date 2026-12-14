@@ -12,7 +12,7 @@ from email.utils import getaddresses
 from time import monotonic
 from typing import Protocol, cast
 
-from ..mailbox.imap import FetchedMail, ListedMailbox, MailCandidate
+from ..mailbox.imap import FetchedMail, ListedMailbox, MailCandidate, MessageNotFound
 from .models import PdfReportSettings, PdfSnapshot, SnapshotMail
 
 
@@ -49,7 +49,11 @@ def collect(snapshot: PdfSnapshot, since: datetime, settings: PdfReportSettings,
                             scanned += 1
                             if scanned > settings.max_messages:
                                 raise OverflowError("limit")
-                            mail = reader.fetch_uid(item.folder, item.uid, item.uidvalidity)
+                            try:
+                                mail = reader.fetch_uid(item.folder, item.uid, item.uidvalidity)
+                            except MessageNotFound:
+                                snapshot.warnings.append(f"{source} / {item.uid}")
+                                continue
                             used += len(mail.raw)
                             if used > settings.max_bytes:
                                 raise OverflowError("limit")

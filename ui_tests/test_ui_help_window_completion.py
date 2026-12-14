@@ -13,27 +13,75 @@ def test_window54_logout_erases_the_local_draft_before_the_response(page, mailhe
     page.goto(mailhelp.url + "/einstellungen")
     page.get_by_label("Hilfschat öffnen", exact=True).click()
     page.get_by_label("Deine Frage zu Einstellungen und Bedienung").fill("Privater Entwurf vor Abmeldung")
+    # Deliver the real synthetic status response only after logout was submitted.
+    page.add_init_script("""
+        const originalFetch = window.fetch.bind(window);
+        const held = new Promise(resolve => { window.releaseHelp = resolve; });
+        window.fetch = async (...args) => {
+            const response = await originalFetch(...args);
+            if (String(args[0]).startsWith("/api/hilfe/fenster?")) {
+                const data = await response.json();
+                window.helpReady = true;
+                response.json = async () => { await held; return data; };
+            }
+            return response;
+        };
+    """)
     page.goto(mailhelp.url + "/geraete")
+    page.wait_for_function("() => window.helpReady === true")
     assert "Privater Entwurf" in page.evaluate("sessionStorage.getItem('mailhelp.help-window.v1')")
-    requested = []
 
-    def sign_out(route):
-        # The response never arrives, so no signed-out page can erase the draft: only the
-        # submission itself can. (Evaluating or continuing here stalls the harness.)
-        requested.append(route.request.method)
-        route.abort("aborted")
+    logout = re.compile(r".*/geraete/[a-f0-9]+/abmelden$")
+    page.route(logout, lambda route: route.abort("aborted"))
+    with page.expect_request(logout) as request:
+        page.get_by_role("button", name="Abmelden", exact=True).focus()
+        page.keyboard.press("Enter")
+    assert request.value.method == "POST"
+    key = "sessionStorage.getItem('mailhelp.help-window.v1')"
+    assert page.evaluate(key) is None
+    page.evaluate("""async () => {
+        window.releaseHelp();
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }""")
+    assert page.evaluate(key) is None
+    expect(page.locator("#help-window")).to_be_hidden()
+    assert page.locator("#help-window-content").text_content() == ""
+    # Even a cached document cannot overwrite a draft created by the next login.
+    page.evaluate("""() => {
+        sessionStorage.setItem('mailhelp.help-window.v1', 'new-session');
+        window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+    }""")
+    page.get_by_label("Hilfschat öffnen", exact=True).click()
+    expect(page.locator("#help-window")).to_be_hidden()
+    assert page.evaluate(key) == "new-session"
 
-    page.route(re.compile(r".*/geraete/[a-f0-9]+/abmelden$"), sign_out)
-    # On small screens the open window may cover the button; the keyboard reaches it anyway.
-    page.get_by_role("button", name="Abmelden", exact=True).focus()
-    page.keyboard.press("Enter")
-    for _ in range(100):
-        if requested:
-            break
-        page.wait_for_timeout(50)
-    assert requested == ["POST"]
-    assert page.url == mailhelp.url + "/geraete"
-    assert page.evaluate("sessionStorage.getItem('mailhelp.help-window.v1')") is None
+
+def test_window54_logout_all_cancels_pending_fallback_and_scroll(page, mailhelp):
+    page.add_init_script("Object.defineProperty(window, 'sessionStorage', {get() {throw Error('blocked')}});")
+    sign_in(page, mailhelp)
+    page.goto(mailhelp.url + "/geraete")
+    page.get_by_label("Hilfschat öffnen", exact=True).click()
+    question = page.get_by_label("Deine Frage zu Einstellungen und Bedienung")
+    expect(question).to_be_visible()
+    wait_until(page, """async () => (await (await fetch('/api/hilfe/fenster')).json()).ui.opened""")
+    page.clock.install()
+    page.clock.pause_at(page.evaluate("Date.now() + 1000"))
+    page.evaluate("""() => {
+        const original = window.fetch;
+        window.savedAfterLogout = [];
+        window.fetch = (...args) => { window.savedAfterLogout.push(String(args[0])); return original(...args); };
+    }""")
+    question.fill("Nicht nachträglich speichern")
+    page.locator("#help-window-content").dispatch_event("scroll")
+    page.route("**/geraete/alle-abmelden", lambda route: route.abort("aborted"))
+    with page.expect_request("**/geraete/alle-abmelden") as request:
+        page.get_by_role("button", name="Alle Geräte abmelden").focus()
+        page.keyboard.press("Enter")
+    assert request.value.method == "POST"
+    page.clock.run_for(2500)
+    assert page.evaluate("window.savedAfterLogout.filter(url => url.includes('/hilfe/fenster'))") == []
+    expect(page.locator("#help-window")).to_be_hidden()
 
 
 def test_window54_ime_and_public_page_results_use_the_same_live_search(page, mailhelp):

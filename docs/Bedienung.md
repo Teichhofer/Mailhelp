@@ -525,6 +525,8 @@ noch vorhanden, solange die Sitzung und Aufbewahrung gelten. **Chat leeren** ver
 und hält das Fenster offen. Die ungesendete Frage sichert Mailhelp beim Tippen automatisch;
 ohne JavaScript erscheinen neue Antworten beim nächsten Seitenaufruf. Der Chat erklärt nur und
 verändert selbst keine Daten.
+Beim Abmelden löscht der Hilfschat die ungesendete Frage im aktuellen Tab
+sofort. Auch eine verspätete Antwort bringt sie nicht zurück.
 
 ### Seitenübersicht
 
@@ -588,6 +590,13 @@ auf einen Schritt unter „Langsamste Durchläufe“ zeigt die langsamsten Mails
 **Status** steht beim laufenden Schritt, wie lange er üblicherweise dauert.
 
 Antwortentwürfe legt Mailhelp nur im Entwurfsordner ab; es versendet nie Mails.
+Antworten und Briefings werden nach einem Verbindungsabbruch zuerst im bisherigen
+Ordner gesucht. Bei unklarer Antwort bleibt der Vorgang offen. Ein erneuter
+Versuch ist erst möglich, wenn der Server das Fehlen eindeutig bestätigt.
+
+Verschwindet bei der Suche für den Absender-PDF-Bericht eine einzelne Nachricht,
+nennt die Vorschau die unvollständige Quelle. Die weiteren verfügbaren Treffer
+erscheinen im Bericht. Bei einem Verbindungsfehler kann der Rest des Ordners fehlen.
 
 
 ## Web-Push ab 6.8.1

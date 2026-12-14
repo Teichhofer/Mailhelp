@@ -44,6 +44,7 @@ class Model(AnalyzerStub):
 class OfflineImap:
     def __init__(self, outcome="OK"):
         self.outcome, self.messages, self.attempts = outcome, {}, 0
+        self.accepted = []
 
     def select(self, folder, readonly):
         assert readonly
@@ -61,6 +62,7 @@ class OfflineImap:
             return "NO", [b"[OVERQUOTA] synthetic full mailbox"]
         if self.outcome == "lost_before":
             raise OSError("synthetic connection loss before acceptance")
+        self.accepted.append(content)
         self.messages[str(message_from_bytes(content, policy=policy.default)["Message-ID"])] = content
         if self.outcome == "lost_after":
             raise imaplib.IMAP4.abort("synthetic connection loss after acceptance")
@@ -123,7 +125,8 @@ def test_imap_failures_keep_text_and_never_abort_the_mail_or_blindly_repeat(tmp_
         else:
             drafts.act("reviewer", MAIL, 1, "retry-0001", TEXT)
         assert drafts.get(MAIL)["status"] == "saved" and len(server.messages) == 1
-        assert len(model.drafted) == 1
+        assert len(server.accepted) == len(model.drafted) == 1
+        assert server.attempts == (1 if outcome in {"disconnect", "lost_after"} else 2)
 
 
 def test_restart_after_append_before_commit_reconciles_the_durable_message_id(tmp_path, monkeypatch):
@@ -145,3 +148,29 @@ def test_restart_after_append_before_commit_reconciles_the_durable_message_id(tm
         assert app.process(FETCHED).state["steps"]["completion"] == "completed"
         assert drafts.get(MAIL)["status"] == "saved"
     assert server.attempts == 1 and len(model.drafted) == 1
+
+
+@pytest.mark.parametrize("answer", [None, [], [None], [b"not-a-uid"], [b"0"], [b"01"], [b"4294967296"],
+                                    [b"81 x"], [b"", b"81"], [b"81", None], [b" "], ["81"]])
+def test_inconclusive_search_never_repeats_a_lost_append_after_restart(tmp_path, answer, monkeypatch):
+    server, model = OfflineImap("lost_after"), Model()
+    with JsonStore(tmp_path / "data") as store:
+        app, drafts = compose(store, server, model)
+        app.process(FETCHED)
+        original = drafts.get(MAIL)
+        assert original["status"] == "uncertain" and original["folder"] == "Drafts"
+        assert original["text"] == TEXT and server.attempts == len(server.accepted) == 1
+
+    server.outcome = "OK"
+    with JsonStore(tmp_path / "data") as store:
+        _, drafts = compose(store, server, model)
+        accounts, searches = [], []
+        drafts.auto_policy = lambda account: accounts.append(account) or True
+        with monkeypatch.context() as patch:
+            patch.setattr(server, "uid", lambda *args: searches.append(args[-1]) or ("OK", answer))
+            with pytest.raises(ValueError, match="Entwurfsabgleich"):
+                drafts.auto_draft(MAIL, "Abgleichen")
+        assert drafts.get(MAIL) == original
+        assert searches == list(server.messages) and accounts == [FETCHED.account_id]
+        assert drafts.auto_draft(MAIL, "Abgleichen") == "saved"
+        assert server.attempts == len(server.accepted) == len(model.drafted) == 1

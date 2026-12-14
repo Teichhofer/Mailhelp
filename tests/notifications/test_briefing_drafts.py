@@ -245,3 +245,19 @@ def test_corrupt_briefing_state_cannot_filter_untrusted_mail_and_is_not_modified
 
 def test_absent_briefing_state_never_filters_incoming_mail(delivery):
     assert not is_own_briefing(delivery.store, delivery.account[0], b"synthetic incoming mail")
+
+
+def test_incomplete_search_preserves_frozen_briefing_until_reconciliation(delivery, monkeypatch):
+    d = delivery
+    d.imap.result = EOFError()
+    d.scheduler.tick()
+    original = run_of(d)
+    d.imap.result = "OK"
+    with monkeypatch.context() as patch:
+        patch.setattr(d.imap, "uid", lambda *args: ("OK", [None]))
+        retry(d)
+    pending = run_of(d)
+    assert pending.draft["status"] == "uncertain" and pending.snapshot == original.snapshot
+    assert pending.id == original.id and len(d.imap.writes) == 1
+    retry(d)
+    assert run_of(d).status == "saved" and len(d.imap.writes) == 1

@@ -57,3 +57,22 @@ def test_the_folder_is_durable_before_the_first_append():
     append(drafts, server, draft)
     assert committed[0]["folder"] == "Changed" and committed[0]["status"] == "uncertain"
     assert len(server.writes) == 1 and draft["status"] == "saved"
+
+
+@pytest.mark.parametrize("result", [[None], TimeoutError(), EOFError()])
+def test_manual_retry_requires_definite_search_result(result):
+    draft = {"status": "uncertain", "folder": "Original", "operations": {}}
+    server = Imap()
+
+    def search(*args):
+        if isinstance(result, Exception):
+            raise result
+        return "OK", result
+
+    server.uid = search
+    with pytest.raises(type(result) if isinstance(result, Exception) else ValueError):
+        append(service(), server, draft)
+    assert draft["status"] == "uncertain" and not server.writes
+    server.uid = lambda *args: ("OK", [b"81 4294967295"])
+    append(service(), server, draft)
+    assert draft["status"] == "saved" and not server.writes

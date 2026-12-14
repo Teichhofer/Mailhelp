@@ -14,6 +14,16 @@
     expires: Number(root.dataset.expires) * 1000};
   var blocked = false, busy = false, stopped = false, saving = Promise.resolve(), trigger = null, timer, syncTimer;
   var unsaved = false;
+  var lifetime = new AbortController();
+  function endSession() {
+    stopped = true; unsaved = false; state.opened = false; state.draft = "";
+    sequence++; docSequence++; lifetime.abort();
+    clearTimeout(timer); clearTimeout(syncTimer); clearTimeout(scrollTimer);
+    panel.hidden = true; content.textContent = ""; doc.hidden = true;
+    doc.querySelector(".help-document-text").textContent = "";
+    root.querySelector(".help-fab").setAttribute("aria-expanded", "false");
+    forget();
+  }
   var firstInput = content.querySelector("#help-question");
   if (firstInput) state.draft = firstInput.value;
   try {
@@ -43,6 +53,7 @@
     if (input) input.value = state.draft;
   }
   function store(touch) {
+    if (stopped) return;
     if (touch) state.expires = Math.min(expires, Date.now() + 86400000);
     try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (error) { blocked = true; }
   }
@@ -52,13 +63,16 @@
     return body;
   }
   function json(url, body) {
-    return fetch(url, {method: body ? "POST" : "GET", body: body, cache: "no-store", credentials: "same-origin",
+    var signal = lifetime.signal;
+    return fetch(url, {signal: signal, method: body ? "POST" : "GET", body: body, cache: "no-store", credentials: "same-origin",
       headers: {Accept: "application/json"}}).then(function (response) {
+      signal.throwIfAborted();
       if (response.status === 401 || response.status === 403) {
-        stopped = true; state.opened = false; panel.hidden = true; content.textContent = ""; forget();
+        endSession();
         throw new Error(mailhelpText("Sitzung abgelaufen. Bitte erneut anmelden."));
       }
       return response.json().then(function (data) {
+        signal.throwIfAborted();
         if (!response.ok) throw new Error(data.error || mailhelpText("Anfrage fehlgeschlagen. Bitte erneut versuchen."));
         return data;
       });
@@ -125,7 +139,7 @@
     return json("/api/hilfe/fenster?einstellung=" + encodeURIComponent(state.setting)).then(function (data) {
       if (current !== sequence || !state.opened) return;
       if (data.scope !== scope) {
-        stopped = true; state.opened = false; panel.hidden = true; content.textContent = ""; forget(); return;
+        endSession(); return;
       }
       state.setting = data.setting;
       if (force || stamp !== data.stamp) {
@@ -146,6 +160,7 @@
     }).catch(failure);
   }
   function open(link) {
+    if (stopped) return;
     trigger = link; state.opened = true; restored = false;  // reopening returns to the reading position
     content.textContent = ""; doc.hidden = true; content.hidden = false;
     doc.querySelector(".help-document-text").textContent = "";
@@ -181,7 +196,7 @@
   });
   function jsonDocument(url) {
     var current = ++docSequence;
-    fetch(url, {cache: "no-store", credentials: "same-origin"}).then(function (response) {
+    fetch(url, {signal: lifetime.signal, cache: "no-store", credentials: "same-origin"}).then(function (response) {
       if (!response.ok || response.redirected) throw new Error(mailhelpText("Dokumentation nicht verfügbar. Bitte Anmeldung prüfen."));
       return response.text();
     }).then(function (html) {
@@ -207,7 +222,7 @@
   document.addEventListener("submit", function (event) {
     var form = event.target;
     if (!root.contains(form)) {
-      if (form.hasAttribute("data-ends-session")) { forget(); return; }
+      if (form.hasAttribute("data-ends-session")) { endSession(); return; }
       if (blocked && !form.dataset.helpSaved) {
         event.preventDefault(); var submitter = event.submitter;
         fallback().then(function () { form.dataset.helpSaved = "yes"; form.requestSubmit(submitter); }).catch(failure);
@@ -296,7 +311,8 @@
   window.addEventListener("beforeunload", function (event) {
     if (blocked && unsaved) { event.preventDefault(); event.returnValue = ""; }
   });
-  window.addEventListener("pageshow", function (event) { if (event.persisted) { refresh(true); schedule(); } });
+  window.addEventListener("pageshow", function (event) { if (event.persisted) { refresh(true); schedule(); } },
+    {signal: lifetime.signal});
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(false); });
   function schedule() { clearTimeout(timer); timer = setTimeout(function () { refresh(false); schedule(); }, 2000); }
   show(false); content.scrollTop = state.scroll; remember().catch(failure); refresh(false); schedule();

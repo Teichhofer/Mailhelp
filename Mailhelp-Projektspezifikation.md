@@ -3,6 +3,27 @@
 Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
+## Ergänzung 9.8 zu Entwürfen, Hilfschat und PDF-Berichten
+
+- Vor einem IMAP-`APPEND` für Antworten und Briefings muss die Suche nach der
+  gebundenen Message-ID eindeutig sein. Nur `OK` mit einer einzelnen leeren
+  SEARCH-Zeile belegt das Fehlen. Ein Treffer enthält eine oder mehrere gültige
+  positive 32-Bit-UIDs. Fehlende, gemischte oder ungültige Daten erlauben weder
+  eine Erfolgsquittung noch eine Wiederholung. Ein zuvor unklarer Vorgang bleibt
+  mit Konto, Ordner, Text und Kennung für den nächsten Abgleich erhalten.
+  Vor jedem neuen Schreibversuch wird die Berechtigung erneut geprüft.
+- Beim Absenden der Abmeldung der eigenen oder aller Sitzungen verwirft der
+  Hilfschat im Tab sofort den lokalen Entwurf. Das gilt auch bei ausbleibender
+  Antwort. Ein erkannter Sitzungswechsel oder Widerruf hat dieselbe Wirkung.
+  Laufende Antworten, verzögerte Speicherungen und der Browsercache dürfen die
+  Inhalte nicht wiederherstellen. Normale Navigation erhält den Entwurf.
+- Bei bestätigter Abwesenheit einer Nachricht in derselben Ordnergeneration
+  zählt die UID zum PDF-Suchlimit. Mailhelp warnt in Vorschau und Bericht und
+  prüft die folgenden Treffer. Bei geänderter UIDVALIDITY oder unklarem Fehler
+  endet die Suche in diesem Ordner. Weitere Quellen bleiben prüfbar.
+  Überschrittene Zeit-, Byte- oder Nachrichtenlimits brechen die Suche ab.
+  Verarbeitungscursor bleiben unverändert.
+
 ## Ergänzung 9.6: Kundeneinladungen und Absender-PDF-Berichte
 
 - Ein Betreiber einer Kundeninstanz erstellt und widerruft zehn Minuten gültige,
