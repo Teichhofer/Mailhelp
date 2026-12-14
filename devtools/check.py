@@ -13,6 +13,12 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 FAST = "not (slow or process or e2e)"
+# Keep the short feedback loops explicit. Pytest rejects missing files and empty selections.
+TDD_GROUPS = {
+    "mailbox": ("tests/services/test_mailbox_run_queue.py", "tests/services/test_checkpoint_boundary.py"),
+    "commands": ("tests/services/test_incoming.py", "tests/web/test_web_actions.py"),
+    "drafts": ("tests/services/test_draft_recovery.py", "tests/e2e/test_reply_drafts_end_to_end.py"),
+}
 # Measured budgets run alone after the parallel run; 8.7.11: test_load_store_lock exceeded its 300 ms
 # maximum on the Windows CI runner while eight workers shared four cores.
 LATENCY_TESTS = ("tests/services/test_load_action_start.py", "tests/services/test_load_result_latency.py",
@@ -21,7 +27,8 @@ LATENCY_TESTS = ("tests/services/test_load_action_start.py", "tests/services/tes
 
 def commands(task: str, workers: str, tests: list[str] | None = None) -> list[list[str]]:
     tasks = {
-        "tdd": [["pytest", *(tests or []), "--no-cov", "-q"]],
+        "tdd": [["pytest", *(path for item in tests or [] for path in TDD_GROUPS.get(item, (item,))),
+                 "--no-cov", "-q"]],
         "fast": [["pytest", "-n", workers, "--dist", "worksteal", "-m", FAST, "--no-cov", "-q",
                   *("--ignore=" + path for path in LATENCY_TESTS)]],
         "full": [["hatchling", "build"], ["pytest",
@@ -31,7 +38,7 @@ def commands(task: str, workers: str, tests: list[str] | None = None) -> list[li
                                            "--cov-branch",
                                            "--cov-fail-under=100", *("--ignore=" + path for path in LATENCY_TESTS)],
                  ["pytest", *LATENCY_TESTS, "--no-cov", "-q", "-s"]],
-        "ui": [["pytest", "ui_tests", "-m", "smoke", "--no-cov", "-q"]],
+        "ui": [["pytest", *(tests or ["ui_tests"]), "-m", "smoke", "--no-cov", "-q"]],
         "prompts": [["pytest", "tests/evaluation/test_prompt_gate.py", "--no-cov", "-q"]],
         "mutation": [["mutmut", "run", "*"], ["mutmut", "export-cicd-stats"]],
     }
@@ -64,14 +71,14 @@ def core_mutation_scores(root: Path) -> dict[str, float]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", choices=("tdd", "fast", "full", "ui", "prompts", "mutation"))
-    parser.add_argument("tests", nargs="*", help="Explicit files or node IDs for the TDD task")
+    parser.add_argument("tests", nargs="*", help="TDD group, file or node ID. UI paths select smoke tests.")
     parser.add_argument("--workers", default="auto")
     parser.add_argument("--max-seconds", type=float)
     args = parser.parse_args(argv)
     if args.max_seconds is not None and (not math.isfinite(args.max_seconds) or args.max_seconds <= 0):
         parser.error("--max-seconds muss endlich und positiv sein")
-    if (args.task == "tdd") != bool(args.tests):
-        parser.error("tdd benötigt eine ausdrückliche Testauswahl; andere Aufgaben akzeptieren keine Testpfade")
+    if args.task != "ui" and (args.task == "tdd") != bool(args.tests):
+        parser.error("tdd benötigt eine ausdrückliche Testauswahl; nur tdd und ui akzeptieren Testpfade")
     if args.task == "mutation" and sys.platform != "linux":
         parser.error("mutmut benötigt Linux; diesen Befehl in WSL ausführen")
     started = time.perf_counter()

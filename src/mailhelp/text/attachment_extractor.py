@@ -7,8 +7,6 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-import pypdf
-
 from ..domain.extraction import ExtractedAttachment
 
 MAX_ATTACHMENT_BYTES = 5_000_000
@@ -83,6 +81,9 @@ def extract_attachment_text(
 def _extract_pdf(
     filename: str, content_type: str, data: bytes, size_bytes: int, max_chars: int
 ) -> ExtractedAttachment:
+    # Late: pypdf loads large font tables; only processes that handle a PDF pay for them.
+    import pypdf
+
     try:
         reader = pypdf.PdfReader(io.BytesIO(data))
         if reader.is_encrypted:

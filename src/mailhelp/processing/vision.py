@@ -18,7 +18,6 @@ from email import policy
 from email.parser import BytesParser
 from typing import Any, Protocol
 
-import pypdf
 from PIL import Image, ImageOps
 
 from ..config import VisionSettings
@@ -119,6 +118,9 @@ def encode(image: Image.Image, max_edge: int) -> str:
 
 def pdf_page_images(data: bytes, limit: int) -> list[Image.Image]:
     """The largest embedded image of each of the first pages of a scanned PDF."""
+    # Late: pypdf loads large font tables; only processes that handle a PDF pay for them.
+    import pypdf
+
     try:
         pages = pypdf.PdfReader(io.BytesIO(data)).pages
         result: list[Image.Image] = []

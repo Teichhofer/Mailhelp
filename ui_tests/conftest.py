@@ -13,6 +13,7 @@ import socket
 import sys
 import threading
 from dataclasses import dataclass, field
+from functools import partialmethod
 from pathlib import Path
 from uuid import uuid4
 
@@ -31,6 +32,7 @@ from mailhelp.review.views import ReviewViews  # noqa: E402
 from mailhelp.telegram import TelegramDialogController  # noqa: E402
 from mailhelp.web import WebApp, WebServer  # noqa: E402
 from mailhelp.web.auth import WebAuth  # noqa: E402
+from mailhelp.web.server import _Server  # noqa: E402
 from mailhelp.web.site import MailhelpSite  # noqa: E402
 from pages import Overview  # noqa: E402
 from tests.scenarios.web_scenario import Revisions, populate  # noqa: E402
@@ -113,7 +115,7 @@ def _free_port() -> int:
 
 
 @pytest.fixture
-def mailhelp(tmp_path):
+def mailhelp(tmp_path, monkeypatch):
     port = _free_port()
     settings = WebSettings(enabled=True, port=port, allowed_hosts=[f"127.0.0.1:{port}"])
     telegram, writer, logger = Telegram(), Writer(), Logger()
@@ -134,7 +136,11 @@ def mailhelp(tmp_path):
                 response.body = response.body.replace(b"<body", b'<body data-undo-ms="1000"', 1)
             return response
         server = WebServer("127.0.0.1", port, test_app, logger)
-        server.start()
+        # WebServer binds the method when creating its thread. Poll for shutdown
+        # every 20 ms on this short-lived fixture instead of idling for up to 500 ms.
+        with monkeypatch.context() as startup:
+            startup.setattr(_Server, "serve_forever", partialmethod(_Server.serve_forever, poll_interval=0.02))
+            server.start()
         instance = Mailhelp(f"http://127.0.0.1:{port}", store, telegram, writer, dialog)
         instance.auth = auth
         instance.site = site

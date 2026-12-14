@@ -152,6 +152,17 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
     service.run_once()
     links = page.locator('.help-sources a[href^="/hilfe/dokumentation/"]')
     expect(links).to_have_count(2)
+    # Signal when the late body and its promise continuations have been processed.
+    page.evaluate("""() => {
+        const text = Response.prototype.text;
+        Response.prototype.text = async function () {
+            const body = await text.call(this);
+            if (this.url.includes('/hilfe/dokumentation/')) {
+                setTimeout(() => { window.renderedSources = (window.renderedSources || 0) + 1; }, 0);
+            }
+            return body;
+        };
+    }""")
     held = []
 
     def delay_first(route):
@@ -166,7 +177,7 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
     expect(page.locator("#help-document")).to_be_visible()
     current = page.locator(".help-document-text").text_content()
     held[0][0].fulfill(response=held[0][1])
-    page.wait_for_timeout(100)  # Deliver the intentionally late response before checking it cannot win.
+    page.wait_for_function("() => window.renderedSources === 2")
     expect(page.locator(".help-document-text")).to_have_text(current)
     page.get_by_role("button", name="Zurück zum Gespräch", exact=True).click()
     page.locator('.help-sources a[href^="/einstellungen"]').click()

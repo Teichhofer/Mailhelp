@@ -13,9 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.2 · **Python:** 3.12.x · **Lizenz:** MIT
 
-Version 9.8.1 schützt vor doppelten IMAP-Entwürfen bei einer unklaren Suchantwort.
+Version 9.8.2 verkürzt die Testläufe und ergänzt gezielte Testgruppen für die
+Entwicklung; das Verhalten der Anwendung bleibt unverändert. Version 9.8.1 schützt vor doppelten IMAP-Entwürfen bei einer unklaren Suchantwort.
 Nach dem Abmelden können verspätete Hilfschat-Antworten den lokalen Entwurf
 nicht wiederherstellen. Verschwindet eine einzelne E-Mail während der PDF-Suche,
 enthält der Bericht einen Hinweis und die weiteren verfügbaren Treffer.
@@ -521,8 +522,6 @@ des eigenen Codes einschließlich der Entwicklungswerkzeuge:
 
 ```sh
 python -m devtools.check full --workers 12
-python -m devtools.check fast
-python -m devtools.check tdd tests/unit/test_core.py
 python -m pytest ui_tests -n 6 --dist worksteal --no-cov
 ```
 
@@ -535,6 +534,24 @@ Anwendungssperre die Annahme nicht blockiert, bleibt im vollständigen Coverage-
 Die Dauer der vollständigen Abnahme misst `python -m devtools.timing run <Bezeichnung>
 --output <Datei>`: beide Befehle nacheinander, reale Zeit einschließlich Paketbau.
 `summary` bildet den Median der vollständigen Läufe, `compare` die Einsparung in Prozent.
+
+Für kurze Rückmeldungen während der Entwicklung stehen folgende Befehle bereit.
+Die vollständige Abnahme läuft weiterhin mit den beiden Befehlen oben.
+
+| Prüfziel | Befehl |
+| --- | --- |
+| Mailabruf und gespeicherter Fortschritt | `python -m devtools.check tdd mailbox` |
+| Befehlsannahme und Webaktionen | `python -m devtools.check tdd commands` |
+| Entwürfe und Neustart | `python -m devtools.check tdd drafts` |
+| Einzelne Datei oder pytest-Testkennung | `python -m devtools.check tdd tests/services/test_draft_recovery.py` |
+| Breite Auswahl ohne langsame, Prozess-, Last- und E2E-Fälle | `python -m devtools.check fast --workers 12` |
+| Browser-Kurzprüfung | `python -m devtools.check ui` |
+| Nur die mit `smoke` markierten Anmeldetests | `python -m devtools.check ui ui_tests/test_ui_login.py` |
+
+`tdd` misst inklusive Startzeit und scheitert ab 15 Sekunden. Fehlende Pfade
+und Auswahlen ohne Tests lassen pytest fehlschlagen. Das Mutationsaudit läuft
+getrennt unter Linux wöchentlich oder manuell mit `python -m devtools.check mutation`.
+
 Lint und Typprüfung:
 
 ```sh

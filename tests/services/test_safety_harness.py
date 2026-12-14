@@ -1,4 +1,6 @@
 """The fault-injection tools also clean up after assertions and preserve child coverage."""
+import subprocess
+import sys
 import time
 from multiprocessing import active_children
 
@@ -109,3 +111,10 @@ def test_unexpected_child_exit_reports_exitcode_and_the_last_received_result(tmp
     harness.directory, harness.provider, harness.coverage_file = tmp_path, tmp_path / "synthetic.json", None
     with pytest.raises(AssertionError, match="3.*done"):
         harness.run()
+
+
+@pytest.mark.process
+def test_command_worker_does_not_load_pdf_tables_before_any_attachment():
+    """Each crash and restart must be able to handle ordinary commands without PDF startup cost."""
+    startup = "import sys; import tests.scenarios.safety_process; assert 'pypdf' not in sys.modules"
+    subprocess.run([sys.executable, "-c", startup], check=True, timeout=LIMIT)

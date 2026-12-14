@@ -93,7 +93,7 @@ def test_pdf_page_images_use_the_largest_usable_image_per_page(monkeypatch):
     class Reader:
         def __init__(self, stream): self.pages = [Page()]
 
-    monkeypatch.setattr(vision.pypdf, "PdfReader", Reader)
+    monkeypatch.setattr("pypdf.PdfReader", Reader)
     assert [page.size for page in vision.pdf_page_images(b"", 3)] == [(400, 400)]
     monkeypatch.setattr(vision, "MAX_SOURCE_PIXELS", 100)
     assert vision.pdf_page_images(b"", 3) == []

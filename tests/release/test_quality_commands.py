@@ -164,3 +164,25 @@ def test_prompt_wording_changes_fail_even_with_perfect_simulated_answers(tmp_pat
         prompt_guard.verify_baseline(tmp_path)
     (tmp_path / changed).write_bytes(b"original\r\n")
     prompt_guard.verify_baseline(tmp_path)
+
+
+@pytest.mark.parametrize("group", ["mailbox", "commands", "drafts"])
+def test_tdd_groups_run_existing_tests_and_keep_explicit_node_ids(group):
+    paths = check.TDD_GROUPS[group]
+    assert paths and all((check.ROOT / path).is_file() for path in paths)
+    extra = "tests/unit/test_core.py::test_example"
+    command, = check.commands("tdd", "auto", [group, extra])
+    assert command[3:] == [*paths, extra, "--no-cov", "-q"]
+
+
+@pytest.mark.parametrize("task,selection,code", [
+    ("tdd", ["tests/not-present.py"], 4),
+    ("ui", ["ui_tests/test_ui_login.py"], 5),
+])
+def test_missing_paths_and_empty_smoke_selections_propagate_pytest_failure(task, selection, code, monkeypatch):
+    seen = []
+    monkeypatch.setattr(check.subprocess, "run", lambda command, **kw: seen.append(command) or SimpleNamespace(returncode=code))
+    assert check.main([task, *selection]) == code
+    assert seen[0][3] == selection[0]
+    if task == "ui":
+        assert seen[0][4:6] == ["-m", "smoke"] and "ui_tests" not in seen[0]

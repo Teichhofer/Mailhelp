@@ -23,6 +23,8 @@ def test_charts_zoom_and_show_details_with_pointer_keyboard_and_touch(page, mail
     expect(zoom).to_have_count(1)
     point = chart.locator("rect[data-chart-detail]").first
     tip = chart.get_by_role("tooltip")
+    # Keep both the bar and its tooltip in the viewport while moving between them.
+    chart.locator(".chart-plot").evaluate("plot => plot.scrollIntoView({block: 'center', behavior: 'instant'})")
     point.hover()
     expect(tip).to_be_visible()
     expect(tip).to_have_text(point.get_attribute("aria-label"))

@@ -39,7 +39,10 @@ class HttpsBrowser:
         issue(directory / "ca", directory / "certs", "localhost", server=True)
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.load_cert_chain(directory / "certs/localhost.pem", directory / "certs/localhost.key")
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        # 9.8.2: the TLS handshake runs in the accept loop. With the default backlog of 5,
+        # Chrome's parallel asset requests were refused on Windows and pages lost app.css.
+        server = type("Server", (ThreadingHTTPServer,), {"request_queue_size": 128})
+        self.server = server(("127.0.0.1", 0), Handler)
         self.server.socket = tls.wrap_socket(self.server.socket, server_side=True)
         self.thread = Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()

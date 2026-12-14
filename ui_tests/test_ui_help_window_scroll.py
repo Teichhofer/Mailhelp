@@ -41,7 +41,10 @@ def conversation(page, mailhelp, questions=2):
 
 def scroll_to(page, position):
     page.locator("#help-window-content").evaluate("(content, top) => { content.scrollTop = top; }", position)
-    page.wait_for_timeout(300)  # the position is stored after a short pause in scrolling
+    page.wait_for_function("""() => {
+        const saved = JSON.parse(sessionStorage.getItem('mailhelp.help-window.v1'));
+        return saved.scroll === document.querySelector('#help-window-content').scrollTop;
+    }""")
     return page.locator("#help-window-content").evaluate("content => content.scrollTop")
 
 

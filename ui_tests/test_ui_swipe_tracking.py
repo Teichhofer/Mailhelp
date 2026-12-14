@@ -281,12 +281,13 @@ def test_hint_respects_motion_stale_and_storage(page, mailhelp, mode):
             'Storage.prototype.getItem=()=>{throw Error("synthetic")};'
             'Storage.prototype.setItem=()=>{throw Error("synthetic")}'
         )
+    page.clock.install()
     sign_in(page, mailhelp)
     sent = actions(page)
     if mode == "stale":
         page.evaluate('document.dispatchEvent(new Event("mailhelp:stale",{cancelable:true}))')
     page.locator(RELEVANCE).evaluate('e=>e.scrollIntoView({block:"center"})')
-    page.wait_for_timeout(1200)
+    page.clock.run_for(1200)
     if mode != "storage":
         assert matrix(page, RELEVANCE)["x"] == 0
     assert sent == []
@@ -297,13 +298,14 @@ def test_hint_respects_motion_stale_and_storage(page, mailhelp, mode):
 def test_hint_waits_while_the_card_is_partly_hidden_and_nudges_once_it_is_whole(page, mailhelp):
     if page.device != "mobile":
         return
+    page.clock.install()
     sign_in(page, mailhelp)
     sent = actions(page)
     # A window lower than the card plus tab bar: after 600 ms of quiet the card is still not whole, no nudge.
     size = page.viewport_size
     page.set_viewport_size({"width": size["width"], "height": 420})
     page.locator(RELEVANCE).evaluate('e=>e.scrollIntoView({block:"start"})')
-    page.wait_for_timeout(1000)
+    page.clock.run_for(1000)
     assert matrix(page, RELEVANCE)["x"] == 0
     page.set_viewport_size(size)
     page.locator(RELEVANCE).evaluate('e=>e.scrollIntoView({block:"center"})')
@@ -381,11 +383,12 @@ def test_hint_skips_blocked_cards_or_only_shows_the_line(page, mailhelp, all_blo
                 )
             )
     mailhelp.site.refresh_overview(force=True)
+    page.clock.install()
     sign_in(page, mailhelp)
     sent = actions(page)
     expect(page.locator("[data-swipe-hint]")).to_contain_text("nach links: verwerfen")
     if all_blocked:
-        page.wait_for_timeout(1300)
+        page.clock.run_for(1300)
         assert page.locator(".swipe-card").count() == 0
     else:
         target = page.locator(f"#v-{mail_id(1)}-formular")
@@ -554,6 +557,7 @@ def test_lower_grip_reverses_tilt_and_tall_card_caps_angle(phone, mailhelp):
 def test_regression_pending_hint_does_not_animate_after_resize_to_desktop(page, mailhelp):
     if page.device != "mobile":
         return
+    page.clock.install()
     sign_in(page, mailhelp)
     page.evaluate("""()=>{
       window.__wideTransforms=0;
@@ -571,7 +575,7 @@ def test_regression_pending_hint_does_not_animate_after_resize_to_desktop(page, 
     }""",
         RELEVANCE,
     )
-    page.wait_for_timeout(1500)
+    page.clock.run_for(1500)
     assert page.evaluate("window.__wideTransforms") == 0
     assert page.evaluate("window.__wideChecks") == 0
 

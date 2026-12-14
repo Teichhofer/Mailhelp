@@ -91,7 +91,8 @@ def test_imports_follow_the_layers_without_exceptions():
 
 
 # 9.7: imports inside functions are the exception. Each one names its reason on the line above.
-LATE_IMPORT_LIMIT = 5
+# 9.8: two more for pypdf, which took about 7.5 s per measured restart process under coverage.
+LATE_IMPORT_LIMIT = 7
 
 
 def late_imports() -> list[tuple[str, int, str]]:

@@ -88,11 +88,11 @@ def offset(page, selector):
 
 def at(page, selector, expected):
     """Chrome delivers pointer moves once per frame: wait for the last one."""
-    for _ in range(40):
-        if abs(offset(page, selector) - expected) <= 1:
-            return
-        page.wait_for_timeout(25)
-    assert abs(offset(page, selector) - expected) <= 1
+    page.wait_for_function(
+        """([selector, expected]) => {
+            const card = document.querySelector(selector);
+            return Math.abs(new DOMMatrix(getComputedStyle(card).transform).m41 - expected) <= 1;
+        }""", arg=[selector, expected], timeout=1000)
 
 
 def shot(page, name):
@@ -276,7 +276,6 @@ def test_the_backdrop_says_before_letting_go_whether_and_what_happens(phone, mai
     touch.move(150)
     touch.end()
     settled(page, ELTERNABEND)
-    page.wait_for_timeout(300)
     assert sent == []
     assert page.errors == []
 
@@ -318,7 +317,7 @@ def test_unsent_answer_text_blocks_both_directions(phone, mailhelp):
     page.locator(ZAHNARZT).get_by_label("Wann beginnt der Termin?").fill("10 Uhr")
     swipe(page, ZAHNARZT, -200)
     expect(page.locator(".undo-toast")).to_have_text("Erst die Antwort senden oder das Feld leeren.")
-    page.wait_for_timeout(300)
+    settled(page, ZAHNARZT)
     assert sent == []
     expect(page.locator(ZAHNARZT).get_by_label("Wann beginnt der Termin?")).to_have_value("10 Uhr")
 
@@ -344,7 +343,7 @@ def test_scrolling_and_slanted_moves_never_move_a_card(phone, mailhelp):
     # A tap on the card text decides nothing either.
     touch = grab(page, FORMULAR, 200)
     touch.end()
-    page.wait_for_timeout(300)
+    settled(page, FORMULAR)
     assert sent == []
     assert page.errors == []
 
@@ -393,7 +392,7 @@ def test_no_swipe_starts_where_the_touch_means_something_else(phone, mailhelp):
     page.mouse.move(100, box["y"] + 5, steps=8)
     assert page.locator(BACKDROP).count() == 0 and offset(page, ELTERNABEND) == 0
     page.mouse.up()
-    page.wait_for_timeout(300)
+    settled(page, ELTERNABEND)
     assert sent == []
     assert page.errors == []
 
@@ -411,7 +410,6 @@ def test_a_second_finger_or_a_system_cancel_stops_the_swipe(phone, mailhelp):
     touch = grab(page, ELTERNABEND, 90).move(200)
     touch.cancel()
     settled(page, ELTERNABEND)
-    page.wait_for_timeout(300)
     assert sent == []
     assert page.errors == []
 

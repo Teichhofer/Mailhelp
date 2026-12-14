@@ -2,7 +2,7 @@
 
 **Plan vom 14. Dezember 2026 · Basis 9.7.1 (`94a96c5d`) · Umsetzung je Arbeitspaket ab 9.8.0**
 
-Stand der Umsetzung: A in 9.8.0, B in 9.8.1.
+Stand der Umsetzung: A in 9.8.0, B in 9.8.1, C in 9.8.2.
 
 Zuerst zwei reproduzierte Fehler absichern und beheben, dann das Verhalten bei
 unvollständigen PDF-Quellen präzisieren. Die weiteren Tests konzentrieren sich auf
@@ -197,20 +197,20 @@ Nach A und B die folgenden Schritte nach gemessener Zeitersparnis sortieren.
 Pro Schritt genau eine Änderung messen und die zugehörigen Verhaltensnachweise
 vergleichen. Bei höherer Fehlerquote oder fehlendem Nachweis den Schritt zurücknehmen.
 
-- [ ] **C1 · Prozess- und Neustarttests.** In [safety_harness.py](../tests/fakes/safety_harness.py)
+- [x] **C1 · Prozess- und Neustarttests.** In [safety_harness.py](../tests/fakes/safety_harness.py)
   Startzeit, Importkosten und Wartezeit bis zum Prüfpunkt getrennt messen.
   Unveränderliche Eingaben einmal erzeugen, pro Test isoliert kopieren. Echte
   Prozessabbrüche und frische Prozesse in [Anbietermatrix](../tests/external/test_provider_safety_matrix.py)
   und [Verifikationsmatrix](../tests/external/test_verification_matrix.py)
   beibehalten. Die vorhandene 120-Sekunden-Grenze ist eine Obergrenze.
   Sie zu senken beschleunigt erfolgreiche Fälle nicht.
-- [ ] **C2 · Browserabläufe.** Die Bestandsaufnahme fand 45 Aufrufstellen für
+- [x] **C2 · Browserabläufe.** Die Bestandsaufnahme fand 45 Aufrufstellen für
   `sleep` oder `wait_for_timeout` in 19 Python-Dateien unter `ui_tests/`.
   Zuerst die beiden Wischtestdateien mit je acht Stellen sowie die Hilfefenster
   prüfen. Wo eine Antwort, ein DOM-Zustand oder ein Signal genügt, darauf warten.
   Echte Gestendauer und gemessene Latenz weiter real prüfen. Für Ablaufzeiten
   und verzögerte Suche die kontrollierbare Browseruhr verwenden.
-- [ ] **C3 · Doppelte Arbeit und Isolation.** Der Browser wird bereits je Worker
+- [x] **C3 · Doppelte Arbeit und Isolation.** Der Browser wird bereits je Worker
   wiederverwendet. In [ui_tests/conftest.py](../ui_tests/conftest.py) jeden
   Browserkontext, Speicher, Serverzustand und Benutzer weiterhin isolieren.
   Wiederverwendbare synthetische Vorlagen und reine Berechnungen zuerst messen.
@@ -225,7 +225,7 @@ vergleichen. Bei höherer Fehlerquote oder fehlendem Nachweis den Schritt zurüc
   [tests/conftest.py](../tests/conftest.py) schützen. Lasttests weiter separat
   ausführen, alle bestehenden Zeitbudgets einschließlich der 300-ms-Grenze bei
   gesperrtem Speicher erhalten. Lokale und CI-Werte getrennt optimieren.
-- [ ] **C5 · Schnelle Rückmeldung.** Die vorhandenen Befehle aus
+- [x] **C5 · Schnelle Rückmeldung.** Die vorhandenen Befehle aus
   [devtools/check.py](../devtools/check.py) nach Einsatzzweck dokumentieren
   und testen. Die Auswahl für häufige Änderungen an Mailabruf, Befehlen,
   Entwürfen und Browsern mit konkreten Testpfaden ergänzen. Ein fehlender
@@ -237,6 +237,33 @@ vergleichen. Bei höherer Fehlerquote oder fehlendem Nachweis den Schritt zurüc
 | Breite schnelle Python-Prüfung ohne langsame, Prozess- und E2E-Fälle | `python -m devtools.check fast --workers 12` |
 | Kurzer Browserlauf mit dem Marker `smoke` | `python -m devtools.check ui` |
 | Vollständige Abnahme | Beide Befehle aus F nacheinander |
+
+**Ergebnis C (9.8.2).** Jeder Schritt ändert nur die Teststeuerung oder die
+Ladezeit, nicht das geprüfte Verhalten.
+
+- C1: `pypdf` lädt erst, wenn ein Prozess tatsächlich eine PDF-Datei verarbeitet.
+  Ein Neustartprozess der Abbruchmatrix brauchte unter Coverage bis zum Prüfpunkt
+  1,9 bis 2,1 s statt 9,6 bis 10,8 s. Ein Prozesstest sichert, dass der
+  Befehlsprozess `pypdf` nicht vorab lädt. Echte Abbrüche und frische Prozesse
+  bleiben unverändert. Die Grenze für späte Importe steigt deshalb von 5 auf 7.
+- C2: Feste Wartezeiten in den Wischtests, im Hilfefenster und beim Scroll-Speichern
+  durch Warten auf DOM-Zustand, gespeicherten Zustand, Ereignisse oder die
+  kontrollierbare Browseruhr ersetzt. Gestendauern, Abfrageabstände und gemessene
+  Latenzen bleiben real. Der Diagrammtest rollt das Diagramm vor dem Zeigen in
+  die Ansicht. Die OAuth-Browsertests scheiterten gelegentlich, weil der
+  HTTPS-Testserver mit der Standardwarteschlange von 5 Verbindungen parallele
+  Anfragen von Chrome abwies und Seiten ohne Stylesheet blieben. Die
+  Tableiste verdeckte dann den Knopf. Mit 128 Plätzen bestanden 48 Einzelläufe
+  statt 2 von 6.
+- Prüfung: Python 7.312 bestanden in 357 s Testzeit statt rund 700 s, 100 %
+  Abdeckung, Lasttests bestanden. Browser 1.056 bestanden; ein Fall scheiterte
+  einmal an `net::ERR_NO_BUFFER_SPACE` (Socketpuffer von Windows erschöpft, schon
+  in einem 9.6.1-Lauf gesehen) und bestand einzeln. Offen, siehe F.
+- C3: Der Testserver prüft sein Ende alle 20 ms statt alle 500 ms. Kontexte,
+  Speicher, Serverzustand und Benutzer bleiben je Test getrennt.
+- C5: `python -m devtools.check tdd mailbox|commands|drafts` wählt feste Testpfade;
+  `ui` akzeptiert einzelne Browserdateien. Fehlende Pfade und leere Auswahlen
+  scheitern über pytest ([Tests](../tests/release/test_quality_commands.py)).
 
 ## D – Fehlende Kombinationen mit hohem Risiko
 

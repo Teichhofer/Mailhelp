@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.8.2 – Schnellere Tests
+
+- Prozesse laden die PDF-Bibliothek erst bei Bedarf; Neustarttests der
+  Abbruchmatrizen starten dadurch unter Coverage etwa 7,5 s schneller.
+- Browsertests warten auf Ereignisse, gespeicherten Zustand oder die Browseruhr
+  statt auf feste Zeiten. Der Testserver beendet sich schneller.
+- Fehler im HTTPS-Testserver der OAuth-Browsertests behoben: Er wies parallele
+  Anfragen ab, Seiten blieben ohne Stylesheet und Tests scheiterten zufällig.
+- Gezielte Testgruppen für Mailabruf, Befehle und Entwürfe sowie einzelne
+  Browser-Kurztests über `devtools.check`.
+
 ## 9.8.1 – Entwurfsabgleich, Abmeldung und PDF-Suche
 
 - Eine fehlende oder ungültige IMAP-Suchantwort lässt ein unklares Speicherergebnis
