@@ -14,6 +14,7 @@ from mailhelp.persistence.storage import JsonStore
 from mailhelp.runtime.retention import RetentionService
 from tests.fakes.log_fakes import RecordingLogger as Log
 from tests.fakes.shared_retention import state as state
+from tests.scenarios.retention_cycles import cycles
 
 NOW = datetime(2026, 9, 16, tzinfo=UTC)
 
@@ -191,3 +192,7 @@ def test_maintenance_runs_at_the_configured_interval(monkeypatch, tmp_path, inte
     with pytest.raises(ValidationError):
         RetentionSettings(cleanup_interval_minutes=1441)
     assert RetentionSettings().cleanup_interval_minutes == 60
+
+
+def test_daily_reconnect_and_cleanup_preserve_pending_and_reconciliation_state(tmp_path):
+    cycles(tmp_path, 4)

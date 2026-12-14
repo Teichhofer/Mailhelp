@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.8.3 – Prüfungen für Kalender, PDF, Upgrade und Wiederherstellung
+
+- Neue Prüfungen decken konkurrierende Kalendereinträge und die Aktualisierung
+  des Zwischenspeichers, den Ablauf von PDF-Berichten während der Konvertierung,
+  den Umstieg von 9.6.1, die Wiederherstellung aus einer Sicherung und mehrtägige
+  Abrufe mit Aufräumen ab. Das Verhalten der Anwendung bleibt unverändert.
+
 ## 9.8.2 – Schnellere Tests
 
 - Prozesse laden die PDF-Bibliothek erst bei Bedarf; Neustarttests der

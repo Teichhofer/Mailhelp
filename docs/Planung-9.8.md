@@ -2,7 +2,7 @@
 
 **Plan vom 14. Dezember 2026 · Basis 9.7.1 (`94a96c5d`) · Umsetzung je Arbeitspaket ab 9.8.0**
 
-Stand der Umsetzung: A in 9.8.0, B in 9.8.1, C in 9.8.2.
+Stand der Umsetzung: A in 9.8.0, B in 9.8.1, C in 9.8.2, D in 9.8.3.
 
 Zuerst zwei reproduzierte Fehler absichern und beheben, dann das Verhalten bei
 unvollständigen PDF-Quellen präzisieren. Die weiteren Tests konzentrieren sich auf
@@ -271,7 +271,7 @@ Vor jedem neuen Test vorhandene Fälle vergleichen und möglichst eine bestehend
 Matrix erweitern. Ein erfolgreicher HTTP-Status allein belegt keine korrekte
 Wirkung. Anbieteraufrufe, dauerhafte Zustände und sichtbares Ergebnis prüfen.
 
-- [ ] **D1 · Freigaben und Kalender.** Zwei Clients bearbeiten dieselbe Version.
+- [x] **D1 · Freigaben und Kalender.** Zwei Clients bearbeiten dieselbe Version.
   Speichern allein führt zu null Schreibaufrufen. Sitzung oder Rolle zwischen
   Annahme und Ausführung entziehen, fehlendes CSRF-Token, alte Version und
   widersprüchliche Idempotenzschlüssel prüfen. Web und Telegram dürfen zusammen
@@ -282,12 +282,12 @@ Wirkung. Anbieteraufrufe, dauerhafte Zustände und sichtbares Ergebnis prüfen.
   Termin einfügen. Die strikte Dublettenprüfung muss ihn frisch lesen.
   Lesefehler dürfen keine Anlage erlauben. Nach simulierter Anlage, Änderung
   oder Löschung den nächsten Lesezugriff und die Cache-Aktualisierung prüfen.
-- [ ] **D2 · PDF-Lebensdauer.** Mit kontrollierbarer Uhr die Aufbewahrungsfrist
+- [x] **D2 · PDF-Lebensdauer.** Mit kontrollierbarer Uhr die Aufbewahrungsfrist
   während der Konvertierung überschreiten. Gleichzeitig Bereinigung und Downloads
   aus eigener und fremder Sitzung auslösen. Kein erneutes Speichern abgelaufener
   Daten, keine Teildatei und kein Abruf nach Entzug. Zwei berechtigte Downloads
   eines gültigen Berichts liefern identische Bytes ohne erneute Konvertierung.
-- [ ] **D3 · Upgrade von 9.6.1 auf 9.7.1 und 9.8.** Aus `6d3f70a0` einen festen
+- [x] **D3 · Upgrade von 9.6.1 auf 9.7.1 und 9.8.** Aus `6d3f70a0` einen festen
   synthetischen Bestand unter `tests/upgrade/` erzeugen und seine Herkunft,
   Prüfsummen und Sollwerte dokumentieren. Enthalten sind ein teilweise gelesener
   Mailstapel, ausstehende Bestätigung, ausgelassenes und explizit geleertes
@@ -295,20 +295,55 @@ Wirkung. Anbieteraufrufe, dauerhafte Zustände und sichtbares Ergebnis prüfen.
   Nach dem Laden und zwei Neustarts bleiben Version, Kontozuordnung, Schlüssel
   und Cursor korrekt. Abgleich vor Wiederholung, keine doppelten Einträge oder
   KI-Aufrufe. [Altformatprüfung](../tests/upgrade/test_upgrade_mounts.py) erhalten.
-- [ ] **D4 · Wiederherstellung.** Den Bestand aus D3 über den Sicherungsablauf
+- [x] **D4 · Wiederherstellung.** Den Bestand aus D3 über den Sicherungsablauf
   mit simulierten Diensten archivieren und in ein leeres temporäres Verzeichnis
   zurückspielen. [test_server_backup.py](../tests/release/test_server_backup.py)
   um einen tatsächlichen lokalen Lese- und Startversuch ergänzen. Das simulierte
   Anbieterverzeichnis bleibt unabhängig und enthält eine bereits erfolgte Aktion.
   Vor erneutem Schreiben abgleichen. Bei beschädigtem Archiv oder falscher
   Prüfsumme vor Aktivierung abbrechen. Keine echten Backups, Schlüssel oder Hosts.
-- [ ] **D5 · Langzeitbetrieb.** Mehrere simulierte Tage mit wiederkehrenden
+- [x] **D5 · Langzeitbetrieb.** Mehrere simulierte Tage mit wiederkehrenden
   Abrufen, Verbindungsabbrüchen, Tageswechsel, Aufräumen und Neustarts durchlaufen.
   Im gleichen Prozess nach der Aufwärmphase Speicherverbrauch, offene Verbindungen,
   Hintergrundaufgaben und Anzahl der Zustandsdateien pro Zyklus messen. Wachstum
   anhand der Aufbewahrungsregeln erklären. Ausgelaufene Einträge werden entfernt,
   offene Vorgänge und nötige Quittungen bleiben erhalten. Einen kurzen funktionalen
   Fall in der regulären Suite und das längere Messszenario getrennt ausführen.
+
+**Ergebnis D (9.8.3).** Neue Fälle erweitern bestehende Matrizen und prüfen
+Anbieteraufrufe, gespeicherten Zustand und sichtbares Ergebnis.
+
+- D1: Zwei Kanäle, Sitzungsentzug nach Annahme, fehlendes CSRF-Token, alte Version,
+  gleicher Schlüssel mit anderem Inhalt und Speichern ohne Bestätigung waren bereits
+  abgedeckt, etwa in [test_web_actions.py](../tests/web/test_web_actions.py),
+  [test_actions.py](../tests/web/test_actions.py),
+  [test_incoming.py](../tests/services/test_incoming.py) und der Anbietermatrix.
+  Neu: Ein zwischengespeichertes leeres Zeitfenster verdeckt keinen später
+  eingefügten Termin; die strikte Dublettenprüfung liest frisch, Lesefehler
+  verhindern die Anlage. Nach Anlage, Änderung und Absage liest der nächste
+  Zugriff frisch und füllt den Zwischenspeicher neu. Das Google-Testdoppel blendet
+  abgesagte Termine wie der echte Dienst aus dem Zeitfenster aus.
+- D2: Ablauf der Frist während einer gehaltenen Konvertierung, gleichzeitige
+  Bereinigung und Abrufe aus eigener und fremder Sitzung: keine Teildatei, kein
+  erneutes Speichern, kein Abruf. Zwei gleichzeitige Downloads liefern identische
+  Bytes ohne zweite Konvertierung.
+- D3: [Fester 9.6.1-Bestand](../tests/upgrade/state-9.6.1.md) mit Herkunft,
+  Prüfsumme und Sollwerten. Nach dem Laden und zwei Neustarts genau ein externer
+  Eintrag, korrekte Quittungen, Formularfelder und Cursor.
+- D4: Der Bestand aus D3 wird über den Sicherungsablauf archiviert, nach
+  Prüfsummenkontrolle in ein leeres Verzeichnis zurückgespielt und gegen ein
+  unabhängiges Anbieterverzeichnis wieder angefahren. Falsche Prüfsumme und
+  beschädigtes Archiv brechen vor der Aktivierung ab.
+- D5: Vier simulierte Tage mit Verbindungsabbruch, Tageswechsel, Aufräumen und
+  Neustart in der regulären Suite. Das längere Messszenario läuft getrennt mit
+  `python -m tests.scenarios.retention_cycles`: 32 Tage ohne offene Verbindungen
+  oder zusätzliche Threads. Die Zahl der Mail-Dateien wächst um genau eine je Tag,
+  weil die Dublettensperre je UID nach der Aufbewahrungsregel erhalten bleibt;
+  ausgelaufene Volltexte werden entfernt, offene Vorgänge bleiben erhalten.
+  Der belegte Python-Speicher springt einmalig um etwa 0,95 MB, wenn `pathlib`
+  seinen Zwischenspeicher für Suchmuster anlegt. Nach dieser Aufwärmphase wächst
+  er um weniger als 1 KB je Tag, erklärt durch die Messreihe selbst und die
+  zusätzliche Mail-Datei.
 
 ## E – Bestehende Mutationstests gezielt nutzen
 

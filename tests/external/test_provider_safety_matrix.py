@@ -170,13 +170,24 @@ def test_supported_calendar_change_and_cancellation_use_existing_resource(tmp_pa
     memory=ProviderMemory(tmp_path/'external.json',provider)
     record=item(memory)
     writer=memory.writer()
+    def fresh_then_cached():
+        count = len(memory.state()["calls"])
+        events = writer.fetch_events_in_window(record.start, record.end)
+        requests = len(memory.state()["calls"])
+        assert requests > count
+        assert writer.fetch_events_in_window(record.start, record.end) == events
+        assert len(memory.state()["calls"]) == requests
+
     try:
+        fresh_then_cached()
         created,_=execute_confirmed(record,writer,lambda _:None,authorize=lambda:True)
+        fresh_then_cached()
         changed=record.model_copy(update={'version':2,'target_event_id':created.external_id,
             'is_cancellation':cancel,'classification':ProposalClassification.CANCELLATION if cancel
             else ProposalClassification.CHANGE})
         result,_=execute_confirmed(changed,writer,lambda _:None,authorize=lambda:True)
         assert result.status=='created'
+        fresh_then_cached()
         assert len(memory.writes())==2
         assert memory.writes()[-1]['method']==('DELETE' if provider=='outlook_calendar' and cancel else
                                              'PUT' if provider=='caldav_calendar' else 'PATCH')

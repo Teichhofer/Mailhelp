@@ -1,7 +1,9 @@
 """Offline backup tests with synthetic credentials and fake external services."""
+import hashlib
 import json
 import runpy
 import sys
+import tarfile
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +12,7 @@ import pytest
 import yaml
 
 from devtools import server_backup as app
+from tests.fakes.upgrade_961 import install, resume
 
 NOW = datetime(2026, 11, 19, 3, 30, tzinfo=UTC)
 
@@ -220,3 +223,49 @@ def test_main_success_failure_and_recovery(config, tmp_path, monkeypatch, capsys
         runpy.run_path(str(Path(app.__file__)), run_name='__main__')
     assert exit_code.value.code == 0
     assert masks and all(value == 0o077 for value in masks)
+
+
+def restore_for_test(archive, checksum, source, target):
+    """Check the sidecar before opening the synthetic archive. Activate only complete data."""
+    with archive.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if checksum.read_text("ascii").split() != [digest, archive.name]:
+        raise ValueError("checksum")
+    staging = target.with_suffix(".staging")
+    with tarfile.open(archive, "r:gz") as bundle:
+        with bundle.extractfile("MAILHELP-BACKUP-MANIFEST.json") as manifest:
+            assert json.load(manifest)["source_paths"] == [str(source)]
+        # Windows strips the drive name from tar members.
+        root = next(entry.name for entry in bundle if entry.isdir() and entry.name.endswith("/" + source.name))
+        for member in bundle.getmembers():
+            if member.isfile() and member.name.startswith(root + "/"):
+                relative = Path(member.name.removeprefix(root + "/"))
+                path = (staging / relative).resolve()
+                assert path.is_relative_to(staging.resolve())
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with bundle.extractfile(member) as content:
+                    path.write_bytes(content.read())
+    staging.rename(target)
+
+
+def test_restore_frozen_data_and_start_against_independent_provider(tmp_path, config, fake):
+    source, provider = tmp_path / "synthetic-store", tmp_path / "independent.json"
+    entry = install(source, provider)
+    config["required_paths"] = [str(source)]
+    report = app.backup(config, NOW)
+    archive = Path(config["staging_directory"]) / report["archive"]
+    checksum = archive.with_suffix("").with_suffix(".sha256")
+    target = tmp_path / "restored"
+    damaged = tmp_path / "damaged.tar.gz"
+    damaged.write_bytes(b"synthetic unreadable archive")
+    sidecar = tmp_path / "damaged.sha256"
+    sidecar.write_text("0" * 64 + "  " + archive.name)
+    with pytest.raises(ValueError, match="checksum"):
+        restore_for_test(archive, sidecar, source, target)
+    sidecar.write_text(hashlib.sha256(damaged.read_bytes()).hexdigest() + "  " + damaged.name)
+    with pytest.raises(tarfile.ReadError):
+        restore_for_test(damaged, sidecar, source, target)
+    assert not target.exists()
+    restore_for_test(archive, checksum, source, target)
+    assert not (target / provider.name).exists()
+    resume(target, provider, entry)

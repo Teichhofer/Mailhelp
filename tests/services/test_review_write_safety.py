@@ -86,7 +86,7 @@ def test_target_change_survives_restart_and_new_target_needs_new_confirmation(tm
 def test_calendar_preflight_failure_retries_after_restart_without_false_uncertainty(tmp_path, failure, operation):
     from mailhelp.domain.extraction import CalendarDuplicateDecision
     requests = []
-    failing = True
+    failing, inserted = True, False
     item = event(status="confirmed", description="Agenda")
     name = f"proposal-{item.source_mail_id}-{item.id}"
     def matcher(*_):
@@ -102,7 +102,7 @@ def test_calendar_preflight_failure_retries_after_restart_without_false_uncertai
         if request.method != "GET":
             assert store.load(name)["status"] == "writing"
             return httpx.Response(200, json={"id": "created"})
-        if "privateExtendedProperty" in request.url.params:
+        if "privateExtendedProperty" in request.url.params or not inserted:
             return httpx.Response(200, json={"items": []})
         if failing:
             if failure == "read_timeout":
@@ -115,6 +115,10 @@ def test_calendar_preflight_failure_retries_after_restart_without_false_uncertai
     writer = HttpWriter("google_calendar", "synthetic", "calendar", calendar_timezone="UTC",
         transport=httpx.MockTransport(handler), calendar_matcher=matcher)
     try:
+        # A concurrent client inserts an event after the empty preview, before confirmation.
+        assert writer.fetch_events_in_window(item.start, item.end, strict=True) == []
+        inserted = True
+        assert writer.fetch_events_in_window(item.start, item.end) == [] and len(requests) == 1
         with JsonStore(tmp_path) as store:
             store.save(name, item.model_dump(mode="json"))
             with pytest.raises((RateLimitExceeded, ValueError, RetryableError)):

@@ -6,6 +6,7 @@ import pytest
 
 from mailhelp.domain.event_titles import significant_words, titles_related
 from mailhelp.external.caldav import CalDavCalendar
+from mailhelp.external.calendar_matching import CalendarOverlapEvent
 from mailhelp.external.microsoft import OutlookCalendar
 from mailhelp.llm.adapter import RetryableError
 from tests.fakes.calendar_fakes import FakeGoogleCalendar, google_writer, timed, vevent
@@ -104,7 +105,9 @@ def test_candidate_window_caches_empty_results_but_strict_reads_are_fresh(provid
 
     def candidates(start, end):
         calls.append((start, end))
-        if len(calls) > 1:
+        if len(calls) == 2:
+            return iter([CalendarOverlapEvent(id="late", summary="Projektmeeting", start={}, end={})])
+        if len(calls) > 2:
             raise OSError("offline")
         return iter(())
 
@@ -114,9 +117,12 @@ def test_candidate_window_caches_empty_results_but_strict_reads_are_fresh(provid
         assert writer.fetch_events_in_window(start, end) == []
         assert writer.fetch_events_in_window(start, end) == []
         assert calls == [("2026-12-01T00:00:00+00:00", end.isoformat())]
+        found = writer.search_events("Projektmeeting", start, end)
+        assert [event.id for event in found] == ["late"]
+        assert writer.fetch_events_in_window(start, end) == found and len(calls) == 2
         with pytest.raises(OSError, match="offline"):
             writer.fetch_events_in_window(start, end, strict=True)
         assert writer.fetch_events_in_window(*WINDOW) == []
-        assert len(calls) == 3 and calls[0] == calls[1]
+        assert len(calls) == 4 and calls[0] == calls[1] == calls[2]
     finally:
         writer.close()

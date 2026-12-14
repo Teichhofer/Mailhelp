@@ -13,9 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.3 · **Python:** 3.12.x · **Lizenz:** MIT
 
-Version 9.8.2 verkürzt die Testläufe und ergänzt gezielte Testgruppen für die
+Version 9.8.3 ergänzt Prüfungen für Kalenderabgleich, PDF-Lebensdauer, den Umstieg
+von 9.6.1 und die Wiederherstellung aus einer Sicherung. Version 9.8.2 verkürzt die Testläufe und ergänzt gezielte Testgruppen für die
 Entwicklung; das Verhalten der Anwendung bleibt unverändert. Version 9.8.1 schützt vor doppelten IMAP-Entwürfen bei einer unklaren Suchantwort.
 Nach dem Abmelden können verspätete Hilfschat-Antworten den lokalen Entwurf
 nicht wiederherstellen. Verschwindet eine einzelne E-Mail während der PDF-Suche,

@@ -61,8 +61,9 @@ class ProviderMemory:
             return httpx.Response(200,json={'results':state['items'],'next_cursor':None})
         if self.provider=='google_calendar':
             key=request.url.params.get('privateExtendedProperty','').removeprefix('mailhelp_key=')
-            items=[item for item in state['items'] if not key or
-                   item.get('extendedProperties',{}).get('private',{}).get('mailhelp_key')==key]
+            # A cancelled Google event is still readable by id but disappears from the window.
+            items = [item for item in state['items'] if item.get('status') != 'cancelled' and
+                     (not key or item.get('extendedProperties', {}).get('private', {}).get('mailhelp_key') == key)]
             return httpx.Response(200,json={'items':items})
         import re
         found=re.search(r"ep/value eq '([^']+)'",request.url.params.get('$filter',''))

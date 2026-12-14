@@ -5,10 +5,12 @@ import base64
 import io
 import runpy
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from email import policy
 from email.message import EmailMessage
+from threading import Event
 from types import SimpleNamespace
 
 import pytest
@@ -468,6 +470,10 @@ def test_web_report_search_preview_build_download_and_permissions(site, monkeypa
     assert download.status == 200 and download.content_type == 'application/pdf'
     assert download.body.startswith(b'%PDF-') and download.cache == 'no-store'
     assert 'attachment' in download.headers['Content-Disposition']
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("download repeated conversion"))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        downloads = [pool.submit(browser.request, "GET", path + "/download.pdf") for _ in range(2)]
+        assert all(result.result(timeout=10).body == download.body for result in downloads)
     other = Browser(site)
     other.cookies['mh_session'] = auth._new_session('other customer', 'customer')
     assert other.request('GET', path).status == 404
@@ -532,3 +538,36 @@ def test_disappeared_uid_still_counts_towards_scan_limit():
         collect(snapshot(), NOW, PdfReportSettings(max_messages=2), sources(reader))
     assert reader.calls == [1, 2]
 
+
+def test_expired_pdf_cannot_reappear_when_conversion_finishes(auth, monkeypatch):
+    service = PdfReports(auth, "UTC")
+    owner, other = (auth.authenticate(auth._new_session(name)).id for name in ("owner", "other"))
+    service.sources = lambda: sources(Reader([fetched(oversized_attachments=())]))
+    snap = service.search(owner, "sender@example.test", "2026-12-09", "a" * 32)
+    started, release = Event(), Event()
+
+    def convert(*args, **kwargs):
+        started.set()
+        assert release.wait(10)
+        return SimpleNamespace(stdout=b"%PDF-synthetic")
+
+    monkeypatch.setattr(subprocess, "run", convert)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        building = pool.submit(service.build, owner, snap.id, 1)
+        try:
+            assert started.wait(10)
+            assert not service.load(snap.id, owner).pdf
+            with pytest.raises(PermissionError):
+                service.load(snap.id, other)
+            auth.clock_.now = snap.expires_at
+            cleanup = pool.submit(service.cleanup)
+            loads = [pool.submit(service.load, snap.id, actor) for actor in (owner, other)]
+            for load in loads:
+                with pytest.raises(PermissionError):
+                    load.result(timeout=10)
+            cleanup.result(timeout=10)
+        finally:
+            release.set()
+        with pytest.raises(PermissionError):
+            building.result(timeout=10)
+    assert not auth.store.names(PREFIX)
