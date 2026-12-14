@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.8.5 – Abnahme und Release-Bericht
+
+- Befehlsquittungen wiederholen das Ersetzen unter Windows so lange wie der
+  Zustandsspeicher (acht Versuche, etwa 1,3 s). Bisher scheiterte der Abschluss
+  eines Befehls, wenn der andere Kanal die Quittung länger als 35 ms las.
+- Browsertests wählen einen neuen Port, wenn der geprüfte Port vor dem Start des
+  Testservers belegt wurde (`WinError 10048`).
+- Messberichte vorher und nachher, Release-Bericht `docs/Release-9.8.md`:
+  21,0 % kürzere Abnahme statt der angestrebten 50 %.
+
 ## 9.8.4 – Mutationsaudit
 
 - Das Mutationsaudit wählt die vorhandenen Tests der geprüften Module vollständig

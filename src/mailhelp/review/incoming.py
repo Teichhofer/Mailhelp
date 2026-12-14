@@ -21,6 +21,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..config.configuration import AdminCommand
+from ..persistence.storage import replace_path
 from .command_entry import (
     FINISHED,
     CommandConflict,
@@ -82,14 +83,12 @@ def read_file(path: Path) -> bytes | None:
 
 
 def replace_file(source: Path, target: Path) -> None:
-    """Windows readers/indexers can briefly prevent replacement; retries are bounded."""
-    for attempt in range(3):
-        try:
-            os.replace(source, target)
-            return
-        except PermissionError:
-            time.sleep(0.005 * (2 ** attempt))
-    os.replace(source, target)  # The fourth and last attempt reports a persistent block.
+    """Windows readers/indexers can briefly prevent replacement; retries are bounded.
+
+    9.8.5: the same bound as the state store (eight attempts, about 1.3 s). The former 35 ms
+    were too short for a receipt that the other channel was reading under load.
+    """
+    replace_path(source, target, pause=time.sleep)
 
 
 def atomic_json(path: Path, value: dict[str, Any], *, exclusive: bool = False) -> None:

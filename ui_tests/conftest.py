@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import re
-import socket
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -35,6 +34,7 @@ from mailhelp.web.auth import WebAuth  # noqa: E402
 from mailhelp.web.server import _Server  # noqa: E402
 from mailhelp.web.site import MailhelpSite  # noqa: E402
 from pages import Overview  # noqa: E402
+from ports import start_on_free_port  # noqa: E402
 from tests.scenarios.web_scenario import Revisions, populate  # noqa: E402
 
 STATIC = ROOT / "src/mailhelp/web/static"
@@ -108,16 +108,8 @@ class Mailhelp:
         return re.search(r"\bCode (\d{4})\b", message).group(1)
 
 
-def _free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
-
-
 @pytest.fixture
 def mailhelp(tmp_path, monkeypatch):
-    port = _free_port()
-    settings = WebSettings(enabled=True, port=port, allowed_hosts=[f"127.0.0.1:{port}"])
     telegram, writer, logger = Telegram(), Writer(), Logger()
     with JsonStore(tmp_path / "data") as store:
         populate(store)
@@ -127,20 +119,27 @@ def mailhelp(tmp_path, monkeypatch):
             False, "Europe/Berlin", Revisions(), commands=commands)
         auth = WebAuth(store, "u" * 40, 30, lambda text: telegram.send(2, text))
         dialog.review.web_authorizer = lambda actor: auth.active(actor.removeprefix("web:"))
-        app = WebApp(settings.allowed_hosts)
-        site = MailhelpSite(app, auth, settings, "Europe/Berlin", logger,
-                     ReviewViews(store, "Europe/Berlin"), commands)
-        def test_app(request):
-            response = app(request)
-            if response.content_type.startswith("text/html"):
-                response.body = response.body.replace(b"<body", b'<body data-undo-ms="1000"', 1)
-            return response
-        server = WebServer("127.0.0.1", port, test_app, logger)
-        # WebServer binds the method when creating its thread. Poll for shutdown
-        # every 20 ms on this short-lived fixture instead of idling for up to 500 ms.
-        with monkeypatch.context() as startup:
-            startup.setattr(_Server, "serve_forever", partialmethod(_Server.serve_forever, poll_interval=0.02))
-            server.start()
+
+        def start(port):
+            # Allowed hosts name the port, so each attempt builds its own application.
+            settings = WebSettings(enabled=True, port=port, allowed_hosts=[f"127.0.0.1:{port}"])
+            app = WebApp(settings.allowed_hosts)
+            site = MailhelpSite(app, auth, settings, "Europe/Berlin", logger,
+                                ReviewViews(store, "Europe/Berlin"), commands)
+
+            def test_app(request):
+                response = app(request)
+                if response.content_type.startswith("text/html"):
+                    response.body = response.body.replace(b"<body", b'<body data-undo-ms="1000"', 1)
+                return response
+            server = WebServer("127.0.0.1", port, test_app, logger)
+            # WebServer binds the method when creating its thread. Poll for shutdown
+            # every 20 ms on this short-lived fixture instead of idling for up to 500 ms.
+            with monkeypatch.context() as startup:
+                startup.setattr(_Server, "serve_forever", partialmethod(_Server.serve_forever, poll_interval=0.02))
+                server.start()
+            return site, server
+        port, (site, server) = start_on_free_port(start)
         instance = Mailhelp(f"http://127.0.0.1:{port}", store, telegram, writer, dialog)
         instance.auth = auth
         instance.site = site

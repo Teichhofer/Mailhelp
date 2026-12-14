@@ -23,6 +23,10 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   endet die Suche in diesem Ordner. Weitere Quellen bleiben prüfbar.
   Überschrittene Zeit-, Byte- oder Nachrichtenlimits brechen die Suche ab.
   Verarbeitungscursor bleiben unverändert.
+- Befehlsquittungen werden wie Zustandsdateien atomar ersetzt. Sperrt Windows die
+  Datei kurz, etwa weil der andere Kanal sie liest, wiederholt Mailhelp das Ersetzen
+  bis zu achtmal mit wachsenden Pausen (zusammen etwa 1,3 s). Eine dauerhafte Sperre
+  wird als Fehler gemeldet.
 
 ## Ergänzung 9.6: Kundeneinladungen und Absender-PDF-Berichte
 

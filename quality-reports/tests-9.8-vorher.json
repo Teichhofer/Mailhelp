@@ -3,42 +3,107 @@
   "source": "Mailhelp 9.7.1 (94a96c5d), per git archive in ein leeres Verzeichnis exportiert; PYTHONPATH auf dessen src",
   "measured": "2026-12-14",
   "method": "Je Lauf beide Abnahmebefehle nacheinander, reale Zeit einschließlich Paketbau, Sammlung, Auswertung und Aufräumen. Die Python-Phase ist python -m devtools.check full --workers 12, die Browserphase python -m pytest ui_tests -n 6 --dist worksteal --no-cov. Keine anderen Testläufe gleichzeitig; die allgemeine Rechnerlast wurde nicht gesondert aufgezeichnet. Lauf 1 begann mit leerem pytest-Cache und frischem Export (kalt), die folgenden Läufe warm. Auswertung: python -m devtools.timing summary quality-reports/tests-9.8-vorher.json",
-  "context": "Läufe 1 bis 3 liefen unter einem anderen Sandbox-Benutzer als die spätere Nachher-Messung. Sie bleiben als Information erhalten; der Vergleich in F verwendet eine Wiederholung unter gleichen Bedingungen.",
+  "context": "Läufe 1 bis 3 liefen unter einem anderen Sandbox-Benutzer als die spätere Nachher-Messung; dort trat der Windows-Fehler beim Ersetzen von Dateien nicht auf. Sie bilden den formalen Vorher-Median aus vollständigen Läufen. repeat_same_conditions wiederholt die Messung unter gleichen Bedingungen als Gegenprobe; keiner dieser Läufe war fehlerfrei.",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": 12,
     "python": "3.12.10",
-    "packages": {"pytest": "8.4.1", "pytest-xdist": "3.8.0", "pytest-cov": "6.2.1", "coverage": "7.16.1",
-                 "playwright": "1.62.0", "hatchling": "1.27.0"}
+    "packages": {
+      "pytest": "8.4.1",
+      "pytest-xdist": "3.8.0",
+      "pytest-cov": "6.2.1",
+      "coverage": "7.16.1",
+      "playwright": "1.62.0",
+      "hatchling": "1.27.0"
+    }
   },
   "runs": [
-    {"label": "vorher1", "cache": "kalt", "seconds": 1323.43,
-     "phases": {"python": {"seconds": 733.59, "returncode": 0}, "browser": {"seconds": 589.84, "returncode": 0}}},
-    {"label": "vorher2", "cache": "warm", "seconds": 1319.15,
-     "phases": {"python": {"seconds": 727.77, "returncode": 0}, "browser": {"seconds": 591.38, "returncode": 0}}},
-    {"label": "vorher3", "cache": "warm", "seconds": 1336.76,
-     "phases": {"python": {"seconds": 736.75, "returncode": 0}, "browser": {"seconds": 600.01, "returncode": 1}},
-     "failure": "ui_tests/test_ui_oauth_edge_cases.py::test_google_calendar_switch_consent_failure_and_disconnect[390]: Schaltfläche lag außerhalb der Ansicht; zählt nicht als Nachweis"}
+    {
+      "label": "vorher1",
+      "cache": "kalt",
+      "seconds": 1323.43,
+      "phases": {
+        "python": {
+          "seconds": 733.59,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 589.84,
+          "returncode": 0
+        }
+      }
+    },
+    {
+      "label": "vorher2",
+      "cache": "warm",
+      "seconds": 1319.15,
+      "phases": {
+        "python": {
+          "seconds": 727.77,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 591.38,
+          "returncode": 0
+        }
+      }
+    },
+    {
+      "label": "vorher3",
+      "cache": "warm",
+      "seconds": 1336.76,
+      "phases": {
+        "python": {
+          "seconds": 736.75,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 600.01,
+          "returncode": 1
+        }
+      },
+      "failure": "ui_tests/test_ui_oauth_edge_cases.py::test_google_calendar_switch_consent_failure_and_disconnect[390]: Schaltfläche lag außerhalb der Ansicht; zählt nicht als Nachweis"
+    }
   ],
   "earlier_reference": {
     "version": "9.7.0, docs/Release-9.7.md",
     "note": "Von pytest gemeldete Zeiten ohne Paketbau und Prozessstart, daher nicht mit den Summen oben vergleichbar",
-    "python_seconds": 664.5, "load_seconds": 38.19, "browser_seconds": 579.99, "sum_seconds": 1282.68
+    "python_seconds": 664.5,
+    "load_seconds": 38.19,
+    "browser_seconds": 579.99,
+    "sum_seconds": 1282.68
   },
   "inventory": {
     "method": "pytest --collect-only -q auf 9.7.1, gezählt mit python -m devtools.timing inventory",
     "python": {
       "tests": 7265,
-      "areas": {"abort_matrices": 261, "load": 5, "other": 6999},
-      "markers": {"slow_process_or_e2e": 166, "process": 94},
+      "areas": {
+        "abort_matrices": 261,
+        "load": 5,
+        "other": 6999
+      },
+      "markers": {
+        "slow_process_or_e2e": 166,
+        "process": 94
+      },
       "result": "7.259 bestanden, 1 übersprungen, 5 Lasttests getrennt bestanden",
-      "skips": {"POSIX permission bits have no corresponding Windows ACL semantics": 1}
+      "skips": {
+        "POSIX permission bits have no corresponding Windows ACL semantics": 1
+      }
     },
     "browser": {
       "tests": 1288,
       "smoke": 27,
-      "devices": {"desktop": 392, "mobile": 392, "narrow": 392, "webkit": 9, "chromium": 9, "390": 10, "1366": 8,
-                  "ohne Geräteparameter": 76},
+      "devices": {
+        "desktop": 392,
+        "mobile": 392,
+        "narrow": 392,
+        "webkit": 9,
+        "chromium": 9,
+        "390": 10,
+        "1366": 8,
+        "ohne Geräteparameter": 76
+      },
       "result": "1.054 bestanden, 234 gerätebedingt übersprungen",
       "skips": {
         "Wischen wird auf dem Telefon geprüft": 148,
@@ -61,27 +126,166 @@
       "expected_share": "Größter Einzelposten der Python-Phase; Einsparung je Neustart etwa 7,5 s"
     },
     "browser": {
-      "workers": {"gw0": {"tests": 164, "active_s": 636.68, "tail_idle_s": 3.88},
-                  "gw1": {"tests": 148, "active_s": 640.55, "tail_idle_s": 0.0},
-                  "gw2": {"tests": 233, "active_s": 635.18, "tail_idle_s": 5.39},
-                  "gw3": {"tests": 158, "active_s": 618.65, "tail_idle_s": 21.91},
-                  "gw4": {"tests": 303, "active_s": 618.12, "tail_idle_s": 22.45},
-                  "gw5": {"tests": 282, "active_s": 634.53, "tail_idle_s": 6.04}},
-      "collection_seconds_per_worker": "3,2 bis 3,9",
-      "worker_seconds": {"setup": 674.91, "call": 2694.5, "teardown": 406.13},
-      "costs": {
-        "server_stop": {"worker_seconds": 263.76, "calls": 1022, "note": "serve_forever prüft das Ende nur alle 500 ms"},
-        "screenshots": {"worker_seconds": 270.95, "calls": 615},
-        "accessibility_checks": {"worker_seconds": 210.75, "calls": 599},
-        "test_data": {"worker_seconds": 67.52, "calls": 940},
-        "server_start": {"worker_seconds": 3.99, "calls": 1022}
+      "workers": {
+        "gw0": {
+          "tests": 164,
+          "active_s": 636.68,
+          "tail_idle_s": 3.88
+        },
+        "gw1": {
+          "tests": 148,
+          "active_s": 640.55,
+          "tail_idle_s": 0.0
+        },
+        "gw2": {
+          "tests": 233,
+          "active_s": 635.18,
+          "tail_idle_s": 5.39
+        },
+        "gw3": {
+          "tests": 158,
+          "active_s": 618.65,
+          "tail_idle_s": 21.91
+        },
+        "gw4": {
+          "tests": 303,
+          "active_s": 618.12,
+          "tail_idle_s": 22.45
+        },
+        "gw5": {
+          "tests": 282,
+          "active_s": 634.53,
+          "tail_idle_s": 6.04
+        }
       },
-      "slowest_files_call_seconds": {"ui_tests/test_ui_demo.py": 208.1, "ui_tests/test_ui_swipe_decide.py": 207.7,
-                                     "ui_tests/test_ui_help_window_errors.py": 135.3,
-                                     "ui_tests/test_ui_swipe_tracking.py": 100.2, "ui_tests/test_ui_setup.py": 99.9,
-                                     "ui_tests/test_ui_comfort.py": 85.4},
+      "collection_seconds_per_worker": "3,2 bis 3,9",
+      "worker_seconds": {
+        "setup": 674.91,
+        "call": 2694.5,
+        "teardown": 406.13
+      },
+      "costs": {
+        "server_stop": {
+          "worker_seconds": 263.76,
+          "calls": 1022,
+          "note": "serve_forever prüft das Ende nur alle 500 ms"
+        },
+        "screenshots": {
+          "worker_seconds": 270.95,
+          "calls": 615
+        },
+        "accessibility_checks": {
+          "worker_seconds": 210.75,
+          "calls": 599
+        },
+        "test_data": {
+          "worker_seconds": 67.52,
+          "calls": 940
+        },
+        "server_start": {
+          "worker_seconds": 3.99,
+          "calls": 1022
+        }
+      },
+      "slowest_files_call_seconds": {
+        "ui_tests/test_ui_demo.py": 208.1,
+        "ui_tests/test_ui_swipe_decide.py": 207.7,
+        "ui_tests/test_ui_help_window_errors.py": 135.3,
+        "ui_tests/test_ui_swipe_tracking.py": 100.2,
+        "ui_tests/test_ui_setup.py": 99.9,
+        "ui_tests/test_ui_comfort.py": 85.4
+      },
       "fixed_waits": "45 Aufrufe von sleep oder wait_for_timeout in 19 Dateien",
       "expected_share": "Serverstopp etwa 44 s Wartezeit (263,76 Worker-Sekunden auf 6 Worker); feste Wartezeiten und ungleiches Ende der Worker je etwa 20 s"
+    }
+  },
+  "repeat_same_conditions": {
+    "method": "Wiederholung am 14.12.2026 unter demselben Benutzer, Rechner und Werkzeug wie die Nachher-Messung: git archive von 94a96c5d als eigener Worktree, devtools/timing.py hineinkopiert, je Lauf python -m devtools.timing run mit eigenem MAILHELP_TEST_TEMP, keine anderen Testläufe gleichzeitig",
+    "runs": [
+      {
+        "label": "vorher1",
+        "seconds": 1427.44,
+        "phases": {
+          "python": {
+            "seconds": 779.26,
+            "returncode": 1
+          },
+          "browser": {
+            "seconds": 648.18,
+            "returncode": 1
+          }
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": 12,
+        "python": "3.12.10",
+        "packages": {
+          "pytest": "8.4.1",
+          "pytest-xdist": "3.8.0",
+          "pytest-cov": "6.2.1",
+          "coverage": "7.16.1",
+          "playwright": "1.62.0",
+          "hatchling": "1.27.0"
+        },
+        "failure": "Python: PermissionError beim Ersetzen von auth-state.json (2 Fälle). Browser: OAuth[390] ohne Stylesheet, ERR_CONNECTION_REFUSED des HTTPS-Testservers"
+      },
+      {
+        "label": "vorher2",
+        "seconds": 1315.31,
+        "phases": {
+          "python": {
+            "seconds": 736.56,
+            "returncode": 1
+          },
+          "browser": {
+            "seconds": 578.75,
+            "returncode": 1
+          }
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": 12,
+        "python": "3.12.10",
+        "packages": {
+          "pytest": "8.4.1",
+          "pytest-xdist": "3.8.0",
+          "pytest-cov": "6.2.1",
+          "coverage": "7.16.1",
+          "playwright": "1.62.0",
+          "hatchling": "1.27.0"
+        },
+        "failure": "Python: PermissionError beim Ersetzen von auth-state.json und secrets.json (4 Fälle, 2 Fehler beim Aufbau). Browser: net::ERR_NO_BUFFER_SPACE in test78 der Demo [mobile-de]"
+      },
+      {
+        "label": "vorher3",
+        "seconds": 1332.09,
+        "phases": {
+          "python": {
+            "seconds": 713.1,
+            "returncode": 1
+          },
+          "browser": {
+            "seconds": 618.99,
+            "returncode": 1
+          }
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": 12,
+        "python": "3.12.10",
+        "packages": {
+          "pytest": "8.4.1",
+          "pytest-xdist": "3.8.0",
+          "pytest-cov": "6.2.1",
+          "coverage": "7.16.1",
+          "playwright": "1.62.0",
+          "hatchling": "1.27.0"
+        },
+        "failure": "Python: alle 7.259 Fälle bestanden; die Abdeckung scheiterte nur am mitkopierten Messwerkzeug devtools/timing.py ohne seine Tests (Messartefakt). Browser: 404 einer Ressource im Demo-Schnelltest [desktop]"
+      }
+    ],
+    "result": "Kein Lauf fehlerfrei. In allen drei Python-Phasen fehlten 0,25 % Abdeckung, weil das in den Export kopierte devtools/timing.py ohne seine Tests mitgemessen wurde; devtools.check bricht danach ab, daher fehlen die Lasttests (nachher 41 bis 52 s) in diesen Python-Zeiten. Lauf 1 und 2 hatten zusätzlich den in 9.8.2 behobenen Windows-Fehler beim Ersetzen von Dateien im Anmeldedienst. Die Browserfehler sind der in 9.8.2 behobene OAuth-Fehler und zwei seltene Fehler, die auch nach 9.8 vorkommen können (siehe docs/Release-9.8.md)",
+    "median_all_runs_seconds": 1332.09,
+    "phase_medians_all_runs": {
+      "python": 736.56,
+      "browser": 618.99
     }
   }
 }

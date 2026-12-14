@@ -126,6 +126,9 @@ def test_damaged_input_is_isolated_and_reported_with_repair_from_second_copy(tmp
 
 
 def test_replace_retries_permission_errors_with_a_fixed_bound(tmp_path, monkeypatch):
+    """9.8.5: a receipt read by the other channel stayed locked longer than the former 35 ms
+    (test_p1_two_channels_confirm_same_version[web] under twelve workers). Receipts now use the
+    bound of the state store: eight attempts with about 1.3 s of pauses."""
     import mailhelp.review.incoming as incoming
     first, target = tmp_path / 'first', tmp_path / 'target'
     first.write_text('complete', encoding='utf-8')
@@ -133,18 +136,21 @@ def test_replace_retries_permission_errors_with_a_fixed_bound(tmp_path, monkeypa
     calls, waits = [], []
     def blocked(source, destination):
         calls.append(1)
-        if len(calls) < 4:
-            raise PermissionError('synthetic indexer')
+        if len(calls) < 8:
+            raise PermissionError('synthetic reader of the other channel')
         real(source, destination)
     monkeypatch.setattr(incoming.os, 'replace', blocked)
     monkeypatch.setattr(incoming.time, 'sleep', waits.append)
     replace_file(first, target)
-    assert target.read_text() == 'complete' and waits == [.005, .01, .02]
+    assert target.read_text() == 'complete' and waits == [0.01 * 2 ** step for step in range(7)]
+    calls.clear()
     def always_blocked(*_):
+        calls.append(1)
         raise PermissionError('synthetic permanently open target')
     monkeypatch.setattr(incoming.os, 'replace', always_blocked)
     with pytest.raises(PermissionError):
         replace_file(first, target)
+    assert len(calls) == 8
 
 
 def test_serialization_failure_cleans_atomic_temporary_files(tmp_path):

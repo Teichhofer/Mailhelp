@@ -48,7 +48,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 
 | Dokument | Inhalt |
 | :--- | :--- |
-| [Planung 9.8](Planung-9.8.md) | Tests überarbeiten und beschleunigen, doppelte Entwürfe und verspätete Hilfschat-Antworten absichern, PDF-Suche, Upgrades und Wiederherstellung prüfen |
+| [Planung 9.8](Planung-9.8.md), [Release 9.8](Release-9.8.md) | Tests überarbeiten und beschleunigen, doppelte Entwürfe und verspätete Hilfschat-Antworten absichern, PDF-Suche, Upgrades und Wiederherstellung prüfen |
 | [Planung 9.7](Planung-9.7.md), [Release 9.7](Release-9.7.md) | Refactoring der Ersteinrichtung, Schichtgrenzen und Befehlsverarbeitung mit messbaren Zielen und Prüfungen je Arbeitspaket |
 | [CI-Admission reparieren](Planung-CI-Admission.md) | Windows-Zeitüberschreitung eingrenzen, Sperrunabhängigkeit und Antwortzeit getrennt prüfen, vollständige Coverage erhalten |
 | [Release 9.3](Release-9.3.md) | Umsetzung von Planung 9.3: Ersteinrichtung von Kundeninstanzen ohne KI-Schritt, Betreiberprüfung, Testaccounts mit zentraler Anmeldung; Prüfnachweise |

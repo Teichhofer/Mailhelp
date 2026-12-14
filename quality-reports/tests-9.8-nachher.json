@@ -1,0 +1,163 @@
+{
+  "plan": "docs/Planung-9.8.md, Abschnitt F",
+  "measured": "2026-12-14",
+  "method": "Wie tests-9.8-vorher.json: python -m devtools.timing run, beide Abnahmebefehle nacheinander, eigenes MAILHELP_TEST_TEMP je Lauf, keine anderen Testläufe gleichzeitig. nachher1 bis nachher3 im Worktree des Commits 9.8.3, nachher4 und nachher5 im Arbeitsverzeichnis mit dem Stand von 9.8.5. Auswertung: python -m devtools.timing summary quality-reports/tests-9.8-nachher.json",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": 12,
+    "python": "3.12.10",
+    "packages": {
+      "pytest": "8.4.1",
+      "pytest-xdist": "3.8.0",
+      "pytest-cov": "6.2.1",
+      "coverage": "7.16.1",
+      "playwright": "1.62.0",
+      "hatchling": "1.27.0"
+    }
+  },
+  "runs": [
+    {
+      "label": "nachher1",
+      "source": "9.8.3 (dd368191)",
+      "seconds": 1023.35,
+      "phases": {
+        "python": {
+          "seconds": 414.83,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 608.52,
+          "returncode": 0
+        }
+      }
+    },
+    {
+      "label": "nachher2",
+      "source": "9.8.3 (dd368191)",
+      "seconds": 1086.03,
+      "phases": {
+        "python": {
+          "seconds": 462.51,
+          "returncode": 1
+        },
+        "browser": {
+          "seconds": 623.52,
+          "returncode": 0
+        }
+      },
+      "failure": "Stand 9.8.3. Lasttest test_an_action_shows_its_result_within_half_a_second_with_two_thousand_mails: Median 524 ms statt höchstens 500 ms"
+    },
+    {
+      "label": "nachher3",
+      "source": "9.8.3 (dd368191)",
+      "seconds": 1074.72,
+      "phases": {
+        "python": {
+          "seconds": 448.1,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 626.62,
+          "returncode": 1
+        }
+      },
+      "failure": "Stand 9.8.3. Browser: WinError 10048 beim Start des Testservers für test_ios_navigation_recovers_from_a_drifting_fixed_layer[webkit]; in 9.8.5 behoben"
+    },
+    {
+      "label": "nachher4",
+      "source": "9.8.5 vor dem Commit",
+      "seconds": 1118.83,
+      "phases": {
+        "python": {
+          "seconds": 481.83,
+          "returncode": 1
+        },
+        "browser": {
+          "seconds": 637.0,
+          "returncode": 1
+        }
+      },
+      "failure": "Stand 9.8.5. Lasttest test_five_browsers_begin_their_actions_within_one_second_under_load: ein Browser wartete 2.008 ms statt höchstens 1.000 ms. Browser: net::ERR_NO_BUFFER_SPACE in test_the_report_opens_as_a_dialog_and_is_copied[narrow]"
+    },
+    {
+      "label": "nachher5",
+      "source": "9.8.5 vor dem Commit",
+      "seconds": 1064.11,
+      "phases": {
+        "python": {
+          "seconds": 444.33,
+          "returncode": 0
+        },
+        "browser": {
+          "seconds": 619.78,
+          "returncode": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "median_complete_seconds": 1043.73,
+    "complete": [
+      "nachher1",
+      "nachher5"
+    ],
+    "phase_medians_complete": {
+      "python": 429.58,
+      "browser": 614.15
+    },
+    "median_all_runs_seconds": 1074.72,
+    "phase_medians_all_runs": {
+      "python": 448.1,
+      "browser": 623.52
+    }
+  },
+  "comparison": {
+    "formula": "100 × (1 − Median nachher / Median vorher)",
+    "complete_runs": {
+      "before": 1321.29,
+      "after": 1043.73,
+      "saving_percent": 21.0
+    },
+    "same_conditions_all_runs": {
+      "before": 1332.09,
+      "after": 1074.72,
+      "saving_percent": 19.3
+    },
+    "target_percent": 50,
+    "target_met": false
+  },
+  "inventory": {
+    "python": {
+      "tests": 7361,
+      "result_nachher5": "7.355 bestanden, 1 übersprungen, 5 Lasttests getrennt bestanden",
+      "before": 7265
+    },
+    "browser": {
+      "tests": 1293,
+      "result_nachher5": "1.059 bestanden, 234 gerätebedingt übersprungen",
+      "before": 1288
+    }
+  },
+  "latency_check": {
+    "method": "test_load_result_latency.py allein, abwechselnd 9.7.1 und 9.8.5, je 10 Läufe",
+    "median_ms": {
+      "9.7.1": 408.0,
+      "9.8.5": 407.5
+    },
+    "range_ms": {
+      "9.7.1": [
+        358,
+        429
+      ],
+      "9.8.5": [
+        378,
+        436
+      ]
+    },
+    "failed": {
+      "9.7.1": 0,
+      "9.8.5": 0
+    },
+    "after_other_load_tests": "Zehn Läufe aller vier Lastdateien auf 9.8.5: dreimal Median 506 bis 526 ms im Ergebnistest, kein einziges Wiederholen beim Ersetzen einer Datei. Die Grenze ist seit 9.7.1 knapp (Diagnoselauf 9.7.1: 506 ms)."
+  }
+}

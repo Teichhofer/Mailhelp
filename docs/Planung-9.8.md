@@ -2,7 +2,8 @@
 
 **Plan vom 14. Dezember 2026 · Basis 9.7.1 (`94a96c5d`) · Umsetzung je Arbeitspaket ab 9.8.0**
 
-Stand der Umsetzung: A in 9.8.0, B in 9.8.1, C in 9.8.2, D in 9.8.3.
+Stand der Umsetzung: A in 9.8.0, B in 9.8.1, C in 9.8.2, D in 9.8.3, E in 9.8.4, F in 9.8.5.
+Ergebnis im [Release-Bericht](Release-9.8.md): 21,0 % kürzere Abnahme, das Laufzeitziel ist verfehlt.
 
 Zuerst zwei reproduzierte Fehler absichern und beheben, dann das Verhalten bei
 unvollständigen PDF-Quellen präzisieren. Die weiteren Tests konzentrieren sich auf
@@ -218,7 +219,7 @@ vergleichen. Bei höherer Fehlerquote oder fehlendem Nachweis den Schritt zurüc
   Für jede entfallende Variante Ersatztest und erhaltene Aussage dokumentieren.
   Mobilgesten, Tastatur, deutsche und englische Texte, WebKit, Screenshots und
   Barrierefreiheitsprüfungen in der jeweils relevanten Ansicht erhalten.
-- [ ] **C4 · Parallelisierung.** Python verwendet lokal zwölf Worker mit
+- [x] **C4 · Parallelisierung.** Python verwendet lokal zwölf Worker mit
   `loadgroup`, die Browserprüfung sechs mit `worksteal`. Lange Restläufe je
   Worker mit der Verteilung der teuren Fälle abgleichen. Nur wirklich gemeinsam
   genutzte Ressourcen gruppieren. Die bestehende Containergruppe aus
@@ -261,6 +262,9 @@ Ladezeit, nicht das geprüfte Verhalten.
   in einem 9.6.1-Lauf gesehen) und bestand einzeln. Offen, siehe F.
 - C3: Der Testserver prüft sein Ende alle 20 ms statt alle 500 ms. Kontexte,
   Speicher, Serverzustand und Benutzer bleiben je Test getrennt.
+- C4 (9.8.5 bewertet, ohne Änderung): Die Browser-Worker endeten höchstens 22 s
+  auseinander; in Python dominierten die Neustartprozesse, die C1 verkürzte. Eine
+  andere Verteilung hätte Containergruppe und Lasttests berührt, ohne gemessenen Gewinn.
 - C5: `python -m devtools.check tdd mailbox|commands|drafts` wählt feste Testpfade;
   `ui` akzeptiert einzelne Browserdateien. Fehlende Pfade und leere Auswahlen
   scheitern über pytest ([Tests](../tests/release/test_quality_commands.py)).
@@ -411,10 +415,10 @@ python -m devtools.check full --workers 12
 python -m pytest ui_tests -n 6 --dist worksteal --no-cov
 ```
 
-- [ ] Alle Korrekturen mit vorher fehlschlagendem Regressionstest belegt.
+- [x] Alle Korrekturen mit vorher fehlschlagendem Regressionstest belegt.
   Die Schutzregeln für externe Schreibaktionen gelten unverändert. Kein
   produktiver Anbieter wird durch die Tests kontaktiert.
-- [ ] 100 % Zeilen- und 100 % Zweigabdeckung für den eigenen Python-Code
+- [x] 100 % Zeilen- und 100 % Zweigabdeckung für den eigenen Python-Code
   einschließlich Werkzeuge, Auth-Dienst und Landingpage. 100 % JavaScript-
   Blockabdeckung aller ausgelieferten Anwendungsskripte, derzeit 13.
   Auch nie geladene Skripte und fehlende Worker-Ergebnisse lassen den Lauf scheitern.
@@ -423,11 +427,25 @@ python -m pytest ui_tests -n 6 --dist worksteal --no-cov
   mit synthetischen Daten bestanden. Änderungen an Teststeuerung und Messung
   durch [test_quality_commands.py](../tests/release/test_quality_commands.py)
   und zugehörige Fehlerfälle abgesichert. Mutationsaudit separat nach E ausgewiesen.
-- [ ] In `docs/Release-9.8.md` die Messberichte, Änderungen an der Fallauswahl,
+- [x] In `docs/Release-9.8.md` die Messberichte, Änderungen an der Fallauswahl,
   Laufzeiteffekte je Schritt und verbleibende Risiken verlinken. Einsparung als
   `100 × (1 − Median nachher / Median vorher)` ausweisen. Unter 50 % das
   verfehlte Ziel und die gemessenen Ursachen festhalten. Testqualität hat Vorrang.
   Versionsangaben, README und Changelog beim späteren Release nachführen.
+
+**Ergebnis F (9.8.5).** Der [Release-Bericht](Release-9.8.md) und die Berichte
+[vorher](../quality-reports/tests-9.8-vorher.json) und
+[nachher](../quality-reports/tests-9.8-nachher.json) weisen 21,0 % Einsparung aus
+(1.321,29 s auf 1.043,73 s, Median vollständiger Läufe); unter gleichen Bedingungen
+über alle Läufe 19,3 %. Das Ziel von 50 % ist verfehlt, weil die Browserphase mit
+rund 615 s unverändert blieb. Der Abnahmelauf auf 9.8.5 bestand vollständig: Python
+7.355 Tests mit 100 % Abdeckung und Lasttests, Browser 1.059 Varianten mit 100 %
+Blockabdeckung, Ruff, mypy und Paketbau. Offen bleibt der dritte Punkt: Windows- und
+Linux-CI, der Linux-Browserjob und der Containerneustart der CI liefen nicht, weil
+nichts gepusht wurde. Während der Messung gefunden und mit Regressionstest behoben:
+ein Portkonflikt beim Start des Browsertestservers und zu kurze Wiederholungen beim
+Ersetzen von Befehlsquittungen. Von fünf Nachher-Läufen waren drei nicht fehlerfrei
+(knappe Lastgrenzen, `ERR_NO_BUFFER_SPACE`, Portkonflikt); siehe Release-Bericht.
 
 **Rückkehr.** Änderungen an Teststeuerung, Testdaten und Anwendung getrennt
 halten. Bei flackernden Ergebnissen, verlorener Isolation, zusätzlichem
