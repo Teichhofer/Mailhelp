@@ -98,6 +98,21 @@ def test_configured_cpu_threads_and_thinking_are_sent_on_every_local_request(thi
                for request in seen)
 
 
+def test_ollama_event_grammar_retains_native_uri_format():
+    from mailhelp.domain.extraction import EventExtraction
+
+    def handler(request):
+        schema = json.loads(request.content)["format"]
+        assert schema == OllamaClient._grammar_schema(EventExtraction.model_json_schema())
+        return httpx.Response(200, json=native('{"schema_version": 1, "events": []}'))
+
+    llm = client(handler)
+    try:
+        llm.complete("m", {}, "s", {}, response_schema=EventExtraction)
+    finally:
+        llm.close()
+
+
 def test_regression_length_limits_are_not_sent_as_ollama_grammar():
     """Regression 2026-10-08: Ollama rejected task, event and revision schemas.
 

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.8.7 – Terminerkennung über OpenRouter
+
+- Das an OpenRouter übermittelte Antwortschema enthält bei URL-Feldern keine
+  von xgrammar abgelehnte URI-Formatangabe mehr. Damit entfällt der beobachtete
+  HTTP-400-Fehler bei der Terminerkennung. Die strikte strukturierte Ausgabe,
+  die lokale URL-Prüfung, die Anbieterreihenfolge und die Ollama-Grammatik
+  bleiben erhalten.
+
 ## 9.8.6 – Deployment von 9.8.5
 
 - Produktion, Demo und `kunde` laufen seit dem 15.12.2026 auf 9.8.5. Hostpakete

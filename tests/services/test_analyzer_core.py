@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from mailhelp.config import Topic
+from mailhelp.domain.extraction import EventExtraction
 from mailhelp.domain.revision_errors import ContradictoryRevision
 from mailhelp.llm.adapter import RetryableError
 from mailhelp.llm.openrouter import InvalidJson, OpenRouterClient, ProviderResponseInvalid, RateLimitExceeded
@@ -25,6 +26,46 @@ from tests.fakes.shared_services import (
     RetrySequence,
     mock_response,
 )
+
+
+@pytest.mark.parametrize("link", [None, "https://meet.example.test/session", "ftp://files.example.test/a",
+                                  "javascript:alert(1)", "https://meet.example.test/" + "a" * 2000],
+                         ids=["absent", "https", "ftp", "script", "too-long"])
+def test_openrouter_event_schema_accepts_xgrammar_and_enforces_links_locally(link):
+    """A provider rejected the schema itself, even on mail without a video link."""
+    seen = []
+
+    def provider(request):
+        response_format = json.loads(request.content)["response_format"]
+        seen.append(response_format)
+        schema = response_format["json_schema"]["schema"]
+        video = schema["$defs"]["ExtractedEvent"]["properties"]["video_link"]
+        if any(option.get("format") == "uri" for option in video["anyOf"]):
+            return httpx.Response(400, json={"error": {"message": "JSON schema not supported by xgrammar"}})
+        event = {"title": "Treffen", "evidence": "Treffen am 21.12.", "time_requirement": "timed",
+                 "video_link": link, "responsibility": "user", "certainty": "certain", "classification": "new"}
+        answer = json.dumps({"schema_version": 1, "events": [event]})
+        return httpx.Response(200, json={"id": "test", "choices": [{"message": {"content": answer}}]})
+
+    client = OpenRouterClient("synthetic", 1, 0, 1, httpx.MockTransport(provider))
+    try:
+        analyzer = Analyzer(client, prompt_config(), schema_repair_retries=0)
+        mail = {"text": "Treffen am 21.12. um 15 Uhr."}
+        if link is None or link == "https://meet.example.test/session":
+            _, result = analyzer.extract_events(mail, expected_count=1)
+            event, = result.events
+            assert event.title == "Treffen"
+            assert event.model_dump(mode="json")["video_link"] == link
+        else:
+            with pytest.raises(LlmSchemaValidationFailed):
+                analyzer.extract_events(mail, expected_count=1)
+    finally:
+        client.close()
+    expected = EventExtraction.model_json_schema()
+    url = expected["$defs"]["ExtractedEvent"]["properties"]["video_link"]["anyOf"][0]
+    assert url.pop("format") == "uri"
+    assert seen == [{"type": "json_schema", "json_schema": {
+        "name": "EventExtraction", "strict": True, "schema": expected}}]
 
 
 def test_openrouter(monkeypatch):

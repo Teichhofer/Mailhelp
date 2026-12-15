@@ -1426,6 +1426,13 @@ Schritte `action_router`, `task_extraction`, `event_extraction`,
 `mail_question_resolution` und `proposal_revision` verwenden ausschließlich die
 Provider `coreweave` und danach `parasail` (`allow_fallbacks: false`), weil freies
 Routing bei identischen Prompts zu abweichenden Entscheidungen führte.
+Für OpenRouter erzeugt Mailhelp das strikte JSON-Schema für URL-Felder ohne
+die Formatangabe `format: uri`. Die Anbieter können das Schema so auch bei
+Terminen ohne Videolink verarbeiten. Feldtypen, Längengrenzen und die
+Zulässigkeit von `null` bleiben im Schema erhalten. Vor der Weiterverarbeitung
+prüft Mailhelp die vollständige Antwort lokal mit dem ursprünglichen Datenmodell.
+Ein Videolink muss weiterhin eine zulässige HTTP- oder HTTPS-Adresse sein.
+Für Ollama gilt die bisherige lokale Grammatik.
 CoreWeave steht seit 3.6.39 an erster Stelle: Im Betrieb lieferte er bei etwa der
 Hälfte des Together-Preises (0,65 statt 1,20 USD je Million Ausgabe-Tokens) einen
 vergleichbaren Durchsatz.

@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
+from pydantic_core import core_schema
 
 from ..logging import EventLogger, NullLogger
 from ..usage.valuations import UsageMeter
@@ -111,11 +113,23 @@ class CompletionRequest:
     before_call: Callable[[], None] | None = None
 
 
+class _OpenRouterSchema(GenerateJsonSchema):
+    """Keep URL constraints but omit the URI annotation rejected by xgrammar."""
+
+    def url_schema(self, schema: core_schema.UrlSchema) -> JsonSchemaValue:
+        # This affects only the outbound grammar. Pydantic still validates the
+        # original URL type and allowed schemes on every response.
+        result = super().url_schema(schema)
+        result.pop("format", None)
+        return result
+
+
 class OpenRouterClient:
     # Overridable protocol details; the retry, budget, logging and JSON
     # validation flow in ``complete`` is shared by every LLM backend.
     service_name = "OpenRouter"
     endpoint = "/chat/completions"
+    schema_generator: type[GenerateJsonSchema] = _OpenRouterSchema
 
     def __init__(self, key: str, timeout: float, retries: int, calls_per_minute: int,
                  transport: httpx.BaseTransport | None = None, sleep: Callable[[float], None] = time.sleep, *,
@@ -242,7 +256,7 @@ class OpenRouterClient:
         if response_schema is not None and supports_json_schema:
             response_format = {"type": "json_schema", "json_schema": {
                 "name": response_schema.__name__, "strict": True,
-                "schema": response_schema.model_json_schema(),
+                "schema": response_schema.model_json_schema(schema_generator=self.schema_generator),
             }}
         user: Any = json.dumps(payload, ensure_ascii=False)
         if images:

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import httpx
+from pydantic.json_schema import GenerateJsonSchema
 
 from ..config import LOCAL_NUM_CTX
 from ..config.runtime_settings import parse_address as parse_address
@@ -50,6 +51,7 @@ class LocalLlm:
 class OllamaClient(OpenRouterClient):
     service_name = "Ollama (lokal, experimentell)"
     endpoint = "/api/chat"
+    schema_generator = GenerateJsonSchema
 
     def __init__(self, local: LocalLlm, timeout: float, retries: int,
                  calls_per_minute: int, **kwargs: Any) -> None:
