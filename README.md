@@ -13,16 +13,15 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.7 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.8 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.8.8 dokumentiert den Betrieb von 9.8.7 auf Produktion, Demo und
+`kunde`. Prüfungen und Rückkehr auf 9.8.5 stehen im [Betriebsnachweis](docs/Betrieb.md).
 
 Version 9.8.7 behebt einen Fehler der Terminerkennung über OpenRouter.
 Die Anbieter konnten das Antwortschema selbst für Mails ohne Videolink
 ablehnen. Mailhelp prüft die Links weiterhin lokal. Bereits fehlgeschlagene
 Analysen werden durch das Update nicht automatisch wiederholt.
-
-Version 9.8.6 dokumentiert das Deployment: Produktion, Demo und die Kundeninstanz `kunde`
-laufen seit dem 15. Dezember 2026 auf 9.8.5. Prüfungen und Rückkehrpunkt stehen im
-[Betriebsnachweis](docs/Betrieb.md).
 
 Version 9.8.5 schließt die [Überarbeitung der Tests](docs/Release-9.8.md) ab. Die
 vollständige lokale Abnahme ist 21,0 % kürzer; das Ziel von 50 % wurde verfehlt.

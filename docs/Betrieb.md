@@ -1,6 +1,76 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.8.5 (Produktion, Demo und `kunde`), 15.12.2026.
+Geprüft für Mailhelp 9.8.7 (Produktion, Demo und `kunde`), 15.12.2026.
+
+## Version 9.8.7 und Host-Update (15.12.2026)
+
+Am 15.12.2026 um 10:35 UTC lief auf Produktion, Demo und `kunde` die geprüfte
+Version 9.8.7 aus Commit `e8a85760` auf `origin/main`. Die drei Instanzen wechselten
+von 9.8.5 auf `mailhelp-production:9.8.7` mit der Image-ID
+`sha256:0a91ab02bf0ff5bc40f6237cdb1f66721bbfba59fde3246ebbc7c48a96f4d2a2`.
+Auth blieb auf `inboxstride-auth:9.3.8-42162fe`. Der Fix entfernt die abgelehnte
+URI-Formatangabe aus dem OpenRouter-Antwortschema. Die lokale URL-Prüfung bleibt
+aktiv. Die 25 früher fehlgeschlagenen Analysen wurden beim Rollout nicht erneut ausgelöst.
+
+1. Lokal bestanden 7.366 Python-Tests einschließlich der getrennten Lasttests
+   bei 100 % Zeilen- und Branch-Abdeckung sowie 1.059 Browsertests.
+   Das Quellarchiv aus `git archive` verwendete die Pfade von 9.8.5 und enthielt
+   1.094 Dateien. Sein SHA-256 ist
+   `19c6dcec7909ed4bd556eae5a08826a44f97b8291866e4f9ce7b7287b88ad6b4`.
+   Nach Prüfung des Archivs und aller Dateien gegen `candidate-987.json` baute
+   `docker build --pull` den Kandidaten `mailhelp-production:9.8.7-candidate-19c6dcec7909`.
+   Ohne Netzwerk bestanden Versions- und Hilfeprüfung, `--check` mit schreibgeschützter
+   Produktionskonfiguration sowie die synthetischen Tests für das OpenRouter-Schema,
+   Einladung, CSRF, Kundenrolle, PDF und Sitzungsentzug.
+2. Für die Sicherung um 10:33:29 UTC wurden alle vier Container angehalten und
+   anschließend wieder gestartet. Unter `/opt/mailhelp/backups/` liegen die Sätze
+   `upgrade-9.8.7-20261215T103329Z`, `kunde-upgrade-9.8.7-20261215T103329Z` und
+   `auth-host-maintenance-9.8.7-20261215T103329Z`. Die fünf Archive einschließlich
+   der getrennten Auth-Geheimnisse bestanden den SHA-256-Abgleich mit `deployment.json`.
+3. `apt-get update` und `apt-get upgrade -y` einschließlich phasenweiser Updates
+   ergaben keine neuen oder ausstehenden Upgrades und keine Holds.
+   `nginx -t` bestand. Der Master läuft mit `/usr/sbin/nginx` (1.28.3-2ubuntu1.16).
+   Docker 29.1.3, Compose 2.40.3 und Certbot v5.10.0 blieben unverändert.
+   Kernel 7.0.0-48-generic lief ohne Neustartanforderung in `/var/run/reboot-required`.
+4. Die geprüfte Quelle wurde nach `/opt/mailhelp/releases/9.8.7` kopiert und das
+   Image als `mailhelp-production:9.8.7` markiert. In den drei Compose-Dateien
+   änderten sich das Image und in der Produktion zusätzlich der Buildpfad.
+   Je Projekt folgten `config --quiet` und `up -d --no-build --no-deps` für den
+   jeweiligen Mailhelp-Dienst. `mailhelp-trial set-image mailhelp-production:9.8.7`
+   meldete IMAGE_UPDATED 0.
+
+Alle zehn HTTPS-Prüfungen lieferten 200. Geprüft wurden die vier Health-Endpunkte,
+beide Anmeldeseiten sowie Startseite und Datenschutz auf Deutsch und Englisch.
+Die Einladungsseite verwendet `no-store`, die PDF-Route verlangt eine Anmeldung.
+Der Formulardienst antwortete lokal auf Port 8877 mit 200. Kein Container meldete
+einen Neustart oder Speichermangel. Die Produktion listete drei IMAP-Ordnerbestände
+und erkannte 53 Nachrichten. KI, Telegram, Todoist und IServ bestätigten den Zugang.
+Google Kalender meldete weiterhin `target_pending` wegen des fehlenden Zielkalenders.
+Bei `kunde` bestätigte `mailhelp --check-instance --online --config-directory /config`
+KI und zentrale Anmeldung über mTLS. Die Gesamtprüfung blieb wegen der ausstehenden
+Ersteinrichtung und des offenen Betreiberzugangs unvollständig.
+
+`python -m devtools.landing_release compare` meldete für `e8a85760` den Stand
+LANDING_AKTUELL. Release `20261202T082959Z-42162fe` blieb aktiv. Beim separaten
+GitHub-Pages-Lauf 49518756146 fand der Veröffentlichungsschritt das hochgeladene
+Archiv nicht. Dieser Lauf veröffentlicht die Seiten aus `website/`.
+
+Nach den Prüfungen blieben für Produktion/Demo, `kunde` und Auth jeweils die Sätze
+`9.8.7-20261215T103329Z`, `9.8.5-20261215T061026Z` und `9.7.1-20261213T060006Z`.
+Alle 15 Archivprüfsummen stimmten. Nach dem Entfernen von
+`upgrade-9.6.1-20261210T061412Z`, `kunde-upgrade-9.6.1-20261210T061412Z` und
+`auth-host-maintenance-9.6.1-20261210T061412Z` waren alle 15 Archive lesbar.
+Tägliche und gesonderte Sicherungen blieben unangetastet. Prüfprotokolle liegen in
+`/opt/mailhelp/uploads/stage987/`, die Ergebnisdateien `backup-987.json`,
+`apt-987.log`, `deployment-987-result.json` und `retention-987.json` im Elternverzeichnis.
+
+Für eine Rückkehr zuerst den aktuellen Zustand sichern und offene Schreibvorgänge
+abgleichen. Aus dem Satz `upgrade-9.8.7-20261215T103329Z` die Produktions- und
+Demo-Compose-Dateien und aus dem zugehörigen Kundensatz `compose.yaml` an den
+[dokumentierten Orten](../ops/server/README.md) wiederherstellen. Mit `config --quiet`
+prüfen, mit `up -d --no-build --no-deps` auf das vorhandene Image 9.8.5 wechseln
+und die HTTPS-Prüfungen wiederholen. Laufzeitdaten erhalten. Auf 9.8.5 kann die
+Terminerkennung erneut am URI-Format scheitern.
 
 ## Version 9.8.5 und Host-Update (15.12.2026)
 

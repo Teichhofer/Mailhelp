@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.8.8 – Deployment von 9.8.7
+
+- Produktion, Demo und `kunde` verwenden den OpenRouter-Fix aus 9.8.7.
+  Serverhandbuch, Betriebsnachweis, Hilfe und Compose-Vorlagen dokumentieren
+  das geprüfte Image, die Hostprüfung und den Rückkehrpunkt 9.8.5.
+  Das Anwendungsverhalten bleibt gegenüber 9.8.7 unverändert.
+
 ## 9.8.7 – Terminerkennung über OpenRouter
 
 - Das an OpenRouter übermittelte Antwortschema enthält bei URL-Feldern keine

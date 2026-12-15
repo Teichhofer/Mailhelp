@@ -1,6 +1,23 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.8.5 in production, demo and `kunde` (15 Dec 2026).
+Reviewed for Mailhelp 9.8.7 in production, demo and `kunde` (15 Dec 2026).
+
+## Version 9.8.7 and host update (15 Dec 2026) <!-- mailhelp-id:betrieb/version-987-und-host-update-15122026 -->
+
+Production, demo and `kunde` switched from 9.8.5 to 9.8.7 (commit `e8a85760`).
+Auth stayed on 9.3.8. Offline checks covered the corrected OpenRouter event
+schema. The deployment did not replay the 25 earlier failures. All ten HTTPS
+checks returned 200 and mail retrieval resumed. Google Calendar still needs a
+target calendar. Initial setup and operator access remain pending for `kunde`.
+The host had no outstanding package upgrades. The nginx configuration and
+running binary passed inspection. No reboot was required. The landing pages
+matched Git. A separate GitHub Pages run could not locate its uploaded artifact.
+
+All 15 archives retained for 9.8.7, 9.8.5 and 9.7.1 passed verification.
+To roll back, preserve current data, reconcile pending writes and restore the
+Compose files from the 9.8.7 backups dated 20261215T103329Z. Validate each
+configuration, start the existing 9.8.5 image and repeat the HTTPS checks.
+The [German operations log](../Betrieb.md) records the exact paths and versions.
 
 ## Version 9.8.5 and host update (15 Dec 2026) <!-- mailhelp-id:betrieb/version-985-und-host-update-15122026 -->
 

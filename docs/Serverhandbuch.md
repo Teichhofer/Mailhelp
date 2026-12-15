@@ -1,6 +1,6 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.8.5 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.8.7 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
 
 Stand: 15. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
@@ -9,18 +9,19 @@ aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
-Aktuell seit 15.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
-`mailhelp-production:9.8.5`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.8.5`;
-Git-Revision und Dateiprüfsummen stehen im Servermanifest. Auth bleibt auf
+Seit 15.12.2026 verwenden Produktion, Demo und `kunde` das geprüfte Image
+`mailhelp-production:9.8.7`. Der Quellstand aus Commit `e8a85760` liegt unter
+`/opt/mailhelp/releases/9.8.7`. Revision und Prüfsummen der Anwendung stehen in
+`/opt/mailhelp/uploads/candidate-987.json`. Auth bleibt auf
 `inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
 (`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
 englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
 
-Rückkehr zur geprüften Version 9.7.1 vor diesem Update: konsistente Sicherungen vom
-15.12.2026, 06:10:26 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.5-20261215T061026Z`,
-`kunde-upgrade-9.8.5-20261215T061026Z` und `auth-host-maintenance-9.8.5-20261215T061026Z`.
+Für die Rückkehr auf 9.8.5 liegen konsistente Sicherungen vom 15.12.2026,
+10:33:29 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.7-20261215T103329Z`,
+`kunde-upgrade-9.8.7-20261215T103329Z` und `auth-host-maintenance-9.8.7-20261215T103329Z`.
 Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
-Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 15.12.2026.
+Vorgehen und Ergebnisse stehen in [Betrieb](Betrieb.md) im Eintrag zu 9.8.7.
 
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
