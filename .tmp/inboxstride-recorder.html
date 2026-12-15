@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>InboxStride lokale Aufnahme</title>
+<style>body{font:18px system-ui;margin:2rem;max-width:48rem}button{font:inherit;margin:.5rem;padding:.7rem 1rem}video{display:block;width:100%;margin-top:1rem;background:#222}#status{font-weight:bold}</style>
+<h1>Lokale Bildschirmaufnahme</h1>
+<p>Beim Start das Chrome-Fenster mit kunde.inboxstride.de auswählen. Diese Seite sendet nichts an einen Server.</p>
+<button id="start">Aufnahme starten</button><button id="stop" disabled>Aufnahme beenden und speichern</button>
+<p id="status">Bereit</p><video id="preview" autoplay muted playsinline></video>
+<script>
+let capture, recorder, chunks=[];
+const start=document.getElementById('start'), stop=document.getElementById('stop'), status=document.getElementById('status');
+start.onclick=async()=>{
+  try {
+    capture=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
+    document.getElementById('preview').srcObject=capture;
+    chunks=[];
+    const type=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+    recorder=new MediaRecorder(capture,{mimeType:type,videoBitsPerSecond:5000000});
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{
+      const blob=new Blob(chunks,{type:recorder.mimeType}), a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='inboxstride-google-oauth-demo.webm';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      capture.getTracks().forEach(t=>t.stop());status.textContent='Aufnahme gespeichert ('+Math.round(blob.size/1048576)+' MiB).';
+      start.disabled=false;stop.disabled=true;
+    };
+    capture.getVideoTracks()[0].onended=()=>{if(recorder.state==='recording')recorder.stop()};
+    recorder.start(1000);start.disabled=true;stop.disabled=false;status.textContent='Aufnahme läuft';
+  } catch(e) {status.textContent='Aufnahme konnte nicht starten: '+e.message}
+};
+stop.onclick=()=>{if(recorder?.state==='recording')recorder.stop()};
+</script></html>
