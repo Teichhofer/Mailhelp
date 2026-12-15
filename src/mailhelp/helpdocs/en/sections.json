@@ -1659,8 +1659,19 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 9.7.1 in production, demo and `kunde` (13 Dec 2026).",
+  "text": "Reviewed for Mailhelp 9.8.5 in production, demo and `kunde` (15 Dec 2026).",
   "title": "Operation and updates"
+ },
+ {
+  "id": "betrieb/version-985-und-host-update-15122026",
+  "path": [
+   "Operation and updates",
+   "Version 9.8.5 and host update (15 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "At the user's explicit request, 9.8.5 was pushed. Production, demo and `kunde`\nthen moved from 9.7.1 to `mailhelp-production:9.8.5`. Auth stayed on\n`inboxstride-auth:9.3.8-42162fe`, because its 9.8 change only affects Windows.\nThe image passed version, help, offline configuration and synthetic smoke\nchecks before the switch. All ten HTTPS checks returned 200. Mail retrieval\nresumed and the host received 11 package upgrades, including nginx. The nginx\nconfiguration and running binary passed inspection. No reboot was required.\nThe landing pages matched Git. The production calendar still needs a target\nselection. Customer setup and operator access remain open.\n\nFor rollback, stop processing and preserve current receipts. Restore the\nCompose files for 9.7.1 from the 20261215T061026Z backup sets, validate\nthe configuration and restart the services. No compatibility step is needed\nbecause no stored format changed. The [German record](../Betrieb.md) lists\npaths, hashes, package versions and the backup retention results.",
+  "title": "Version 9.8.5 and host update (15 Dec 2026)"
  },
  {
   "id": "betrieb/version-971-und-host-update-13122026",

@@ -1,32 +1,32 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.7.1 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.8.5 (Produktion, Demo, Kundeninstanz `kunde`); Anmeldedienst 9.3.8
 
-Stand: 13. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 15. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
-Aktuell seit 13.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
-`mailhelp-production:9.7.1`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.7.1`;
+Aktuell seit 15.12.2026: Produktion, Demo und `kunde` verwenden das geprüfte Image
+`mailhelp-production:9.8.5`. Der Quellstand liegt unter `/opt/mailhelp/releases/9.8.5`;
 Git-Revision und Dateiprüfsummen stehen im Servermanifest. Auth bleibt auf
 `inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
 (`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
 englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
 
-Rückkehr zur geprüften Version 9.6.1 vor diesem Update: konsistente Sicherungen vom
-13.12.2026, 06:00:06 UTC, unter `/opt/mailhelp/backups/upgrade-9.7.1-20261213T060006Z`,
-`kunde-upgrade-9.7.1-20261213T060006Z` und `auth-host-maintenance-9.7.1-20261213T060006Z`.
+Rückkehr zur geprüften Version 9.7.1 vor diesem Update: konsistente Sicherungen vom
+15.12.2026, 06:10:26 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.5-20261215T061026Z`,
+`kunde-upgrade-9.8.5-20261215T061026Z` und `auth-host-maintenance-9.8.5-20261215T061026Z`.
 Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
-Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 13.12.2026.
+Vorgehen und Ergebnisse: [Betrieb](Betrieb.md), Eintrag 15.12.2026.
 
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3. Host-Pakete zuletzt am 13.12.2026 aktualisiert;
+Compose 2.40.3, nginx 1.28.3 (Paket 1.28.3-2ubuntu1.16). Host-Pakete zuletzt am 15.12.2026 aktualisiert;
 Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
-Swap aktiv, kein Neustart erforderlich. Stand 13.12.2026: nginx und Formulardienst aktiv,
+Swap aktiv, kein Neustart erforderlich. Stand 15.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
 Der Host hat rund 1,8 GiB RAM und seit 04.12.2026 zusätzlich 1 GiB Swap
 unter `/swapfile-mailhelp` (root/0600), aktiv und dauerhaft in fstab eingetragen.

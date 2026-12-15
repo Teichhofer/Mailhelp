@@ -1,6 +1,92 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.7.1 (Produktion, Demo und `kunde`), 13.12.2026.
+Geprüft für Mailhelp 9.8.5 (Produktion, Demo und `kunde`), 15.12.2026.
+
+## Version 9.8.5 und Host-Update (15.12.2026)
+
+Auf ausdrücklichen Nutzerauftrag wurde 9.8.5 (Commit `f1294b51`) nach `origin/main`
+gepusht. Produktion, Demo und `kunde` wechselten danach von `mailhelp-production:9.7.1`
+auf `mailhelp-production:9.8.5`. Image-ID `sha256:f562e7074e69…`; die vollständige ID steht
+in `deployment-985-result.json`. Auth blieb auf `inboxstride-auth:9.3.8-42162fe`.
+Der Anmeldedienst änderte sich in 9.8 nur beim Ersetzen von Dateien unter Windows,
+dem Wiederholen bei `PermissionError`. Unter Linux wirkt das nicht. Zugangsdaten,
+Anbieterauswahl und gespeicherte Zustandsformate blieben unverändert. Eine Rückkehr
+auf 9.7.1 braucht deshalb keinen Kompatibilitätsabgleich. Die [lokale Abnahme](Release-9.8.md)
+gilt für 9.8.5. CI lief zum Zeitpunkt des Deployments noch nicht auf diesem Stand.
+
+Das Archiv entstand mit `git archive` aus `f1294b51` über dieselben Pfade wie bei 9.7.1.
+Es umfasst 1094 Dateien ohne private Konfiguration. SHA-256 des Archivs:
+`2c07721bfc2b91d263d2fe1cb825cbbc1d5160531aa6fa65ef07691b61a59996`. Archiv und alle Dateiprüfsummen
+wurden auf dem Host geprüft. Das Image wurde mit `docker build --pull` als Kandidat
+`mailhelp-production:9.8.5-candidate-2c07721bfc2b` gebaut. Ohne Netzwerk bestanden
+die Prüfungen von Version und Hilfe sowie `--check` mit schreibgeschützter Produktionskonfiguration.
+Ebenfalls ohne Netzwerk bestand der synthetische Smoke-Test `smoke_image.py`. Er prüft
+Einladung, CSRF, Kundenrolle und PDF mit eingebettetem Original sowie den Entzug der Sitzung.
+Der Rollout kopierte die Quelle nach `/opt/mailhelp/releases/9.8.5` und setzte den
+Kandidaten als `mailhelp-production:9.8.5`. In den drei Compose-Dateien änderten sich nur
+das Image und der Produktions-Buildpfad. Danach folgten `config --quiet` und
+`up -d --no-build --no-deps`. Skripte und Protokolle liegen unter
+`/opt/mailhelp/uploads/stage985/`, Ergebnisse in `backup-985.json`,
+`deployment-985-result.json` und `retention-985.json`.
+
+`apt-get update` und `apt-get upgrade -y` (einschließlich phasenweiser Updates)
+aktualisierten am 15.12.2026 11 Pakete:
+
+- nginx und nginx-common auf 1.28.3-2ubuntu1.16;
+- binutils mit seinen Bibliotheken auf 2.46-3ubuntu2.2;
+- rust-coreutils auf 0.10.0-1ubuntu2~26.04.2.
+
+Danach gab es keine offenen Upgrades und keine Holds. Der Kernel ist 7.0.0-48-generic.
+`/var/run/reboot-required` existierte nicht, ein Neustart war nicht nötig.
+`nginx -t` war erfolgreich. Der Master verwendet `/usr/sbin/nginx`, kein gelöschtes Binary.
+Docker 29.1.3, Compose 2.40.3. Certbot v5.10.0 ist aktuell (Digest unverändert
+`sha256:c5698da8…e06d`). Protokolle: `apt-985.log` und `host-update-985.log`.
+
+Nach dem Wechsel lieferten alle zehn geprüften HTTPS-Adressen 200: Health von Produktion,
+Demo, `kunde` und Auth, die Anmeldeseiten sowie Landingpage und Datenschutz (deutsch und
+englisch). Die Einladungsseite ist ohne Cache abrufbar, die PDF-Route verlangt Anmeldung.
+Alle drei Container laufen mit 9.8.5, ohne OOM und ohne Neustart. Die Produktion meldete
+drei IMAP-Ordnerlisten und 53 erkannte Nachrichten. KI, Telegram, Todoist und IServ
+bestätigten den Zugang. Google Kalender meldet wie seit 10.12.2026 `target_pending`, weil
+der Zielkalender noch nicht gewählt ist. Bei `kunde` bestätigte `--check-instance --online`
+KI und zentrale Anmeldung über mTLS. Ersteinrichtung und Betreiberzugang bleiben offen.
+`mailhelp-trial set-image mailhelp-production:9.8.5` meldete IMAGE_UPDATED 0.
+Der Landing-Abgleich meldete LANDING_AKTUELL. Release `20261202T082959Z-42162fe`
+blieb aktiv, nichts wurde veröffentlicht.
+
+Für die konsistente Sicherung wurden alle vier Container gestoppt und danach wieder
+gestartet. Satzkennung 20261215T061026Z unter `/opt/mailhelp/backups/`:
+
+| Satz | Archiv | SHA-256 |
+| --- | --- | --- |
+| `upgrade-9.8.5-20261215T061026Z` | `production-runtime.tar.gz` | `577c14ae5cc29bbd69d6190293d13c5f2af44379b969e852ea8b41a46d511da9` |
+| gleicher Satz | `demo-runtime.tar.gz` | `c15de2a4b83dc77add1a9ef6e8d4b2b346d88a627457230b98a3e81fa331134b` |
+| `kunde-upgrade-9.8.5-20261215T061026Z` | `mailhelp-kunde.tar.gz` | `a045129e51d4641c67fd0620b36698d9150e5418d268b1c953973e1c2b60b066` |
+| `auth-host-maintenance-9.8.5-20261215T061026Z` | `auth-state-and-compose.tar.gz` | `ef0bf0b70264a91250763a3053db93489615b620c9c51cc7a44dbc0501642c69` |
+| gleicher Satz, Geheimnisse getrennt | `auth-secrets-separate.tar.gz` | `61ae60b3d8955227dd755cfc495131aad7d7c3de1af99d715cbb6004f8b4e0eb` |
+
+Rückkehr auf 9.7.1:
+
+1. Aktuelle Zustände und Quittungen sichern und die Verarbeitung anhalten.
+2. Die Compose-Dateien aus `upgrade-9.8.5-20261215T061026Z` und
+   `kunde-upgrade-9.8.5-20261215T061026Z` wiederherstellen.
+3. Nach `config --quiet` mit `up -d --no-build --no-deps` starten. Das Image
+   `mailhelp-production:9.7.1` ist noch vorhanden.
+4. Offene Schreibvorgänge abgleichen. Laufzeitdaten nicht pauschal zurücksetzen.
+
+Eine Anwendungsrückkehr setzt die Betriebssystempakete nicht zurück.
+
+Aufbewahrung nach erfolgreicher Prüfung: Alle 15 verbleibenden Archive sind lesbar.
+Produktion/Demo und `kunde` behalten je 9.8.5, 9.7.1 und 9.6.1. Auth behält die
+Hostwartungssätze 9.8.5, 9.7.1 und 9.6.1; alle drei enthalten den laufenden Stand 9.3.8.
+Entfernt wurden ausschließlich:
+
+- `upgrade-9.5.0-20261203T072938Z`;
+- `kunde-upgrade-9.5.0-20261203T073049Z` mit `compose.yaml.before-9.5.0`;
+- `auth-upgrade-9.3.8-20261202T082825Z`.
+
+Die Sondersicherung `auth-orphan-disconnect-20261130T093443Z`, die täglichen Backups und die
+Landing-Sicherungen blieben erhalten. Belegung danach 77 %, 4,3 GB frei.
 
 ## Version 9.7.1 und Host-Update (13.12.2026)
 

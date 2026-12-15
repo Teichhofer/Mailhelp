@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.8.6 – Deployment von 9.8.5
+
+- Produktion, Demo und `kunde` laufen seit dem 15.12.2026 auf 9.8.5. Hostpakete
+  wurden aktualisiert, darunter nginx. Betriebsnachweis, Serverhandbuch und
+  Compose-Vorlagen nennen den neuen Stand und den Rückkehrpunkt 9.7.1.
+- `README.md` nennt wieder die aktuelle Version; die Kopfzeile stand seit 9.8.3 still.
+- Der Anwendungscode ist gleich wie in 9.8.5; die Hilfe enthält zusätzlich den neuen
+  Betriebsabschnitt. Auf dem Server läuft 9.8.5.
+
 ## 9.8.5 – Abnahme und Release-Bericht
 
 - Befehlsquittungen wiederholen das Ersetzen unter Windows so lange wie der

@@ -7,9 +7,9 @@ fstab geprüft, generierte systemd-Unit geladen und aktiv; Einzelheiten und
 Rückkehr im Serverhandbuch. Der hohe Anwendungsspeicherverbrauch ist damit
 nicht als behoben nachgewiesen.
 
-Stand vom 13. Dezember 2026. Produktion, Demo und `kunde` nutzen
-`mailhelp-production:9.7.1` aus `/opt/mailhelp/releases/9.7.1`.
-13 Hostpakete aktualisiert, kein Neustart erforderlich. Kernel 7.0.0-48
+Stand vom 15. Dezember 2026. Produktion, Demo und `kunde` nutzen
+`mailhelp-production:9.8.5` aus `/opt/mailhelp/releases/9.8.5`.
+11 Hostpakete aktualisiert, darunter nginx, kein Neustart erforderlich. Kernel 7.0.0-48
 und Swap aktiv. Der zentrale Anmeldedienst verwendet weiterhin
 `inboxstride-auth:9.3.8-42162fe`. Ältere Vorlagen nennen ihren eigenen Prüfstand;
 vor Übernahme mit dem aktuellen Bestand im Serverhandbuch abgleichen.
