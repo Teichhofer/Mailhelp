@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from ..persistence.storage import atomic_replace
+from .access_problems import AccessProblem, AccessProblems
 from .connection_health import ConnectionHealthRecorder
 from .stage_metrics import StageJournal, compact, journal_path
 
@@ -210,6 +211,8 @@ class MetricsRecorder:
         self.changed: Callable[[], None] = lambda: None
         # 7.9.2: durable sign-in status of the used connections, fed by the same events.
         self.health: ConnectionHealthRecorder | None = None
+        # 9.8.9: what the latest access check found that only the user can repair (in memory).
+        self.access = AccessProblems()
         # 6.1.6: wall time of every processing step; recent calls give each step its AI share.
         self.stages = StageJournal(journal_path(path), lambda: self.settings.retention_days)
         self._recent_calls: deque[tuple[str | None, float, float, float]] = deque(maxlen=5000)
@@ -221,6 +224,11 @@ class MetricsRecorder:
                     "contacts": dict(self.contacts),
                     "accounts": {key: dict(value) for key, value in self.accounts.items()},
                     "imap_errors": [dict(item) for _, item in sorted(self.imap_errors.items())]}
+
+    def access_problems(self) -> tuple[AccessProblem, ...]:
+        """9.8.9: the problems of the latest access check that need a choice or a new sign-in."""
+        with self._lock:
+            return self.access.current()
 
     def expected_services(self) -> list[str]:
         """The services this process talks to, in display order."""
@@ -237,6 +245,8 @@ class MetricsRecorder:
             self.health.observe(event, context)
         self._track_state(event, context)
         self._track_imap_errors(event, context)
+        if self.access.observe(event, context):
+            self.changed()
         self._track_contact(event, context)
         self._track_account(event, context)
         self._track_processing(event, context)

@@ -207,7 +207,7 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
         data += f' data-state-url="{e(state_url)}"'
     window = HELP_WINDOW.get()
     widget = window() if signed_in and window is not None else ""
-    banners = render_banners(PAGE_BANNERS.get()) if signed_in else ""
+    banners = render_banners(PAGE_BANNERS.get()()) if signed_in else ""
     page = f"""<!doctype html>
 <html lang="{current().value}">
 <head>

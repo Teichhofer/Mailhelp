@@ -17,10 +17,10 @@ from mailhelp.external.providers import google_tokens
 from mailhelp.logging import NullLogger
 from mailhelp.runtime.initial_setup import HOSTED_ENV, hosted_auth_from_env
 from mailhelp.support.connection_health import ConnectionProblem
-from mailhelp.web.connection_warnings import connection_warnings
 from mailhelp.web.initial_pages import hosted_google_box, initial_page
 from tests.fakes.hosted_google import settings as hosted_settings
 from tests.fakes.initial_harness import InitialHarness
+from tests.fakes.problem_notices import connection_warnings
 
 CONNECTION = "c" * 32
 ENV = {name: value for name, value in zip(HOSTED_ENV.values(), (
@@ -170,5 +170,5 @@ def test_hosted_google_warnings_lead_to_reconnecting(web, tmp_path):
     web.site.archive.configuration = SimpleNamespace(active=configured)
     from mailhelp.support.connection_health import STATE, ConnectionHealth
     web.store.save(STATE, ConnectionHealth(sequence=1, problems={"google_oauth": problems[0]}).model_dump(mode="json"))
-    assert "Google erneut verbinden" in web.site.connection_state()[0]
+    assert any(banner.action_label == "Google erneut verbinden" for banner in web.site.banners())
     assert hosted_google_box({"google_connection": ""}, 3).count("profile=3") == 1

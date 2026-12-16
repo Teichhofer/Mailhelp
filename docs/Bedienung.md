@@ -425,19 +425,33 @@ Bestätigung und betrifft ausschließlich deine Sitzung; alte Formulare werden d
 `mailhelp --language en --help` zeigt die englische CLI-Hilfe ohne Konfiguration oder Dienstzugriff.
 `--language` gilt für den einzelnen Aufruf und kann auch mit `--demo` verwendet werden.
 
-## Verbindungsprobleme
+## Hinweise auf Probleme
 
-Lehnt ein verbundener Dienst die Anmeldung ab, steht über **Offen** und **Mails** ein Hinweis
-„Verbindungsprobleme“. Er nennt Dienst und Postfach oder Zielprofil, die Auswirkung (zum Beispiel
-„Kalenderabgleich und Kalenderänderungen sind derzeit nicht möglich.“), den Zeitpunkt der letzten
-fehlgeschlagenen Prüfung und den Link **Verbindung prüfen** zur passenden Einstellungsseite. Mailhelp
-schreibt dabei nicht „abgelaufen“, wenn der Dienst nur eine Ablehnung meldet.
+Seit 9.8.9 steht jedes Problem, das du beheben musst, oben auf jeder Seite. Jeder Hinweis nennt,
+was betroffen ist, was deshalb nicht geht (zum Beispiel „Kalenderabgleich und Kalenderänderungen sind
+derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passende Seite.
 
-Der Hinweis bleibt bei Filtern, Neuladen und Neustart sichtbar und lässt sich nicht wegklicken. Er
-verschwindet erst, wenn derselbe Dienst wieder erfolgreich erreicht wurde; das Speichern neuer
-Zugangsdaten allein genügt nicht. Eine geöffnete Seite zeigt neue Hinweise und deren Wegfall nach
-spätestens 15 Sekunden. Zeitüberschreitungen und Netzwerkfehler gelten nicht als Anmeldeproblem.
-Mailhelp prüft verbundene Dienste beim Start und danach alle 15 Minuten rein lesend.
+- **Anmeldung abgelehnt** oder **Berechtigung fehlt** bei Postfach, IServ, Kalender, Aufgabenliste,
+  KI-Zugang oder Telegram. Link: **Verbindung prüfen** bzw. **Zugangsdaten prüfen**; bei Google,
+  Microsoft und Notion über Inboxstride direkt **Google erneut verbinden**, **Microsoft erneut verbinden**
+  oder **Notion erneut verbinden**.
+- **Angemeldet, aber noch kein Ziel gewählt** oder **Das gewählte Ziel wurde nicht gefunden**:
+  **Ziel auswählen** führt zu **Einstellungen → Zielprofile**.
+- **Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert** und **Die Freigabe ist nicht mehr
+  gültig**.
+- Nicht lesbare Mailordner („Mailabruf: … Ordner nicht lesbar.“) – neue Mails dieser Ordner kommen nicht an.
+- **Mails mit Fehler** – **Fehler ansehen** öffnet die Fehlerliste; dort lässt sich jede Mail erneut
+  versuchen oder ignorieren.
+- Für Betreiber zusätzlich beschädigte Datensätze, isolierte Web-Eingaben und Hinweise zu Web-Push.
+- **Gespeicherte Änderungen werden erst nach einem Neustart aktiv** mit **Mailhelp neu starten**.
+
+Ein Hinweis lässt sich nicht wegklicken und bleibt bei Filtern, Neuladen und Neustart sichtbar. Er
+verschwindet, sobald derselbe Dienst wieder erfolgreich erreicht oder das Ziel gewählt wurde; das
+Speichern neuer Zugangsdaten allein genügt nicht. **Offen** und **Mails** zeigen neue Hinweise und deren
+Wegfall nach spätestens 15 Sekunden, andere Seiten beim nächsten Aufruf. Zeitüberschreitungen und
+Netzwerkfehler gelten nicht als Problem. Mailhelp prüft verbundene Dienste beim Start und danach alle
+15 Minuten rein lesend und schreibt dabei nichts. Mailhelp schreibt nicht „abgelaufen“, wenn der Dienst
+nur eine Ablehnung meldet.
 
 ### Google über Inboxstride verbinden
 
@@ -457,7 +471,7 @@ und für die direkte Anmeldung.
 
 Die Verbindung selbst legt keine Termine an. Bei einem Wechsel des Kontos brauchen offene Vorschläge
 dieses Profils eine neue Bestätigung. Lehnt Google den Zugang später ab, führt der Hinweis
-„Verbindungsprobleme“ direkt zu **Google erneut verbinden**. Google Tasks bleibt der eigenen
+oben auf der Seite direkt zu **Google erneut verbinden**. Google Tasks bleibt der eigenen
 Einrichtung mit Google-Client vorbehalten.
 
 Besteht schon eine Verbindung, bietet dieselbe Seite **Anderen Kalender wählen**: Inboxstride liest

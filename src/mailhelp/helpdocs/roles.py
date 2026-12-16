@@ -21,7 +21,7 @@ CUSTOMER_SECTIONS = frozenset({
     "bedienung/mails-nachlesen-und-verlauf",
     "bedienung/absender-regeln-und-vorfilter",
     "bedienung/bedienung-auf-dem-telefon",
-    "bedienung/verbindungsprobleme",
+    "bedienung/hinweise-auf-probleme",
     "bedienung/google-ueber-inboxstride-verbinden",
     "bedienung/fehlgeschlagene-mails",
     "bedienung/hilfe-beim-einstellen",

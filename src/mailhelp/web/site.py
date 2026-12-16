@@ -29,7 +29,6 @@ from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
 from .command_site import CommandSite
-from .connection_warnings import connection_warnings
 from .experience import ExperienceSite
 from .http import Request, Response
 from .invitation_site import InvitationSite
@@ -48,6 +47,7 @@ from .pages import (
 )
 from .pdf_report_site import PdfReportSite
 from .permissions import customer_may
+from .problem_banners import ProblemFacts, digest, problem_banners
 from .proposal_evaluation_site import ProposalEvaluationSite
 from .reconciliation_site import ReconciliationSite
 from .review_site import ReviewSite
@@ -177,14 +177,32 @@ class MailhelpSite:
             tr("Nur für den Betreiber"),
             tr("Diese Funktion verwaltet der Betreiber deiner Mailhelp-Instanz.")))
 
-    def banners(self) -> tuple[SystemBanner, ...]:
-        """8.8.3: notices for every page of this request; the frame drops links the session may not open."""
-        configuration = self.archive.configuration
-        if (self.lifecycle is None or self.lifecycle.state != "running" or configuration is None
-                or not configuration.restart_pending()):
-            return ()
-        return (SystemBanner("restart", "warn", tr("Gespeicherte Änderungen werden erst nach einem Neustart aktiv."),
-                             "/einstellungen/neustarten", tr("Mailhelp neu starten")),)
+    def banners(self, session: WebSession | None = None) -> tuple[SystemBanner, ...]:
+        """8.8.3: notices for every page of this request; the frame drops links the session may not open.
+
+        9.8.9: every problem that needs attention, not only a pending restart (``problem_banners``).
+        """
+        operator = session is None or self.auth.is_operator(session)
+        return problem_banners(self.problem_facts(), self.configured_timezone, operator=operator)
+
+    def problem_facts(self) -> ProblemFacts:
+        """From stored status, the latest access check and the published overview only; no provider call."""
+        configuration = getattr(self.archive, "configuration", None)
+        metrics = self.archive.metrics
+        overview = self.overview()
+        restart = (self.lifecycle is not None and self.lifecycle.state == "running" and configuration is not None
+                   and configuration.restart_pending())
+        quarantine = self.commands.incoming.directory / "quarantine"
+        return ProblemFacts(
+            connections=connection_health.current(self.views.store),
+            access=metrics.access_problems() if metrics is not None else (),
+            imap_errors=tuple((metrics.runtime() if metrics is not None else {}).get("imap_errors", ())),
+            failed_mails=overview.failed, damaged=overview.damaged,
+            quarantined=sum(1 for _ in quarantine.glob("*.invalid")),
+            push_warnings=self.experience.push_page.warnings(), restart_pending=restart,
+            hosted=configuration is not None and configuration.active.hosted_auth.enabled,
+            mailbox_auth=({box.id: box.auth_method for box in configuration.active.imap.configured_mailboxes()}
+                          if configuration is not None else {}))
 
     def setup_return(self, session: WebSession, path: str) -> str:
         """8.8.1: after an own connection step operators continue in the setup, customers on their targets.
@@ -241,7 +259,8 @@ class MailhelpSite:
         button = HELP_BUTTON.set(helps)
         session = values[0]
         customer = CUSTOMER_VIEW.set(isinstance(session, WebSession) and not self.auth.is_operator(session))
-        banners = PAGE_BANNERS.set(self.banners())
+        # 9.8.9: computed only when a page is rendered; JSON answers and actions skip it.
+        banners = PAGE_BANNERS.set(lambda: self.banners(session if isinstance(session, WebSession) else None))
         window = HELP_WINDOW.set((lambda: self.archive.help.window.frame(
             session, request.path, request.query))
             if helps and isinstance(session, WebSession) else None)
@@ -334,29 +353,22 @@ class MailhelpSite:
         overview = self.overview()
         page = parse_qs(request.query, max_num_fields=5).get("seite")
         if page == ["verbindungen"]:
-            # 7.9.2: the mail list reloads only when a sign-in warning appears or disappears.
-            return Response.json(200, {"fingerprint": self.connection_state()[1]})
+            # 7.9.2: the mail list reloads only when a notice appears or disappears (9.8.9: every problem).
+            return Response.json(200, {"fingerprint": self.problem_digest(session)})
         if page == ["status"]:
             metrics = self.archive.metrics
             return Response.json(200, {"fingerprint": self._status_fingerprint(
                 overview, self.views.system(self.clock()),
                 metrics.runtime() if metrics is not None else None, self._status_accounts())})
-        return Response.json(200, {"fingerprint": self.open_fingerprint(overview)})
+        return Response.json(200, {"fingerprint": self.open_fingerprint(overview, session)})
 
-    def connection_state(self) -> tuple[str, str]:
-        """7.9.2: the warning area for sign-in problems and its fingerprint, from the stored status only."""
-        problems = connection_health.current(self.views.store)
-        configuration = getattr(self.archive, "configuration", None)
-        hosted = configuration is not None and configuration.active.hosted_auth.enabled
-        mailbox_auth = ({box.id: box.auth_method for box in configuration.active.imap.configured_mailboxes()}
-                        if configuration is not None else {})
-        return (connection_warnings(problems, self.configured_timezone, hosted_google=hosted,
-                                    mailbox_auth=mailbox_auth),
-                connection_health.digest(problems))
+    def problem_digest(self, session: WebSession) -> str:
+        """9.8.9: changes when a notice of this session appears, changes its kind or disappears."""
+        return digest(self.banners(session))
 
-    def open_fingerprint(self, overview: Overview) -> str:
-        """The open decisions change, or a sign-in warning appears or disappears."""
-        return f"{overview.fingerprint}-{self.connection_state()[1]}"
+    def open_fingerprint(self, overview: Overview, session: WebSession) -> str:
+        """The open decisions change, or a notice appears or disappears."""
+        return f"{overview.fingerprint}-{self.problem_digest(session)}"
 
 
 __all__ = ["FORM_TYPE", "MailhelpSite", "PAIR_COOKIE", "SESSION_COOKIE"]

@@ -2596,4 +2596,32 @@ CATALOG: dict[str, str] = {
     'Ziel auswählen': 'Select target',
     'Zugang aktiviert.': 'Access activated.',
     'Zugang wird aktiviert': 'Activating access',
+    # 9.8.9: page-wide problem notices
+    'Neue Mails können derzeit nicht ausgewertet werden.': 'New emails cannot be analysed at the moment.',
+    'Nachrichten und Freigaben über Telegram sind derzeit nicht möglich.':
+        'Telegram messages and approvals are not possible at the moment.',
+    'Angemeldet, aber noch kein Ziel gewählt.': 'Signed in, but no target chosen yet.',
+    'Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert.':
+        "The interface is not enabled in the provider's project.",
+    'Das gewählte Ziel wurde nicht gefunden.': 'The chosen target was not found.',
+    'Die Freigabe ist nicht mehr gültig.': 'The authorisation is no longer valid.',
+    'Zuletzt geprüft: {when}.': 'Last checked: {when}.',
+    'KI-Zugang': 'AI access',
+    'Zugangsdaten prüfen': 'Check credentials',
+    'Neue Mails dieser Ordner werden derzeit nicht abgerufen.':
+        'New emails in these folders are not being fetched at the moment.',
+    'Nur zusätzlich abgerufene Ordner sind betroffen.': 'Only additionally fetched folders are affected.',
+    'Sie werden übersprungen. Bitte die Protokolle prüfen.': 'They are skipped. Please check the logs.',
+    'Status öffnen': 'Open status',
+    'Details anzeigen': 'Show details',
+    'Postfächer prüfen': 'Check mailboxes',
+    'Die Verarbeitung wurde unterbrochen; behebbare Fehler wiederholt Mailhelp automatisch.':
+        'Processing stopped; Mailhelp retries recoverable errors automatically.',
+    'Fehler ansehen': 'View errors',
+    'Benachrichtigungen öffnen': 'Open notifications',
+    'Mailabruf: {count} Ordner nicht lesbar.': 'Mail retrieval: {count} folder(s) unreadable.',
+    'beschädigter Datensatz.': 'damaged record.',
+    'beschädigte Datensätze.': 'damaged records.',
+    'Mail mit Fehler.': 'email with an error.',
+    'Mails mit Fehler.': 'emails with an error.',
 }

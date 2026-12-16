@@ -16,7 +16,7 @@ from .actions import confirm_remove_page
 from .auth import WebSession
 from .command_cards import CommandCards
 from .http import Request, Response
-from .pages import e, notice
+from .pages import e
 from .proposal_evaluation_pages import learning_run_hint_banner
 from .review_pages import disclosure
 
@@ -73,9 +73,6 @@ class ReviewSite:
                              views=self.site.views)
         references: set[tuple[str, str | None]] = {(view.mail_id, view.proposal_id) for view in overview.open}
         references.update((view.mail_id, None) for view in overview.relevance)
-        damaged = len(tuple((self.site.commands.incoming.directory / "quarantine").glob("*.invalid")))
-        warning = (notice(tr("Beschädigte Web-Eingaben wurden isoliert. Bitte die Protokolle prüfen."), "error")
-                   if damaged else "")
         cfg = getattr(self.site.archive, "configuration", None)
         l_cfg = getattr(cfg.active, "learning", None) if cfg and hasattr(cfg, "active") else None
         run_hints_enabled = l_cfg.learning_run_hints_enabled if l_cfg is not None else True
@@ -83,9 +80,8 @@ class ReviewSite:
         learning_hint = get_learning_run_hint(self.site.views.store, enabled=run_hints_enabled,
                                               min_rejections=min_rejections)
         hint_banner = learning_run_hint_banner(learning_hint, csrf) if learning_hint else ""
-        # 7.9.2: sign-in problems stay above the list, also with filters or nothing to decide.
-        connections, _digest = self.site.connection_state()
-        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview))
+        # 9.8.9: problems are page-wide notices; the list reloads when one appears or disappears.
+        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session))
         # 4.4: every review result is shown on its card (or as "Deine Aktion"); no second
         # copy from ?ergebnis= on top, which would be announced twice.
         display = OverviewDisplay(
@@ -95,7 +91,7 @@ class ReviewSite:
             no_match=tools.no_match("/offen") if choice.narrowed else None,
         )
         page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
-                             before=connections + warning + hint_banner + tools.toolbar("/offen", choice),
+                             before=hint_banner + tools.toolbar("/offen", choice),
                              after=cards.detached(references), display=display)
         return Response.html(200, page)
 

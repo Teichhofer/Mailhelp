@@ -2,12 +2,14 @@
 
 The session guard fills :data:`PAGE_BANNERS` once per request; :func:`render_banners` puts them at the
 start of ``main``. A banner's link goes through the same frame filter as every other link, so a customer
-never sees a link to an operator route. Later uses: quota hints, maintenance, expiring connections.
+never sees a link to an operator route. Since 9.8.9 every problem that needs attention uses it
+(:mod:`mailhelp.web.problem_banners`); the guard sets a function, and only a rendered page calls it.
 """
 
 from __future__ import annotations
 
 import html
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 
@@ -23,9 +25,15 @@ class SystemBanner:
     text: str
     action_href: str = ""
     action_label: str = ""
+    # 9.8.9: what is affected, in bold before the text (e.g. "Google Kalender: Noch kein Ziel gewählt.").
+    title: str = ""
 
 
-PAGE_BANNERS: ContextVar[tuple[SystemBanner, ...]] = ContextVar("page_banners", default=())
+def _none() -> tuple[SystemBanner, ...]:
+    return ()
+
+
+PAGE_BANNERS: ContextVar[Callable[[], tuple[SystemBanner, ...]]] = ContextVar("page_banners", default=_none)
 
 
 def render_banners(banners: tuple[SystemBanner, ...]) -> str:
@@ -35,8 +43,9 @@ def render_banners(banners: tuple[SystemBanner, ...]) -> str:
         role = "alert" if banner.severity == "error" else "status"
         action = (f' <a class="button small" href="{e(banner.action_href)}">{e(banner.action_label)}</a>'
                   if banner.action_href else "")
+        title = f"<strong>{e(banner.title)}</strong> " if banner.title else ""
         parts.append(f'<p class="notice notice-{e(banner.severity)} system-banner" role="{role}" '
-                     f'data-banner="{e(banner.id)}">{e(banner.text)}{action}</p>')
+                     f'data-banner="{e(banner.id)}">{title}{e(banner.text)}{action}</p>')
     return "".join(parts)
 
 

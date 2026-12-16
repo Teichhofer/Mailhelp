@@ -1,0 +1,192 @@
+"""9.8.9: every problem that needs attention, as a notice at the top of every signed-in page.
+
+Until 9.8.8 only a pending restart used the page-wide notices (8.8.3). Refused sign-ins stood above the
+open decisions and the mail list only (7.9.2, formerly ``connection_warnings``), and a signed-in access
+without a chosen target, unreadable mail folders, failed mails and damaged records were named on the
+status page alone: the production calendar could not be written for days without a visible hint.
+
+Each notice names what is affected, the effect and the page that repairs it. Nothing here signs in,
+reads a mail or calls a provider; the facts come from the stored connection status, the latest access
+check, the published overview and the configuration. Customers get the notices about their own mails
+and connections; damaged records, isolated web inputs and push keys are the operator's. Links a
+session may not open are removed by the page frame.
+"""
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from ..i18n import msg, tr
+from ..i18n.formatting import day_time
+from ..support.access_problems import AccessProblem
+from ..support.connection_health import OAUTH, WRITERS, ConnectionProblem
+from .banners import SystemBanner
+from .labels import count_text
+
+_TASKS = {"todoist", "google_tasks", "caldav_tasks", "apple_reminders", "microsoft_todo", "notion"}
+_SIGN_IN_EFFECT = msg("Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten sind derzeit "
+                      "nicht möglich.")
+_CALENDAR_EFFECT = msg("Kalenderabgleich und Kalenderänderungen sind derzeit nicht möglich.")
+_TASK_EFFECT = msg("Abgleich und Anlage von Aufgaben sind derzeit nicht möglich.")
+_MAIL_EFFECT = msg("Neue Mails dieses Postfachs werden derzeit nicht abgerufen.")
+_ISERV_EFFECT = msg("Neue Elternbriefe werden derzeit nicht abgerufen.")
+_ISERV = "/einstellungen/iserv"
+_LLM_EFFECT = msg("Neue Mails können derzeit nicht ausgewertet werden.")
+_TELEGRAM_EFFECT = msg("Nachrichten und Freigaben über Telegram sind derzeit nicht möglich.")
+# A refused renewal or sign-in is named as such; whether a token expired or was revoked is not known.
+_CODES = {"refresh_denied": msg("Anmeldung fehlgeschlagen."), "login_rejected": msg("Anmeldung abgelehnt."),
+          "permission_denied": msg("Zugriff verweigert – eine nötige Berechtigung fehlt.")}
+# The causes of the access check that only the user can repair (support.access_problems.ACTIONABLE).
+_CAUSES = {"target_pending": msg("Angemeldet, aber noch kein Ziel gewählt."),
+           "api_disabled": msg("Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert."),
+           "permission": _CODES["permission_denied"],
+           "target_missing": msg("Das gewählte Ziel wurde nicht gefunden."),
+           "auth_reconnect": msg("Die Freigabe ist nicht mehr gültig."),
+           "login_rejected": _CODES["login_rejected"]}
+_RECONNECT = {"google": ({"google_oauth", "google_calendar"}, msg("Google erneut verbinden")),
+              "microsoft": ({"microsoft_oauth", "outlook_calendar", "microsoft_todo"},
+                            msg("Microsoft erneut verbinden")),
+              "notion": ({"notion", "notion_oauth"}, msg("Notion erneut verbinden"))}
+
+
+@dataclass(frozen=True)
+class ProblemFacts:
+    """What the page frame knows about problems; gathered by the site for each rendered page."""
+
+    connections: tuple[ConnectionProblem, ...] = ()
+    access: tuple[AccessProblem, ...] = ()
+    imap_errors: tuple[dict[str, Any], ...] = ()
+    failed_mails: int = 0
+    damaged: int = 0
+    quarantined: int = 0
+    push_warnings: tuple[str, ...] = ()
+    restart_pending: bool = False
+    hosted: bool = False
+    mailbox_auth: dict[int, str] = field(default_factory=dict)
+
+
+def _profile_name(name: str, number: int | None) -> str:
+    return tr("{service} (Zielprofil {number})", service=name, number=number) if number and number > 1 else name
+
+
+def _reconnect(service: str, number: int | None, hosted: bool) -> tuple[str, str] | None:
+    """8.0: with the hosted sign-in, a refused access leads straight to connecting again."""
+    if not hosted:
+        return None
+    for provider, (services, label) in _RECONNECT.items():
+        if service in services:
+            return f"/{provider}/verbinden?profile={number or 1}", str(label)
+    return None
+
+
+def _connection(problem: ConnectionProblem, zone: ZoneInfo, facts: ProblemFacts) -> SystemBanner:
+    """A refused sign-in or missing permission (7.9.2) with its effect and setup page."""
+    if problem.service == "imap":
+        name = tr("Postfach {number}", number=problem.number) if problem.number else tr("Postfach")
+        effect, link = str(_MAIL_EFFECT), "/einstellungen/postfaecher"
+    elif problem.service == "iserv":
+        name, effect, link = tr("IServ-Konto {number}", number=problem.number), str(_ISERV_EFFECT), _ISERV
+    elif problem.service in OAUTH:
+        name = tr(OAUTH[problem.service])
+        if problem.number is not None:
+            name = (name + " · " + tr("Postfach {number}", number=problem.number) if ":mailbox-" in problem.key else
+                    tr("{service} (Zielprofil {number})", service=name, number=problem.number))
+        effect, link = str(_SIGN_IN_EFFECT), "/einstellungen/zielprofile"
+    else:
+        name = _profile_name(tr(WRITERS[problem.service]), problem.number)
+        effect = str(_TASK_EFFECT if problem.service in _TASKS else _CALENDAR_EFFECT)
+        link = "/einstellungen/zielprofile"
+    action = tr("Verbindung prüfen")
+    reconnect = _reconnect(problem.service, problem.number, facts.hosted)
+    if reconnect is not None:
+        link, action = reconnect
+    method = facts.mailbox_auth.get(problem.number or 0)
+    if (problem.service == "imap" or ":mailbox-" in problem.key) and method in {"gmail", "microsoft"}:
+        link, action = f"/postfach/oauth?provider={method}&mailbox={problem.number}", tr("Postfach erneut verbinden")
+    when = tr("Zuletzt fehlgeschlagen: {when}.", when=day_time(problem.last_seen.astimezone(zone)))
+    return SystemBanner(f"connection:{problem.key}:{problem.code}", "warn", f"{effect} {when}", link, action,
+                        title=f"{name}: {_CODES[problem.code]}")
+
+
+def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> SystemBanner | None:
+    """A cause of the latest access check that needs a choice or a new sign-in (9.8.9)."""
+    action = tr("Verbindung prüfen")
+    if problem.service == "llm":
+        name, effect, link, action = (tr("KI-Zugang"), str(_LLM_EFFECT), "/einstellungen/zugangsdaten",
+                                      tr("Zugangsdaten prüfen"))
+    elif problem.service == "telegram":
+        name, effect, link, action = (tr("Telegram"), str(_TELEGRAM_EFFECT), "/einstellungen/zugangsdaten",
+                                      tr("Zugangsdaten prüfen"))
+    elif problem.service == "iserv":
+        name, effect, link = tr("IServ-Konto {number}", number=problem.number), str(_ISERV_EFFECT), _ISERV
+    elif problem.service in WRITERS:
+        name = _profile_name(tr(WRITERS[problem.service]), problem.number)
+        effect = str(_TASK_EFFECT if problem.service in _TASKS else _CALENDAR_EFFECT)
+        link = "/einstellungen/zielprofile"
+        if problem.cause in {"target_pending", "target_missing"}:
+            action = tr("Ziel auswählen")
+        elif (reconnect := _reconnect(problem.service, problem.number, facts.hosted)) is not None:
+            link, action = reconnect
+    else:
+        return None  # a service without a page to repair it (e.g. an unavailable placeholder)
+    when = tr("Zuletzt geprüft: {when}.", when=day_time(problem.seen.astimezone(zone)))
+    return SystemBanner(f"access:{problem.service}:{problem.number}:{problem.cause}", "warn", f"{effect} {when}",
+                        link, action, title=f"{name}: {_CAUSES[problem.cause]}")
+
+
+def _reported(problem: AccessProblem, connections: Iterable[ConnectionProblem]) -> bool:
+    """The stored sign-in status already names this connection; one notice is enough."""
+    return any(item.service == problem.service and (item.number or 1) == problem.number for item in connections)
+
+
+def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tuple[SystemBanner, ...]:
+    """The notices of *facts*, most severe first; nothing at all while everything works."""
+    zone = ZoneInfo(timezone)
+    banners: list[SystemBanner] = []
+    if operator and facts.damaged:
+        banners.append(SystemBanner(
+            "damaged", "error", tr("Sie werden übersprungen. Bitte die Protokolle prüfen."), "/status",
+            tr("Status öffnen"),
+            title=count_text(facts.damaged, tr("beschädigter Datensatz."), tr("beschädigte Datensätze."))))
+    if operator and facts.quarantined:
+        banners.append(SystemBanner(
+            "quarantined", "error", tr("Beschädigte Web-Eingaben wurden isoliert. Bitte die Protokolle prüfen.")))
+    banners += [_connection(problem, zone, facts) for problem in facts.connections]
+    banners += [banner for problem in facts.access if not _reported(problem, facts.connections)
+                if (banner := _access(problem, zone, facts)) is not None]
+    refused = {item.key for item in facts.connections}
+    folders = [item for item in facts.imap_errors if f"imap:{item.get('account_id', '')}" not in refused]
+    if folders:
+        required = sum(1 for item in folders if item.get("required"))
+        text = (tr("Neue Mails dieser Ordner werden derzeit nicht abgerufen.") if required
+                else tr("Nur zusätzlich abgerufene Ordner sind betroffen."))
+        link, action = (("/status#imap-fehler", tr("Details anzeigen")) if operator
+                        else ("/einstellungen/postfaecher", tr("Postfächer prüfen")))
+        banners.append(SystemBanner(f"imap:{len(folders)}:{required}", "warn", text, link, action,
+                                    title=tr("Mailabruf: {count} Ordner nicht lesbar.", count=len(folders))))
+    if facts.failed_mails:
+        banners.append(SystemBanner(
+            f"failed-mails:{facts.failed_mails}", "warn",
+            tr("Die Verarbeitung wurde unterbrochen; behebbare Fehler wiederholt Mailhelp automatisch."),
+            "/mails?state=failed", tr("Fehler ansehen"),
+            title=count_text(facts.failed_mails, tr("Mail mit Fehler."), tr("Mails mit Fehler."))))
+    if operator:
+        banners += [SystemBanner(f"push:{index}", "warn", str(text), "/einstellungen/benachrichtigungen",
+                                 tr("Benachrichtigungen öffnen"))
+                    for index, text in enumerate(facts.push_warnings)]
+    if facts.restart_pending:
+        banners.append(SystemBanner(
+            "restart", "warn", tr("Gespeicherte Änderungen werden erst nach einem Neustart aktiv."),
+            "/einstellungen/neustarten", tr("Mailhelp neu starten")))
+    return tuple(banners)
+
+
+def digest(banners: Iterable[SystemBanner]) -> str:
+    """Changes when a notice appears, changes its kind or disappears; not with every new check time."""
+    return hashlib.sha256("\n".join(sorted(banner.id for banner in banners)).encode("utf-8")).hexdigest()[:16]
+
+
+__all__ = ["ProblemFacts", "digest", "problem_banners"]

@@ -14,6 +14,7 @@ from ..mailbox.mailbox_run import MailboxSource
 from ..mailbox.mailbox_settings import active_profiles, profile_label
 from ..proposals.target_profiles import ProfileWriters, UnavailableWriter
 from ..runtime.failure_reasons import access_cause
+from ..support.access_problems import ROUND_FINISHED, ROUND_STARTED
 from ..telegram import TelegramChatNotFoundError
 from . import application as application_module
 
@@ -106,6 +107,8 @@ def confirm_access(app: Application) -> None:
                if not isinstance(writer, UnavailableWriter)]
     if app.iserv is not None:
         checks += [("iserv", source.reader) for source in app.iserv.sources]
+    # 9.8.9: a complete round drops shown problems of services it no longer checks.
+    app.logger.event("DEBUG", "access_check", ROUND_STARTED)
     for service, client in checks:
         if app.stop_event.is_set():
             return
@@ -118,6 +121,7 @@ def confirm_access(app: Application) -> None:
             app.logger.event("WARNING", service, "access_check_failed", error=exc, cause=access_cause(exc), **context)
         else:
             app.logger.event("INFO", service, "access_confirmed", **context)
+    app.logger.event("DEBUG", "access_check", ROUND_FINISHED)
 
 
 def _active_writers(app: Application) -> list[TargetWriter]:

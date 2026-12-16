@@ -36,6 +36,8 @@
   // Ids, label references and the heading of the loaded page fit into the overview.
   function show(html) {
     var content = parse(html).querySelector("main");
+    // 9.8.9: the overview already shows the page-wide notices above the list, once.
+    content.querySelectorAll(".system-banner").forEach(function (node) { node.remove(); });
     var heading = content.querySelector("h1"), title = document.createElement("h2");
     title.textContent = heading.textContent;
     heading.replaceWith(title);

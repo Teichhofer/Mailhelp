@@ -8,7 +8,7 @@ from mailhelp.config import MailboxSettings, TargetSettings
 from mailhelp.external.connection_logger import ActivationLogger, ConnectionLogger, MailboxConnectionLogger
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.support.connection_health import ConnectionHealth, ConnectionHealthRecorder
-from mailhelp.web.connection_warnings import connection_warnings
+from tests.fakes.problem_notices import connection_warnings
 
 
 @pytest.fixture

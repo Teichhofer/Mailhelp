@@ -87,8 +87,10 @@ def test_access_check_at_start_confirms_each_reachable_service(tmp_path):
     app = application(tmp_path)
     app.confirm_access()
     assert [event for event in app.logger.events] == [
+        ("DEBUG", "access_check", "access_round_started"),
         ("INFO", "llm", "access_confirmed"), ("INFO", "telegram", "access_confirmed"),
-        ("INFO", "todoist", "access_confirmed"), ("INFO", "google_calendar", "access_confirmed")]
+        ("INFO", "todoist", "access_confirmed"), ("INFO", "google_calendar", "access_confirmed"),
+        ("DEBUG", "access_check", "access_round_finished")]
     assert set(app.logger.metrics.runtime()["contacts"]) == {
         "KI-Modelle (OpenRouter)", "Jev (Relevanz)", "Telegram", "Todoist", "Google Kalender"}
 
@@ -122,7 +124,7 @@ def test_access_check_covers_active_target_profiles_only(tmp_path):
     app.profile_writers = ProfileWriters({1: other})
     app.logger.events.clear()
     app.confirm_access()
-    assert [event for event in app.logger.events if event[1] not in {"llm", "telegram"}] == [
+    assert [event for event in app.logger.events if event[1] not in {"llm", "telegram", "access_check"}] == [
         ("INFO", "caldav_calendar", "access_confirmed")]
 
 
@@ -131,7 +133,8 @@ def test_access_check_stops_with_the_service(tmp_path):
     app = application(tmp_path, openrouter=openrouter)
     app.stop_event.set()
     app.confirm_access()
-    assert openrouter.checked == 0 and app.logger.events == []
+    # 9.8.9: an interrupted round never finishes, so it drops none of the shown problems.
+    assert openrouter.checked == 0 and app.logger.events == [("DEBUG", "access_check", "access_round_started")]
 
 
 def test_access_check_runs_beside_the_mail_loop_and_repeats_until_the_service_stops(tmp_path, monkeypatch):

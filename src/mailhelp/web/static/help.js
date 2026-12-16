@@ -203,6 +203,8 @@
       if (current !== docSequence) return;
       var parsed = new DOMParser().parseFromString(html, "text/html");
       var main = parsed.querySelector("main");
+      // 9.8.9: the document is the help text, not the page-wide notices above it.
+      main.querySelectorAll(".system-banner").forEach(function (node) { node.remove(); });
       doc.querySelector(".help-document-text").textContent = main.textContent;
       if (!content.hidden) { state.scroll = content.scrollTop; store(); }
       content.hidden = true; doc.hidden = false;

@@ -1,5 +1,26 @@
 # Änderungen
 
+## 9.8.9 – Problemhinweise auf jeder Seite
+
+- Behoben: Ein angemeldeter Google-Zugang ohne gewählten Kalender (`target_pending`) stand nur
+  auf der Statusseite. Kalendereinträge blieben so tagelang unmöglich, ohne dass eine andere
+  Seite darauf hinwies. Ein Regressionstest bildet den Fall mit der echten Zugangsprüfung nach.
+- Jede angemeldete Seite zeigt oben alle Probleme, die Handeln erfordern:
+  - abgelehnte Anmeldungen und fehlende Berechtigungen;
+  - aus der Zugangsprüfung ein fehlendes oder nicht gefundenes Ziel, eine deaktivierte
+    Schnittstelle, eine ungültige Freigabe und abgelehnte Zugänge zu KI und Telegram;
+  - nicht lesbare Mailordner;
+  - Mails mit Fehler;
+  - für Betreiber beschädigte Datensätze, isolierte Web-Eingaben und Hinweise zu Web-Push;
+  - einen ausstehenden Neustart.
+- Jeder Hinweis nennt die Wirkung und verlinkt die Seite zur Behebung. Kunden sehen nur
+  ihre eigenen Hinweise.
+- Der Bereich „Verbindungsprobleme“ über Offen und Mails entfällt. Gespeicherte Zustandsformate
+  bleiben unverändert; die Ergebnisse der Zugangsprüfung liegen nur im Speicher.
+- Behoben: Die Detailansicht der Übersicht auf dem Desktop übernahm die Hinweise der geladenen
+  Seite und zeigte sie ein zweites Mal. Ein im Hilfschat geöffnetes Dokument hätte sie als
+  Text enthalten. Beides betraf schon den Neustart-Hinweis.
+
 ## 9.8.8 – Deployment von 9.8.7
 
 - Produktion, Demo und `kunde` verwenden den OpenRouter-Fix aus 9.8.7.

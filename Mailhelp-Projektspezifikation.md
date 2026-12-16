@@ -27,6 +27,42 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   Datei kurz, etwa weil der andere Kanal sie liest, wiederholt Mailhelp das Ersetzen
   bis zu achtmal mit wachsenden Pausen (zusammen etwa 1,3 s). Eine dauerhafte Sperre
   wird als Fehler gemeldet.
+- **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
+  Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
+  Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:
+  1. Beschädigte Datensätze (Fehler).
+  2. Isolierte Web-Eingaben (Fehler).
+  3. Abgelehnte Anmeldungen und fehlende Berechtigungen aus dem gespeicherten Verbindungsstatus (7.9.2).
+  4. Ursachen der Zugangsprüfung, die nur der Nutzer beheben kann: `target_pending`, `api_disabled`,
+     `permission`, `target_missing`, `auth_reconnect`, `login_rejected`. Sie gelten für
+     Kalender- und Aufgabenziele, KI, Telegram und IServ.
+  5. Nicht lesbare IMAP-Ordner.
+  6. Mails mit Fehler.
+  7. Push-Fehlkonfiguration.
+  8. Ausstehender Neustart.
+
+  Kunden sehen keine beschädigten Datensätze, isolierten Eingaben und Push-Hinweise.
+  Links, die eine Sitzung nicht öffnen darf, entfernt der Seitenrahmen. Ist eine Verbindung
+  schon im Verbindungsstatus genannt, erscheint dafür kein zweiter Hinweis. Fällt ein
+  Postfach dort durch eine abgelehnte Anmeldung aus, unterbleibt der Hinweis auf seine
+  nicht lesbaren Ordner.
+
+  Die Ursachen der Zugangsprüfung hält `support/access_problems.py` nur im Speicher:
+  - Die Prüfung beim Start und alle 15 Minuten findet sie wieder.
+  - Netzwerkfehler und Zeitüberschreitungen zählen nicht.
+  - Ein Erfolg desselben Dienstes und Profils entfernt den Eintrag. Als Erfolg zählen
+    `access_confirmed`, eine aktivierte Bindung und ein erfolgreicher Zugriff.
+  - Eine abgeschlossene Prüfrunde (`access_round_started`/`access_round_finished`)
+    verwirft Einträge nicht mehr geprüfter Dienste.
+  - Gespeicherte Zustandsformate bleiben unverändert.
+
+  Die Zahl der Mails mit Fehler stammt aus den zwischengespeicherten Mailkurzfassungen der
+  veröffentlichten Übersicht (`Overview.failed`). Die Hinweise entstehen erst beim Rendern
+  einer Seite; JSON-Antworten und Aktionen berechnen sie nicht. Übersicht und Mailliste
+  laden neu, wenn ein Hinweis erscheint, seine Art ändert oder wegfällt (`/api/stand`).
+  Der eigene Bereich „Verbindungsprobleme“ über Offen und Mails entfällt. Bettet eine Seite
+  eine andere ein (Detailansicht der Übersicht, Dokument im Hilfschat), entfernt sie deren
+  `.system-banner`; Hinweise stehen je Seite genau einmal.
 
 ## Ergänzung 9.6: Kundeneinladungen und Absender-PDF-Berichte
 

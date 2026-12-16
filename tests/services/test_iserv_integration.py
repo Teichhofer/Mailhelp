@@ -158,10 +158,14 @@ def test_access_checks_include_every_iserv_account(tmp_path, monkeypatch):
                                      (events.append((module, event)), contexts.append(context)))
     service.confirm_access()
     assert ("iserv", "access_check_failed") in events
-    assert contexts[-1]["account"] == 1
+    assert contexts[events.index(("iserv", "access_check_failed"))]["account"] == 1
     service.iserv.sources[0].reader.error = None
+    events.clear()
+    contexts.clear()
     service.confirm_access()
-    assert events[-1] == ("iserv", "access_confirmed") and contexts[-1]["account"] == 1
+    # 9.8.9: the round ends with its own marker after the last service.
+    assert events[-2:] == [("iserv", "access_confirmed"), ("access_check", "access_round_finished")]
+    assert contexts[-2]["account"] == 1
 
 
 def test_unfinished_letters_resume_through_their_reader(tmp_path):

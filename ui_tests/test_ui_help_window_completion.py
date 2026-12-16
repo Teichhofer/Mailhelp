@@ -141,6 +141,9 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
 
     service = chat_service(mailhelp)
     service.analyzer = TwoSources
+    # 9.8.9: a page-wide notice is on every page, also on the opened documentation page.
+    mailhelp.site.archive.metrics.observe("access_check_failed", {"service": "google_calendar",
+                                                                  "cause": "target_pending", "profile": 1})
     sign_in(page, mailhelp)
     # Starting on the area keeps the final settings link a same-document jump, so the
     # coverage of everything before it survives until the teardown takes it.
@@ -179,6 +182,7 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
     held[0][0].fulfill(response=held[0][1])
     page.wait_for_function("() => window.renderedSources === 2")
     expect(page.locator(".help-document-text")).to_have_text(current)
+    assert "noch kein Ziel gewählt" not in current  # the document, not the notice above it
     page.get_by_role("button", name="Zurück zum Gespräch", exact=True).click()
     page.locator('.help-sources a[href^="/einstellungen"]').click()
     page.wait_for_url(re.compile(r".*/einstellungen\?bereich=allgemein#einstellung-poll-interval-seconds$"))

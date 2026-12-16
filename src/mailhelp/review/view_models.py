@@ -265,6 +265,8 @@ class Overview:
     run: RunStatus
     damaged: int
     fingerprint: str
+    # 9.8.9: mails whose processing stopped with an error (as "Mails mit Fehler" on the status page).
+    failed: int = 0
 
 
 @dataclass(frozen=True)
@@ -276,6 +278,7 @@ class _MailSummary:
     uid: int
     proposal_ids: tuple[str, ...]
     relevance_dialog: RelevanceDialog | None
+    failed: bool = False
 
 
 def _same[M](value: M) -> M:
@@ -284,7 +287,8 @@ def _same[M](value: M) -> M:
 
 def _summary(mail: MailState) -> _MailSummary:
     return _MailSummary(mail.display_headers, mail.updated_at, mail.created_at, mail.imap.uid,
-                        tuple(item.id for item in mail.proposals), mail.relevance_dialog)
+                        tuple(item.id for item in mail.proposals), mail.relevance_dialog,
+                        mail.error is not None and not mail.processing_filed)
 
 
 @dataclass
@@ -311,7 +315,10 @@ class _Reader:
             return None
 
     def mail(self, mail_id: str) -> _MailSummary | None:
-        return self.project(state_names.mail(mail_id), MailState, _summary)
+        return self.mail_summary(state_names.mail(mail_id))
+
+    def mail_summary(self, name: str) -> _MailSummary | None:
+        return self.project(name, MailState, _summary)
 
     def names(self, prefix: str) -> list[str]:
         assert self.listing is not None  # Only the overview lists states; it always has a listing.

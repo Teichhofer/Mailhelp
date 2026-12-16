@@ -190,6 +190,7 @@ class ReviewViews:
             reader = _Reader(self.store, listing=listing)
             proposals = self._proposals(reader)
             relevance = self._relevance(reader)
+            failed = self._failed(reader)
             run = self._run(reader)
         open_views = [view for view, _ in sorted(
             (item for item in proposals if item[0].status in _OPEN),
@@ -198,7 +199,7 @@ class ReviewViews:
                         key=lambda view: view.updated_at or _EPOCH, reverse=True)[:RECENT_LIMIT]
         overview = Overview(
             relevance=tuple(relevance), open=tuple(open_views), recent=tuple(recent),
-            run=run, damaged=len(reader.damaged),
+            run=run, damaged=len(reader.damaged), failed=failed,
             fingerprint=_fingerprint(relevance, open_views, recent) + "-" + hashlib.sha256(
                 repr(key[:2]).encode()).hexdigest()[:8],
         )
@@ -330,6 +331,12 @@ class ReviewViews:
                 subject=headers.subject if headers else "Mail ohne Betreff",
                 arrived_at=mail.created_at))  # type: ignore[union-attr]
         return result
+
+    @staticmethod
+    def _failed(reader: _Reader) -> int:
+        """9.8.9: from the same cached mail summaries as the relevance questions, so no page reads every mail."""
+        return sum(1 for name in reader.names(state_names.MAIL_PREFIX) if state_names.is_mail_state(name)
+                   and (mail := reader.mail_summary(name)) is not None and mail.failed)
 
     def _run(self, reader: _Reader) -> RunStatus:
         counters: dict[str, int] = {}

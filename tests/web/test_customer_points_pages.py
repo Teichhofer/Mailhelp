@@ -42,7 +42,9 @@ def reports(web, tmp_path):
     web.site.activity.service = service
     web.site.usage.meter = UsageMeter(tmp_path / "usage")
     web.site.usage.meter.valuations.add(Decimal(1), Decimal(900), "operator", datetime(2020, 1, 1, tzinfo=UTC))
-    web.site.archive.metrics = NS(records=lambda: (rows("standard"), 0))
+    # 9.8.9: every page also asks the metrics for the problem notices (none here).
+    web.site.archive.metrics = NS(records=lambda: (rows("standard"), 0), access_problems=lambda: (),
+                                  runtime=lambda: {"imap_errors": []})
     report = service.create(definition(), [], [])
     report.status = ReportStatus.READY
     report.folders = [FolderProgress(folder="INBOX", uids=[1, 2, 3, 4])]
@@ -71,7 +73,8 @@ def test_customers_see_the_report_estimate_and_start_in_points(reports):
 ])
 def test_without_points_basis_the_customer_estimate_says_so_without_money(reports, records, meter, expected):
     web, _service, report = reports
-    web.site.archive.metrics = NS(records=lambda: (records, 0))
+    web.site.archive.metrics = NS(records=lambda: (records, 0), access_problems=lambda: (),
+                                  runtime=lambda: {"imap_errors": []})
     if not meter:
         web.site.usage.meter = None
     html = main(signed_in(web).request("GET", f"/berichte/{report.id}").body.decode())

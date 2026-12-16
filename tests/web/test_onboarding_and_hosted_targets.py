@@ -36,7 +36,6 @@ from mailhelp.runtime.onboarding import (
     starter_topics,
 )
 from mailhelp.support.connection_health import ConnectionProblem
-from mailhelp.web.connection_warnings import connection_warnings
 from mailhelp.web.hosted_targets_site import PENDING, HostedTargetContext, HostedTargetsSite
 from mailhelp.web.initial_pages import hosted_target_boxes, initial_page
 from mailhelp.web.onboarding_site import OnboardingSite
@@ -44,6 +43,7 @@ from tests.fakes.hosted_google import Central
 from tests.fakes.hosted_google import settings as hosted_settings
 from tests.fakes.hosted_web import fields
 from tests.fakes.initial_harness import InitialHarness
+from tests.fakes.problem_notices import connection_warnings
 from tests.fakes.shared_web_actions import web as web  # noqa: F401
 
 

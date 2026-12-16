@@ -15,6 +15,7 @@ from mailhelp.activity.service import ActivityService
 from mailhelp.activity.store import ActivityReportStore
 from mailhelp.domain.relevance import IrrelevantSenders
 from tests.fakes.activity_fakes import definition
+from tests.fakes.shared_application import settings
 from tests.fakes.shared_web_auth import Browser
 
 RECEIVED = datetime(2026, 1, 10, 8, 30, tzinfo=UTC)
@@ -139,13 +140,14 @@ def test_report_filters_fingerprint_repeat_and_unknown_folders(web, reports):
     assert web.browser.request("GET", f"/api/stand?bericht={report.id}").status == 404
 
 
-def test_create_counts_first_and_a_replayed_form_creates_nothing_twice(web, reports):
+def test_create_counts_first_and_a_replayed_form_creates_nothing_twice(web, reports, tmp_path):
     status, html = page(web, "/berichte")
     assert status == 200 and "Noch keine Berichte." in html and 'href="/berichte"' in html
     status, html = page(web, "/berichte/neu")
     assert status == 200 and "INBOX\nSchule</textarea>" in html and 'name="include_sent" checked' in html
+    # 9.8.9: the page frame reads the active settings for the problem notices.
     web.site.archive.configuration = NS(blocked_senders=lambda: IrrelevantSenders(
-        addresses=["news@shop.test"], domains=["werbung.test"]))
+        addresses=["news@shop.test"], domains=["werbung.test"]), active=settings(tmp_path))
     fields = new_form(web) | NEW
     response = post(web, "/berichte", fields)
     assert response.status == 303
