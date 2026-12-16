@@ -1659,8 +1659,19 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 9.8.7 in production, demo and `kunde` (15 Dec 2026).",
+  "text": "Reviewed for Mailhelp 9.8.9 in production, demo and `kunde` (16 Dec 2026).",
   "title": "Operation and updates"
+ },
+ {
+  "id": "betrieb/version-989-und-host-update-16122026",
+  "path": [
+   "Operation and updates",
+   "Version 9.8.9 and host update (16 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Production, demo and `kunde` switched from 9.8.7 to 9.8.9 (commit `de06eee1`).\nAuth stayed on 9.3.8. Every signed-in page now shows the problems that need\naction at the top. Offline checks covered these notices as well. All ten HTTPS\nchecks returned 200 and mail retrieval resumed. Google Calendar still needs a\ntarget calendar; this is now shown on every page. Initial setup and operator\naccess remain pending for `kunde`. The host received three package upgrades\n(dpkg, sudo, patch). The nginx configuration and running binary passed\ninspection. No reboot was required. The landing pages matched Git.\n\nAll 15 archives retained for 9.8.9, 9.8.7 and 9.8.5 passed verification.\nTo roll back, preserve current data, reconcile pending writes and restore the\nCompose files from the 9.8.9 backups dated 20261216T115100Z. Validate each\nconfiguration, start the existing 9.8.7 image and repeat the HTTPS checks.\nThe [German operations log](../Betrieb.md) records the exact paths and versions.",
+  "title": "Version 9.8.9 and host update (16 Dec 2026)"
  },
  {
   "id": "betrieb/version-987-und-host-update-15122026",

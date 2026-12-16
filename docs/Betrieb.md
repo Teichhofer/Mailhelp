@@ -1,6 +1,76 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.8.7 (Produktion, Demo und `kunde`), 15.12.2026.
+Geprüft für Mailhelp 9.8.9 (Produktion, Demo und `kunde`), 16.12.2026.
+
+## Version 9.8.9 und Host-Update (16.12.2026)
+
+Am 16.12.2026 um 11:53 UTC lief auf Produktion, Demo und `kunde` die geprüfte
+Version 9.8.9 aus Commit `de06eee1` auf `origin/main`. Die drei Instanzen wechselten
+von 9.8.7 auf `mailhelp-production:9.8.9` mit der Image-ID
+`sha256:98c9a706147d4dceb0e82356977b9ed84f013fbcfb39e25f0cf3bcfda8c7b1d9`.
+Auth blieb auf `inboxstride-auth:9.3.8-42162fe`. Neu zeigt jede angemeldete Seite oben
+die Probleme, die Handeln erfordern, darunter den Google Kalender ohne gewähltes Ziel.
+
+1. Lokal bestanden 7.400 Python-Tests einschließlich der getrennten Lasttests
+   bei 100 % Zeilen- und Branch-Abdeckung sowie 1.062 Browsertests.
+   Das Quellarchiv aus `git archive` verwendete die Pfade von 9.8.7 und enthielt
+   1.095 Dateien. Sein SHA-256 ist
+   `eee3529ae4762754c193807e2566cad6feaac41c29880af4439bf38b0e9d7b65`.
+   Nach Prüfung des Archivs und aller Dateien gegen `candidate-989.json` baute
+   `docker build --pull` den Kandidaten `mailhelp-production:9.8.9-candidate-eee3529ae476`.
+   Ohne Netzwerk bestanden Versions- und Hilfeprüfung, `--check` mit schreibgeschützter
+   Produktionskonfiguration sowie die synthetischen Tests für Problemhinweise,
+   OpenRouter-Schema, Einladung, CSRF, Kundenrolle, PDF und Sitzungsentzug.
+2. Für die Sicherung um 11:51:00 UTC wurden alle vier Container angehalten und
+   anschließend wieder gestartet. Unter `/opt/mailhelp/backups/` liegen die Sätze
+   `upgrade-9.8.9-20261216T115100Z`, `kunde-upgrade-9.8.9-20261216T115100Z` und
+   `auth-host-maintenance-9.8.9-20261216T115100Z`. Die fünf Archive einschließlich
+   der getrennten Auth-Geheimnisse bestanden den SHA-256-Abgleich mit `deployment.json`.
+3. `apt-get update` und `apt-get upgrade -y` einschließlich phasenweiser Updates
+   aktualisierten drei Pakete: dpkg 1.23.7ubuntu1.1, sudo 1.9.17p2-1ubuntu3.3 und
+   patch 2.8-2ubuntu0.26.04.2. Es gab keine Holds. `nginx -t` bestand. Der Master
+   läuft mit `/usr/sbin/nginx` (1.28.3-2ubuntu1.16, unverändert).
+   Docker 29.1.3, Compose 2.40.3 und Certbot v5.10.0 blieben unverändert.
+   Kernel 7.0.0-48-generic lief ohne Neustartanforderung in `/var/run/reboot-required`.
+4. Die geprüfte Quelle wurde nach `/opt/mailhelp/releases/9.8.9` kopiert und das
+   Image als `mailhelp-production:9.8.9` markiert. In den drei Compose-Dateien
+   änderten sich das Image und in der Produktion zusätzlich der Buildpfad.
+   Je Projekt folgten `config --quiet` und `up -d --no-build --no-deps` für den
+   jeweiligen Mailhelp-Dienst. `mailhelp-trial set-image mailhelp-production:9.8.9`
+   meldete IMAGE_UPDATED 0.
+
+Alle zehn HTTPS-Prüfungen lieferten 200. Geprüft wurden die vier Health-Endpunkte,
+beide Anmeldeseiten sowie Startseite und Datenschutz auf Deutsch und Englisch.
+Die Einladungsseite verwendet `no-store`, die PDF-Route verlangt eine Anmeldung.
+Der Formulardienst antwortete lokal unter `http://127.0.0.1:8877/health` mit 200.
+Kein Container meldete einen Neustart oder Speichermangel; Demo und `kunde`
+protokollierten in den ersten Minuten keine Fehler. Die Produktion listete drei
+IMAP-Ordnerbestände. KI, Telegram, Todoist und IServ bestätigten den Zugang.
+Google Kalender meldete weiterhin `target_pending`, weil kein Zielkalender gewählt ist;
+diesen Zustand zeigt 9.8.9 jetzt oben auf jeder Seite mit Verweis auf die Zielprofile.
+Bei `kunde` bestätigte `mailhelp --check-instance --online --config-directory /config`
+KI und zentrale Anmeldung über mTLS. Wie unter 9.8.7 blieb die Gesamtprüfung wegen der
+ausstehenden Ersteinrichtung und des offenen Betreiberzugangs unvollständig.
+
+`python -m devtools.landing_release compare` meldete für `de06eee1` den Stand
+LANDING_AKTUELL. Release `20261202T082959Z-42162fe` blieb aktiv.
+
+Nach den Prüfungen blieben für Produktion/Demo, `kunde` und Auth jeweils die Sätze
+`9.8.9-20261216T115100Z`, `9.8.7-20261215T103329Z` und `9.8.5-20261215T061026Z`.
+Nach dem Entfernen von `upgrade-9.7.1-20261213T060006Z`,
+`kunde-upgrade-9.7.1-20261213T060006Z` und `auth-host-maintenance-9.7.1-20261213T060006Z`
+waren alle 15 verbleibenden Archive lesbar. Tägliche und gesonderte Sicherungen blieben
+unangetastet. Prüfprotokolle liegen in `/opt/mailhelp/uploads/stage989/`, die
+Ergebnisdateien `backup-989.json`, `apt-989.log`, `deployment-989-result.json` und
+`retention-989.json` im Elternverzeichnis.
+
+Für eine Rückkehr zuerst den aktuellen Zustand sichern und offene Schreibvorgänge
+abgleichen. Aus dem Satz `upgrade-9.8.9-20261216T115100Z` die Produktions- und
+Demo-Compose-Dateien und aus dem zugehörigen Kundensatz `compose.yaml` an den
+[dokumentierten Orten](../ops/server/README.md) wiederherstellen. Mit `config --quiet`
+prüfen, mit `up -d --no-build --no-deps` auf das vorhandene Image 9.8.7 wechseln
+und die HTTPS-Prüfungen wiederholen. Laufzeitdaten erhalten; 9.8.9 ändert keine
+Zustandsformate. Auf 9.8.7 steht ein fehlendes Ziel wieder nur auf der Statusseite.
 
 ## Version 9.8.7 und Host-Update (15.12.2026)
 

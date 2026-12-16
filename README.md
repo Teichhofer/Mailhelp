@@ -13,16 +13,16 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.9 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.10 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.8.10 dokumentiert den Betrieb von 9.8.9 auf Produktion, Demo und
+`kunde`. Prüfungen und Rückkehr auf 9.8.7 stehen im [Betriebsnachweis](docs/Betrieb.md).
 
 Version 9.8.9 zeigt jedes Problem, das du beheben musst, oben auf jeder Seite: abgelehnte
 Anmeldungen, ein angemeldeter Zugang ohne gewähltes Ziel (etwa ein Google Kalender ohne
 Kalenderauswahl), deaktivierte Schnittstellen, nicht lesbare Mailordner, Mails mit Fehler und
 für Betreiber beschädigte Datensätze. Jeder Hinweis nennt die Auswirkung und verlinkt die
 Seite, auf der sich das Problem beheben lässt ([Bedienung](docs/Bedienung.md#hinweise-auf-probleme)).
-
-Version 9.8.8 dokumentiert den Betrieb von 9.8.7 auf Produktion, Demo und
-`kunde`. Prüfungen und Rückkehr auf 9.8.5 stehen im [Betriebsnachweis](docs/Betrieb.md).
 
 Version 9.8.7 behebt einen Fehler der Terminerkennung über OpenRouter.
 Die Anbieter konnten das Antwortschema selbst für Mails ohne Videolink

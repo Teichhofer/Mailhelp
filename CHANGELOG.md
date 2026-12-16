@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.8.10 – Deployment von 9.8.9
+
+- Produktion, Demo und `kunde` zeigen die Problemhinweise aus 9.8.9 auf jeder Seite.
+  Serverhandbuch, Betriebsnachweis, Hilfe und Compose-Vorlagen dokumentieren
+  das geprüfte Image, die Hostprüfung und den Rückkehrpunkt 9.8.7.
+  Das Anwendungsverhalten bleibt gegenüber 9.8.9 unverändert.
+- Die eingefrorenen Seitenausgaben (`tests/golden/output`) enthalten die neuen
+  Prüfsummen von `open-list.js` und `help.js` aus 9.8.9. In 9.8.9 schlugen
+  deshalb 44 Golden-Tests fehl; sonst ändert sich an den Seiten nichts.
+
 ## 9.8.9 – Problemhinweise auf jeder Seite
 
 - Behoben: Ein angemeldeter Google-Zugang ohne gewählten Kalender (`target_pending`) stand nur

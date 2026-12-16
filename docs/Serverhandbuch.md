@@ -1,27 +1,27 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.8.7 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.8.9 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
 
-Stand: 15. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 16. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
-Seit 15.12.2026 verwenden Produktion, Demo und `kunde` das geprüfte Image
-`mailhelp-production:9.8.7`. Der Quellstand aus Commit `e8a85760` liegt unter
-`/opt/mailhelp/releases/9.8.7`. Revision und Prüfsummen der Anwendung stehen in
-`/opt/mailhelp/uploads/candidate-987.json`. Auth bleibt auf
+Seit 16.12.2026 verwenden Produktion, Demo und `kunde` das geprüfte Image
+`mailhelp-production:9.8.9`. Der Quellstand aus Commit `de06eee1` liegt unter
+`/opt/mailhelp/releases/9.8.9`. Revision und Prüfsummen der Anwendung stehen in
+`/opt/mailhelp/uploads/candidate-989.json`. Auth bleibt auf
 `inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
 (`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
 englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
 
-Für die Rückkehr auf 9.8.5 liegen konsistente Sicherungen vom 15.12.2026,
-10:33:29 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.7-20261215T103329Z`,
-`kunde-upgrade-9.8.7-20261215T103329Z` und `auth-host-maintenance-9.8.7-20261215T103329Z`.
+Für die Rückkehr auf 9.8.7 liegen konsistente Sicherungen vom 16.12.2026,
+11:51:00 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.9-20261216T115100Z`,
+`kunde-upgrade-9.8.9-20261216T115100Z` und `auth-host-maintenance-9.8.9-20261216T115100Z`.
 Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
-Vorgehen und Ergebnisse stehen in [Betrieb](Betrieb.md) im Eintrag zu 9.8.7.
+Vorgehen und Ergebnisse stehen in [Betrieb](Betrieb.md) im Eintrag zu 9.8.9.
 
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
