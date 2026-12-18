@@ -308,7 +308,7 @@ def mail_list_page(query: ArchiveQuery, items: list[dict[str, Any]], total: int,
     """Search and filters for stored mails; works without JavaScript."""
     mailboxes = mailboxes or {}
     active = sum(1 for value in (query.relevance, query.topic, query.state, query.status is not None, query.since,
-                                 query.until, query.sort != "received", query.postfach) if value)
+                                 query.until, query.sort != "received", query.postfach, query.gruppe) if value)
     body = (
         page_head(heading("Mails"), msg("Arbeitsbereich"), tr("Von Mailhelp gespeicherte Mails durchsuchen."))
         + chips("/mails", query.filter)

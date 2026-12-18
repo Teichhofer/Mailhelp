@@ -513,6 +513,13 @@ Angaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** le
 Text in die Zwischenablage, etwa für die Fehlersuche; er nennt Fehlercode und Diagnose und enthält
 keinen Mailtext, keine Adressen und keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.
 
+Seit 9.9.3 fasst „Fehler nach Ursache“ über der Fehlerliste gleichartige Fehler zusammen: je Ursache,
+Verarbeitungsstufe, betroffenem Dienst und Postfach eine Zeile mit der Zahl der Mails und dem letzten
+Zeitpunkt. Ein Klick auf die Ursache zeigt nur diese Mails; **Alle Fehler anzeigen** hebt den Filter
+auf. Ist eine Ursache nicht eindeutig, bleibt sie eine eigene Gruppe, etwa „Dienst lehnt dauerhaft ab“
+oder „Interner Fehler“, und wird keiner anderen Ursache zugerechnet. Mit gewählter Gruppe gelten
+**Alle erneut versuchen** und **Alle ignorieren** nur für die Mails dieser Gruppe.
+
 Über der Fehlerliste stehen **Alle erneut versuchen** und **Alle ignorieren**. Eine
 Bestätigungsseite nennt vorher die Zahl der betroffenen Mails; erst dort wird die Aktion
 ausgelöst. Danach meldet die Liste, wie viele Mails eingereiht wurden. Mails, die sich inzwischen

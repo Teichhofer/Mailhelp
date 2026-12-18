@@ -4,21 +4,31 @@ The confirmation page binds the batch to exactly the mails and analysis rounds t
 mail then gets its own version-bound command through the normal queue: a mail changed or processed
 meanwhile is skipped as stale, a repeated submission is recognised by its key, and nothing new is
 needed at the execution boundary.
+
+9.9.3: above the failure list, the failures appear grouped by service, mailbox, stage and cause
+(``review.failure_groups``). A group link filters the single list, and the batch actions then apply
+to that group only.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlencode
 
-from ..i18n import msg, tr
+from ..formatting import format_datetime_local
+from ..i18n import msg, stored, tr
 from ..review.commands import CommandKind, CommandSource, ReviewCommand
+from ..review.failure_groups import CAUSE_LABELS
 from ..review.inbox import CommandConflict, CommandInboxFull
+from ..review.views import ERROR_LABELS, STAGE_LABELS
 from .auth import WebSession
 from .forms import post_form
 from .http import Request, Response
+from .labels import count_text
 from .pages import e, layout, notice
+from .rows import row
 
 if TYPE_CHECKING:
     from .archive_site import ArchiveSite
@@ -38,15 +48,51 @@ ACTIONS = {
     ),
 }
 _ENTRY = re.compile(r"^([a-f0-9]{24}):(\d{1,9})$")
+_GROUP = re.compile(r"[a-f0-9]{12}")
+LIST = "/mails?state=failed"
 
 
-def batch_links(items: list[dict[str, Any]]) -> str:
-    """The two batch actions above a non-empty failure list."""
+def _group_link(group: str) -> str:
+    return f"{LIST}&{urlencode({'gruppe': group})}" if group else LIST
+
+
+def batch_links(items: list[dict[str, Any]], group: str = "") -> str:
+    """The two batch actions above a non-empty failure list; with a group, for that group only."""
     if not any(item["failed"] for item in items):
         return ""
+    scope = f"&gruppe={group}" if group else ""
     return ('<p class="actions">' + "".join(
-        f'<a class="button small" href="{PATH}?aktion={action}">{label}</a>'
+        f'<a class="button small" href="{PATH}?aktion={action}{scope}">{label}</a>'
         for action, (_kind, label, _question) in ACTIONS.items()) + "</p>")
+
+
+def cause_label(cause: str) -> str:
+    """The cause in words; a code without a label is named as not assigned, never as another cause."""
+    if cause in CAUSE_LABELS:
+        return tr(CAUSE_LABELS[cause])
+    return stored(ERROR_LABELS[cause]) if cause in ERROR_LABELS else tr("Ursache nicht zugeordnet")
+
+
+def group_panel(groups: list[dict[str, Any]], mailboxes: dict[str, tuple[int, str]], zone: str,
+                selected: str = "") -> str:
+    """9.9.3: one line per group – cause, stage, service, mailbox, count and last time – with its list link."""
+    if not groups and not selected:
+        return ""
+    rows = []
+    for group in groups:
+        parts = [tr("Stufe: {p0}", p0=stored(STAGE_LABELS.get(group["stage"], group["stage"]))),
+                 tr("Dienst: {p0}", p0=tr(group["service"]))]
+        if mailboxes:
+            parts.append(tr("Postfach: {p0}", p0=mailboxes.get(group["account"], (0, tr("Entferntes Postfach")))[1]))
+        parts.append(tr("zuletzt {p0}", p0=format_datetime_local(datetime.fromisoformat(group["last"]), zone)))
+        badges = f'<span class="badge danger">{e(count_text(group["count"], msg("Mail"), msg("Mails")))}</span>'
+        if group["id"] == selected:
+            badges += tr('<span class="badge">angezeigt</span>')
+        rows.append(row(_group_link(group["id"]), cause_label(group["cause"]), " · ".join(parts), badges))
+    back = tr('<p><a href="{p0}">Alle Fehler anzeigen</a></p>', p0=LIST) if selected else ""
+    return (tr('<section class="failure-groups" aria-labelledby="fehlergruppen">'
+               '<h2 id="fehlergruppen">Fehler nach Ursache</h2>')
+            + f'<ul class="row-list">{"".join(rows)}</ul>{back}</section>')
 
 
 class FailureBatchSite:
@@ -55,17 +101,19 @@ class FailureBatchSite:
         self.site.app.route("GET", PATH, self.site.signed_in(self.confirm))
         self.site.app.route("POST", PATH, self.site.signed_in(self.run))
 
-    def _targets(self, action: str) -> list[dict[str, Any]]:
+    def _targets(self, action: str, group: str) -> list[dict[str, Any]]:
         """Every failed mail the action applies to: a retry skips requested and non-retryable ones."""
         return [item for item in self.archive.queries.items() if item["failed"] and (
+            not group or item["group"] == group) and (
             action == "ignore" or item["retryable"] and not item["retry_pending"])][:MAX_BATCH]
 
     def confirm(self, request: Request, session: WebSession) -> Response:
-        action = parse_qs(request.query, max_num_fields=2).get("aktion", [""])[0]
-        if action not in ACTIONS:
+        values = parse_qs(request.query, max_num_fields=3)
+        action, group = values.get("aktion", [""])[0], values.get("gruppe", [""])[0]
+        if action not in ACTIONS or group and not _GROUP.fullmatch(group):
             return self.site._reply(request, 422, "Unbekannte Sammelaktion.")
         _kind, label, question = ACTIONS[action]
-        targets = self._targets(action)
+        targets = self._targets(action, group)
         if not targets:
             body = notice(tr("Keine fehlgeschlagene Mail ist für diese Aktion offen."), "info")
         else:
@@ -77,7 +125,7 @@ class FailureBatchSite:
                     + post_form(PATH, self.site.auth.csrf_token(session.id), "", label, primary=True,
                                 aktion=action,
                                 mails=",".join(f"{item['id']}:{item['analysis_round']}" for item in targets)))
-        body += tr('<p><a href="/mails?state=failed">Zurück zur Fehlerliste</a></p>')
+        body += tr('<p><a href="{p0}">Zurück zur Fehlerliste</a></p>', p0=e(_group_link(group)))
         return Response.html(200, layout(label, f"<h1>{e(label)}</h1>{body}", active="/mails"))
 
     def run(self, request: Request, session: WebSession, form: dict[str, str]) -> Response:

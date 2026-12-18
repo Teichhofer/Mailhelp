@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.9.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.9.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.9.3 gruppiert fehlgeschlagene Mails nach Ursache, Verarbeitungsstufe, Dienst und Postfach mit
+Anzahl, letztem Zeitpunkt und gefilterter Einzelliste; Sammelaktionen gelten dann nur für die Gruppe.
 
 Version 9.9.2 erklärt jeden Fehler mit betroffener Funktion, Auswirkung und nächstem Schritt. Eine
 ungültige KI-Anfrage, ein abgelehnter KI-Schlüssel und fehlendes Guthaben werden unterschieden.

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.9.3 – Fehler nach Ursache gruppieren (AP 07)
+
+- Die Fehlerliste zeigt „Fehler nach Ursache“: Gruppen nach Postfach, Verarbeitungsstufe, Dienst und
+  stabiler Ursache mit Anzahl, letztem Zeitpunkt und Link auf die gefilterte Einzelliste.
+- Unklare Ursachen bleiben eigene Gruppen und werden keiner bekannten Ursache zugerechnet.
+- „Alle erneut versuchen“ und „Alle ignorieren“ gelten bei gewählter Gruppe nur für diese Gruppe.
+- Regression: Die KI-Ursache einer früheren Ablehnung erklärte bis 9.9.2 eine spätere Ablehnung ohne
+  HTTP-Status derselben Stufe. Sie wird jetzt bei jeder dauerhaften Ablehnung ersetzt.
+
 ## 9.9.2 – Fehler mit konkretem nächsten Schritt erklären (AP 04)
 
 - Gemeinsamer Diagnosekatalog (Deutsch und Englisch): Fehlercode, betroffene Funktion, Auswirkung und

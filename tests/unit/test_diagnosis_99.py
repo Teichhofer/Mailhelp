@@ -27,23 +27,10 @@ from mailhelp.support.connection_health import ConnectionProblem
 from mailhelp.support.diagnosis import DIAGNOSES, UNKNOWN, diagnose, llm_cause
 from mailhelp.web.banners import render_banners
 from mailhelp.web.problem_banners import ProblemFacts, problem_banners
+from tests.fakes.llm_refusals import KEY, refused
 from tests.fakes.shared_services import Notify
 
 T0 = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
-KEY = "sk-or-v1-synthetic-not-a-real-key"
-
-
-def refused(status: int) -> PermanentError:
-    """A refused request exactly as the retry policy raises it, with the provider's answer as its cause."""
-    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions",
-                            headers={"Authorization": f"Bearer {KEY}"})
-    response = httpx.Response(status, json={"error": {"message": f"schema rejected; key {KEY}"}}, request=request)
-
-    def call():
-        response.raise_for_status()
-    with pytest.raises(PermanentError) as raised:
-        RetryPolicy(0, 0, 0, lambda _delay: False).run(call)
-    return raised.value
 
 
 def failed_state(code="permanent_adapter_error", stage=ProcessingStage.EVENT_EXTRACTION, issues=()):
@@ -67,8 +54,12 @@ def test_only_ai_steps_and_http_answers_get_an_ai_cause():
 
 
 def test_regression_an_invalid_ai_request_is_explained_as_such_in_the_pipeline(tmp_path):
+    calls = 0
+
     class Failing:
         def relevance(self, mail, topics):
+            nonlocal calls
+            calls += 1
             raise refused(400)
     topic = Topic(id="x", name="x", enabled=True, description="x")
     mail = FetchedMail("INBOX", 1, 41, b"From: sender@example.test\nSubject: Elternabend\n\nPrivat")
@@ -76,11 +67,15 @@ def test_regression_an_invalid_ai_request_is_explained_as_such_in_the_pipeline(t
         first = Orchestrator(Failing(), store, Notify(), 1, [topic], 1000).process(mail)
         assert first["error"]["code"] == "permanent_adapter_error"
         assert [issue["code"] for issue in first["validation_errors"]] == ["llm_request_invalid"]
+        # A manual retry fails the same way: one cause, not two. (9.9.3: the retry clears the counter as
+        # „Erneut versuchen“ does, so the AI is really asked again.)
         state = MailState.model_validate(store.load(f"mail-{first['id']}"))
-        state.processing_operation = "retry"  # a manual retry fails the same way: one cause, not two
+        state.processing_operation, state.processing_retry, state.deferred_until = "retry", None, None
+        state.analysis_round += 1
         store.save(f"mail-{first['id']}", state.model_dump(mode="json"))
         again = Orchestrator(Failing(), store, Notify(), 1, [topic], 1000, clock=lambda: time.time() + 9000)
         second = again.process(mail)
+        assert calls == 2 and second["analysis_round"] == first["analysis_round"] + 1
         assert [issue["code"] for issue in second["validation_errors"]] == ["llm_request_invalid"]
         report = error_report(MailState.model_validate(store.load(f"mail-{first['id']}")), "Elternabend", "UTC",
                               operator=True)

@@ -121,3 +121,47 @@ bisherige Empfehlung.
 
 **Rückkehr.** Auf 9.9.1 zurück ohne Migration: Die zusätzliche Ursache ist ein gewöhnlicher Eintrag in
 `validation_errors` und wird von älteren Versionen als Validierungshinweis ohne Feldpfad gelesen.
+
+**Commit.** `60e47517`.
+
+## AP 07 – Fehler nach Ursache gruppieren (9.9.3)
+
+**Ausgangslage.** Die Fehlerliste zeigte jede fehlgeschlagene Mail einzeln. 25 gleichartige Fehler der
+Terminerkennung waren 25 Zeilen ohne Hinweis, dass sie eine gemeinsame Ursache haben; Sammelaktionen
+galten immer für alle Fehler.
+
+**Umsetzung.** `review/failure_groups.py` gruppiert nach Postfach (mit ihm das Zielprofil), Stufe, dem
+Dienst der Stufe und der stabilen Ursache `error_reporting.failure_cause` (Diagnosecode aus AP 04). Der
+Archivindex trägt Ursache, Zeitpunkt und Gruppenkennung; Gruppen und gefilterte Liste
+(`/mails?state=failed&gruppe=<id>`) stammen aus demselben Index. Die Kennung ist ein Hash aus Stufe,
+Ursache und Konto ohne Inhalt. Mit gewählter Gruppe gelten die Sammelaktionen nur für diese Gruppe.
+Jede Instanz hat eigenen Zustand; Gruppen mischen keine Instanzen.
+
+**Regression.** Die KI-Ursache einer früheren Ablehnung (etwa HTTP 400) blieb stehen und erklärte eine
+spätere Ablehnung ohne HTTP-Status derselben Stufe; die Mail wäre der falschen Gruppe zugeordnet worden.
+Jetzt wird die Ursache bei jeder dauerhaften Ablehnung ersetzt. Nebenbefund: Der AP-04-Test zur
+wiederholten Ablehnung löste keinen echten zweiten Aufruf aus, weil die nachgestellte Wiederholung den
+Versuchszähler nicht löschte; der Test zählt jetzt die Aufrufe.
+
+**Tests.** `tests/web/test_failure_groups_99.py`, darunter
+`test_twenty_five_equal_event_detection_errors_form_one_group_of_twenty_five`,
+`test_the_mime_limit_and_a_calendar_error_stay_separate`,
+`test_after_a_repair_single_and_group_counts_agree`,
+`test_an_unfound_cause_is_never_attached_to_a_known_one`,
+`test_regression_an_earlier_ai_cause_does_not_explain_a_later_refusal_without_status` (vor dem Fix rot),
+`test_the_batch_action_of_a_group_applies_to_that_group_only`, `test_a_forged_group_filter_is_refused`,
+`test_the_groups_are_shown_in_english`; angepasst
+`tests/unit/test_diagnosis_99.py::test_regression_an_invalid_ai_request_is_explained_as_such_in_the_pipeline`.
+
+**Ergebnis.** Python: 7.502 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Der erste Gesamtlauf fand drei Punkte: eine unerreichbare Abfrage in
+`failure_cause`, den nicht nachgeführten Lokalisierungsbestand (`docs/Localization-7.8.json`) und einen
+Testhelfer, der aus einem anderen Testmodul statt aus `tests/fakes` kam (jetzt `tests/fakes/llm_refusals.py`).
+Browser: 1.062 bestanden, 234 übersprungen.
+
+**Grenzen.** Kalenderfehler beim Schreiben bestätigter Vorschläge sind keine Verarbeitungsfehler einer
+Mail und erscheinen weiter im Verbindungs- und Vorschlagsstatus, nicht in den Gruppen. Fehler älterer
+Versionen ohne gespeicherte KI-Ursache gruppieren unter ihrem Fehlercode.
+
+**Rückkehr.** Auf 9.9.2 zurück ohne Datenänderung: Gruppen werden nur aus dem Index berechnet und nicht
+gespeichert; der Parameter `gruppe` wird von 9.9.2 als ungültiger Filter abgelehnt.

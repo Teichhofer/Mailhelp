@@ -1,7 +1,7 @@
 """Bounded archive queries over a revision-invalidated in-memory metadata index."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -13,6 +13,8 @@ from ..persistence.archive import AnalysisSnapshot, HistorySnapshot
 from ..persistence.storage import CorruptState, JsonStore
 from ..processing.mail_recheck import filed_as_irrelevant
 from ..state_names import mail_state_names
+from .error_reporting import failure_cause
+from .failure_groups import failure_groups, group_id
 from .filters import matches
 from .search import SEPARATOR, bounded, excerpt, fold, terms
 
@@ -35,6 +37,8 @@ class ArchiveQuery(BaseModel):
     sort: Literal["received", "updated"] = "received"
     # Mailbox number (3.1); only offered with several mailboxes.
     postfach: int | None = Field(default=None, ge=1, le=99)
+    # 9.9.3: one failure group of the failure list (``failure_groups.group_id``).
+    gruppe: str = Field(default="", pattern=r"^(?:[a-f0-9]{12})?$")
     page: int = Field(default=1, ge=1, le=1000000)
     size: int = Field(default=25, ge=1, le=100)
 
@@ -95,17 +99,23 @@ class ArchiveQueries:
             content = bounded([("Mailtext", mail.text or ""), *(
                 (f"Anhang „{item.filename}“", f"{item.filename}\n{item.text}")
                 for item in mail.extracted_attachments)] if mail is not None else [])
+            error = None if state.processing_filed else state.error
+            cause = failure_cause(state) if error else ""
             items.append({"id": state.id, "account": state.imap.account_id, "sender": sender, "subject": subject,
                           "received": received, "updated": state.updated_at.isoformat(),
                           "relevance": (state.relevance_dialog.decision if state.relevance_dialog else None)
                                        or relevance.get("decision", "unknown"),
                           "topics": relevance.get("topic_ids", []),
                           "summary": summary_text,
-                          "failed": state.error is not None and not state.processing_filed,
+                          "failed": error is not None,
                           # 7.3: what the failure list shows and acts on, without reading the state again.
                           "error_code": state.error.code.value if state.error else None,
                           "error_stage": state.error.stage.value if state.error else None,
                           "error_attempts": state.processing_retry.attempts if state.processing_retry else None,
+                          # 9.9.3: stable cause, time and group of a failure.
+                          "error_cause": cause,
+                          "error_at": error.occurred_at.astimezone(UTC).isoformat() if error else "",
+                          "group": group_id(error.stage.value, cause, state.imap.account_id) if error else "",
                           "retry_pending": state.retry_requested,
                           "retryable": state.can_retry_processing,
                           "analysis_round": state.analysis_round,
@@ -149,6 +159,8 @@ class ArchiveQueries:
                 continue
             if query.postfach is not None and self.mailboxes.get(item["account"], (None,))[0] != query.postfach:
                 continue
+            if query.gruppe and item["group"] != query.gruppe:
+                continue
             items.append(item)
         def order(item: dict[str, Any]) -> tuple[float, str]:
             return datetime.fromisoformat(item[query.sort] or item["updated"]).timestamp(), item["id"]
@@ -159,6 +171,10 @@ class ArchiveQueries:
             values: list[tuple[str, str]] = item["fields"]
             return values[:3] if query.scope == "meta" else values
         return [{**item, "hit": excerpt(fields(item), wanted)} for item in page], len(items)
+
+    def failure_groups(self) -> list[dict[str, Any]]:
+        """9.9.3: the failed mails by service, mailbox, stage and cause, from the same index as the list."""
+        return failure_groups(self.items())
 
     def history(self) -> list[dict[str, Any]]:
         with self.store.locked():

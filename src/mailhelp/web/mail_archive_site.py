@@ -17,7 +17,7 @@ from ..review.queries import ArchiveQuery
 from .actions import failure_forms, result_kind
 from .archive_pages import analysis_section, mail_list_page, processing_path_section, revisions_list
 from .auth import WebSession
-from .failure_batch import batch_links
+from .failure_batch import batch_links, group_panel
 from .http import Request, Response
 from .pages import e, layout, notice
 
@@ -53,7 +53,8 @@ class MailArchiveSite:
         items, total = queries.search(query)
         topics = sorted({topic for item in queries.items() for topic in item["topics"]})
         if query.state == "failed":
-            result += batch_links(items)
+            result += group_panel(queries.failure_groups(), queries.mailboxes, self.site.configured_timezone,
+                                  query.gruppe) + batch_links(items, query.gruppe)
         page = mail_list_page(query, items, total, queries.damaged, topics, self.site.configured_timezone,
                               queries.mailboxes, self.site.auth.csrf_token(session.id), result=result)
         # 9.8.9: problems are page-wide notices; the mail list reloads only when one appears or disappears.

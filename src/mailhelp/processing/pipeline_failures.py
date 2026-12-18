@@ -70,9 +70,10 @@ def handle_failure(pipeline: MailPipeline, run: ProcessingRun, exc: Exception) -
                           stage=stage.value, error=exc, stacktrace=traceback.format_exc())
     elif isinstance(exc, PermanentError):
         cause = llm_cause(exc, stage)
+        # 9.9.3: an earlier cause never explains this refusal; only the refusal's own status may name one.
+        state.validation_errors = [issue for issue in state.validation_errors if issue.code not in LLM_CODES]
         if cause is not None:
             # 9.9.2: the typed cause of a refused AI request; a validation issue keeps the mail state's schema.
-            state.validation_errors = [issue for issue in state.validation_errors if issue.code not in LLM_CODES]
             state.validation_errors.append(ValidationIssue(stage=stage, code=cause, occurred_at=datetime.now(UTC)))
         detail = getattr(exc, "safe_detail", None)
         suffix = f" {detail}" if detail else ""

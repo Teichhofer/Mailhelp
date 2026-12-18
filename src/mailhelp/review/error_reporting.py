@@ -85,15 +85,26 @@ class ErrorReport:
         return "\n".join([*lines, "=============================="])
 
 
+def failure_cause(state: MailState) -> str:
+    """9.9.3: the stable cause of a failed mail – its diagnosis code; only called with an error.
+
+    A refused AI request counts by the typed cause of its own stage; anything else keeps its error
+    code, so a cause that was not found is never borrowed from another stage or failure.
+    """
+    error = state.error
+    assert error is not None
+    causes = [issue.code for issue in state.validation_errors
+              if issue.stage == error.stage and issue.code in LLM_CAUSES.values()]
+    return diagnose(causes[-1] if causes and error.code == ProcessingErrorCode.PERMANENT_ADAPTER_ERROR
+                    else error.code.value).code
+
+
 def error_report(state: MailState, subject: str, timezone: str, *, operator: bool = False) -> ErrorReport | None:
     """The report of a failed mail that is not filed; ``None`` otherwise."""
     error = state.error
     if error is None or state.processing_filed:
         return None
-    causes = [issue.code for issue in state.validation_errors
-              if issue.stage == error.stage and issue.code in LLM_CAUSES.values()]
-    found = diagnose(causes[-1] if causes and error.code == ProcessingErrorCode.PERMANENT_ADAPTER_ERROR
-                     else error.code.value)
+    found = diagnose(failure_cause(state))
     zone, retry = ZoneInfo(timezone), state.processing_retry
     if retry is None:
         attempts = "angefordert" if retry_pending(state) else "–"

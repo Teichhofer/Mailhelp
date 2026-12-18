@@ -70,6 +70,20 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   ergänzen den nächsten Schritt. Texte sind fest; Anbieterantworten, Ausnahmetexte und Schlüssel
   erscheinen nie. Regression: Eine ungültige KI-Anfrage empfahl bis 9.9.1 „Zugangsdaten und Kontostand
   prüfen“.
+- **Fehler nach Ursache gruppiert (9.9.3, AP 07).** `review/failure_groups.py` fasst offene Fehler
+  (Fehler gesetzt, nicht abgelegt) nach Postfach (und damit Zielprofil), Verarbeitungsstufe, dem davon
+  abhängigen Dienst (Postfach, KI-Dienst, Kalender und Aufgabenlisten, Benachrichtigung, Mailhelp) und
+  der stabilen Ursache `error_reporting.failure_cause` zusammen; jede Instanz hat eigenen Zustand, Gruppen
+  mischen keine Instanzen. Die Ursache ist der Diagnosecode aus 9.9.2: die KI-Ursache derselben Stufe bei
+  `permanent_adapter_error`, sonst der Fehlercode. Eine nicht gefundene Ursache bleibt ihr eigener Code
+  (`permanent_adapter_error`, `internal_error`) und wird nie einer bekannten Gruppe zugeordnet. Die
+  Fehlerliste zeigt über den Einträgen „Fehler nach Ursache“ mit Anzahl, letztem Zeitpunkt und dem Link
+  `/mails?state=failed&gruppe=<id>` (12 Hexzeichen, aus Stufe, Ursache und Konto gehasht, ohne Inhalt) auf
+  die gefilterte Einzelliste. Gruppen und Liste stammen aus demselben Index, daher stimmen Gruppen- und
+  Einzelzahl nach jeder Reparatur überein. Mit gewählter Gruppe gelten **Alle erneut versuchen** und
+  **Alle ignorieren** nur für diese Gruppe; die Bestätigung bindet weiter Mail und Analyse-Runde.
+  Regression: Eine KI-Ursache einer früheren Ablehnung blieb bis 9.9.2 stehen und erklärte eine spätere
+  Ablehnung ohne HTTP-Status derselben Stufe; sie wird jetzt bei jeder dauerhaften Ablehnung ersetzt.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:

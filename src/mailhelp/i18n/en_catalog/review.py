@@ -620,8 +620,24 @@ CATALOG: dict[str, str] = {
         'data-fold-phone><summary><h2>History and distribution</h2></summary><div '
         'class="chart-grid-layout">'
     ),
-    '<p><a href="/mails?state=failed">Zurück zur Fehlerliste</a></p>':
-        '<p><a href="/mails?state=failed">Back to error list</a></p>',
+    '<p><a href="{p0}">Zurück zur Fehlerliste</a></p>': '<p><a href="{p0}">Back to error list</a></p>',
+    # 9.9.3: failures grouped by cause
+    'KI-Dienst': 'AI service',
+    'Kalender und Aufgabenlisten': 'Calendars and task lists',
+    'Benachrichtigung': 'Notification',
+    'KI-Anfrage ungültig': 'AI request invalid',
+    'KI-Zugang abgelehnt': 'AI access refused',
+    'KI-Guthaben aufgebraucht': 'AI credit used up',
+    'Ursache nicht zugeordnet': 'Cause not assigned',
+    'Stufe: {p0}': 'Stage: {p0}',
+    'Dienst: {p0}': 'Service: {p0}',
+    'Postfach: {p0}': 'Mailbox: {p0}',
+    'zuletzt {p0}': 'last {p0}',
+    '<span class="badge">angezeigt</span>': '<span class="badge">shown</span>',
+    '<p><a href="{p0}">Alle Fehler anzeigen</a></p>': '<p><a href="{p0}">Show all errors</a></p>',
+    ('<section class="failure-groups" aria-labelledby="fehlergruppen">'
+     '<h2 id="fehlergruppen">Fehler nach Ursache</h2>'):
+        '<section class="failure-groups" aria-labelledby="fehlergruppen"><h2 id="fehlergruppen">Errors by cause</h2>',
     'Keine fehlgeschlagene Mail ist für diese Aktion offen.': 'No failed email is open for this action.',
     '<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von {p3}</p>{p2}':
         '<h1>Set up Mailhelp: {p0}</h1><p>Stage {p1} of {p3}</p>{p2}',

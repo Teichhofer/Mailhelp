@@ -1,6 +1,6 @@
 {
- "app_version": "9.9.2",
- "revision": "732b0be0a02b43152439085454475d983ee37da4ef30d7e3d66ba2306bb14c97",
+ "app_version": "9.9.3",
+ "revision": "5de8184b23af3dcc1b093a2d1759586060992a8451fe46ac630e53876283f969",
  "schema_version": 1,
  "sections": 183,
  "sources": [
@@ -22,7 +22,7 @@
   },
   {
    "path": "docs/Bedienung.md",
-   "sha256": "88135b0cd16e14ecccd7b5b958685a3b771429ff7b6af409feb054169950df2c"
+   "sha256": "af300cdc0da277f4249920c382d814461c8d1ba7f0f0860498e62f79f6a005aa"
   },
   {
    "path": "docs/Fehlerbehebung.md",
