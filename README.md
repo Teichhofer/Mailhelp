@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.3 zeigt in den Einstellungen zuerst die häufig genutzten Bereiche Postfächer, Verbindungen,
+Benachrichtigungen und Themen und ordnet alle weiteren nach Aufgabe; alle bisherigen Adressen bleiben gültig.
 
 Version 9.10.2 führt aus jedem Hinweis zur passenden Lösung: zur Karte der betroffenen Verbindung, zur
 Kalenderauswahl oder zu genau den Mails einer Fehlergruppe; Kunden sehen statt gesperrter Links einen

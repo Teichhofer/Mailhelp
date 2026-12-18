@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.10.3 – Häufige Einstellungen zuerst zeigen (AP 12)
+
+- Die Einstellungsübersicht beginnt mit **Häufig genutzt**: Postfächer, Verbindungen, Benachrichtigungen
+  und Themen, je mit einem Klick erreichbar; die übrigen Bereiche folgen nach Aufgabe.
+- Kunden sehen dieselben vier Bereiche zuerst, danach „Kalender, Antworten und Regeln“ sowie „Konto und
+  Verbrauch“.
+- Alle bisherigen Adressen, Lesezeichen, die Suche und Links auf einzelne Einstellungen gelten weiter;
+  ungespeicherte Änderungen gehen beim Wechsel nicht still verloren.
+
 ## 9.10.2 – Aus jedem Banner zur passenden Lösung führen (AP 15)
 
 - Jeder Hinweis führt zur Lösung für genau die betroffene Verbindung: zur Karte auf **Einstellungen →

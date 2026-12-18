@@ -1041,4 +1041,10 @@ CATALOG: dict[str, str] = {
     'noch nicht gewählt': 'not chosen yet',
     'Das kann nur der Betreiber beheben; bitte ihn informieren.':
         'Only the operator can fix this; please let them know.',
+    'Häufig genutzt': 'Frequently used',
+    'Konten und Zugänge': 'Accounts and access',
+    'Auswertung und Antworten': 'Analysis and replies',
+    'Betrieb und Daten': 'Operation and data',
+    'Kalender, Antworten und Regeln': 'Calendar, replies and rules',
+    'Konto und Verbrauch': 'Account and usage',
 }

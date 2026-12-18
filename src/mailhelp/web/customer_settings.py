@@ -11,7 +11,7 @@ from typing import Any
 
 from ..i18n import msg, tr
 from .pages import e, notice, page_head
-from .settings_pages import GENERAL_AREA, GENERAL_PATH, _section
+from .settings_pages import COMMON_TITLE, GENERAL_AREA, GENERAL_PATH, _section
 
 # 8.8.2 (Planung 8.8 AP2): the customer's personal values; all of them are customer fields.
 GENERAL_FIELDS = (
@@ -23,38 +23,53 @@ GENERAL_FIELDS = (
     "daily_briefing.include_calendar", "daily_briefing.include_open", "daily_briefing.include_tasks",
 )
 
-AREAS = (
-    (GENERAL_PATH, msg("Allgemein"),
-     msg("Sprache, Zeitzone, persönliche Angaben, Termindauern, Kalendererinnerung, Entwürfe und Briefings.")),
+# 9.10.3 (Planung 9.10, AP 12): the four areas used most first, the others by task; every address stays.
+COMMON = (
     ("/einstellungen/postfaecher", msg("Postfächer"),
      msg("Eigene Postfächer, Abrufordner und Regeln je Postfach.")),
-    ("/einstellungen/zielprofile", msg("Zielprofile"),
-     msg("Kalender und Aufgabenlisten, in die bestätigte Vorschläge eingetragen werden.")),
     ("/einstellungen/verbindungen", msg("Verbindungen"),
      msg("Zustand, Ziel und Reparatur deiner Postfächer, Kalender und Aufgabenlisten.")),
-    ("/themen", msg("Themen"), msg("Was für dich relevant ist und was ausgeblendet wird.")),
-    ("/einstellungen/absender", msg("Absender-Regeln"), msg("Absender und Domains immer zulassen oder ignorieren.")),
     ("/benachrichtigungen", msg("Benachrichtigungen"), msg("Kanäle, Zeiten und Push-Mitteilungen.")),
-    ("/lernen", msg("Lernen"), msg("Themen und Regeln aus Postfach und Entscheidungen vorschlagen lassen.")),
-    ("/verbrauch", msg("Verbrauch"), msg("Verbrauchte Punkte nach Tag und Schritt.")),
-    ("/geraete", msg("Geräte"), msg("Angemeldete Geräte ansehen und abmelden.")),
-    ("/einstellungen/web-passwort", msg("Web-Passwort"), msg("Anmeldung mit Passwort festlegen oder ändern.")),
+    ("/themen", msg("Themen"), msg("Was für dich relevant ist und was ausgeblendet wird.")),
 )
+GROUPS = (
+    (msg("Kalender, Antworten und Regeln"), (
+        (GENERAL_PATH, msg("Allgemein"),
+         msg("Sprache, Zeitzone, persönliche Angaben, Termindauern, Kalendererinnerung, Entwürfe und Briefings.")),
+        ("/einstellungen/zielprofile", msg("Zielprofile"),
+         msg("Kalender und Aufgabenlisten, in die bestätigte Vorschläge eingetragen werden.")),
+        ("/einstellungen/absender", msg("Absender-Regeln"),
+         msg("Absender und Domains immer zulassen oder ignorieren.")),
+        ("/lernen", msg("Lernen"), msg("Themen und Regeln aus Postfach und Entscheidungen vorschlagen lassen.")),
+    )),
+    (msg("Konto und Verbrauch"), (
+        ("/verbrauch", msg("Verbrauch"), msg("Verbrauchte Punkte nach Tag und Schritt.")),
+        ("/geraete", msg("Geräte"), msg("Angemeldete Geräte ansehen und abmelden.")),
+        ("/einstellungen/web-passwort", msg("Web-Passwort"), msg("Anmeldung mit Passwort festlegen oder ändern.")),
+    )),
+)
+AREAS = COMMON + tuple(area for _title, areas in GROUPS for area in areas)
 
 
 def customer_settings_page(available: Callable[[str], bool] | None = None) -> str:
     """8.8.5: an area the instance does not offer (the demo) is an info card without a link."""
     def card(href: str, title: str, text: str) -> str:
         if available is None or available(href):
-            return (f'<section class="card"><h2><a href="{href}">{e(tr(title))}</a></h2>'
+            return (f'<section class="card"><h3><a href="{href}">{e(tr(title))}</a></h3>'
                     f'<p class="meta">{e(tr(text))}</p></section>')
-        return (f'<section class="card info-card"><h2>{e(tr(title))}</h2><p class="meta">{e(tr(text))}</p>'
+        return (f'<section class="card info-card"><h3>{e(tr(title))}</h3><p class="meta">{e(tr(text))}</p>'
                 f'<p class="hint">{e(tr("In deiner eigenen Mailhelp-Instanz verfügbar – in der Demo deaktiviert."))}'
                 "</p></section>")
-    cards = "".join(card(href, title, text) for href, title, text in AREAS)
+
+    def group(title: str, areas: tuple[tuple[str, str, str], ...], anchor: str = "") -> str:
+        ident = f' id="{anchor}"' if anchor else ""
+        return (f'<section class="settings-group"{ident}><h2>{e(tr(title))}</h2>'
+                + "".join(card(*area) for area in areas) + "</section>")
+
+    body = group(COMMON_TITLE, COMMON, "haeufig") + "".join(group(title, areas) for title, areas in GROUPS)
     return (page_head(tr("Einstellungen"), tr("Verwaltung"),
                       tr("Deine Bereiche. Zugangsdaten, Modelle und den Betrieb verwaltet der Betreiber."))
-            + cards)
+            + body)
 
 
 def customer_general_page(raw: dict[str, Any] | None, active: dict[str, Any] | None, revision: str, csrf: str) -> str:
@@ -67,4 +82,4 @@ def customer_general_page(raw: dict[str, Any] | None, active: dict[str, Any] | N
                            GENERAL_PATH)
 
 
-__all__ = ["AREAS", "GENERAL_FIELDS", "customer_general_page", "customer_settings_page"]
+__all__ = ["AREAS", "COMMON", "GENERAL_FIELDS", "GROUPS", "customer_general_page", "customer_settings_page"]

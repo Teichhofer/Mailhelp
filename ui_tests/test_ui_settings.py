@@ -13,7 +13,7 @@ from tests.fakes.shared_decision_test import secrets
 def test_overview_search_and_area_navigation(page, mailhelp):
     sign_in(page, mailhelp)
     page.goto(mailhelp.url + "/einstellungen")
-    expect(page.get_by_role("heading", name="Konten und Verbindungen", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Häufig genutzt", exact=True)).to_be_visible()
     assert audit(page, "settings35-overview-" + page.device, page.mobile) == []
     nav = page.get_by_role("navigation", name="Einstellungsbereiche")
     page.locator('a.settings-tile[href="/einstellungen?bereich=allgemein"]').click()

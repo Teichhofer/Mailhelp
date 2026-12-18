@@ -133,6 +133,13 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Häufige Einstellungen zuerst (9.10.3, Planung 9.10 AP 12).** Die Betreiberübersicht `/einstellungen`
+  beginnt nach „Handlungsbedarf“ mit **Häufig genutzt** (`id="haeufig"`, `settings_pages.COMMON_PATHS`:
+  `/einstellungen/postfaecher`, `/einstellungen/verbindungen`, `/einstellungen?bereich=benachrichtigungen`,
+  `/themen`), danach **Konten und Zugänge**, **Auswertung und Antworten**, **Betrieb und Daten** und
+  **System**; dieselben 18 Kacheln und Adressen wie zuvor, keine doppelt. Die Kundenübersicht ordnet
+  `customer_settings.COMMON` (dieselben vier Bereiche, Benachrichtigungen unter `/benachrichtigungen`) vor
+  `GROUPS`. Adressen, `bereich`-Werte, `LEGACY_AREAS`, Suche und Einstellungsanker bleiben unverändert.
 - **Hinweise führen zur Lösung (9.10.2, Planung 9.10 AP 15).** `problem_banners.connection_link` nennt
   die Karte einer Verbindung auf `/einstellungen/verbindungen` (`#imap-<n>`, `#iserv-<n>`, `#profil-<n>`,
   `#<dienst>-<n>`); sie ist Ziel jeder abgelehnten Anmeldung, jedes Ablaufhinweises und jedes

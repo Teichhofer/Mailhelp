@@ -98,7 +98,7 @@ There are no new `config.yaml` switches for this. The optional prompt
 existing AI limits. Older prompt files remain valid; if the block is missing, the
 analysis is ended with a note. External Calendar and task lists are not written to.
 
-`/einstellungen` shows tiles for accounts, general rules, content and system actions.
+Since 9.10.3 `/einstellungen` starts with **Frequently used**: **Mailboxes**, **Connections**, **Notifications** and **Topics**, each one click away. The other tiles follow by task: **Accounts and access** (IServ, calendar and tasks, credentials, check connections), **Analysis and replies** (AI, replies and events, sender rules), **Operation and data** (general, data and privacy, advanced) and **System**. Every previous address, bookmark and link to a single setting keeps working. In a customer instance the same four areas come first, followed by **Calendar, replies and rules** and **Account and usage**. Leaving an area with unsaved changes asks first.
 Account tiles state the number of accounts set up in the running service. Area tiles
 mark saved, not yet active changes. Comparison is with the values that the
 next start would apply: A setting missing in `config.yaml` counts with its

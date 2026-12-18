@@ -157,4 +157,45 @@ Weboberfläche; der Hinweis führt dann zur Karte mit Prüfung und Zielprofil. B
 
 **Rückkehr.** Auf 9.10.1 zurück ohne Datenänderung.
 
-**Commit.** Wird mit 9.10.3 nachgetragen.
+**Commit.** `7e0cb8d8`.
+
+## AP 12 – Häufige Einstellungen zuerst zeigen (9.10.3)
+
+**Ausgangslage.** Die Einstellungsübersicht des Betreibers begann mit „Konten und Verbindungen“ (sechs
+Kacheln, darunter Zugangsdaten und die lesende Prüfung), dann folgten sechs gleichrangige „Bereiche“ und
+„Inhalte“ mit Themen und Absender-Regeln. Benachrichtigungen und Themen lagen damit in der Mitte bzw. am
+Ende. Die Kundenübersicht zeigte elf Karten ohne Gliederung.
+
+**Umsetzung.** `web/settings_pages.py`: Abschnitt **Häufig genutzt** (`id="haeufig"`, `COMMON_PATHS`) mit
+Postfächern (mit Anzahl), Verbindungen, dem Bereich Benachrichtigungen (mit ausstehenden Änderungen) und
+Themen direkt nach „Handlungsbedarf“. Danach nach Aufgabe: **Konten und Zugänge**, **Auswertung und
+Antworten** (KI, Antworten und Termine, Absender-Regeln), **Betrieb und Daten** (Allgemein, Daten und
+Datenschutz, Erweitert) und **System**. Es bleiben dieselben 18 Kacheln mit denselben Adressen, keine
+doppelt. `web/customer_settings.py`: `COMMON` (dieselben vier Bereiche, Benachrichtigungen unter
+`/benachrichtigungen`) und `GROUPS` („Kalender, Antworten und Regeln“, „Konto und Verbrauch“); Karten
+tragen jetzt `h3` unter der Gruppenüberschrift. `AREAS` bleibt die vollständige Liste. Adressen,
+`bereich`-Werte, Weiterleitungen alter Bereiche, Suche und Links auf einzelne Einstellungen sind unverändert;
+die Warnung vor ungespeicherten Änderungen (seit 8.5) greift auch beim Wechsel aus einem Bereich.
+
+**Tests.** `tests/web/test_settings_common_910.py` (23 Tests): die vier häufigen Bereiche stehen zuerst
+und antworten mit 200; alle 18 früheren Kacheln genau einmal, übrige nach Aufgabe; 18 gespeicherte Adressen
+(jeder Bereich, Postfächer, Zielprofile, IServ, Absender, Themen, Diagnose, Verbindungen,
+Benachrichtigungsprofil, Suche) öffnen ihre Seite; die drei alten Bereichsadressen leiten weiter; Anker und
+Suche finden `timezone`; Kunden sehen dieselben vier Bereiche zuerst, alle erlaubt, insgesamt elf Karten.
+Angepasst: `tests/web/test_settings_areas.py`, `ui_tests/test_ui_settings.py`; die eingefrorene
+Einstellungsseite (de/en) zeigt die neue Ordnung. Browser: `ui_tests/test_ui_settings_common.py`
+(jede der vier Kacheln mit einem Klick, Barrierefreiheitsprüfung hell und dunkel; geänderter Wert, Klick
+auf „Alle Einstellungen“ → Rückfrage `beforeunload`, Abbrechen behält den Wert).
+
+**Ergebnis.** Python: 7.705 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Browser: Der erste Lauf hatte einen Ausfall außerhalb dieses Pakets
+(`test_ui_toolbar.py::test_toolbar625_mails_and_evaluation_have_one_primary_action[mobile]`,
+`ERR_NO_BUFFER_SPACE` beim Laden einer Ressource unter Windows); einzeln dreimal bestanden, der vollständige
+Wiederholungslauf ergab 1.081 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Die Bereichsnavigation innerhalb eines Bereichs bleibt unverändert. Die Ordnung ist fest und
+lernt nicht aus der Nutzung.
+
+**Rückkehr.** Auf 9.10.2 zurück ohne Datenänderung.
+
+**Commit.** Wird mit 9.10.4 nachgetragen.

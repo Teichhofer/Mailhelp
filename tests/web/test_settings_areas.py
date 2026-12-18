@@ -12,7 +12,7 @@ from tests.fakes.shared_web_v12 import configure
 def test_overview_links_counts_and_pending_badges(profiled):
     ctx = profiled
     page = ctx.web.browser.request("GET", "/einstellungen").body.decode()
-    for title in ("Konten und Verbindungen", "Bereiche", "Inhalte", "System"):
+    for title in ("Häufig genutzt", "Konten und Zugänge", "Auswertung und Antworten", "Betrieb und Daten", "System"):
         assert f"<h2>{title}</h2>" in page
     assert "2 eingerichtet" in page and "0 eingerichtet" in page
     assert 'name="suche"' in page and "/einstellungen/speichern" not in page
@@ -68,7 +68,7 @@ def test_search_matches_every_word_and_escapes_input(web, tmp_path, query, found
 
 def test_unknown_area_is_not_found_and_empty_search_returns_overview(web):
     assert web.browser.request("GET", "/einstellungen?bereich=unbekannt").status == 404
-    assert "Konten und Verbindungen" in web.browser.request("GET", "/einstellungen?suche=%20").body.decode()
+    assert "Häufig genutzt" in web.browser.request("GET", "/einstellungen?suche=%20").body.decode()
 
 
 def test_unavailable_configuration_keeps_navigation_and_reports_problem(web):

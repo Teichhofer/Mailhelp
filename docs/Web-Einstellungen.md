@@ -88,7 +88,14 @@ Es gibt dafür keine neuen `config.yaml`-Schalter. Der optionale Prompt
 bestehenden KI-Limits. Ältere Promptdateien bleiben gültig; fehlt der Block, wird die
 Analyse mit Hinweis beendet. Externe Kalender und Aufgabenlisten werden nicht beschrieben.
 
-`/einstellungen` zeigt Kacheln für Konten, allgemeine Regeln, Inhalte und Systemaktionen.
+`/einstellungen` zeigt seit 9.10.3 zuerst **Häufig genutzt** mit **Postfächer**, **Verbindungen**,
+**Benachrichtigungen** und **Themen**, jeweils mit einem Klick erreichbar. Danach folgen die übrigen
+Kacheln nach Aufgabe: **Konten und Zugänge** (IServ, Kalender und Aufgaben, Zugangsdaten, Verbindungen
+prüfen), **Auswertung und Antworten** (KI, Antworten und Termine, Absender-Regeln), **Betrieb und Daten**
+(Allgemein, Daten und Datenschutz, Erweitert) und **System**. Alle bisherigen Adressen, Lesezeichen und
+Links auf eine einzelne Einstellung gelten weiter. In einer Kundeninstanz stehen dieselben vier Bereiche
+oben, danach **Kalender, Antworten und Regeln** sowie **Konto und Verbrauch**. Wer einen Bereich mit
+ungespeicherten Änderungen verlässt, wird vorher gefragt.
 Kontenkacheln nennen die Anzahl der im laufenden Dienst eingerichteten Konten. Bereichskacheln
 markieren gespeicherte, noch nicht aktive Änderungen. Verglichen wird mit den Werten, die der
 nächste Start anwenden würde: Eine in `config.yaml` fehlende Einstellung gilt mit ihrem

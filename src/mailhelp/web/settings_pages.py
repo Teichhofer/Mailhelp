@@ -136,8 +136,10 @@ def _tile(href: str, title: str, text: str, extra: str = "", kind: str = "") -> 
             f'<span>{e(text)}</span>{extra}</a>')
 
 
-def _tiles(title: str, tiles: str) -> str:
-    return f'<section class="settings-section"><h2>{e(title)}</h2><div class="settings-tiles">{tiles}</div></section>'
+def _tiles(title: str, tiles: str, anchor: str = "") -> str:
+    ident = f' id="{anchor}"' if anchor else ""
+    return (f'<section class="settings-section"{ident}><h2>{e(title)}</h2>'
+            f'<div class="settings-tiles">{tiles}</div></section>')
 
 
 def _nav(current: str) -> str:
@@ -203,63 +205,59 @@ def _attention(raw: dict[str, Any] | None, active: dict[str, Any] | None,
             f'<ul>{"".join(items)}</ul></section>')
 
 
+# 9.10.3 (Planung 9.10, AP 12): the four areas used most come first; the others follow by task.
+COMMON_TITLE = msg("Häufig genutzt")
+COMMON_PATHS = ("/einstellungen/postfaecher", "/einstellungen/verbindungen",
+                "/einstellungen?bereich=benachrichtigungen", "/themen")
+_TASKS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (msg("Auswertung und Antworten"), ("ki", "antworten")),
+    (msg("Betrieb und Daten"), ("allgemein", "daten", "erweitert")))
+
+
+def _area_tiles(raw: dict[str, Any] | None, active: dict[str, Any] | None) -> dict[str, str]:
+    """One tile per area, with the number of saved changes that are not active yet."""
+    tiles = {}
+    for key, title, text, groups in AREAS:
+        changed = _pending(raw, active, groups)
+        badge = (tr('<em class="badge warn">{p0} {p1} ausstehend</em>', p0=f"{changed}",
+                    p1=f"{(msg('Änderung') if changed == 1 else msg('Änderungen'))}") if changed else "")
+        tiles[key] = _tile('/einstellungen?bereich={p0}'.format(p0=f'{key}'), title, text, badge)
+    return tiles
+
+
 def _overview(raw: dict[str, Any] | None, active: dict[str, Any] | None,
               credentials: CredentialSnapshot | None = None) -> str:
     counted = active is not None
     mailboxes: Any = _lookup(active, "imap.mailboxes") or [None]
     accounts: Any = _lookup(active, "iserv.accounts") or []
+    areas = _area_tiles(raw, active)
     body = _attention(raw, active, credentials) + _tiles(
-        msg("Konten und Verbindungen"),
-        (
-            _tile(
-                "/einstellungen/postfaecher",
-                msg("Postfächer"),
-                (tr("{p0} eingerichtet · ", p0=f"{len(mailboxes)}") if counted else "")
-                + msg("hinzufügen, prüfen und anpassen"),
-            )
-            + _tile(
-                "/einstellungen/iserv",
-                msg("IServ-Konten"),
-                (tr("{p0} eingerichtet · ", p0=f"{len(accounts)}") if counted else "") + msg("Elternbriefe abrufen"),
-            )
-            + _tile("/einstellungen/zielprofile", msg("Kalender und Aufgaben"),
-                    msg("Zielprofile: Kalender und Aufgabenlisten je Postfach"))
-            # 9.10.1: every connection with state, target and repair on one page
-            + _tile("/einstellungen/verbindungen", msg("Verbindungen"),
-                    msg("Zustand, Ziel und Reparatur aller Verbindungen je Konto und Profil"))
-            + _tile(
-                '/einstellungen?bereich={p0}'.format(p0=f'{CREDENTIALS_AREA}'),
-                msg("Zugangsdaten"),
-                msg("Passwörter und API-Schlüssel"),
-            )
-            # 6.2.9: one entry for every read-only check (diagnosis per service and the whole self-test).
-            + _tile(
-                "/diagnose", msg("Verbindungen prüfen"), msg("Lesend prüfen: einzelne Dienste oder alles auf einmal")
-            )
-        ),
+        COMMON_TITLE,
+        _tile("/einstellungen/postfaecher", msg("Postfächer"),
+              (tr("{p0} eingerichtet · ", p0=f"{len(mailboxes)}") if counted else "")
+              + msg("hinzufügen, prüfen und anpassen"))
+        # 9.10.1: every connection with state, target and repair on one page
+        + _tile("/einstellungen/verbindungen", msg("Verbindungen"),
+                msg("Zustand, Ziel und Reparatur aller Verbindungen je Konto und Profil"))
+        + areas["benachrichtigungen"]
+        + _tile("/themen", msg("Themen"), msg("Relevante und irrelevante Themen")),
+        "haeufig",
     )
-    tiles = ""
-    for key, title, text, groups in AREAS:
-        changed = _pending(raw, active, groups)
-        badge = (
-            tr(
-                '<em class="badge warn">{p0} {p1} ausstehend</em>',
-                p0=f"{changed}",
-                p1=f"{(msg('Änderung') if changed == 1 else msg('Änderungen'))}",
-            )
-            if changed
-            else ""
-        )
-        tiles += _tile('/einstellungen?bereich={p0}'.format(p0=f'{key}'), title, text, badge)
-    body += _tiles(msg("Bereiche"), tiles)
-    # 6.2.9: profile and delivery history are part of "Benachrichtigungen"; devices are in the main navigation.
     body += _tiles(
-        msg("Inhalte"),
-        (
-            _tile("/themen", msg("Themen"), msg("Relevante und irrelevante Themen"))
-            + _tile("/einstellungen/absender", msg("Absender-Regeln"), msg("Ignorieren, VIP-Absender und Ausnahmen"))
-        ),
+        msg("Konten und Zugänge"),
+        _tile("/einstellungen/iserv", msg("IServ-Konten"),
+              (tr("{p0} eingerichtet · ", p0=f"{len(accounts)}") if counted else "") + msg("Elternbriefe abrufen"))
+        + _tile("/einstellungen/zielprofile", msg("Kalender und Aufgaben"),
+                msg("Zielprofile: Kalender und Aufgabenlisten je Postfach"))
+        + _tile('/einstellungen?bereich={p0}'.format(p0=f'{CREDENTIALS_AREA}'), msg("Zugangsdaten"),
+                msg("Passwörter und API-Schlüssel"))
+        # 6.2.9: one entry for every read-only check (diagnosis per service and the whole self-test).
+        + _tile("/diagnose", msg("Verbindungen prüfen"), msg("Lesend prüfen: einzelne Dienste oder alles auf einmal")),
     )
+    # 6.2.9: profile and delivery history are part of "Benachrichtigungen"; devices are in the main navigation.
+    senders = _tile("/einstellungen/absender", msg("Absender-Regeln"), msg("Ignorieren, VIP-Absender und Ausnahmen"))
+    for index, (title, keys) in enumerate(_TASKS):
+        body += _tiles(title, "".join(areas[key] for key in keys) + (senders if index == 0 else ""))
     body += _tiles(
         "System",
         (
