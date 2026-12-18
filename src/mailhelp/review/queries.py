@@ -107,7 +107,7 @@ class ArchiveQueries:
                           "error_stage": state.error.stage.value if state.error else None,
                           "error_attempts": state.processing_retry.attempts if state.processing_retry else None,
                           "retry_pending": state.retry_requested,
-                          "retryable": not state.missing_analysis_steps,
+                          "retryable": state.can_retry_processing,
                           "analysis_round": state.analysis_round,
                           "waiting": state.awaiting_relevance,
                           "completed": state.steps.completion == "completed",

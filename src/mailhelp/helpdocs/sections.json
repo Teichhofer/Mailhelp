@@ -1499,7 +1499,7 @@
   ],
   "setting_ids": [],
   "source": "docs/Bedienung.md",
-  "text": "Die Statusseite zeigt unter „Letzte Fehler und Handlungsbedarf“, welche Mail erneut\nversucht wird oder aufgegeben wurde. **Mails mit Fehler** öffnet die Fehlerliste\n(`/mails?state=failed`): Jede Zeile nennt Ursache, Verarbeitungsstufe und Zahl der Fehlversuche\nund bietet **Erneut versuchen**, **Ignorieren** und **Details** direkt an; nach der Aktion kehrst du\nzur Liste zurück und siehst das Ergebnis. **Erneut versuchen** startet die Fortsetzung beim\nnächsten Abruf und setzt die bisherigen Versuche zurück; bis dahin steht die Mail als „Erneuter\nVersuch angefordert“ in der Liste. **Ignorieren** (bis 7.3 Ablegen genannt) beendet sie als nicht\nverarbeitet und legt sie ab; die Mail bleibt im Archiv und verschwindet aus der Fehlerliste.\n\nAuf der Mailseite steht ein Fehler ganz oben im Abschnitt „Verarbeitungsfehler“ mit Stufe, Ursache,\nEmpfehlung, Stand der Wiederholung und denselben Knöpfen. **Fehlerbericht anzeigen** klappt alle\nAngaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** legt den Bericht als\nText in die Zwischenablage, etwa für die Fehlersuche; er enthält keinen Mailtext, keine Adressen und\nkeine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.\n\nÜber der Fehlerliste stehen **Alle erneut versuchen** und **Alle ignorieren**. Eine\nBestätigungsseite nennt vorher die Zahl der betroffenen Mails; erst dort wird die Aktion\nausgelöst. Danach meldet die Liste, wie viele Mails eingereiht wurden. Mails, die sich inzwischen\ngeändert haben oder schon eingereiht sind, werden übersprungen. „Alle erneut versuchen“ lässt\nMails ohne Analyse-Daten und bereits angeforderte Versuche aus.\nBeide Schaltflächen ändern nur den gespeicherten Zustand. Ein neuer Termin oder eine\nAufgabe benötigt weiterhin eine eigene Bestätigung des Vorschlags.",
+  "text": "Die Statusseite zeigt unter „Letzte Fehler und Handlungsbedarf“, welche Mail erneut\nversucht wird oder aufgegeben wurde. **Mails mit Fehler** öffnet die Fehlerliste\n(`/mails?state=failed`): Jede Zeile nennt Ursache, Verarbeitungsstufe und Zahl der Fehlversuche\nund bietet **Erneut versuchen**, **Ignorieren** und **Details** direkt an; nach der Aktion kehrst du\nzur Liste zurück und siehst das Ergebnis. **Erneut versuchen** startet die Fortsetzung beim\nnächsten Abruf und setzt die bisherigen Versuche zurück; bis dahin steht die Mail als „Erneuter\nVersuch angefordert“ in der Liste. **Ignorieren** (bis 7.3 Ablegen genannt) beendet sie als nicht\nverarbeitet und legt sie ab; die Mail bleibt im Archiv und verschwindet aus der Fehlerliste.\n\nAuf der Mailseite steht ein Fehler ganz oben im Abschnitt „Verarbeitungsfehler“ mit Stufe, Ursache,\nEmpfehlung, Stand der Wiederholung und denselben Knöpfen. **Fehlerbericht anzeigen** klappt alle\nAngaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** legt den Bericht als\nText in die Zwischenablage, etwa für die Fehlersuche; er enthält keinen Mailtext, keine Adressen und\nkeine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.\n\nÜber der Fehlerliste stehen **Alle erneut versuchen** und **Alle ignorieren**. Eine\nBestätigungsseite nennt vorher die Zahl der betroffenen Mails; erst dort wird die Aktion\nausgelöst. Danach meldet die Liste, wie viele Mails eingereiht wurden. Mails, die sich inzwischen\ngeändert haben oder schon eingereiht sind, werden übersprungen. Auch der Hinweis oben auf der Seite führt mit **Alle erneut versuchen**\nzur Bestätigung. Fehlen Analysedaten und gab es noch keine Vorschläge oder Schreibversuche,\nkann Mailhelp die Originalmail erneut abrufen. Dafür muss sie noch im Postfach liegen.\nDie Analyse kann KI-Punkte verbrauchen.\nBeide Schaltflächen ändern nur den gespeicherten Zustand. Ein neuer Termin oder eine\nAufgabe benötigt weiterhin eine eigene Bestätigung des Vorschlags.",
   "title": "Fehlgeschlagene Mails"
  },
  {
@@ -1659,8 +1659,55 @@
   ],
   "setting_ids": [],
   "source": "docs/Betrieb.md",
-  "text": "Geprüft für Mailhelp 9.8.9 (Produktion, Demo und `kunde`), 16.12.2026.",
+  "text": "Geprüft für Mailhelp 9.8.13 auf Produktion, Demo und `kunde`, 18.12.2026.",
   "title": "Betrieb und Update"
+ },
+ {
+  "id": "betrieb/sammelwiederholung-in-9813-18122026",
+  "path": [
+   "Betrieb und Update",
+   "Sammelwiederholung in 9.8.13 (18.12.2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Am 18.12. um 06:34 UTC wechselten Produktion, Demo und `kunde` auf 9.8.13.\nUnter 9.8.12 schloss die Auswahl Mails mit abgelaufenen Zwischenergebnissen aus.\nDer Regressionstest mit 27 synthetischen Mails scheiterte auf 9.8.12 und bestand\nauf 9.8.13 mit und ohne bereits angeforderten Einzelversuch. Im laufenden\nProduktionscontainer lieferte die Bestätigungsseite mit synthetischer Sitzung\nHTTP 200 und erfasste alle 27 Mails. Kein POST zur Wiederholung.\n\nAblauf wie bei 9.8.11 mit `stage9813` und `candidate-9813.json` unter\n`/opt/mailhelp/uploads`. Lokaler Arbeitsstand auf 951b8e5f, kein neuer Commit.\nImage-ID `sha256:2c443173c622b1856ea1aaf0d661fc64ccd804d0fa5260f007d8ee22205472d4`.\nPaketbau, Offline-Prüfungen, 7.407 Python-Tests und fünf Lasttests bestanden bei\nvollständiger Zeilen- und Branch-Abdeckung. 1.062 Browsertests bestanden.\nDer zusätzliche Test mit beiden Varianten lief anschließend separat.\nLandingpage laut `devtools.landing_release compare` aktuell. Nach Sicherung und\nPrüfung der fünf Archive aktualisierten `apt-get update` und `apt-get upgrade -y`\nlibgstreamer1.0-0 auf 1.28.2-1ubuntu0.2. nginx aktiv, Konfiguration gültig,\nBinary `/usr/sbin/nginx`, kein Neustart erforderlich. Certbot v5.10.0 aktuell.\nAlle zehn HTTPS-Prüfungen und der Formulardienst lieferten 200. IMAGE_UPDATED 0.\nDie drei jüngsten Sicherungen je Ziel wurden geprüft und behalten, 9.8.9 entfernt.\nRückkehr auf 9.8.12 mit den Compose-Sicherungen mit Endung\n`9.8.13-20261218T063309Z` wie unten beschrieben. Vor einer Datenrücksicherung\nneu eingereihte Befehle und bereits ausgeführte Aktionen abgleichen.",
+  "title": "Sammelwiederholung in 9.8.13 (18.12.2026)"
+ },
+ {
+  "id": "betrieb/google-anmeldung-bei-der-kalenderwahl-17122026",
+  "path": [
+   "Betrieb und Update",
+   "Google-Anmeldung bei der Kalenderwahl (17.12.2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Am 17.12. um 10:03 UTC wechselten Produktion, Demo und `kunde` auf 9.8.12.\nDer Anmeldedienst meldete beim Laden der Kalenderliste `reconnect_required`.\nDie Seite bietet jetzt „Weiter zu Google“ für dasselbe Profil an. Mit produktiver\nVerbindung und synthetischer Sitzung lieferte der Seitenrenderer im Kandidaten\nund im laufenden Container HTTP 200 mit Anmeldung. Die Kalenderliste bleibt bis\nzur erneuten Freigabe durch den Nutzer leer. Keine Kalenderänderung.\n\nAblauf wie bei 9.8.11 mit `stage9812` und `candidate-9812.json` unter\n`/opt/mailhelp/uploads`. Lokaler Arbeitsstand auf 951b8e5f, kein neuer Commit.\nImage-ID `sha256:3d7e4d15356752963e43b666dc252b9a615e947c8e94ef85f0d69c4f8624baaa`.\n7.403 Python-Tests und fünf Lasttests bestanden bei vollständiger Zeilen- und\nBranch-Abdeckung, außerdem 1.062 Browsertests. Landingpage aktuell. Nach der\nSicherung liefen `apt-get update` und `apt-get upgrade -y` ohne ausstehende Updates.\nnginx aktiv, Test erfolgreich, Binary `/usr/sbin/nginx`, kein Neustart erforderlich.\nCertbot v5.10.0 aktuell. Alle zehn HTTPS-Prüfungen bestanden. IMAGE_UPDATED 0.\nDie drei jüngsten Sicherungen je Ziel wurden geprüft und behalten, 9.8.7 entfernt.\nFür die Rückkehr auf 9.8.11 wie unten beschrieben die geprüften Sicherungen mit\nEndung `9.8.12-20261217T100207Z` verwenden. Eine inzwischen erneuerte Google-Freigabe\nvor jeder Wiederherstellung abgleichen.",
+  "title": "Google-Anmeldung bei der Kalenderwahl (17.12.2026)"
+ },
+ {
+  "id": "betrieb/version-9811-und-host-update-17122026",
+  "path": [
+   "Betrieb und Update",
+   "Version 9.8.11 und Host-Update (17.12.2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/Betrieb.md",
+  "text": "Um 09:36:44 UTC liefen alle drei Instanzen mit `mailhelp-production:9.8.11`\n(`sha256:fac719aba5709d094d72e85269217646a0b0a70952ab8535d8fb4114cb238eb3`).\nGrundlage war der lokal geprüfte Arbeitsstand auf `951b8e5f`, ohne neuen Commit.\n7.402 Python-Tests und fünf Lasttests bestanden bei vollständiger Zeilen- und\nBranch-Abdeckung. 1.062 Browsertests bestanden einschließlich zwölf separat\nwiederholter WebKit-Tests. Der erste Upload hing und wurde vor dem Build wiederholt.\n\n1. Pfade aus `candidate-989.json` aus Git mit den geänderten Arbeitsdateien\n   paketieren. SHA-256 des Archivs\n   `f84f6aeacd19ad2ffd15952b7e862629aaf0217f44599adbbd185ab2d7b20eb0`.\n   Unter `/opt/mailhelp/uploads/stage9811` mit `python3 build_remote.py`\n   Prüfsummen kontrollieren und mit `docker build --pull` bauen. Offline bestanden\n   Konfigurationstest, Hilfe, Bannerlink, Einladung, PDF und Ereignisschema.\n2. `python3 backup_remote.py` sicherte bei gestoppten Containern fünf Archive\n   und startete die Dienste wieder. Unter `/opt/mailhelp/backups` liegen die\n   Sätze mit den Präfixen `upgrade-`, `kunde-upgrade-` und `auth-host-maintenance-`\n   und der Endung `9.8.11-20261217T093437Z`. Hashes in `deployment.json` geprüft.\n3. `python3 host_update_remote.py` führte `apt-get update` und `apt-get upgrade -y`\n   aus. 14 Pakete aktualisiert, darunter Perl, Vim, wget und setuptools.\n   Details in `/opt/mailhelp/uploads/apt-9811.log`. nginx aktiv, `nginx -t`\n   erfolgreich, Binary `/usr/sbin/nginx`. Certbot v5.10.0 aktuell. Kernel\n   7.0.0-48-generic, keine Neustartanforderung. `devtools.landing_release compare`\n   meldete LANDING_AKTUELL.\n4. `python3 rollout_remote.py` prüfte alle drei Compose-Dateien und wechselte mit\n   `up -d --no-build --no-deps` auf 9.8.11. Auth blieb auf 9.3.8.\n   Zehn HTTPS-Prüfungen und der Formulardienst lieferten 200, die Kalenderwahl\n   ohne Sitzung 303. Kein Containerneustart nach dem Wechsel. Testkonten meldeten\n   IMAGE_UPDATED 0. Kalenderwahl offen, IServ-DNS-Fehler schon vor dem Wechsel.\n   `python3 retention_remote.py` prüfte die drei jüngsten Sätze je Ziel und\n   entfernte die Sätze zu 9.8.5.\n\nRückkehr nach Prüfung zwischenzeitlicher Änderungen gemäß Serverhandbuch.\nGesicherte Compose-Dateien für 9.8.9 wiederherstellen, je Projekt mit\n`config --quiet` prüfen und den Dienst neu erstellen. Laufzeitdaten nur bei\nBedarf nach separater Sicherung und Abgleich externer Aktionen zurückspielen.\nAnschließend Versionen, Zugänge und HTTPS erneut prüfen.",
+  "title": "Version 9.8.11 und Host-Update (17.12.2026)"
+ },
+ {
+  "id": "betrieb/kalenderentwurf-in-produktion-17122026",
+  "path": [
+   "Betrieb und Update",
+   "Kalenderentwurf in Produktion (17.12.2026)"
+  ],
+  "setting_ids": [
+   "activity_report.max_llm_calls",
+   "activity_report.max_mails"
+  ],
+  "source": "docs/Betrieb.md",
+  "text": "Zwei GETs auf `/einstellungen/zielprofile` um 06:58 Uhr MEZ lieferten HTTP 500.\n`SetupService.draft_settings()` meldete `ConfigurationConflict`. Der Entwurf vom\n30.11. basierte auf dem Stand vor der Änderung der Berichtslimits am 03.12.\n\n1. Unter `/opt/mailhelp/runtime` die SHA-256-Summe von\n   `config.yaml.before-report-5000-20261203T193314Z` mit `base_hash` aus\n   `data/production/setup-state.json` vergleichen. Der YAML-Vergleich ergab nur\n   Änderungen an `activity_report.max_mails` und `activity_report.max_llm_calls`.\n   Der Entwurf betraf ausschließlich Google-Kalender, Anbieter und Verbindung.\n2. Im Container `mailhelp-update-mailhelp-1` mit aktualisierter Basis im Speicher\n   den Entwurf validieren. Original unter\n   `/opt/mailhelp/backups/profile-repair-20261217T060442Z/setup-state.json`\n   sichern und byteweise prüfen. In einer temporären Datei mit gleichem Eigentümer\n   nur `base_hash` auf SHA-256 der aktuellen Konfiguration und `version` von 7 auf 8\n   setzen. Container kurz mit `docker pause` anhalten, beide Originaldateien erneut\n   auf unveränderten Inhalt prüfen, Entwurf atomar ersetzen und mit `docker unpause`\n   fortsetzen. Keine Aktivierung, kein externer Schreibzugriff, kein Deployment.\n3. Nachprüfung erfolgreich. Die Konfiguration und der vorgemerkte Inhalt blieben\n   identisch. Der Seitenrenderer lieferte im Container HTTP 200 mit synthetischer\n   Sitzung und simulierten Diagnose- und Mailzählfunktionen. HTTPS ohne Anmeldung\n   lieferte 303. Der Container lief weiter.\n\nRückkehr nur bei unverändertem Reparaturstand. Unter derselben Schreibsperre die\ngesicherte Datei mit ursprünglichem Eigentümer atomar zurückspielen und den\nContainer fortsetzen. Damit tritt der alte Konflikt erneut auf. Bei neueren\nEntwürfen keine alte Sicherung darüber kopieren.",
+  "title": "Kalenderentwurf in Produktion (17.12.2026)"
  },
  {
   "id": "betrieb/version-989-und-host-update-16122026",

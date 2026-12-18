@@ -128,6 +128,8 @@ def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> Syst
         link = "/einstellungen/zielprofile"
         if problem.cause in {"target_pending", "target_missing"}:
             action = tr("Ziel auswählen")
+            if problem.service == "google_calendar":
+                link = f"/google/kalender/wechseln?profile={problem.number or 1}"
         elif (reconnect := _reconnect(problem.service, problem.number, facts.hosted)) is not None:
             link, action = reconnect
     else:
@@ -172,6 +174,7 @@ def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tu
             f"failed-mails:{facts.failed_mails}", "warn",
             tr("Die Verarbeitung wurde unterbrochen; behebbare Fehler wiederholt Mailhelp automatisch."),
             "/mails?state=failed", tr("Fehler ansehen"),
+            secondary_href="/mails/fehler/alle?aktion=retry", secondary_label=tr("Alle erneut versuchen"),
             title=count_text(facts.failed_mails, tr("Mail mit Fehler."), tr("Mails mit Fehler."))))
     if operator:
         banners += [SystemBanner(f"push:{index}", "warn", str(text), "/einstellungen/benachrichtigungen",

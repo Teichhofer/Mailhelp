@@ -168,11 +168,32 @@ def test_notion_offers_the_data_source_or_mapping_step(pages, source, step):
     assert f'href="/notion/{step}?profile=2"' in body
 
 
+def test_calendar_reconnect_uses_same_profile_without_starting_oauth_on_get(pages, monkeypatch):
+    from mailhelp.external.hosted_oauth import HostedRefused
+
+    def refused(profile, tasks):
+        raise HostedRefused("reconnect_required" if profile == 3 else "client_refused")
+
+    monkeypatch.setattr(pages.runtime, "google_choices", refused)
+    page = pages.get("/google/kalender/wechseln?profile=3")
+    assert page.status == 200 and "Google erneut verbinden" in page.body.decode()
+    assert "accounts.google.com" in page.headers["Content-Security-Policy"]
+    form = fields(page.body.decode(), "/google/verbinden")
+    assert form["profile"] == "3" and form["revision"] == "rev" and form["version"] == "3"
+    assert pages.get("/google/kalender/wechseln?profile=4").status == 409
+    assert pages.runtime.calls == []
+    pages.runtime.url = "https://accounts.google.com/o/oauth2/v2/auth"
+    assert pages.post("/google/verbinden", form).status == 303
+    assert pages.runtime.calls[0][:3] == ("start", "google", 3)
+
+
 def test_google_calendar_switch_lists_with_the_active_access_and_chooses_a_calendar(pages):
     p = pages
     p.runtime.add(p.actor, provider="google")
     page = p.get("/google/kalender/wechseln?profile=1")
     form = fields(page.body.decode(), "/google/kalender/wechseln")
+    assert 'name="google_calendar"' in page.body.decode()
+    assert '>Kalender übernehmen</button>' in page.body.decode()
     assert 'value="calendar-a"' in page.body.decode()
     assert p.post("/google/kalender/wechseln", {**form, "calendar": "calendar-a"}).status == 303
     assert ("choose", "calendar-a", None) in p.runtime.calls

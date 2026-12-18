@@ -71,7 +71,9 @@ class FailureBatchSite:
         else:
             listed = "".join(f"<li>{e(item['subject'])}</li>" for item in targets[:20])
             more = tr('<p class="meta">… und {p0} weitere.</p>', p0=len(targets) - 20) if len(targets) > 20 else ""
-            body = (f"<p>{e(question.format(n=len(targets)))}</p><ul>{listed}</ul>{more}"
+            hint = tr("<p>Wenn Analysedaten fehlen, ruft Mailhelp die Originalmail erneut ab. "
+                      "Die neue Analyse kann KI-Punkte verbrauchen.</p>") if action == "retry" else ""
+            body = (f"<p>{e(question.format(n=len(targets)))}</p>{hint}<ul>{listed}</ul>{more}"
                     + post_form(PATH, self.site.auth.csrf_token(session.id), "", label, primary=True,
                                 aktion=action,
                                 mails=",".join(f"{item['id']}:{item['analysis_round']}" for item in targets)))

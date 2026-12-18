@@ -346,7 +346,7 @@ The Status page shows under “Recent errors and action required” which Email 
 
 On the Email page, an error appears at the very top in the “Processing errors” section with stage, cause, recommendation, state of retry, and the same buttons. **Show error report** expands all details: timestamps, field paths, and model call IDs. **Copy report** places the report as text in the clipboard, for example for troubleshooting; it contains no Email text, no addresses, and no access data. In the error list, **Details** opens the same report as a dialog.
 
-Above the error list are **Try all again** and **Ignore all**. A confirmation page first states the number of affected Mails; only there is the action triggered. Afterwards the list reports how many Mails were queued. Mails that have changed in the meantime or are already queued are skipped. “Try all again” omits Mails without analysis data and already requested retries. Both buttons only change the stored state. A new Event or a Task still requires its own confirmation of the suggestion.
+Above the error list are **Try all again** and **Ignore all**. A confirmation page first states the number of affected Mails; only there is the action triggered. Afterwards the list reports how many Mails were queued. Mails that have changed in the meantime or are already queued are skipped. The banner also offers **Retry all**. When analysis data has expired and no proposals or write attempts exist, Mailhelp can retrieve the original email again if it is still available. This may use AI points. Both buttons only change the stored state. A new Event or a Task still requires its own confirmation of the suggestion.
 
 ### Own values in a customer instance <!-- mailhelp-id:bedienung/eigene-werte-in-einer-kundeninstanz -->
 

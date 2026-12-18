@@ -111,7 +111,9 @@ def error_report(state: MailState, subject: str, timezone: str) -> ErrorReport |
         mail_id=state.id, subject=subject, stage=error.stage.value,
         stage_label=STAGE_LABELS.get(error.stage.value, error.stage.value), code=error.code.value,
         label=ERROR_LABELS.get(error.code.value, error.code.value), explanation=ERROR_TEXTS[error.code],
-        advice=ADVICE[error.code], retry=retry_text(state), occurred=_local(error.occurred_at, zone),
+        advice=("Mit „Erneut versuchen“ die Originalmail neu abrufen und analysieren."
+                if state.missing_analysis_steps and state.can_retry_processing else ADVICE[error.code]),
+        retry=retry_text(state), occurred=_local(error.occurred_at, zone),
         first_failed=_local(retry.first_failed_at if retry else None, zone),
         last_failed=_local(retry.last_failed_at if retry else None, zone),
         occurred_utc=error.occurred_at.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"),

@@ -27,6 +27,8 @@ class SystemBanner:
     action_label: str = ""
     # 9.8.9: what is affected, in bold before the text (e.g. "Google Kalender: Noch kein Ziel gewählt.").
     title: str = ""
+    secondary_href: str = ""
+    secondary_label: str = ""
 
 
 def _none() -> tuple[SystemBanner, ...]:
@@ -44,6 +46,8 @@ def render_banners(banners: tuple[SystemBanner, ...]) -> str:
         action = (f' <a class="button small" href="{e(banner.action_href)}">{e(banner.action_label)}</a>'
                   if banner.action_href else "")
         title = f"<strong>{e(banner.title)}</strong> " if banner.title else ""
+        if banner.secondary_href:
+            action += f' <a class="button small" href="{e(banner.secondary_href)}">{e(banner.secondary_label)}</a>'
         parts.append(f'<p class="notice notice-{e(banner.severity)} system-banner" role="{role}" '
                      f'data-banner="{e(banner.id)}">{title}{e(banner.text)}{action}</p>')
     return "".join(parts)

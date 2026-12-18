@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 
 from ..config import Settings, Topic, read_yaml
+from ..config.configuration import ConfigurationConflict
 from ..config.env_file import file_hash as connection_hash
 from ..domain.proposal import Proposal
 from ..i18n import msg, tr
@@ -169,6 +170,7 @@ class MailboxSite:
             # 8.8.4: one read-only pass over all own connections
             ("POST", own_checks.PATH, self.check_own),
             ("GET", "/einstellungen/zielprofile", self.profiles),
+            ("POST", "/einstellungen/zielprofile/aktualisieren", self.refresh_profiles),
             ("POST", "/einstellungen/zielprofile/speichern", self.save_profile),
             ("POST", "/einstellungen/zielprofile/umstellen", self.retarget),
         ):
@@ -406,7 +408,26 @@ class MailboxSite:
         return own_checks.section(self.runtime, self.site.auth.csrf_token(session.id), back)
 
     def profiles(self, request: Request, session: WebSession) -> Response:
-        return mailbox_profiles.profiles(self, request, session)
+        try:
+            return mailbox_profiles.profiles(self, request, session)
+        except ConfigurationConflict:
+            state = self.runtime.setup.state()
+            csrf = self.site.auth.csrf_token(session.id)
+            body = tr('<p role="status">Konfiguration neu einlesen und die Differenz erneut prüfen.</p>')
+            body += post_form("/einstellungen/zielprofile/aktualisieren", csrf, "",
+                              msg("Konfiguration neu einlesen"), version=state.version)
+            body += post_form("/einstellungen/postfaecher/verwerfen", csrf, "",
+                              msg("Entwurf verwerfen"), version=state.version)
+            return self.page(msg("Zielprofile"), body)
+
+    def refresh_profiles(self, request: Request, session: WebSession, form: dict[str, str]) -> Response:
+        if self.runtime is None:
+            return self.unavailable()
+        try:
+            self.runtime.setup.save(f"web:{session.id}", int(form["version"]), form["key"], 6, {}, refresh=True)
+        except (ValueError, KeyError, PermissionError, OSError):
+            return Response.text(409, msg("Entwurf nicht gespeichert; Angaben und Sitzung prüfen."))
+        return Response.redirect("/einstellungen/zielprofile")
 
     def save_profile(self, request: Request, session: WebSession, form: dict[str, str]) -> Response:
         return mailbox_profiles.save_profile(self, request, session, form)

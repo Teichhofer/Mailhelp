@@ -1499,7 +1499,7 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Bedienung.md",
-  "text": "The Status page shows under “Recent errors and action required” which Email is being retried or has been given up. **Failed emails** opens the error list (`/mails?state=failed`): Each row states cause, processing stage, and number of failed attempts and offers **Try again**, **Ignore**, and **Details** directly; after the action you return to the list and see the result. **Try again** starts the continuation at the next retrieval and resets the previous attempts; until then the Email appears in the list as “Retry requested”. **Ignore** (called File until 7.3) ends it as not processed and files it away; the Email remains in the archive and disappears from the error list.\n\nOn the Email page, an error appears at the very top in the “Processing errors” section with stage, cause, recommendation, state of retry, and the same buttons. **Show error report** expands all details: timestamps, field paths, and model call IDs. **Copy report** places the report as text in the clipboard, for example for troubleshooting; it contains no Email text, no addresses, and no access data. In the error list, **Details** opens the same report as a dialog.\n\nAbove the error list are **Try all again** and **Ignore all**. A confirmation page first states the number of affected Mails; only there is the action triggered. Afterwards the list reports how many Mails were queued. Mails that have changed in the meantime or are already queued are skipped. “Try all again” omits Mails without analysis data and already requested retries. Both buttons only change the stored state. A new Event or a Task still requires its own confirmation of the suggestion.",
+  "text": "The Status page shows under “Recent errors and action required” which Email is being retried or has been given up. **Failed emails** opens the error list (`/mails?state=failed`): Each row states cause, processing stage, and number of failed attempts and offers **Try again**, **Ignore**, and **Details** directly; after the action you return to the list and see the result. **Try again** starts the continuation at the next retrieval and resets the previous attempts; until then the Email appears in the list as “Retry requested”. **Ignore** (called File until 7.3) ends it as not processed and files it away; the Email remains in the archive and disappears from the error list.\n\nOn the Email page, an error appears at the very top in the “Processing errors” section with stage, cause, recommendation, state of retry, and the same buttons. **Show error report** expands all details: timestamps, field paths, and model call IDs. **Copy report** places the report as text in the clipboard, for example for troubleshooting; it contains no Email text, no addresses, and no access data. In the error list, **Details** opens the same report as a dialog.\n\nAbove the error list are **Try all again** and **Ignore all**. A confirmation page first states the number of affected Mails; only there is the action triggered. Afterwards the list reports how many Mails were queued. Mails that have changed in the meantime or are already queued are skipped. The banner also offers **Retry all**. When analysis data has expired and no proposals or write attempts exist, Mailhelp can retrieve the original email again if it is still available. This may use AI points. Both buttons only change the stored state. A new Event or a Task still requires its own confirmation of the suggestion.",
   "title": "Failed Mails"
  },
  {
@@ -1659,8 +1659,52 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 9.8.9 in production, demo and `kunde` (16 Dec 2026).",
+  "text": "Reviewed for Mailhelp 9.8.13 on 18 Dec 2026.",
   "title": "Operation and updates"
+ },
+ {
+  "id": "betrieb/sammelwiederholung-in-9813-18122026",
+  "path": [
+   "Operation and updates",
+   "Batch retry in 9.8.13 (18 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "At 06:34 UTC production, demo and `kunde` switched to 9.8.13. The confirmation\npage included all 27 failed emails. No retry was submitted. Ten HTTPS checks\npassed. The host updated libgstreamer1.0-0 and required no reboot. To roll back\nto 9.8.12 use the verified Compose backups ending in 9.8.13-20261218T063309Z\nafter checking for newer commands and completed actions.",
+  "title": "Batch retry in 9.8.13 (18 Dec 2026)"
+ },
+ {
+  "id": "betrieb/google-anmeldung-bei-der-kalenderwahl-17122026",
+  "path": [
+   "Operation and updates",
+   "Google sign-in during calendar selection (17 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "At 10:03 UTC production, demo and `kunde` switched to 9.8.12. All ten HTTPS checks\npassed. No host updates or reboot were pending. The calendar page returned 200\nwith a prompt to renew the Google grant. The user must sign in to load calendars.\nFor rollback to 9.8.11 use the verified backups ending in 9.8.12-20261217T100207Z\nafter checking for newer changes.",
+  "title": "Google sign-in during calendar selection (17 Dec 2026)"
+ },
+ {
+  "id": "betrieb/version-9811-und-host-update-17122026",
+  "path": [
+   "Operation and updates",
+   "Version 9.8.11 and host update (17 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Production, demo and `kunde` switched from 9.8.9 to 9.8.11 at 09:36 UTC\nusing the tested working tree based on 951b8e5f. All ten HTTPS checks passed.\nFourteen host packages were updated. nginx passed validation and no reboot was\nrequired. The landing site and auth service stayed unchanged. Calendar selection\nis pending. IServ reported a DNS failure before and after the switch. For rollback\nuse the verified Compose backups ending in 9.8.11-20261217T093437Z after checking\nfor newer state changes. See the German operations log for the full procedure.",
+  "title": "Version 9.8.11 and host update (17 Dec 2026)"
+ },
+ {
+  "id": "betrieb/kalenderentwurf-in-produktion-17122026",
+  "path": [
+   "Operation and updates",
+   "Production calendar draft (17 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Two requests to `/einstellungen/zielprofile` failed with HTTP 500 at 06:58 CET.\nThe draft still referenced the configuration from before the two report limits\nchanged on 3 December. We verified the original SHA-256 and the independent changes,\nsaved the draft under `/opt/mailhelp/backups/profile-repair-20261217T060442Z/`,\nand briefly paused the production container to atomically update the base hash\nand increment the draft version from 7 to 8. The active configuration and pending\nvalues stayed unchanged. No release or calendar write took place. The renderer\nreturned 200 with a synthetic session and stubbed diagnostics and mail counts.\nUnauthenticated HTTPS returned 303. Restore the original file under the same pause\nonly if no subsequent edits exist. Restoring it also restores the conflict.",
+  "title": "Production calendar draft (17 Dec 2026)"
  },
  {
   "id": "betrieb/version-989-und-host-update-16122026",

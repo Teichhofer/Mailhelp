@@ -1,6 +1,45 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.8.9 in production, demo and `kunde` (16 Dec 2026).
+Reviewed for Mailhelp 9.8.13 on 18 Dec 2026.
+
+## Batch retry in 9.8.13 (18 Dec 2026) <!-- mailhelp-id:betrieb/sammelwiederholung-in-9813-18122026 -->
+
+At 06:34 UTC production, demo and `kunde` switched to 9.8.13. The confirmation
+page included all 27 failed emails. No retry was submitted. Ten HTTPS checks
+passed. The host updated libgstreamer1.0-0 and required no reboot. To roll back
+to 9.8.12 use the verified Compose backups ending in 9.8.13-20261218T063309Z
+after checking for newer commands and completed actions.
+
+## Google sign-in during calendar selection (17 Dec 2026) <!-- mailhelp-id:betrieb/google-anmeldung-bei-der-kalenderwahl-17122026 -->
+
+At 10:03 UTC production, demo and `kunde` switched to 9.8.12. All ten HTTPS checks
+passed. No host updates or reboot were pending. The calendar page returned 200
+with a prompt to renew the Google grant. The user must sign in to load calendars.
+For rollback to 9.8.11 use the verified backups ending in 9.8.12-20261217T100207Z
+after checking for newer changes.
+
+## Version 9.8.11 and host update (17 Dec 2026) <!-- mailhelp-id:betrieb/version-9811-und-host-update-17122026 -->
+
+Production, demo and `kunde` switched from 9.8.9 to 9.8.11 at 09:36 UTC
+using the tested working tree based on 951b8e5f. All ten HTTPS checks passed.
+Fourteen host packages were updated. nginx passed validation and no reboot was
+required. The landing site and auth service stayed unchanged. Calendar selection
+is pending. IServ reported a DNS failure before and after the switch. For rollback
+use the verified Compose backups ending in 9.8.11-20261217T093437Z after checking
+for newer state changes. See the German operations log for the full procedure.
+
+## Production calendar draft (17 Dec 2026) <!-- mailhelp-id:betrieb/kalenderentwurf-in-produktion-17122026 -->
+
+Two requests to `/einstellungen/zielprofile` failed with HTTP 500 at 06:58 CET.
+The draft still referenced the configuration from before the two report limits
+changed on 3 December. We verified the original SHA-256 and the independent changes,
+saved the draft under `/opt/mailhelp/backups/profile-repair-20261217T060442Z/`,
+and briefly paused the production container to atomically update the base hash
+and increment the draft version from 7 to 8. The active configuration and pending
+values stayed unchanged. No release or calendar write took place. The renderer
+returned 200 with a synthetic session and stubbed diagnostics and mail counts.
+Unauthenticated HTTPS returned 303. Restore the original file under the same pause
+only if no subsequent edits exist. Restoring it also restores the conflict.
 
 ## Version 9.8.9 and host update (16 Dec 2026) <!-- mailhelp-id:betrieb/version-989-und-host-update-16122026 -->
 

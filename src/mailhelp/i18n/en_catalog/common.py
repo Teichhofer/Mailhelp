@@ -1309,6 +1309,12 @@ CATALOG: dict[str, str] = {
     'Balken für Details berühren, mit der Maus zeigen oder per Tab fokussieren.':
         'Touch bars for details, hover with the mouse, or focus via Tab.',
     'Alle erneut versuchen': 'Retry all',
+    '<p>Wenn Analysedaten fehlen, ruft Mailhelp die Originalmail erneut ab. '
+    'Die neue Analyse kann KI-Punkte verbrauchen.</p>':
+        '<p>If analysis data is missing, Mailhelp retrieves the original email again. '
+        'The new analysis may use AI points.</p>',
+    'Mit „Erneut versuchen“ die Originalmail neu abrufen und analysieren.':
+        'Select “Try again” to retrieve and analyse the original email again.',
     'Alle ignorieren': 'Ignore all',
     'KI-Anbieter': 'AI provider',
     'Abschluss': 'Completion',

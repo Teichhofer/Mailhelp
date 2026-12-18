@@ -274,7 +274,7 @@ class MailPipeline:
 
     def _ask_relevance(self, run: ProcessingRun) -> None:
         state, name = run.state, run.name
-        if state.steps.summary_notification == "pending":
+        if state.steps.summary_notification == "pending" or state.relevance_dialog is None:
             state.relevance_dialog = RelevanceDialog(mail_id=state.id)
             state.awaiting_relevance = True
             self.o.save(name, state)

@@ -34,6 +34,30 @@ def apply(configured):
     web.run()
 
 
+def test_target_profiles_recover_stale_calendar_draft(profiled):
+    web, setup = profiled.web, profiled.runtime.setup
+    path = "/einstellungen/zielprofile"
+    refresh = path + "/aktualisieren"
+    state = setup.save("web:" + web.auth.sessions()[0].id, 0, "calendar-draft", 6,
+                       {"targets.google_calendar": "new-target"})
+    config = setup.configuration.directory / "config.yaml"
+    config.write_bytes(config.read_bytes() + b"\n# report settings changed\n")
+    before = config.read_bytes()
+    page = web.browser.request("GET", path)
+    assert page.status == 200 and "Konfiguration neu einlesen" in page.body.decode()
+    assert "/postfaecher/uebernehmen" not in page.body.decode() and setup.state() == state
+    form = web.form(path, action=refresh)
+    assert web.browser.request("POST", refresh, {**form, "csrf": "bad"}).status == 403
+    assert web.browser.request("POST", refresh, {**form, "version": "0"}).status == 409
+    assert setup.state() == state
+    for _ in range(2):
+        assert web.browser.request("POST", refresh, form).status == 303
+    assert setup.state().version == state.version + 1 and setup.state().patch == state.patch
+    assert setup.draft_settings().targets.google_calendar == "new-target"
+    assert config.read_bytes() == before and web.writer.created == 0
+    assert "Zielprofil hinzufügen" in web.browser.request("GET", path).body.decode()
+
+
 def test_mailbox_tabs_and_inherited_controls_are_visible(profiled):
     web = profiled.web
     assert "Privat" in web.browser.request("GET", "/einstellungen/postfaecher").body.decode()

@@ -502,8 +502,10 @@ keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als
 Über der Fehlerliste stehen **Alle erneut versuchen** und **Alle ignorieren**. Eine
 Bestätigungsseite nennt vorher die Zahl der betroffenen Mails; erst dort wird die Aktion
 ausgelöst. Danach meldet die Liste, wie viele Mails eingereiht wurden. Mails, die sich inzwischen
-geändert haben oder schon eingereiht sind, werden übersprungen. „Alle erneut versuchen“ lässt
-Mails ohne Analyse-Daten und bereits angeforderte Versuche aus.
+geändert haben oder schon eingereiht sind, werden übersprungen. Auch der Hinweis oben auf der Seite führt mit **Alle erneut versuchen**
+zur Bestätigung. Fehlen Analysedaten und gab es noch keine Vorschläge oder Schreibversuche,
+kann Mailhelp die Originalmail erneut abrufen. Dafür muss sie noch im Postfach liegen.
+Die Analyse kann KI-Punkte verbrauchen.
 Beide Schaltflächen ändern nur den gespeicherten Zustand. Ein neuer Termin oder eine
 Aufgabe benötigt weiterhin eine eigene Bestätigung des Vorschlags.
 

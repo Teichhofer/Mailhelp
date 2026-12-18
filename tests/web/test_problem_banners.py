@@ -105,7 +105,7 @@ def test_regression_a_calendar_without_chosen_target_is_shown_on_every_page(web,
         assert 'data-banner="access:google_calendar:1:target_pending"' in text, path
         assert "<strong>Google Kalender: Angemeldet, aber noch kein Ziel gewählt.</strong>" in text
         assert "Kalenderabgleich und Kalenderänderungen sind derzeit nicht möglich." in text
-        assert 'href="/einstellungen/zielprofile">Ziel auswählen</a>' in text
+        assert 'href="/google/kalender/wechseln?profile=1">Ziel auswählen</a>' in text
         assert text.index('data-banner="access:') < text.index("</main>")
     assert fingerprint(web) != before  # open pages reload when the notice appears
     # Choosing the calendar installs a new writer; its proof removes the notice at once.
@@ -127,7 +127,7 @@ def test_the_customer_sees_their_target_but_not_the_operators_records(web, tmp_p
     web.browser = signed_in(web)
     customer = page(web)
     assert 'data-banner="access:google_calendar:1:target_pending"' in customer
-    assert 'href="/einstellungen/zielprofile">Ziel auswählen</a>' in customer
+    assert 'href="/google/kalender/wechseln?profile=1">Ziel auswählen</a>' in customer
     assert "<strong>KI-Zugang: Anmeldung abgelehnt.</strong>" in customer
     assert 'href="/einstellungen/zugangsdaten"' not in customer  # the frame drops operator links
     assert 'data-banner="quarantined"' not in customer
@@ -153,6 +153,7 @@ def test_failed_mails_are_counted_from_the_overview_and_link_to_the_failure_list
         text = page(web, path)
         assert 'data-banner="failed-mails:2"' in text and "<strong>2 Mails mit Fehler.</strong>" in text
         assert 'href="/mails?state=failed">Fehler ansehen</a>' in text
+        assert 'href="/mails/fehler/alle?aktion=retry">Alle erneut versuchen</a>' in text
     state = web.store.load_model("mail-" + mail_id(6), MailState)
     state.processing_filed = True  # "Ignorieren" in the failure list files the mail
     web.store.save("mail-" + mail_id(6), state.model_dump(mode="json"))
@@ -177,6 +178,8 @@ def test_each_access_cause_names_its_effect_and_repair():
                         access("unavailable", "target_pending")))
     assert ("<strong>Google Kalender (Zielprofil 2): Das gewählte Ziel wurde nicht gefunden.</strong> "
             "Kalenderabgleich") in text
+    assert 'href="/google/kalender/wechseln?profile=2">Ziel auswählen</a>' in text
+    assert 'href="/einstellungen/zielprofile">Ziel auswählen</a>' in html(access=(access("todoist", "target_missing"),))
     assert "<strong>Todoist: Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert.</strong> " \
            "Abgleich und Anlage von Aufgaben" in text
     assert "<strong>Google Tasks: Die Freigabe ist nicht mehr gültig.</strong>" in text
@@ -190,7 +193,7 @@ def test_each_access_cause_names_its_effect_and_repair():
                                        access("google_calendar", "target_pending"),
                                        access("todoist", "login_rejected")))
     assert 'href="/google/verbinden?profile=2">Google erneut verbinden</a>' in hosted
-    assert 'href="/einstellungen/zielprofile">Ziel auswählen</a>' in hosted
+    assert 'href="/google/kalender/wechseln?profile=1">Ziel auswählen</a>' in hosted
     assert 'href="/einstellungen/zielprofile">Verbindung prüfen</a>' in hosted
     with use_locale(Locale.EN):
         english = html(access=(access("google_calendar", "target_pending"), access("llm", "login_rejected")))

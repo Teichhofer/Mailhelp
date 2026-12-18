@@ -47,6 +47,20 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   Postfach dort durch eine abgelehnte Anmeldung aus, unterbleibt der Hinweis auf seine
   nicht lesbaren Ordner.
 
+  Für Google Kalender öffnet „Ziel auswählen“ bei fehlendem oder nicht mehr
+  verfügbarem Ziel direkt die Kalenderliste des betroffenen Profils. „Kalender
+  übernehmen“ aktiviert die Dropdown-Auswahl über die bestehende OAuth-Aktivierung.
+  Die Auswahl gibt keine Termine frei. Verlangt der Anmeldedienst eine neue
+  Freigabe, bietet die Seite für dasselbe Profil „Weiter zu Google“ an. Erst der
+  geschützte POST startet die Anmeldung.
+
+  Bei einem veralteten Einstellungsentwurf zeigen die Zielprofile eine Konfliktseite.
+  Der GET verändert keine Daten und bietet keine Übernahme an. „Konfiguration neu
+  einlesen“ prüft den bestehenden Entwurf gegen die aktuelle Konfiguration und erhält
+  vorgemerkte Werte. Der POST verlangt Sitzung, CSRF, Entwurfsversion und
+  Idempotenzschlüssel. Das Verwerfen bleibt eine getrennte Aktion. Weder das Öffnen
+  noch das erneute Einlesen aktiviert ein Kalenderziel.
+
   Die Ursachen der Zugangsprüfung hält `support/access_problems.py` nur im Speicher:
   - Die Prüfung beim Start und alle 15 Minuten findet sie wieder.
   - Netzwerkfehler und Zeitüberschreitungen zählen nicht.
@@ -767,7 +781,7 @@ für die Auflösung und Klärung von Datumsbereichen nicht erforderlich.
 
 Plan: [docs/Planung-7.3.md](docs/Planung-7.3.md). Seit 7.3.1 zeigt die Fehlerliste `/mails?state=failed`
 je Mail Ursache, Stufe und Fehlversuche (`review/error_reporting.py`) und bietet „Erneut versuchen“
-(`RETRY_MAIL`, nur mit vorhandenen Analyse-Daten), „Ignorieren“ (`FILE_MAIL`) und „Details“. Die
+(`RETRY_MAIL`), „Ignorieren“ (`FILE_MAIL`) und „Details“. Die
 Aktionen sind versionsgebunden (`analysis_round`), CSRF-geschützt und idempotent; aus der Liste
 führt das Ergebnis zurück zur Liste. Eine Mail mit angefordertem Versuch bleibt bis zur Verarbeitung
 gekennzeichnet in der Liste. Berichte enthalten keine Mailinhalte oder Geheimnisse. Seit 7.3.2 steht
@@ -775,6 +789,14 @@ der Fehler als Karte oben auf der Mailseite mit aufklappbarem, kopierbarem Beric
 Liste öffnet ihn als Dialog und führt ohne JavaScript zur Mailseite. Seit 7.3.3 wirken „Alle erneut
 versuchen“ und „Alle ignorieren“ nach einer Bestätigungsseite auf alle angezeigten fehlgeschlagenen
 Mails (höchstens 200), je Mail als eigener versionsgebundener Befehl über die normale Warteschlange.
+
+Seit 9.8.13 führt „Alle erneut versuchen“ auch vom Banner zur Bestätigung.
+Fehlen Ergebnisse nach abgeschlossener Zusammenfassungsbenachrichtigung, kann
+Mailhelp vor der Vorschlagserstellung die Originalmail anhand der unveränderten
+IMAP-Identität neu abrufen und mit der aktuellen Konfiguration analysieren.
+Vorschläge, Schreibversuche, Relevanzdialoge und begonnene Vorschlagsmeldungen
+schließen diesen Neustart aus. Bereits gemeldete Zusammenfassungen werden beim
+Neustart übersprungen. Die Bestätigung gibt keine externe Anlage frei.
 
 ## Ergänzung 7.2: Google Tasks und Notion als Aufgabenziele
 

@@ -1,5 +1,28 @@
 # Änderungen
 
+## 9.8.13 – Fehlgeschlagene Mails erneut versuchen
+
+- Der Fehlerhinweis führt direkt zur Sammelbestätigung. Bei fehlenden Analysedaten kann Mailhelp die Originalmail für eine neue Analyse abrufen, sofern keine Vorschläge oder Schreibversuche vorliegen.
+
+## 9.8.12 – Google-Zugriff erneuern
+
+- Bei abgelaufener Google-Freigabe bietet die Kalenderauswahl direkt die erneute Anmeldung für dasselbe Profil an.
+
+## 9.8.11 – Google-Kalender direkt auswählen
+
+- Der Banner öffnet die Kalenderauswahl des betroffenen Profils. Ein Klick auf
+  „Kalender übernehmen“ aktiviert die Auswahl. Bei veralteten Entwürfen bieten die
+  Zielprofile das erneute Einlesen der Konfiguration an.
+
+- Commit `3c778cb0` hatte 176 Dateien aus `.tmp/` sowie die lokalen Übergabenotizen
+  `UEBERGABE.md` und `UEBERGABE-8.0.md` versioniert, darunter ein Chrome-Aufnahmeprofil,
+  ein Absturzbericht, Vorschaubilder und vier 9.6.1-Quellarchive (rund 46 MB).
+  Die Prüfung ergab keine Zugangsdaten: Cookie-, Anmelde-, Verlaufs- und
+  Formulardatenbanken des Profils waren leer, `Local State` enthielt keinen Schlüssel.
+  Die Dateien sind aus dem aktuellen Stand entfernt und bleiben lokal erhalten;
+  `.gitignore` schließt `.tmp/` und `UEBERGABE*.md` künftig aus. In der Git-Historie
+  bleiben sie vorhanden.
+
 ## 9.8.10 – Deployment von 9.8.9
 
 - Produktion, Demo und `kunde` zeigen die Problemhinweise aus 9.8.9 auf jeder Seite.

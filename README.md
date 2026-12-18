@@ -13,7 +13,16 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.10 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.8.13 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.8.13 bietet im Fehlerhinweis „Alle erneut versuchen“. Bei fehlenden Analysedaten kann Mailhelp geeignete Mails erneut aus dem Postfach abrufen.
+
+Version 9.8.12 bietet bei abgelaufener Freigabe direkt „Weiter zu Google“ an.
+
+Version 9.8.11 öffnet über „Ziel auswählen“ direkt die verfügbaren Google-Kalender
+des betroffenen Profils. Im Dropdown den Kalender wählen und einmal „Kalender
+übernehmen“ anklicken. Veraltete Entwürfe können in den Zielprofilen neu eingelesen
+werden. Lokale Arbeitsdateien bleiben von der Git-Erfassung ausgeschlossen.
 
 Version 9.8.10 dokumentiert den Betrieb von 9.8.9 auf Produktion, Demo und
 `kunde`. Prüfungen und Rückkehr auf 9.8.7 stehen im [Betriebsnachweis](docs/Betrieb.md).

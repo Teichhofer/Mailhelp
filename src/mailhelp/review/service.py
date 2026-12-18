@@ -354,7 +354,7 @@ class ReviewService:
         return ReviewResult(status=ResultStatus.DONE, message=de("Mail als {label} eingestuft.", label=label))
 
     def _processing(self, command: ReviewCommand) -> ReviewResult:
-        apply(self.controller.store, command)
+        apply(self.controller.store, command, self.controller.relevance_handler)
         return ReviewResult(status=ResultStatus.DONE, message=(
             de("Erneuter Versuch beim nächsten Abruf.") if command.kind == CommandKind.RETRY_MAIL else
             de("Mail als nicht verarbeitet abgelegt; sie bleibt im Archiv.")))

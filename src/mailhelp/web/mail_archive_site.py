@@ -110,7 +110,7 @@ class MailArchiveSite:
         facts += [(msg("Modellaufrufe"), ", ".join(report.call_ids))] if report.call_ids else []
         rows = "".join(f"<dt>{e(name)}</dt><dd>{e(value)}</dd>" for name, value in facts)
         actions = failure_forms(csrf, state.id, state.analysis_round,
-                                retryable=not state.missing_analysis_steps and not retry_pending(state))
+                                retryable=state.can_retry_processing and not retry_pending(state))
         return tr(
             (
                 '<section class="card error-card" id="fehlerbericht" '

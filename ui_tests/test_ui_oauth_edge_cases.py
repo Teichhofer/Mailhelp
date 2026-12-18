@@ -133,7 +133,7 @@ def test_google_calendar_switch_consent_failure_and_disconnect(https_browser, tm
         page.get_by_role("link", name="Anderen Kalender wählen", exact=True).click()
         expect(page.locator("select[name='google_calendar']")).to_be_visible()
         page.locator("select[name='google_calendar']").select_option("arbeit@group.calendar.google.com")
-        page.get_by_role("button", name="Ziel auswählen", exact=True).click()
+        page.get_by_role("button", name="Kalender übernehmen", exact=True).click()
         page.wait_for_url(origin + "/google/kalender?auftrag=*")
         expect(page.locator("p[role=status]").first).to_have_text("Verbunden")
         assert harness.setup.state().config["targets"]["google_calendar"] == "arbeit@group.calendar.google.com"

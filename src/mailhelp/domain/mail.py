@@ -92,6 +92,17 @@ class MailState(StrictModel):
         return data
 
     @property
+    def can_retry_processing(self) -> bool:
+        """Only rebuild expired results before any proposal or external write."""
+        return not self.missing_analysis_steps or (
+            self.steps.completion == "completed" and self.steps.summary_notification == "completed"
+            and self.steps.action_detection in {"failed", "skipped"}
+            and self.steps.auto_draft == "pending" and self.steps.proposal_notification == "pending"
+            and not any((self.proposals, self.normalized_proposals, self.proposal_notifications,
+                         self.write_attempts, self.awaiting_relevance, self.relevance_dialog))
+        )
+
+    @property
     def retry_requested(self) -> bool:
         """7.3: a failed mail whose next attempt is already due – retried by hand or waiting for the
         rate limit; a failure records its retry counter, a manual retry clears it."""

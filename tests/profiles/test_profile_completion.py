@@ -23,6 +23,7 @@ from tests.fakes.shared_telegram_dialog import proposal
 
 
 @pytest.mark.parametrize(("method", "path"), [
+    ("POST", "/einstellungen/zielprofile/aktualisieren"),
     ("GET", "/einstellungen/postfaecher"), ("GET", "/einstellungen/postfaecher/1"),
     ("GET", "/einstellungen/zielprofile"), ("POST", "/einstellungen/postfaecher/speichern"),
     ("POST", "/einstellungen/zielprofile/speichern"), ("POST", "/einstellungen/postfaecher/thema"),

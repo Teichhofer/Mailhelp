@@ -1,6 +1,121 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.8.9 (Produktion, Demo und `kunde`), 16.12.2026.
+Geprüft für Mailhelp 9.8.13 auf Produktion, Demo und `kunde`, 18.12.2026.
+
+## Sammelwiederholung in 9.8.13 (18.12.2026)
+
+Am 18.12. um 06:34 UTC wechselten Produktion, Demo und `kunde` auf 9.8.13.
+Unter 9.8.12 schloss die Auswahl Mails mit abgelaufenen Zwischenergebnissen aus.
+Der Regressionstest mit 27 synthetischen Mails scheiterte auf 9.8.12 und bestand
+auf 9.8.13 mit und ohne bereits angeforderten Einzelversuch. Im laufenden
+Produktionscontainer lieferte die Bestätigungsseite mit synthetischer Sitzung
+HTTP 200 und erfasste alle 27 Mails. Kein POST zur Wiederholung.
+
+Ablauf wie bei 9.8.11 mit `stage9813` und `candidate-9813.json` unter
+`/opt/mailhelp/uploads`. Lokaler Arbeitsstand auf 951b8e5f, kein neuer Commit.
+Image-ID `sha256:2c443173c622b1856ea1aaf0d661fc64ccd804d0fa5260f007d8ee22205472d4`.
+Paketbau, Offline-Prüfungen, 7.407 Python-Tests und fünf Lasttests bestanden bei
+vollständiger Zeilen- und Branch-Abdeckung. 1.062 Browsertests bestanden.
+Der zusätzliche Test mit beiden Varianten lief anschließend separat.
+Landingpage laut `devtools.landing_release compare` aktuell. Nach Sicherung und
+Prüfung der fünf Archive aktualisierten `apt-get update` und `apt-get upgrade -y`
+libgstreamer1.0-0 auf 1.28.2-1ubuntu0.2. nginx aktiv, Konfiguration gültig,
+Binary `/usr/sbin/nginx`, kein Neustart erforderlich. Certbot v5.10.0 aktuell.
+Alle zehn HTTPS-Prüfungen und der Formulardienst lieferten 200. IMAGE_UPDATED 0.
+Die drei jüngsten Sicherungen je Ziel wurden geprüft und behalten, 9.8.9 entfernt.
+Rückkehr auf 9.8.12 mit den Compose-Sicherungen mit Endung
+`9.8.13-20261218T063309Z` wie unten beschrieben. Vor einer Datenrücksicherung
+neu eingereihte Befehle und bereits ausgeführte Aktionen abgleichen.
+
+## Google-Anmeldung bei der Kalenderwahl (17.12.2026)
+
+Am 17.12. um 10:03 UTC wechselten Produktion, Demo und `kunde` auf 9.8.12.
+Der Anmeldedienst meldete beim Laden der Kalenderliste `reconnect_required`.
+Die Seite bietet jetzt „Weiter zu Google“ für dasselbe Profil an. Mit produktiver
+Verbindung und synthetischer Sitzung lieferte der Seitenrenderer im Kandidaten
+und im laufenden Container HTTP 200 mit Anmeldung. Die Kalenderliste bleibt bis
+zur erneuten Freigabe durch den Nutzer leer. Keine Kalenderänderung.
+
+Ablauf wie bei 9.8.11 mit `stage9812` und `candidate-9812.json` unter
+`/opt/mailhelp/uploads`. Lokaler Arbeitsstand auf 951b8e5f, kein neuer Commit.
+Image-ID `sha256:3d7e4d15356752963e43b666dc252b9a615e947c8e94ef85f0d69c4f8624baaa`.
+7.403 Python-Tests und fünf Lasttests bestanden bei vollständiger Zeilen- und
+Branch-Abdeckung, außerdem 1.062 Browsertests. Landingpage aktuell. Nach der
+Sicherung liefen `apt-get update` und `apt-get upgrade -y` ohne ausstehende Updates.
+nginx aktiv, Test erfolgreich, Binary `/usr/sbin/nginx`, kein Neustart erforderlich.
+Certbot v5.10.0 aktuell. Alle zehn HTTPS-Prüfungen bestanden. IMAGE_UPDATED 0.
+Die drei jüngsten Sicherungen je Ziel wurden geprüft und behalten, 9.8.7 entfernt.
+Für die Rückkehr auf 9.8.11 wie unten beschrieben die geprüften Sicherungen mit
+Endung `9.8.12-20261217T100207Z` verwenden. Eine inzwischen erneuerte Google-Freigabe
+vor jeder Wiederherstellung abgleichen.
+
+## Version 9.8.11 und Host-Update (17.12.2026)
+
+Um 09:36:44 UTC liefen alle drei Instanzen mit `mailhelp-production:9.8.11`
+(`sha256:fac719aba5709d094d72e85269217646a0b0a70952ab8535d8fb4114cb238eb3`).
+Grundlage war der lokal geprüfte Arbeitsstand auf `951b8e5f`, ohne neuen Commit.
+7.402 Python-Tests und fünf Lasttests bestanden bei vollständiger Zeilen- und
+Branch-Abdeckung. 1.062 Browsertests bestanden einschließlich zwölf separat
+wiederholter WebKit-Tests. Der erste Upload hing und wurde vor dem Build wiederholt.
+
+1. Pfade aus `candidate-989.json` aus Git mit den geänderten Arbeitsdateien
+   paketieren. SHA-256 des Archivs
+   `f84f6aeacd19ad2ffd15952b7e862629aaf0217f44599adbbd185ab2d7b20eb0`.
+   Unter `/opt/mailhelp/uploads/stage9811` mit `python3 build_remote.py`
+   Prüfsummen kontrollieren und mit `docker build --pull` bauen. Offline bestanden
+   Konfigurationstest, Hilfe, Bannerlink, Einladung, PDF und Ereignisschema.
+2. `python3 backup_remote.py` sicherte bei gestoppten Containern fünf Archive
+   und startete die Dienste wieder. Unter `/opt/mailhelp/backups` liegen die
+   Sätze mit den Präfixen `upgrade-`, `kunde-upgrade-` und `auth-host-maintenance-`
+   und der Endung `9.8.11-20261217T093437Z`. Hashes in `deployment.json` geprüft.
+3. `python3 host_update_remote.py` führte `apt-get update` und `apt-get upgrade -y`
+   aus. 14 Pakete aktualisiert, darunter Perl, Vim, wget und setuptools.
+   Details in `/opt/mailhelp/uploads/apt-9811.log`. nginx aktiv, `nginx -t`
+   erfolgreich, Binary `/usr/sbin/nginx`. Certbot v5.10.0 aktuell. Kernel
+   7.0.0-48-generic, keine Neustartanforderung. `devtools.landing_release compare`
+   meldete LANDING_AKTUELL.
+4. `python3 rollout_remote.py` prüfte alle drei Compose-Dateien und wechselte mit
+   `up -d --no-build --no-deps` auf 9.8.11. Auth blieb auf 9.3.8.
+   Zehn HTTPS-Prüfungen und der Formulardienst lieferten 200, die Kalenderwahl
+   ohne Sitzung 303. Kein Containerneustart nach dem Wechsel. Testkonten meldeten
+   IMAGE_UPDATED 0. Kalenderwahl offen, IServ-DNS-Fehler schon vor dem Wechsel.
+   `python3 retention_remote.py` prüfte die drei jüngsten Sätze je Ziel und
+   entfernte die Sätze zu 9.8.5.
+
+Rückkehr nach Prüfung zwischenzeitlicher Änderungen gemäß Serverhandbuch.
+Gesicherte Compose-Dateien für 9.8.9 wiederherstellen, je Projekt mit
+`config --quiet` prüfen und den Dienst neu erstellen. Laufzeitdaten nur bei
+Bedarf nach separater Sicherung und Abgleich externer Aktionen zurückspielen.
+Anschließend Versionen, Zugänge und HTTPS erneut prüfen.
+
+## Kalenderentwurf in Produktion (17.12.2026)
+
+Zwei GETs auf `/einstellungen/zielprofile` um 06:58 Uhr MEZ lieferten HTTP 500.
+`SetupService.draft_settings()` meldete `ConfigurationConflict`. Der Entwurf vom
+30.11. basierte auf dem Stand vor der Änderung der Berichtslimits am 03.12.
+
+1. Unter `/opt/mailhelp/runtime` die SHA-256-Summe von
+   `config.yaml.before-report-5000-20261203T193314Z` mit `base_hash` aus
+   `data/production/setup-state.json` vergleichen. Der YAML-Vergleich ergab nur
+   Änderungen an `activity_report.max_mails` und `activity_report.max_llm_calls`.
+   Der Entwurf betraf ausschließlich Google-Kalender, Anbieter und Verbindung.
+2. Im Container `mailhelp-update-mailhelp-1` mit aktualisierter Basis im Speicher
+   den Entwurf validieren. Original unter
+   `/opt/mailhelp/backups/profile-repair-20261217T060442Z/setup-state.json`
+   sichern und byteweise prüfen. In einer temporären Datei mit gleichem Eigentümer
+   nur `base_hash` auf SHA-256 der aktuellen Konfiguration und `version` von 7 auf 8
+   setzen. Container kurz mit `docker pause` anhalten, beide Originaldateien erneut
+   auf unveränderten Inhalt prüfen, Entwurf atomar ersetzen und mit `docker unpause`
+   fortsetzen. Keine Aktivierung, kein externer Schreibzugriff, kein Deployment.
+3. Nachprüfung erfolgreich. Die Konfiguration und der vorgemerkte Inhalt blieben
+   identisch. Der Seitenrenderer lieferte im Container HTTP 200 mit synthetischer
+   Sitzung und simulierten Diagnose- und Mailzählfunktionen. HTTPS ohne Anmeldung
+   lieferte 303. Der Container lief weiter.
+
+Rückkehr nur bei unverändertem Reparaturstand. Unter derselben Schreibsperre die
+gesicherte Datei mit ursprünglichem Eigentümer atomar zurückspielen und den
+Container fortsetzen. Damit tritt der alte Konflikt erneut auf. Bei neueren
+Entwürfen keine alte Sicherung darüber kopieren.
 
 ## Version 9.8.9 und Host-Update (16.12.2026)
 

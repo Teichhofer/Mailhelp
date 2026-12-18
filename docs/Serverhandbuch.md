@@ -1,31 +1,38 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.8.9 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.8.13 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
 
-Stand: 16. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 18. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
 
 ## Bestätigter Bestand und Grenzen
 
-Seit 16.12.2026 verwenden Produktion, Demo und `kunde` das geprüfte Image
-`mailhelp-production:9.8.9`. Der Quellstand aus Commit `de06eee1` liegt unter
-`/opt/mailhelp/releases/9.8.9`. Revision und Prüfsummen der Anwendung stehen in
-`/opt/mailhelp/uploads/candidate-989.json`. Auth bleibt auf
-`inboxstride-auth:9.3.8-42162fe`. Die Landingpage ist unverändert aktuell
-(`/opt/inboxstride/releases/20261202T082959Z-42162fe`), inklusive deutscher und
-englischer Rechtsseiten. Die folgenden älteren Versionsangaben sind Historie.
+Die Sammelauswahl lässt sich unter `/mails/fehler/alle?aktion=retry` mit einer
+angemeldeten Sitzung lesend prüfen. Für eine Betriebsprüfung nur die angezeigte
+Anzahl prüfen. Erst die Bestätigung beauftragt die erneute Verarbeitung.
 
-Für die Rückkehr auf 9.8.7 liegen konsistente Sicherungen vom 16.12.2026,
-11:51:00 UTC, unter `/opt/mailhelp/backups/upgrade-9.8.9-20261216T115100Z`,
-`kunde-upgrade-9.8.9-20261216T115100Z` und `auth-host-maintenance-9.8.9-20261216T115100Z`.
-Die jeweilige `deployment.json` nennt vorherige Images und Archivprüfsummen.
-Vorgehen und Ergebnisse stehen in [Betrieb](Betrieb.md) im Eintrag zu 9.8.9.
+Am 17.12.2026 wurde in Produktion der Kalenderentwurf neu auf die gültige
+`config.yaml` bezogen. Image, Dienstkonfiguration und Vorlagen blieben gleich.
+Bei `request_failed` mit `ConfigurationConflict` für `/einstellungen/zielprofile`
+zuerst die Basis des Entwurfs mit der gesicherten Konfiguration vergleichen.
+Den Entwurf nur bei nachweislich unabhängigen Änderungen wie im
+[Betriebsnachweis](Betrieb.md) vom 17.12.2026 aktualisieren. Bei Überschneidungen
+die Unterschiede vor einer Übernahme mit dem Nutzer klären.
 
+Seit 18.12.2026, 06:34 UTC, laufen Produktion, Demo und `kunde` mit
+`mailhelp-production:9.8.13` aus `/opt/mailhelp/releases/9.8.13`.
+Der geprüfte Arbeitsstand basiert auf `951b8e5f` und enthält lokale Änderungen.
+Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-9813.json`.
+Auth bleibt auf `inboxstride-auth:9.3.8-42162fe`, die Landingpage auf
+`20261202T082959Z-42162fe`. Rückkehr auf 9.8.12 und Sicherungen vom 18.12.
+siehe [Betriebsnachweis](Betrieb.md). Die Kalenderwahl erfolgt direkt über
+`/google/kalender/wechseln?profile=1` für Profil 1. Andere Profile verwenden
+ihre eigene Nummer. Bei einer abgelaufenen Google-Freigabe startet „Weiter zu Google“ die erneute Anmeldung. IServ meldete am 17.12. einen DNS-Fehler.
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3 (Paket 1.28.3-2ubuntu1.16). Host-Pakete zuletzt am 15.12.2026 aktualisiert;
+Compose 2.40.3, nginx 1.28.3 (Paket 1.28.3-2ubuntu1.16). Host-Pakete zuletzt am 18.12.2026 aktualisiert;
 Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
 Swap aktiv, kein Neustart erforderlich. Stand 15.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.

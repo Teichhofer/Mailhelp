@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import parse_qs
 
-from ..external.hosted_oauth import forget_locally
+from ..external.hosted_oauth import HostedRefused, forget_locally
 from ..i18n import msg, tr
 from ..mailbox.mailbox_settings import target_profiles
 from .forms import post_form, select
@@ -58,6 +58,9 @@ class OAuthActivationSite:
                   "Eine notwendige Zielauswahl bleibt erhalten. Die Anmeldung legt keine Einträge an.</p>"
                   "<p>Zur sicheren Kontozuordnung wird auch die Kontokennung lesend geprüft.</p>",
                   provider=self.provider.title(), profile=profile)
+        return self._sign_in(body, session, profile, version, revision, previous)
+
+    def _sign_in(self, body: str, session: Any, profile: int, version: int, revision: str, previous: str) -> Response:
         answer = self.page(body + post_form(self.base + "/verbinden", self.site.auth.csrf_token(session.id), "",
             msg("Weiter zu Google") if self.provider == "google" else msg("Weiter zum Anbieter"),
             profile=profile, version=version, revision=revision)
@@ -148,11 +151,20 @@ class OAuthActivationSite:
     def calendars(self, request: Request, session: Any) -> Response:
         try:
             profile = int(parse_qs(request.query, max_num_fields=5).get("profile", ["1"])[0])
-            choices = self.runtime.google_choices(profile, False)
-            _connection, version, _revision = self.runtime.snapshot(profile, "google")
+            _connection, version, revision = self.runtime.snapshot(profile, "google")
+            try:
+                choices = self.runtime.google_choices(profile, False)
+            except HostedRefused as exc:
+                if exc.code not in {"reconnect_required", "disconnected", "missing_scopes"}:
+                    raise
+                body = f'<h1>{e(tr("Google erneut verbinden"))}</h1>' + tr(
+                    "<p>Um die Kalenderliste zu laden, erneuere bitte den Google-Zugriff für Zielprofil {profile}. "
+                    "Danach kannst du deinen Kalender auswählen.</p>", profile=profile)
+                return self._sign_in(body, session, profile, version, revision, "")
             controls = select("google_calendar", msg("Google-Kalender"), "", choices)
-            return self.page(post_form("/google/kalender/wechseln", self.site.auth.csrf_token(session.id),
-                controls, msg("Ziel auswählen"), profile=profile, version=version))
+            heading = tr("<h1>{p0} auswählen</h1>", p0=msg("Google-Kalender"))
+            return self.page(heading + post_form("/google/kalender/wechseln", self.site.auth.csrf_token(session.id),
+                controls, msg("Kalender übernehmen"), primary=True, profile=profile, version=version))
         except Exception:
             return self.failed()
 

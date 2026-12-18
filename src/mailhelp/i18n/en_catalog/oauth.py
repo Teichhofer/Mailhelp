@@ -707,6 +707,10 @@ CATALOG: dict[str, str] = {
     'Für dieses Google-Konto gibt es keinen Kalender mit Schreibrecht. Bitte ein anderes Konto verbinden.':
         'This Google account has no calendar with write access. Please connect another account.',
     'Google erneut verbinden': 'Reconnect Google',
+    '<p>Um die Kalenderliste zu laden, erneuere bitte den Google-Zugriff für Zielprofil {profile}. '
+    'Danach kannst du deinen Kalender auswählen.</p>':
+        '<p>To load the calendar list, renew Google access for target profile {profile}. '
+        'You can then select your calendar.</p>',
     'Google-Verbindung abgebrochen': 'Google connection cancelled',
     'Google-Verbindung fortsetzen': 'Continue Google connection',
     'Google-Verbindung nicht möglich': 'Google connection not possible',

@@ -1,8 +1,8 @@
-# Verifizierter Stand 16.12.2026, Mailhelp 9.8.9; siehe Serverhandbuch und Betrieb.
+# Verifizierter Stand 18.12.2026, Mailhelp 9.8.13; siehe Serverhandbuch und Betrieb.
 # Nur synthetische Demo-Daten; kein Produktiv-Mount und keine Secrets.
 services:
   mailhelp-demo:
-    image: mailhelp-production:9.8.9
+    image: mailhelp-production:9.8.13
     command: ["--demo", "--config-directory", "/config"]
     restart: unless-stopped
     init: true

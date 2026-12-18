@@ -1,6 +1,7 @@
 """Authorized local processing controls; no external writes."""
 import hashlib
 from datetime import UTC, datetime
+from typing import Any
 
 from .. import state_names
 from ..domain.mail import MailState
@@ -10,7 +11,7 @@ from .commands import CommandKind, ReviewCommand
 from .errors import StaleCommand
 
 
-def apply(store: JsonStore, command: ReviewCommand) -> None:
+def apply(store: JsonStore, command: ReviewCommand, orchestrator: Any = None) -> None:
     with store.locked():
         name = state_names.mail(command.mail_id)
         state = store.load_model(name, MailState)
@@ -20,8 +21,17 @@ def apply(store: JsonStore, command: ReviewCommand) -> None:
             if state.analysis_round != command.version or state.error is None or state.processing_filed:
                 raise StaleCommand("Die Mail wurde inzwischen geändert oder verarbeitet.")
             if command.kind == CommandKind.RETRY_MAIL:
-                if state.missing_analysis_steps:
+                if not state.can_retry_processing or state.retry_requested:
                     raise StaleCommand("Analyse-Daten wurden entfernt; diese Mail kann nicht fortgesetzt werden.")
+                if state.missing_analysis_steps:
+                    if orchestrator is None:
+                        raise StaleCommand("Erneuter Abruf ist nicht verfügbar.")
+                    state = MailState(id=state.id, imap=state.imap, created_at=state.created_at,
+                                      analysis_round=state.analysis_round, display_headers=state.display_headers,
+                                      duplicate=state.duplicate, llm_call_ids=state.llm_call_ids, error=state.error,
+                                      config_fingerprint=orchestrator.fingerprint_for(state.imap.account_id))
+                    state.steps.summary_notification = "completed"
+                    orchestrator.remember_topics(state)
                 state.processing_retry = None
                 state.deferred_until = None
                 state.error.notification_marked_at = None

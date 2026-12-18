@@ -7,9 +7,9 @@ fstab geprüft, generierte systemd-Unit geladen und aktiv; Einzelheiten und
 Rückkehr im Serverhandbuch. Der hohe Anwendungsspeicherverbrauch ist damit
 nicht als behoben nachgewiesen.
 
-Stand vom 16. Dezember 2026. Produktion, Demo und `kunde` nutzen
-`mailhelp-production:9.8.9` aus `/opt/mailhelp/releases/9.8.9`.
-Drei Hostpakete aktualisiert (dpkg, sudo, patch). nginx läuft mit der
+Stand vom 18. Dezember 2026. Produktion, Demo und `kunde` nutzen
+`mailhelp-production:9.8.13` aus `/opt/mailhelp/releases/9.8.13`.
+Beim Wechsel auf 9.8.13 wurde libgstreamer1.0-0 aktualisiert. nginx läuft mit der
 installierten Binärdatei. Kein Neustart erforderlich. Kernel 7.0.0-48 und
 Swap aktiv. Der zentrale Anmeldedienst verwendet weiterhin
 `inboxstride-auth:9.3.8-42162fe`. Ältere Vorlagen nennen ihren eigenen Prüfstand;
