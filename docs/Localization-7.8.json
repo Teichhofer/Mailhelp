@@ -18146,8 +18146,8 @@
  {
   "surface": "status_pages",
   "producer": "src/mailhelp/web/status_pages.py",
-  "line": 321,
-  "key": "<p class=\"meta\">Beobachteter Stand seit Dienststart; diese Seite führt keine Verbindungsprüfung aus. Geänderte Verbindungen werden über „Konfiguration neu laden“ aktiviert; nicht übernommene Einrichtungsentwürfe sind nicht enthalten.</p>",
+  "line": 326,
+  "key": "<p class=\"meta\">Stand aus offenen Anmeldeproblemen, der letzten Verbindungsprüfung und den Kontakten seit Dienststart, auf allen Seiten gleich; diese Seite führt keine Verbindungsprüfung aus. Geänderte Verbindungen werden über „Konfiguration neu laden“ aktiviert; nicht übernommene Einrichtungsentwürfe sind nicht enthalten.</p>",
   "kind": "owned-interface-text",
   "test": "tests/unit/test_localization_inventory.py"
  },

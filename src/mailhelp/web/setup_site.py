@@ -12,9 +12,10 @@ from ..config import Settings
 from ..config.configuration import LIVE_FIELDS, MAILBOX_SETUP_FIELDS, ConfigurationConflict, file_hash, set_dotted
 from ..config.notifications import CATEGORIES, effective_profile
 from ..i18n import msg, tr
-from ..runtime.diagnostics import HELP, STATES, DiagnosticResult
+from ..runtime.diagnostics import HELP, DiagnosticResult
 from ..runtime.setup import DiagnosisRequired
 from .auth import PairingLimited, WebSession
+from .connection_state import badge
 from .forms import post_form
 from .http import Request, Response
 from .local_pairing import issue
@@ -410,6 +411,7 @@ class SetupSite:
         )
         body += tr("werden nicht angezeigt. Kalender, Todoist und IMAP werden ausschließlich gelesen.</p>")
         body += tr('<p><a class="button" href="/dienst/selbsttest">Alles auf einmal prüfen (Selbsttest)</a></p>')
+        states = self.site.connection_states()
         for name in service.checks:
             result = state.results.get(name, DiagnosticResult())
             if result.checked_at is not None and result.config_revision != self.runtime.setup.fingerprint():
@@ -419,7 +421,8 @@ class SetupSite:
                 "push_test": msg("Test-Push an dieses Gerät senden"),
                 "llm_test": msg("Synthetischen LLM-Test starten (kann Kosten verursachen)"),
             }.get(name, tr("{p0} prüfen", p0=name))
-            body += f'<section class="card"><h2>{e(name)}</h2><p role="status">{e(STATES[result.status])} · '
+            # 9.10.0: the state every page shows for this connection; time and duration of this check.
+            body += f'<section class="card"><h2>{e(name)}</h2><p role="status">{badge(states.check(name))} · '
             body += f'{e(result.checked_at or msg('noch nicht geprüft'))} · {result.duration_ms} ms</p>'
             body += f'<p>{e(HELP[result.code])}</p>'
             body += post_form("/diagnose/pruefen", self.site.auth.csrf_token(session.id), "", label,

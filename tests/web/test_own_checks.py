@@ -11,9 +11,10 @@ import threading
 import pytest
 
 from mailhelp.runtime.diagnostics import DiagnosticResult
+from mailhelp.web.connection_state import from_check
 from mailhelp.web.demo_site import BLOCKED
 from mailhelp.web.factory import WebComponents
-from mailhelp.web.own_checks import BUDGET_SECONDS, COOLDOWN_SECONDS, PATH, label, status
+from mailhelp.web.own_checks import BUDGET_SECONDS, COOLDOWN_SECONDS, PATH, label
 from mailhelp.web.permissions import customer_may
 from tests.fakes.customer_mode import signed_in
 
@@ -47,6 +48,15 @@ def customer(profiled):
     return profiled
 
 
+def shown(page, name):
+    """9.10.0: the state (level) and the words after *name*, as the four-state badge shows them."""
+    found = re.search(re.escape(name) + r'(?:</strong>)?: <span class="badge conn-state \w+" data-level="(\w+)">'
+                      r'<span class="conn-symbol" aria-hidden="true">.</span> ([^<]+)</span>'
+                      r'(?: <span class="meta">([^<]+)</span>)?', page)
+    assert found, name
+    return found.group(1), found.group(3) or ""
+
+
 def check(profiled, back=MAILBOXES, **extra):
     form = profiled.web.form(back, action=PATH)
     return profiled.web.browser.request("POST", PATH, {**form, **extra})
@@ -63,8 +73,11 @@ def test_regression_a_customer_checks_own_connections_without_operator_details(c
     assert "imap" in customer.checked and not {"llm", "llm_test", "telegram", "filesystem"} & set(customer.checked)
     page = web.browser.request("GET", MAILBOXES).body.decode()
     section = page[page.index("Eigene Verbindungen</h2>"):]
-    assert "Postfächer</strong>: Anmeldung erneuern" in section
-    assert "Kalender (Zielprofil 1)</strong>: vorübergehend nicht erreichbar" in section
+    assert shown(section, "Postfächer") == ("action", "Anmeldung erneuern.")
+    # 9.10.0: "calendar" and "calendar:1" check the same calendar; both lines show its one, newest state.
+    lines = re.findall(r"Kalender \(Zielprofil 1\)</strong>: (<span .*?</li>)", section)
+    assert len(lines) == 2 and lines[0] == lines[1]
+    assert 'data-level="' + web.site.connection_states().account("google_calendar:1").level + '"' in lines[0]
     assert not any(word in section for word in INTERNALS)
     assert web.writer.created == 0
 
@@ -78,7 +91,8 @@ def test_the_draft_check_buttons_show_the_customer_words(customer):
     customer.runtime.diagnostics._save(state)
     page = web.browser.request("GET", MAILBOXES).body.decode()
     draft = page[page.index("Vor dem Übernehmen"):]
-    assert "Kalender (Zielprofil 1): Anmeldung erneuern" in draft and ".env" not in draft  # 8.8.3: ".env prüfen"
+    assert shown(draft, "Kalender (Zielprofil 1)") == ("action", "Anmeldung erneuern.")
+    assert ".env" not in draft  # 8.8.3: ".env prüfen"
 
 
 def test_acceptance_7_a_second_click_waits_and_one_pass_runs_at_a_time(customer):
@@ -116,7 +130,7 @@ def test_acceptance_7_the_total_time_limit_and_a_hanging_check(customer):
         released.set()
     assert customer.checked == []  # nothing after the first one
     page = customer.web.browser.request("GET", MAILBOXES).body.decode()
-    assert "Postfächer</strong>: vorübergehend nicht erreichbar" in page
+    assert shown(page, "Postfächer")[0] == "limited"
 
 
 def test_target_profiles_page_bad_input_and_unavailable_runtime(customer, monkeypatch):
@@ -142,14 +156,10 @@ def test_target_profiles_page_bad_input_and_unavailable_runtime(customer, monkey
 
 def test_every_status_has_customer_words():
     for state in ("ready", "unchecked", "running", "disabled", "limited"):
-        text, _step = status(DiagnosticResult(status=state))
-        assert text and not any(word in text for word in INTERNALS)
-    for code, expected in (("auth", "Anmeldung erneuern"), ("permission", "Anmeldung erneuern"),
-                           ("unauthorized", "Anmeldung erneuern"), ("network", "vorübergehend nicht erreichbar"),
-                           ("tls", "vorübergehend nicht erreichbar"), ("service", "vorübergehend nicht erreichbar"),
-                           ("interrupted", "vorübergehend nicht erreichbar"), ("configuration", "Einstellung prüfen"),
-                           ("", "Einstellung prüfen")):
-        assert status(DiagnosticResult(status="failed", code=code))[0] == expected
+        assert not any(word in from_check(DiagnosticResult(status=state)).detail for word in INTERNALS)
+    for code in ("auth", "permission", "unauthorized", "network", "tls", "service", "interrupted", "configuration", ""):
+        detail = from_check(DiagnosticResult(status="failed", code=code)).detail
+        assert detail and not any(word in detail for word in INTERNALS)
     assert [label(name) for name in ("imap", "calendar", "todoist", "calendar:3", "tasks:3")] == [
         "Postfächer", "Kalender (Zielprofil 1)", "Aufgaben (Zielprofil 1)", "Kalender (Zielprofil 3)",
         "Aufgaben (Zielprofil 3)"]

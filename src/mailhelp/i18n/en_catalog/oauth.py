@@ -1005,4 +1005,15 @@ CATALOG: dict[str, str] = {
         'permission missing – connect again and grant every permission',
     'Anmeldedienst nicht erreichbar': 'sign-in service unreachable',
     'Dienst nicht erreichbar': 'service unreachable',
+    # 9.10.0: the four connection states (web.connection_state).
+    'Funktionsfähig': 'Working',
+    'Eingeschränkt': 'Limited',
+    'Handlung nötig': 'Action needed',
+    'Ungeprüft': 'Not checked',
+    'Anmeldung erneuern.': 'Renew the sign-in.',
+    'Berechtigung und Ziel prüfen.': 'Check the permission and the target.',
+    'Einstellung prüfen.': 'Check the setting.',
+    'Vorübergehend nicht erreichbar; später erneut prüfen.': 'Temporarily unreachable; check again later.',
+    'Ein Ordner war beim letzten Abruf nicht lesbar.': 'A folder could not be read at the last fetch.',
+    'Stand: {when}': 'As of {when}',
 }

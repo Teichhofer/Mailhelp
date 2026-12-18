@@ -19,8 +19,7 @@ from .. import __version__
 from ..llm.adapter import PermanentError
 from ..persistence.storage import JsonStore
 
-STATES = {"unchecked": "nicht geprüft", "running": "wird geprüft", "ready": "bereit",
-          "limited": "eingeschränkt", "failed": "fehlgeschlagen", "disabled": "deaktiviert"}
+# 9.10.0: the state words of a check moved to ``web.connection_state`` (four states for all pages).
 HELP = {"": "Keine weitere Maßnahme erforderlich.",
         "vapid_subject": "VAPID-Absender ist ein Beispielwert. Gültige Kontaktadresse unter Einrichtung eintragen.",
         "vapid_changed": "Serverschlüssel wurde geändert. Geräte neu aktivieren.",

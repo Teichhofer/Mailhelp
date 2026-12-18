@@ -105,7 +105,7 @@ def test_no_javascript_setup_and_diagnosis_remain_operable(browser, setup_server
         page.get_by_role("button", name="llm prüfen", exact=True).click()
         expect(page.get_by_role("heading", name="Verbindungen prüfen", exact=True)).to_be_visible()
         result = page.locator("section").filter(has=page.get_by_role("heading", name="llm", exact=True))
-        expect(result).to_contain_text("bereit")
+        expect(result).to_contain_text("Funktionsfähig")  # 9.10.0: the four-state badge
         page.goto(setup_server.url + "/einrichtung")
         control = page.get_by_label("Zeitzone (IANA)")
         control.fill("Europe/Berlin")
@@ -156,10 +156,12 @@ def test_status_lists_iserv_and_other_configured_accounts(page, setup_server):
     metrics.observe("poll_failed", {"service": "iserv", "account": 1, "error": "private"})
     page.reload()
     page.get_by_text("Betriebsdetails und Zähler anzeigen", exact=True).click()
-    expect(page.get_by_text("Fehler beim letzten Verbindungsversuch", exact=True)).to_be_visible()
+    state = page.locator("dt", has_text="IServ 1 · Grundschule").locator("xpath=following-sibling::dd[1]")
+    expect(state.locator(".conn-state")).to_have_attribute("data-level", "limited")  # 9.10.0
     metrics.observe("letters_listed", {"service": "iserv", "account": 1})
     page.reload()
-    expect(page.get_by_text("Fehler beim letzten Verbindungsversuch", exact=True)).to_have_count(0)
+    expect(state.locator(".conn-state")).to_have_attribute("data-level", "ok")
+    expect(state).not_to_contain_text("private")
     assert setup_server.writer.created == []
 
 

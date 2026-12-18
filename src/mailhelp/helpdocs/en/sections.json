@@ -1113,7 +1113,7 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Konten-verwalten.md",
-  "text": "For a rejected mailbox OAuth sign-in, “Reconnect mailbox” in the warning opens the\naffected Google or Microsoft mailbox. Restart the flow after a configuration or\ncredential change. For iCloud, start with the suggested name before `@`; if sign-in\nfails, try the full iCloud address as described in Apple's instructions.\n\n**Check own connections** (since 8.8.4, on **Mailboxes** and **Target profiles**) checks all own\nmailboxes, calendars and task lists read-only. Each connection then shows \"reachable\", \"Renew sign-in\",\n\"temporarily unreachable\", \"Check the setting\" or \"not set up\". Nothing is created or sent. A new check is\npossible a few seconds after the last one.\n\n| Situation | Next Stage |\n| --- | --- |\n| “There are already … Mailboxes set up.” | Remove or change an existing Mailbox |\n| Check reports incorrect login credentials | Username is usually the full Address; with two-factor protection use an app password |\n| Folder missing | Enter the folder name exactly as the server reports it; the check shows the found list |\n| Target unreachable | **Check access** (in a customer instance **Check own connections**); for Google or Microsoft, renew the sign-in |\n| Target profile cannot be removed | First assign Mailboxes listed under “Used by” to another profile |",
+  "text": "For a rejected mailbox OAuth sign-in, “Reconnect mailbox” in the warning opens the\naffected Google or Microsoft mailbox. Restart the flow after a configuration or\ncredential change. For iCloud, start with the suggested name before `@`; if sign-in\nfails, try the full iCloud address as described in Apple's instructions.\n\n**Check own connections** (since 8.8.4, on **Mailboxes** and **Target profiles**) checks all own\nmailboxes, calendars and task lists read-only. Since 9.10.0 each connection then shows one of the four\nstates **Working**, **Limited**, **Action needed** or **Not checked** with its reason, the same as on the\nstatus page (see Everyday operation, Connection status). Nothing is created or sent. A new check is\npossible a few seconds after the last one.\n\n| Situation | Next Stage |\n| --- | --- |\n| “There are already … Mailboxes set up.” | Remove or change an existing Mailbox |\n| Check reports incorrect login credentials | Username is usually the full Address; with two-factor protection use an app password |\n| Folder missing | Enter the folder name exactly as the server reports it; the check shows the found list |\n| Target unreachable | **Check access** (in a customer instance **Check own connections**); for Google or Microsoft, renew the sign-in |\n| Target profile cannot be removed | First assign Mailboxes listed under “Used by” to another profile |",
   "title": "If something does not work"
  },
  {
@@ -1467,6 +1467,17 @@
   "source": "docs/en/Bedienung.md",
   "text": "The “English” or “Deutsch” link at the end of the navigation changes the interface language for\nthis browser. The language cookie retains the choice for one year. Without a saved choice, Mailhelp\nuses the supported browser language with the highest quality weight, then `language` from\n`config.yaml`. The web interface, Help, JavaScript messages and offline pages support both languages.\nOriginal emails and user-written text retain their wording. Normal email analysis continues to use\nthe configured prompts; changing language does not start another analysis.\n\nOpen `/de/` or `/en/` to choose the demo language before starting. Both corpora contain 30 synthetic\nemails and proposals ready for confirmation. Switching language changes the interface and retains\nyour decisions and current corpus. A confirmed restart loads the corpus in the selected language.\nRestart requires confirmation, affects only your session and invalidates previous forms.\n\n`mailhelp --language en --help` shows English CLI help without configuration or service access.\n`--language` applies to the individual invocation and can also be used with `--demo`.",
   "title": "Language"
+ },
+ {
+  "id": "bedienung/verbindungsstatus",
+  "path": [
+   "Everyday operation",
+   "Connection status"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "Since 9.10.0 every page shows the state of a connection the same way: the status page (**Configured accounts**), **Own connections** on **Mailboxes** and **Target profiles**, and **Check connections**.\n\n| Shown | Meaning |\n| --- | --- |\n| ✓ **Working** (green) | The last contact or the last check succeeded. |\n| ! **Limited** (yellow) | Temporarily unreachable or a folder could not be read; this usually passes by itself. |\n| ✕ **Action needed** (red) | Sign-in refused, permission or target missing; the same notice is at the top of the page. |\n| ? **Not checked** (grey) | No contact since the start and no valid check. |\n\nColour, symbol and word always appear together; the word alone names the state, also for screen readers. An open sign-in problem holds until a contact succeeds again. Otherwise the newer of last contact and last check counts. A check made before the settings changed counts as not checked.",
+  "title": "Connection status"
  },
  {
   "id": "bedienung/hinweise-auf-probleme",

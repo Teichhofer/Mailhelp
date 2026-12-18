@@ -28,12 +28,14 @@ CATALOG: dict[str, str] = {
         'is connected. Each visitor gets a private copy that lasts for two hours.'
     ),
     (
-        '<p class="meta">Beobachteter Stand seit Dienststart; diese Seite führt keine '
+        '<p class="meta">Stand aus offenen Anmeldeproblemen, der letzten Verbindungsprüfung und den '
+        'Kontakten seit Dienststart, auf allen Seiten gleich; diese Seite führt keine '
         'Verbindungsprüfung aus. Geänderte Verbindungen werden über „Konfiguration neu '
         'laden“ aktiviert; nicht übernommene Einrichtungsentwürfe sind nicht enthalten.</p>'
     ):
         (
-        '<p class="meta">Observed state since service startup; this page does not test '
+        '<p class="meta">State from open sign-in problems, the last connection check and the '
+        'contacts since service startup, the same on every page; this page does not test '
         'connections. Activate changed connections with “Reload configuration”. Unsaved '
         'setup drafts are not included.</p>'
     ),

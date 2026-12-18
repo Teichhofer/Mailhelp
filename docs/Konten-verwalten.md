@@ -109,9 +109,9 @@ Vorgang neu beginnen. Bei iCloud zunächst den vorgeschlagenen Namen vor `@` nut
 falls die Anmeldung scheitert, die vollständige iCloud-Adresse gemäß Anbieteranleitung testen.
 
 **Eigene Verbindungen prüfen** (seit 8.8.4, auf **Postfächer** und **Zielprofile**) prüft lesend alle
-eigenen Postfächer, Kalender und Aufgabenlisten. Je Verbindung steht danach „erreichbar“, „Anmeldung
-erneuern“, „vorübergehend nicht erreichbar“, „Einstellung prüfen“ oder „nicht eingerichtet“. Es wird nichts
-angelegt oder gesendet. Nach einer Prüfung ist eine neue erst nach einigen Sekunden möglich.
+eigenen Postfächer, Kalender und Aufgabenlisten. Je Verbindung steht danach seit 9.10.0 einer der vier
+Zustände **Funktionsfähig**, **Eingeschränkt**, **Handlung nötig** oder **Ungeprüft** mit dem Grund, gleich
+wie auf der Statusseite (siehe Alltagsbedienung, Verbindungsstatus). Es wird nichts angelegt oder gesendet. Nach einer Prüfung ist eine neue erst nach einigen Sekunden möglich.
 
 | Lage | Nächster Schritt |
 | --- | --- |

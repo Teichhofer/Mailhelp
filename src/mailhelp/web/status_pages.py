@@ -56,6 +56,7 @@ class ServiceInfo:
     runtime: dict[str, Any] | None = None
     services: tuple[str, ...] = ()
     fingerprint: str | None = None
+    # Label and rendered state (HTML) of each configured account.
     accounts: tuple[tuple[str, str], ...] = ()
     monthly_cost: tuple[str, int] | None = None
     last_polls: tuple[tuple[str, str], ...] = ()
@@ -317,10 +318,13 @@ def _service_details(info: ServiceInfo, zone: ZoneInfo) -> list[str]:
     if info.last_polls:
         parts.append(tr("<h2>Letzte Abfrage je Postfach</h2>") + _facts(list(info.last_polls)))
     if info.accounts:
-        parts.append(tr("<h2>Konfigurierte Konten</h2>") + _facts(list(info.accounts)))
+        # 9.10.0: the state is rendered HTML (badge with symbol and text); the label stays escaped text.
+        rows = "".join(f"<dt>{e(label)}</dt><dd>{state}</dd>" for label, state in info.accounts)
+        parts.append(tr("<h2>Konfigurierte Konten</h2>") + f'<dl class="facts-table">{rows}</dl>')
         parts.append(
             tr(
-                '<p class="meta">Beobachteter Stand seit Dienststart; diese Seite führt keine '
+                '<p class="meta">Stand aus offenen Anmeldeproblemen, der letzten Verbindungsprüfung und den '
+                "Kontakten seit Dienststart, auf allen Seiten gleich; diese Seite führt keine "
                 "Verbindungsprüfung aus. Geänderte Verbindungen werden über „Konfiguration neu laden“ aktiviert; "
                 "nicht übernommene Einrichtungsentwürfe sind nicht enthalten.</p>"
             )

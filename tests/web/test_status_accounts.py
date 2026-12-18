@@ -1,11 +1,21 @@
 """Configured accounts remain visible before contact, after failures and across restarts."""
 import json
+import re
 
 import pytest
 import yaml
 
 from mailhelp.config import Settings
 from mailhelp.support.metrics import MetricsRecorder, MetricsSettings
+
+
+def state(page, label):
+    """9.10.0: the level and words of the four-state badge shown for *label*."""
+    found = re.search(re.escape(label) + r'</dt><dd><span class="badge conn-state \w+" data-level="(\w+)">'
+                      r'<span class="conn-symbol" aria-hidden="true">.</span> [^<]+</span>'
+                      r'(?: <span class="meta">([^<]+)</span>)?', page)
+    assert found, label
+    return found.group(1), found.group(2) or ""
 
 
 def configure_accounts(profiled):
@@ -40,13 +50,13 @@ def test_account_failures_and_recovery_are_isolated_and_refresh_the_page(profile
     failed = signal()
     assert failed != first
     page = browser.request("GET", "/status").body.decode()
-    assert "IServ 1 · Grundschule</dt><dd>Fehler" in page
-    assert "IServ 2 · Gymnasium</dt><dd>noch nicht geprüft" in page
+    assert state(page, "IServ 1 · Grundschule") == ("limited", "Vorübergehend nicht erreichbar; später erneut prüfen.")
+    assert state(page, "IServ 2 · Gymnasium") == ("unchecked", "noch nicht geprüft")
     assert "secret" not in page
     metrics.observe("letters_listed", {"service": "iserv", "account": 1})
     ready = signal()
     assert ready != failed
-    assert "IServ 1 · Grundschule</dt><dd>zuletzt erfolgreich" in browser.request("GET", "/status").body.decode()
+    assert state(browser.request("GET", "/status").body.decode(), "IServ 1 · Grundschule")[0] == "ok"
     metrics.observe("letters_listed", {"service": "iserv", "account": 1})
     assert signal() == ready  # Successful polls alone must not reload the page each time.
     profiled.web.site.archive.metrics = MetricsRecorder(metrics.path, metrics.settings)
@@ -97,7 +107,7 @@ def test_disabled_unused_and_escaped_accounts_with_folder_failures(profiled):
     metrics.observe("optional_folder_failed", {"service": "imap", "mailbox": 1, "folder": "Gesendet"})
     metrics.observe("messages_discovered", {"service": "imap", "mailbox": 1, "folder": "INBOX"})
     page = profiled.web.browser.request("GET", "/status").body.decode()
-    assert "IMAP 1 · Privat</dt><dd>Fehler" in page
+    assert state(page, "IMAP 1 · Privat") == ("limited", "Ein Ordner war beim letzten Abruf nicht lesbar.")
     assert "IMAP 2 · Arbeit</dt><dd>deaktiviert" in page
     assert "nicht verwendet" in page and "Telegram</dt><dd>deaktiviert" in page
     assert "&lt;img src=x&gt;" in page and "<img src=x>" not in page
@@ -128,13 +138,14 @@ def test_account_metrics_keep_failure_success_and_snapshots_separate(tmp_path, s
     assert "private" not in str(metrics.runtime())
 
 
-@pytest.mark.parametrize("cause, shown", [
-    ("target_pending", "Fehler beim letzten Verbindungsversuch: angemeldet, aber noch kein Ziel gewählt"),
-    ("made_up", "Fehler beim letzten Verbindungsversuch</dd>"),
-    ("not an identifier", "Fehler beim letzten Verbindungsversuch</dd>")])
-def test_a_failed_account_names_its_typed_cause(profiled, cause, shown):
-    """9.4 (B7): the status page says what to do instead of only "Fehler beim letzten Verbindungsversuch"."""
+@pytest.mark.parametrize("cause, level, shown", [
+    ("target_pending", "action", "angemeldet, aber noch kein Ziel gewählt – in der Einrichtung das Ziel auswählen"),
+    ("made_up", "limited", "Vorübergehend nicht erreichbar; später erneut prüfen."),
+    ("not an identifier", "limited", "Vorübergehend nicht erreichbar; später erneut prüfen.")])
+def test_a_failed_account_names_its_typed_cause(profiled, cause, level, shown):
+    """9.4 (B7): the status page says what to do; 9.10.0: a cause only the user repairs is "Handlung nötig"."""
     metrics = configure_accounts(profiled)
     metrics.observe("access_check_failed", {"service": "google_calendar", "profile": 1, "cause": cause})
     page = profiled.web.browser.request("GET", "/status").body.decode()
-    assert shown in page and "not an identifier" not in page
+    assert state(page, "Kalender · Standard (1) · Google Kalender") == (level, shown)
+    assert "not an identifier" not in page

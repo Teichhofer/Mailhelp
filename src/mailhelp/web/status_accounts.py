@@ -1,8 +1,6 @@
 """Read-only account inventory and rendering from configuration and observed contacts."""
 
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..config import Settings
@@ -10,11 +8,8 @@ from ..external.providers import CALENDAR_LABELS, TASK_LABELS
 from ..formatting import format_datetime_local
 from ..i18n import msg, stored, tr
 from ..mailbox.mailbox_settings import active_profiles, profile_label, target_profiles
-from ..runtime.failure_reasons import ACCESS_CAUSES
-
-CALENDAR_SERVICES = {"google": "google_calendar", "caldav": "caldav_calendar", "outlook": "outlook_calendar"}
-TASK_SERVICES = {"todoist": "todoist", "caldav": "caldav_tasks", "microsoft_todo": "microsoft_todo",
-                 "apple_reminders": "apple_reminders", "google_tasks": "google_tasks", "notion": "notion"}
+from .connection_state import CALENDAR_SERVICES, TASK_SERVICES, ConnectionStates, badge
+from .pages import e
 
 
 @dataclass(frozen=True)
@@ -57,29 +52,20 @@ def configured_accounts(settings: Settings) -> tuple[AccountInfo, ...]:
     return tuple(accounts)
 
 
-# 9.9.1: what the read-only target check proved; a provider that names no right leaves it unchecked.
-_RIGHTS = {"writable": msg("Schreibrecht geprüft"), "unchecked": msg("Schreibrecht ungeprüft")}
-
-
-def account_rows(accounts: tuple[AccountInfo, ...], runtime: dict[str, Any], zone: ZoneInfo) -> list[tuple[str, str]]:
+def account_rows(accounts: tuple[AccountInfo, ...], states: ConnectionStates, zone: ZoneInfo) -> list[tuple[str, str]]:
+    """Label and HTML state of each account; 9.10.0: the state is the one every page shows (``connection_state``)."""
     rows = []
     for account in accounts:
-        observed = runtime.get("accounts", {}).get(account.key, {})
-        folder_failed = any(account.key == f'imap:{error["mailbox"]}' for error in runtime.get("imap_errors", []))
         if account.pending_restart:
-            status = tr("Neustart erforderlich ({p0})", p0=f"{('aktiv' if account.enabled else account.inactive)}")
+            status = e(tr("Neustart erforderlich ({p0})", p0=f"{('aktiv' if account.enabled else account.inactive)}"))
         elif not account.enabled:
-            status = account.inactive
-        elif folder_failed or observed.get("status") == "failed":
-            status = msg("Fehler beim letzten Verbindungsversuch")
-            if observed.get("cause") in ACCESS_CAUSES:
-                status = f"{tr(status)}: {tr(ACCESS_CAUSES[observed['cause']])}"
-        elif observed.get("status") == "ready":
-            when = format_datetime_local(datetime.fromisoformat(observed["checked_at"]), zone)
-            status = msg("zuletzt erfolgreich ") + when
-            if observed.get("rights") in _RIGHTS:
-                status = status + " · " + _RIGHTS[observed["rights"]]
+            status = e(tr(account.inactive))
         else:
-            status = msg("noch nicht geprüft (seit Dienststart kein belegter Kontakt)")
+            state = states.account(account.key)
+            when = ""
+            if state.at is not None:
+                stamp = tr("Stand: {when}", when=format_datetime_local(state.at, zone))
+                when = f' <span class="meta">{e(stamp)}</span>'
+            status = badge(state) + when
         rows.append((account.label, status))
     return rows

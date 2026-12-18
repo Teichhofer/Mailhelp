@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.9.10 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.0 zeigt den Zustand jeder Verbindung auf allen Seiten gleich: Funktionsfähig, Eingeschränkt,
+Handlung nötig oder Ungeprüft, jeweils mit Farbe, Zeichen und Wort (siehe
+[Releasebericht 9.10](docs/Release-9.10.md)).
 
 Version 9.9.10 dokumentiert das Deployment von 9.9.9 auf Produktion, Demo, `kunde` und den
 Anmeldedienst (18.12.2026).

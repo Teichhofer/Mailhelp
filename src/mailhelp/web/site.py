@@ -23,6 +23,7 @@ from ..i18n import current, msg, tr
 from ..review.inbox import CommandInbox
 from ..review.views import Overview, ReviewViews, SystemStatus
 from ..runtime import update_check, watchdog
+from ..runtime.diagnostics import DiagnosticResult
 from ..support import connection_health
 from .activity_site import ActivitySite
 from .app import WebApp
@@ -30,6 +31,7 @@ from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
 from .command_site import CommandSite
+from .connection_state import ConnectionStates
 from .experience import ExperienceSite
 from .http import Request, Response
 from .invitation_site import InvitationSite
@@ -208,6 +210,26 @@ class MailhelpSite:
             stalls=watchdog.recent(self.views.store, self.clock()),
             update_check=update_check.latest(self.views.store))
 
+    def connection_states(self, accounts: tuple[AccountInfo, ...] | None = None) -> ConnectionStates:
+        """9.10.0: the evidence every page uses for the state of a connection; no provider call."""
+        metrics = self.archive.metrics
+        runtime = metrics.runtime() if metrics is not None else {}
+        setup = getattr(self.setup_page, "runtime", None)
+        checks: dict[str, DiagnosticResult] = {}
+        if setup is not None:
+            fingerprint = setup.setup.fingerprint()
+            # A check of an older configuration proves nothing about the current one (as on /diagnose).
+            checks = {name: result if result.checked_at is None or result.config_revision == fingerprint
+                      else DiagnosticResult(status="unchecked", code="configuration")
+                      for name, result in setup.diagnostics.state().results.items()}
+        shown = self._status_accounts() if accounts is None else accounts
+        return ConnectionStates(
+            observed=runtime.get("accounts", {}),
+            failed_mailboxes=frozenset(f'imap:{error["mailbox"]}' for error in runtime.get("imap_errors", [])),
+            problems=connection_health.current(self.views.store),
+            access=metrics.access_problems() if metrics is not None else (),
+            checks=checks, keys=tuple(account.key for account in shown if account.enabled))
+
     def setup_return(self, session: WebSession, path: str) -> str:
         """8.8.1: after an own connection step operators continue in the setup, customers on their targets.
 
@@ -313,7 +335,8 @@ class MailhelpSite:
                 if account.key.startswith("imap:") and account.enabled
             ),
             services=tuple(metrics.expected_services()) if metrics is not None else (),
-            accounts=tuple(account_rows(accounts, runtime or {}, ZoneInfo(self.configured_timezone))),
+            accounts=tuple(account_rows(accounts, self.connection_states(accounts),
+                                        ZoneInfo(self.configured_timezone))),
             fingerprint=self._status_fingerprint(overview, system, runtime, accounts),
         )
         return Response.html(200, status_page(overview.run, overview, self.configured_timezone, system, info))

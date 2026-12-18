@@ -90,8 +90,9 @@ credential change. For iCloud, start with the suggested name before `@`; if sign
 fails, try the full iCloud address as described in Apple's instructions.
 
 **Check own connections** (since 8.8.4, on **Mailboxes** and **Target profiles**) checks all own
-mailboxes, calendars and task lists read-only. Each connection then shows "reachable", "Renew sign-in",
-"temporarily unreachable", "Check the setting" or "not set up". Nothing is created or sent. A new check is
+mailboxes, calendars and task lists read-only. Since 9.10.0 each connection then shows one of the four
+states **Working**, **Limited**, **Action needed** or **Not checked** with its reason, the same as on the
+status page (see Everyday operation, Connection status). Nothing is created or sent. A new check is
 possible a few seconds after the last one.
 
 | Situation | Next Stage |

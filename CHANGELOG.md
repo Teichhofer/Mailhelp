@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.10.0 – Verbindungsstatus einheitlich darstellen (AP 14)
+
+- Jede Verbindung zeigt auf Statusseite, **Eigene Verbindungen** und **Verbindungen prüfen** denselben von
+  vier Zuständen: Funktionsfähig, Eingeschränkt, Handlung nötig oder Ungeprüft, jeweils mit Farbe, Zeichen
+  und Wort, in heller und dunkler Ansicht lesbar und für Bildschirmleser eindeutig.
+- Ein offenes Anmeldeproblem gilt auf allen Seiten, bis ein Kontakt wieder gelingt; sonst zählt das
+  Neuere aus letztem Kontakt und letzter Prüfung. Zeitüberschreitungen verlangen keine neue Anmeldung.
+- Regression: Ein abgelehnter Google-Zugang erschien auf der Statusseite als „noch nicht geprüft“ und unter
+  **Eigene Verbindungen** nach einer älteren Prüfung als „erreichbar“.
+
 ## 9.9.10 – Deployment von 9.9.9 dokumentieren
 
 - Produktion, Demo und `kunde` laufen seit 18.12.2026, 19:01 UTC, auf `mailhelp-production:9.9.9`

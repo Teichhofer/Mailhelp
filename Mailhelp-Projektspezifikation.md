@@ -133,6 +133,19 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Einheitlicher Verbindungsstatus (9.10.0, Planung 9.10 AP 14).** `web/connection_state.py` leitet je
+  Verbindung (`imap:<n>`, `iserv:<n>`, `<schreibdienst>:<profil>`, `telegram`) einen von vier Zuständen ab:
+  `ok` (Funktionsfähig, grün, ✓), `limited` (Eingeschränkt, gelb, !), `action` (Handlung nötig, rot, ✕) und
+  `unchecked` (Ungeprüft, neutral, ?). Vorrang hat ein offenes Anmeldeproblem aus `connection-health.json`
+  (auch das der zugehörigen OAuth-Anmeldung; eine Postfach-Anmeldung `…:mailbox-<n>` gilt nur für dieses
+  Postfach) oder ein vom Nutzer zu behebender Befund der Zugangsprüfung (`ACTIONABLE`); dann ein aktueller
+  Ordnerfehler (eingeschränkt); sonst das Neuere aus beobachtetem Kontakt seit Dienststart und letzter
+  lesender Prüfung (`calendar`/`calendar:<n>`, `todoist`/`tasks:<n>`, `imap`). Netz-, Zeit- und
+  Dienstfehler sind eingeschränkt, Anmelde-, Berechtigungs- und Einstellungsfehler verlangen Handlung. Eine
+  Prüfung einer älteren Konfiguration zählt als ungeprüft. Die Zeile für alle Postfächer zeigt den
+  schlechtesten Zustand. Statusseite, **Eigene Verbindungen** und `/diagnose` nutzen dieselbe Ableitung;
+  die Prüfknöpfe eines noch nicht übernommenen Entwurfs zeigen nur dessen eigene Prüfung. Die Anzeige ist
+  ein Badge aus Farbe, Zeichen (`aria-hidden`) und Wort; kein Anbieteraufruf, keine Zugangsdaten.
 - **Selbsttest nach Updates (9.9.8, AP 05).** Beim ersten Start einer Version prüft `app/self_test.py`
   vor der ersten Nachricht und vor jedem Worker: Konfiguration (beim Laden gegen das Schema geprüft; ein
   Fehler beendet den Start wie bisher mit Schlüsselpfad), alle gespeicherten Zustände

@@ -28,6 +28,7 @@ from mailhelp.support.access_problems import AccessProblem, AccessProblems
 from mailhelp.support.connection_health import ConnectionHealthRecorder, classify, current
 from mailhelp.support.metrics import MetricsRecorder, MetricsSettings
 from mailhelp.web.banners import render_banners
+from mailhelp.web.connection_state import ConnectionStates
 from mailhelp.web.problem_banners import ProblemFacts, problem_banners
 from mailhelp.web.status_accounts import AccountInfo, account_rows
 from tests.fakes.shared_application import Orch
@@ -279,13 +280,14 @@ def test_the_status_page_names_an_unproven_right_as_unchecked():
         "google_calendar:1": {"status": "ready", "checked_at": T0.isoformat(), "rights": "writable"},
         "caldav_tasks:1": {"status": "ready", "checked_at": T0.isoformat(), "rights": "unchecked"},
         "todoist:1": {"status": "ready", "checked_at": T0.isoformat()}}}
-    rows = dict(account_rows(accounts, runtime, __import__("zoneinfo").ZoneInfo("UTC")))
-    assert rows["Google Kalender"].endswith("· Schreibrecht geprüft")
-    assert rows["CalDAV-Aufgaben"].endswith("· Schreibrecht ungeprüft")
+    states = ConnectionStates(observed=runtime["accounts"])  # 9.10.0: the state every page shows
+    rows = dict(account_rows(accounts, states, __import__("zoneinfo").ZoneInfo("UTC")))
+    assert '<span class="meta">Schreibrecht geprüft</span>' in rows["Google Kalender"]
+    assert '<span class="meta">Schreibrecht ungeprüft</span>' in rows["CalDAV-Aufgaben"]
     assert "Schreibrecht" not in rows["Todoist"]
     with use_locale(Locale.EN):
-        assert dict(account_rows(accounts, runtime, __import__("zoneinfo").ZoneInfo("UTC")))[
-            "CalDAV-Aufgaben"].endswith("write access not verified")
+        assert "write access not verified" in dict(account_rows(accounts, states, __import__("zoneinfo").ZoneInfo(
+            "UTC")))["CalDAV-Aufgaben"]
 
 
 def test_metrics_keep_the_right_only_from_a_confirmed_check(tmp_path):

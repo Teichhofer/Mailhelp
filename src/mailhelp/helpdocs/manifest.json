@@ -1,8 +1,8 @@
 {
- "app_version": "9.9.10",
- "revision": "6b6df21b91d57d26ed63ffacd35a312b0679897f6396de069b069d05c367fe49",
+ "app_version": "9.10.0",
+ "revision": "9fdf2ecfc3c7ce7dce3ca0765079398db892c990f04015486717d7a02f398694",
  "schema_version": 1,
- "sections": 184,
+ "sections": 185,
  "sources": [
   {
    "path": "docs/Web-Einstellungen.md",
@@ -14,7 +14,7 @@
   },
   {
    "path": "docs/Konten-verwalten.md",
-   "sha256": "8df58b60143806a7dbd364f7ff5e4723ad3c81b8918e031b7d88b85fa9ccba85"
+   "sha256": "498206923f66bd97646b0d5d0da98b06377d91bbfdfb36d8dfc212c7766994ba"
   },
   {
    "path": "docs/Ziele-einrichten.md",
@@ -22,7 +22,7 @@
   },
   {
    "path": "docs/Bedienung.md",
-   "sha256": "e25c81d8f408cbaa7ab739117bf01917b8d924a7935298940081a798d00dfcd0"
+   "sha256": "f81ff4e1e89218b12777201328c3311284f4ec16395b3d4502ee50eeb5d8406d"
   },
   {
    "path": "docs/Fehlerbehebung.md",

@@ -425,6 +425,22 @@ Bestätigung und betrifft ausschließlich deine Sitzung; alte Formulare werden d
 `mailhelp --language en --help` zeigt die englische CLI-Hilfe ohne Konfiguration oder Dienstzugriff.
 `--language` gilt für den einzelnen Aufruf und kann auch mit `--demo` verwendet werden.
 
+## Verbindungsstatus
+
+Seit 9.10.0 zeigt jede Seite den Zustand einer Verbindung gleich an: Statusseite (**Konfigurierte
+Konten**), **Eigene Verbindungen** auf **Postfächer** und **Zielprofile** sowie **Verbindungen prüfen**.
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| ✓ **Funktionsfähig** (grün) | Der letzte Kontakt oder die letzte Prüfung war erfolgreich. |
+| ! **Eingeschränkt** (gelb) | Vorübergehend nicht erreichbar oder ein Ordner war nicht lesbar; das geht meist von selbst vorüber. |
+| ✕ **Handlung nötig** (rot) | Anmeldung abgelehnt, Berechtigung fehlt oder Ziel fehlt; derselbe Hinweis steht oben auf der Seite. |
+| ? **Ungeprüft** (grau) | Seit dem Start gab es keinen Kontakt und keine gültige Prüfung. |
+
+Farbe, Zeichen und Wort stehen immer zusammen; das Wort allein nennt den Zustand, auch für Bildschirmleser.
+Ein offenes Anmeldeproblem gilt, bis ein Kontakt wieder gelingt. Sonst zählt das Neuere aus letztem
+Kontakt und letzter Prüfung. Eine Prüfung vor einer Änderung der Einstellungen zählt als ungeprüft.
+
 ## Hinweise auf Probleme
 
 Seit 9.8.9 steht jedes Problem, das du beheben musst, oben auf jeder Seite. Jeder Hinweis nennt,

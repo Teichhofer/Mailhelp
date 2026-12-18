@@ -405,7 +405,8 @@ class MailboxSite:
         return self.own_checks.run(self.runtime, session, form)
 
     def own_section(self, session: WebSession, back: str) -> str:
-        return own_checks.section(self.runtime, self.site.auth.csrf_token(session.id), back)
+        return own_checks.section(self.runtime, self.site.auth.csrf_token(session.id), back,
+                                  self.site.connection_states())
 
     def profiles(self, request: Request, session: WebSession) -> Response:
         try:

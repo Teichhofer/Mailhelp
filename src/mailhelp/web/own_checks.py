@@ -16,8 +16,8 @@ from threading import Lock
 from typing import Any
 
 from ..i18n import msg, tr
-from ..runtime.diagnostics import DiagnosticResult
 from .auth import WebSession
+from .connection_state import ConnectionStates, badge
 from .forms import post_form
 from .http import Response
 from .pages import e, layout, notice
@@ -26,8 +26,6 @@ OWN_CHECKS = re.compile(r"imap|calendar|todoist|(?:calendar|tasks):[1-9][0-9]?")
 PATH = "/einstellungen/verbindungen/pruefen"
 BACK = ("/einstellungen/postfaecher", "/einstellungen/zielprofile")
 COOLDOWN_SECONDS, BUDGET_SECONDS = 15.0, 30.0
-_RENEW = {"auth", "permission", "unauthorized"}
-_LATER = {"network", "tls", "service", "timeout", "interrupted"}
 
 
 def label(name: str) -> str:
@@ -39,43 +37,24 @@ def label(name: str) -> str:
     return tr("Aufgaben (Zielprofil {p0})", p0=number)
 
 
-def status(result: DiagnosticResult) -> tuple[str, str]:
-    """A customer's view of one result: the state and the next step, without technical details."""
-    if result.status == "ready":
-        return tr("erreichbar"), ""
-    if result.status in {"unchecked", "running", "disabled", "limited"}:
-        return {"unchecked": (tr("noch nicht geprüft"), ""), "running": (tr("wird geprüft"), ""),
-                "disabled": (tr("nicht eingerichtet"), ""),
-                "limited": (tr("eingeschränkt erreichbar"), tr("Später erneut prüfen."))}[result.status]
-    if result.code in _RENEW:
-        return tr("Anmeldung erneuern"), tr("Die Verbindung erneut verbinden oder das Passwort neu eintragen.")
-    if result.code in _LATER:
-        return tr("vorübergehend nicht erreichbar"), tr("Später erneut prüfen.")
-    return tr("Einstellung prüfen"), tr("Adresse, Ordner oder Ziel der Verbindung prüfen.")
-
-
 def names(runtime: Any) -> list[str]:
     runtime.update_profile_checks()
     return [name for name in runtime.diagnostics.checks if OWN_CHECKS.fullmatch(name)]
 
 
-def results(runtime: Any, shown: list[str]) -> str:
-    state = runtime.diagnostics.state()
-    rows = ""
-    for name in shown:
-        text, step = status(state.results.get(name, DiagnosticResult()))
-        rows += (f"<li><strong>{e(label(name))}</strong>: {e(text)}"
-                 + (f' <span class="meta">{e(step)}</span>' if step else "") + "</li>")
+def results(states: ConnectionStates, shown: list[str]) -> str:
+    """9.10.0: each line shows the state every page shows for this connection (``connection_state``)."""
+    rows = "".join(f"<li><strong>{e(label(name))}</strong>: {badge(states.check(name))}</li>" for name in shown)
     # The live region wraps the list; a role on the list itself would hide its items from assistive technology.
     return f'<div role="status"><ul class="own-checks">{rows}</ul></div>'
 
 
-def section(runtime: Any, csrf: str, back: str) -> str:
+def section(runtime: Any, csrf: str, back: str, states: ConnectionStates) -> str:
     """Results of the last checks and the button for a new read-only pass."""
     shown = names(runtime)
     return (tr('<section class="card"><h2>Eigene Verbindungen</h2><p>Prüft lesend, ob Postfächer, Kalender und '
                'Aufgabenlisten erreichbar sind. Es wird nichts angelegt oder gesendet.</p>')
-            + results(runtime, shown)
+            + results(states, shown)
             + post_form(PATH, csrf, "", msg("Eigene Verbindungen prüfen"), zurueck=back) + "</section>")
 
 
@@ -126,4 +105,4 @@ class OwnChecks:
 
 
 __all__ = ["BACK", "BUDGET_SECONDS", "COOLDOWN_SECONDS", "OWN_CHECKS", "PATH", "OwnChecks", "label", "names",
-           "results", "section", "status"]
+           "results", "section"]

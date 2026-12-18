@@ -16,9 +16,10 @@ from ..runtime.diagnostics import DiagnosticResult
 from ..state_names import mail_state_names
 from . import mailbox_site as mailbox_site_module
 from .auth import WebSession
+from .connection_state import badge, from_check
 from .forms import post_form
 from .http import Request, Response
-from .own_checks import OWN_CHECKS, label, status
+from .own_checks import OWN_CHECKS, label
 from .pages import e
 
 _PREVIEW_TEXT_1 = msg(
@@ -117,8 +118,9 @@ def checks(site: MailboxSite, csrf: str) -> str:
     text = tr("<p>Vor dem Übernehmen diese Verbindungen lesend prüfen:</p>")
     for name in missing:
         # 8.8.4: the customer's words only; the technical hints (credential names, .env) stay on /diagnose.
-        shown, step = status(diagnostics.results.get(name, DiagnosticResult()))
-        text += f'<p role="status">{e(label(name))}: {e(shown)}' + (f' · {e(step)}' if step else "") + "</p>"
+        # 9.10.0: the draft is not running yet, so only its own check counts; shown like on every other page.
+        shown = badge(from_check(diagnostics.results.get(name, DiagnosticResult())))
+        text += f'<p role="status">{e(label(name))}: {shown}</p>'
         text += post_form("/einstellungen/postfaecher/pruefen", csrf, "", tr("{p0} prüfen", p0=label(name)),
                           name=name, version=diagnostics.version)
     return text

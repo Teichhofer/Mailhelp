@@ -318,6 +318,19 @@ Restart requires confirmation, affects only your session and invalidates previou
 `mailhelp --language en --help` shows English CLI help without configuration or service access.
 `--language` applies to the individual invocation and can also be used with `--demo`.
 
+## Connection status <!-- mailhelp-id:bedienung/verbindungsstatus -->
+
+Since 9.10.0 every page shows the state of a connection the same way: the status page (**Configured accounts**), **Own connections** on **Mailboxes** and **Target profiles**, and **Check connections**.
+
+| Shown | Meaning |
+| --- | --- |
+| ✓ **Working** (green) | The last contact or the last check succeeded. |
+| ! **Limited** (yellow) | Temporarily unreachable or a folder could not be read; this usually passes by itself. |
+| ✕ **Action needed** (red) | Sign-in refused, permission or target missing; the same notice is at the top of the page. |
+| ? **Not checked** (grey) | No contact since the start and no valid check. |
+
+Colour, symbol and word always appear together; the word alone names the state, also for screen readers. An open sign-in problem holds until a contact succeeds again. Otherwise the newer of last contact and last check counts. A check made before the settings changed counts as not checked.
+
 ## Problem notices <!-- mailhelp-id:bedienung/hinweise-auf-probleme -->
 
 Since 9.8.9 every problem you need to fix appears at the top of every page. Each notice names what is affected, what does not work because of it (for example “Calendar sync and calendar changes are not possible at the moment.”), when it was last checked, and links the matching page.
