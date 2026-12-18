@@ -292,3 +292,62 @@ ersetzte Version gibt.
 
 **Rückkehr.** Auf 9.9.5 zurück ohne Migration: Es werden keine gespeicherten Formate geändert;
 `data-notices` und `notices` werden von älteren Seiten ignoriert.
+
+**Commit.** `ee81800d`.
+
+## AP 10 – Hintergrundprozesse überwachen (9.9.7)
+
+**Ausgangslage.** Mail-Loop und Befehls-Thread liefen ohne Aufsicht. Hing ein Aufruf trotz Zeitlimit,
+etwa in einer Bibliothek ohne eigenes Zeitlimit, blieb die Verarbeitung still stehen, bis jemand
+Mailhelp von Hand neu startete. Nichts zeigte, welche Tätigkeit stand oder wie oft das vorkam.
+
+**Umsetzung.** `support/worker_watch.py` führt je Arbeitsthread Tätigkeit (`fetch`, `analysis`,
+`commands`), Beginn und letzten Fortschritt. Jedes Protokollereignis des eigenen Threads zählt als
+Fortschritt (`MetricsRecorder.observe`). Die erlaubte Stille folgt aus `timeouts` (Zeitlimit je Versuch,
+Wiederholungen, längste Wartezeit, für die KI zusätzlich 60 Sekunden Aufrufbudget, mindestens 600
+Sekunden). Pausen zwischen den Runden, das Warten auf eine Relevanzentscheidung und das Warten des
+Befehls-Threads auf Eingaben sind Pausen. Die Überwachung wird bei einem Neuladen der Einstellungen
+weitergereicht. `runtime/watchdog.py` prüft alle 15 Sekunden, schreibt jeden Vorfall zuerst nach
+`worker-health.json` und meldet `worker_stalled`. Er startet Mailhelp nur dann neu, wenn ein Supervisor
+den Prozess wieder startet (Linux `execv`, Windows nur als Kind des Neustart-Supervisors mit Code 75),
+höchstens einmal je Stunde und dreimal je Tag und erst bei freier Zustandssperre
+(`JsonStore.locked_within`). Ein neuer Prozess schließt offene Vorfälle. Ein zweiter Worker entsteht nie;
+unklare Schreibvorgänge bleiben über den bestehenden Abgleich (`writing` → `uncertain`) gesperrt. Ein
+neuer Hinweis nennt die stehende Tätigkeit, das Ergebnis und bei Wiederholung die Zahl der Vorfälle.
+
+**Tests.** `tests/services/test_worker_watch_99.py`:
+`test_a_deliberately_blocked_worker_is_found_after_its_allowed_silence` (ein echter Thread blockiert; genau
+an der Grenze kein Befund, eine Sekunde später Stillstand),
+`test_events_of_the_worker_thread_are_its_progress_and_other_threads_are_ignored`,
+`test_planned_pauses_a_slow_provider_and_a_rate_limit_are_no_stall` (20 Antworten im Abstand von 640
+Sekunden, Ratenlimit-Pause, siebentägige Entscheidungswartezeit),
+`test_a_stall_is_resumed_once_and_kept_for_the_next_process`,
+`test_resumptions_are_limited_per_hour_and_per_day`,
+`test_without_a_supervisor_or_with_a_locked_store_the_stall_is_only_reported`,
+`test_the_restart_waits_for_the_store_lock`,
+`test_an_unclear_write_stays_locked_until_it_is_reconciled` (ein hängender Schreibaufruf: nach dem Neustart
+ohne Fund `uncertain` und kein zweiter Aufruf, mit Fund `created` und genau ein Aufruf), Tätigkeitsmeldungen
+von Mail-Loop und Befehls-Thread, Neustartweg der Kommandozeile sowie Hinweise und Seitenausgabe.
+`test_regression_a_damaged_health_file_does_not_break_every_page` fand während der Umsetzung, dass
+`watchdog.load` eine nicht lesbare `worker-health.json` (`CorruptState`) nicht abfing; jede Seite mit
+Hinweisen wäre daran gescheitert. Der Test scheitert ohne die Korrektur und besteht mit ihr.
+
+**Ergebnis.** Python: 7.566 Tests, davon 7.563 im Gesamtlauf bestanden, 1 übersprungen, 100 % Zeilen- und
+Branch-Abdeckung. Drei Dokumentationstests scheiterten: Das Handbuch zitierte den Hinweistext
+„Die Mailanalyse kam nicht weiter.“ wörtlich, obwohl die Oberfläche ihn zusammensetzt, und nannte im
+Kundenabschnitt das Betreiberwort „Terminal“. Nach der Umformulierung bestanden Dokumentations- und
+Hilfetests (126) erneut. Die fünf Lasttests bestanden einzeln. Browser: 1.065 bestanden, 234 übersprungen, vollständige Skriptabdeckung (Exit-Code 0).
+
+**Korrektur zu AP 03.** Der Browserlauf von AP 03 meldete trotz 1.065 bestandener Tests eine Lücke in der
+Skriptabdeckung (`app.js` Zeilen 56–65 und 79, `hasChangedChoice`); der Exit-Code wurde dort übersehen.
+`ui_tests/test_ui_status_refresh.py` prüfte das Verhalten zwar, die Abdeckung des Dokuments ging aber
+verloren, weil die Seite sich danach selbst neu lud. Der Test sammelt die Abdeckung jetzt nach jeder
+Prüfung ein, bei der die Seite stehen bleibt.
+
+**Grenzen.** Ein hängender Thread lässt sich in Python nicht beenden; die Wiederaufnahme ist deshalb ein
+Neustart des ganzen Prozesses. Unter Windows ohne Neustart-Supervisor (Start direkt im Terminal) meldet
+Mailhelp den Stillstand nur. Die Grenzen pro Stunde und Tag gelten über Neustarts hinweg, weil sie in
+`worker-health.json` stehen. Der Webserver selbst wird nicht überwacht.
+
+**Rückkehr.** Auf 9.9.6 zurück ohne Migration: `worker-health.json` wird von 9.9.6 nicht gelesen und kann
+liegen bleiben oder gelöscht werden.

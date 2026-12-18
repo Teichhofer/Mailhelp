@@ -208,9 +208,11 @@ def test_a_returned_callback_cannot_be_taken_over_by_an_expired_session(initial)
 
 def test_the_main_loop_waits_through_the_activation_runtime():
     from mailhelp.app import run_loop
+    from mailhelp.support.worker_watch import WorkerWatch
 
     waited = []
-    app = NS(logger=NS(event=lambda *args, **kwargs: None), oauth_activation=NS(wait=waited.append))
+    app = NS(logger=NS(event=lambda *args, **kwargs: None), oauth_activation=NS(wait=waited.append),
+             workers=WorkerWatch())
     run_loop._idle(app, 3)
     assert waited == [3]
 

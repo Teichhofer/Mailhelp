@@ -133,6 +133,30 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Hintergrundprozesse überwachen (9.9.7, AP 10).** `support/worker_watch.py` führt je Arbeitsthread die
+  laufende Tätigkeit (`fetch`, `analysis` des Mail-Loops, `commands` des Befehls-Threads), den Beginn und
+  den letzten Fortschritt. Jedes Protokollereignis des Threads (über `MetricsRecorder.observe`) zählt als
+  Fortschritt; Ereignisse anderer Threads zählen nicht. Die erlaubte Stille je Tätigkeit folgt aus
+  `timeouts` in `config.yaml`: je Anbieter Zeitlimit × (Wiederholungen + 1) plus längste Wartezeit ×
+  Wiederholungen. Die Analyse erhält dazu 60 Sekunden für das Aufrufbudget, der Abruf das Maximum aus
+  IMAP und KI, die Befehle das Maximum aus KI, Schreibdiensten und Telegram, jeweils mindestens 600
+  Sekunden. Geplante Wartezeiten sind Pausen und zählen nicht: die Pause zwischen den Runden (auch nach
+  einem Ratenlimit), das Warten auf eine Relevanzentscheidung und das Warten des Befehls-Threads auf
+  Eingaben. Ein langsamer Anbieter bleibt in seinem Zeitlimit und damit in der Erlaubnis. Der Wächter
+  `runtime/watchdog.py` (Thread `mailhelp-watchdog`, alle 15 Sekunden) meldet einen Stillstand einmal je
+  Tätigkeitsbeginn: zuerst Eintrag in `worker-health.json` (Schema 1, Vorfälle der letzten 50 mit Thread,
+  Tätigkeit, Zeitpunkt, Stille, Erlaubnis und Ergebnis), dann Fehlerereignis `worker_stalled`. Danach
+  startet er Mailhelp ab dem gespeicherten Stand neu: nur unter Aufsicht (Linux ersetzt den Prozess mit
+  denselben Argumenten, unter Windows beendet sich nur ein Kind des Neustart-Supervisors mit Code 75),
+  höchstens einmal je Stunde und dreimal je 24 Stunden und erst, wenn die Zustandssperre binnen 30
+  Sekunden frei ist. Ergebnisse: `resumed`, `limit` (Grenze erreicht), `unsupervised` (kein Supervisor),
+  `blocked` (Sperre belegt oder Ersatz gescheitert, Ereignis `worker_resume_blocked`); ein neuer Prozess
+  setzt offene Vorfälle auf `ended`. Ein zweiter Worker wird nie gestartet. Ein unterbrochener
+  Schreibvorgang bleibt wie bisher `writing` und wird nach dem Neustart abgeglichen, ohne Fund `uncertain`
+  und nie automatisch wiederholt. Fehler des Wächters selbst landen als `watchdog_failed` im Protokoll.
+  Ein Hinweis „Die Mailanalyse kam nicht weiter.“ (ebenso Mailabruf, Befehlsverarbeitung) erscheint 24
+  Stunden: als Information nach einem Neustart, als Fehler mit „Mailhelp neu starten“, wenn Mailhelp
+  sich nicht selbst neu starten konnte; mehrere Vorfälle nennen ihre Zahl und verweisen auf die Protokolle.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:

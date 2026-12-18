@@ -2689,6 +2689,18 @@ CATALOG: dict[str, str] = {
     'Fehler ansehen': 'View errors',
     'Benachrichtigungen öffnen': 'Open notifications',
     'Mailabruf: {count} Ordner nicht lesbar.': 'Mail retrieval: {count} folder(s) unreadable.',
+    # 9.9.7: stalled background workers
+    'Der Mailabruf': 'Mail retrieval',
+    'Die Mailanalyse': 'Email analysis',
+    'Die Befehlsverarbeitung': 'Command processing',
+    '{activity} kam nicht weiter.': '{activity} made no progress.',
+    ' {count}-mal in 24 Stunden; bitte die Protokolle prüfen.': ' {count} times in 24 hours; please check the logs.',
+    'Mailhelp hat sich am {when} neu gestartet und setzt beim gespeicherten Stand fort.':
+        'Mailhelp restarted itself on {when} and continues from the saved state.',
+    'Seit dem {when} ohne Fortschritt; Mailhelp wurde danach neu gestartet.':
+        'No progress since {when}; Mailhelp was restarted afterwards.',
+    'Seit dem {when} ohne Fortschritt. Mailhelp konnte sich nicht selbst neu starten.':
+        'No progress since {when}. Mailhelp could not restart itself.',
     'beschädigter Datensatz.': 'damaged record.',
     'beschädigte Datensätze.': 'damaged records.',
     'Mail mit Fehler.': 'email with an error.',

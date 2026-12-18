@@ -1,7 +1,12 @@
-"""The main loop: poll mailboxes and Telegram, process mails, wait between cycles (7.0, R5)."""
+"""The main loop: poll mailboxes and Telegram, process mails, wait between cycles (7.0, R5).
+
+9.9.7: the loop reports its activity (fetch, analysis) and its planned waits to ``app.workers``; the
+watchdog started with the run finds a stall (:mod:`mailhelp.runtime.watchdog`).
+"""
 from __future__ import annotations
 
 import time
+from functools import partial
 from typing import TYPE_CHECKING
 
 from .. import state_names
@@ -10,6 +15,7 @@ from ..external.contracts import OAuthTokenError
 from ..logging import NullLogger, log_and_continue
 from ..mailbox.mailbox_run import _RunSummary
 from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
+from ..runtime.watchdog import Watchdog, restart_from_safe_state
 from ..telegram.commands import STARTUP
 from . import application as application_module
 
@@ -19,8 +25,13 @@ if TYPE_CHECKING:
 
 
 def _idle(app: Application, delay: float) -> None:
-    """Wait for the next mail cycle while handling Telegram input as it arrives."""
+    """Wait for the next mail cycle while handling Telegram input as it arrives; a planned pause (9.9.7)."""
     getattr(app, "logger", NullLogger()).event("DEBUG", "application", "idle_started", delay_seconds=delay)
+    with app.workers.paused(delay, "idle"):
+        _wait_idle(app, delay)
+
+
+def _wait_idle(app: Application, delay: float) -> None:
     if app.oauth_activation is not None:
         app.oauth_activation.wait(delay)
         return
@@ -98,6 +109,14 @@ def _stop_after_fatal_oauth_error(app: Application, exc: OAuthTokenError) -> Non
 
 def _process_mail(app: Application, mail: FetchedMail) -> ProcessingResult:
     """Wait only for relevance; proposals are independent of mail analysis."""
+    app.workers.busy("mail", "analysis")
+    try:
+        return _analyse(app, mail)
+    finally:
+        app.workers.busy("mail", "fetch")
+
+
+def _analyse(app: Application, mail: FetchedMail) -> ProcessingResult:
     if app.services.receiver is not None:
         # Button presses received during the previous mail come first.
         app._poll_telegram(timeout=0)
@@ -121,6 +140,13 @@ def _wait_for_telegram_decision(app: Application) -> bool:
     """Long-poll until the blocking relevance decision is resolved or stopped."""
     if app.dialog is None or not app.dialog.awaiting_relevance_decision():
         return False
+    # 9.9.7: waiting for a person is a planned pause without limit.
+    with app.workers.paused(None, "decision"):
+        return _await_decision(app)
+
+
+def _await_decision(app: Application) -> bool:
+    assert app.dialog is not None  # checked by the caller
     operator = app.services.operator
     while not app.stop_event.is_set():
         if operator is not None:
@@ -145,6 +171,7 @@ def run(app: Application, max_mails: int | None = None, *,
     app._start_receiver()
     app._start_web()
     app._start_operator()
+    watchdog = _start_watchdog(app)
     current = app
     try:
         while not app.stop_event.is_set():
@@ -154,10 +181,21 @@ def run(app: Application, max_mails: int | None = None, *,
             if not current._cycle(max_mails, ignore_historical_start):
                 break
     finally:
+        watchdog.stop()
         current._finish(max_mails)
         if app.reload is not None:
             app.reload.close()
     return current._fatal_error
+
+
+def _start_watchdog(app: Application) -> Watchdog:
+    """9.9.7: one watchdog per process; it follows the application of the latest reload."""
+    restart = None if app.replace_process is None else partial(restart_from_safe_state, app.store,
+                                                                   app.replace_process)
+    watchdog = Watchdog(app.workers, app.store, lambda: (app.reload.current if app.reload is not None else app).logger,
+                        restart)
+    watchdog.start()
+    return watchdog
 
 
 def _announce_start(app: Application) -> None:
@@ -186,6 +224,7 @@ def _announce_start(app: Application) -> None:
 
 def _cycle(app: Application, max_mails: int | None, ignore_historical_start: bool) -> bool:
     """One pass: maintenance, mail, Telegram input and idle time; ``False`` ends the run."""
+    app.workers.busy("mail", "fetch")
     app._apply_requested_configuration()
     if app.oauth_activation is not None:
         app.oauth_activation.advance()
@@ -236,6 +275,7 @@ def _cycle(app: Application, max_mails: int | None, ignore_historical_start: boo
 
 def _finish(app: Application, max_mails: int | None) -> None:
     """Stop the helpers and report the run, unless a relevance question still blocks it."""
+    app.workers.leave()
     app.services.stop_operator()
     app.services.stop_web()
     app.services.stop_receiver()

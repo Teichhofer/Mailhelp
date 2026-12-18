@@ -52,6 +52,7 @@ from ..review.learning_log import DecisionLearningLog
 from ..runtime.standalone import DisabledTelegram
 from ..support.connection_health import ConnectionHealthRecorder
 from ..support.metrics import DECISION_TEST_FILE, PRODUCTION_FILE, MetricsRecorder, adopt_legacy, metrics_directory
+from ..support.worker_watch import WorkerWatch, allowances
 from ..telegram import TelegramClient, TelegramDialogController
 from ..telegram.receiver import TelegramInbox
 from ..telegram.review_actions import DialogActions
@@ -124,7 +125,8 @@ def build_logger(
 
 
 def _attach_metrics(logger: JsonlLogger, settings: Settings, base_directory: Path, data: Path,
-                    store: JsonStore, local_llm: LocalLlm | None) -> None:
+                    store: JsonStore, local_llm: LocalLlm | None, workers: WorkerWatch | None) -> WorkerWatch:
+    """Metrics, connection health and (9.9.7) the worker watch, which a reload keeps."""
     metrics_root = metrics_directory(runtime_path(settings.logging.directory, base_directory))
     production = metrics_root / PRODUCTION_FILE
     comparison = metrics_root / DECISION_TEST_FILE
@@ -134,7 +136,10 @@ def _attach_metrics(logger: JsonlLogger, settings: Settings, base_directory: Pat
     recorder.comparison = MetricsRecorder(comparison, settings.metrics, "decision_test")
     recorder.changed = store.touch
     recorder.health = ConnectionHealthRecorder(store)
+    recorder.workers = workers if workers is not None else WorkerWatch()
+    recorder.workers.allow(allowances(settings.timeouts, local_llm is not None))
     logger.metrics = recorder
+    return recorder.workers
 
 
 def _build_imap(mailbox: MailboxSettings, settings: Settings, secrets: Secrets, policy: Callable[[str], RetryPolicy],
@@ -357,6 +362,7 @@ class ApplicationBuildOptions:
     shared_store: JsonStore | None = None
     shared_stop: Event | None = None
     reload_service: Any = None
+    shared_workers: WorkerWatch | None = None
 
 
 @contextmanager
@@ -389,7 +395,7 @@ def build_application(
                 settings, secrets, base_directory,
                 access_diagnostics=access_diagnostics,
             )
-        _attach_metrics(logger, settings, base_directory, data, store, local_llm)
+        workers = _attach_metrics(logger, settings, base_directory, data, store, local_llm, opt.shared_workers)
         stop_event = shared_stop if shared_stop is not None else Event()
         def policy(name: str) -> RetryPolicy:
             item = getattr(settings.timeouts, name)
@@ -430,7 +436,7 @@ def build_application(
         orchestrator.stop_event = stop_event
         application = Application(settings, store, logger, imap, openrouter, analyzer, telegram, todoist, calendar,
                                   orchestrator, stop_event, dialog, sender_store, sources=sources)
-        application.usage_meter = meter
+        application.usage_meter, application.workers = meter, workers
         _configure_mail_numbers(orchestrator, settings, prompts, secrets, sources, iserv, jev_prompts)
         _attach_mail_runtimes(application, iserv, built, web_enabled, iserv_resources, stack, secrets)
         _wire_profiles(application, dialog, writers)

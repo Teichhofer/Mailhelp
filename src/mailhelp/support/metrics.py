@@ -22,6 +22,7 @@ from ..persistence.storage import atomic_replace
 from .access_problems import AccessProblem, AccessProblems
 from .connection_health import ConnectionHealthRecorder
 from .stage_metrics import StageJournal, compact, journal_path
+from .worker_watch import WorkerWatch
 
 
 class MetricsSettings(BaseModel):
@@ -213,6 +214,8 @@ class MetricsRecorder:
         self.health: ConnectionHealthRecorder | None = None
         # 9.8.9: what the latest access check found that only the user can repair (in memory).
         self.access = AccessProblems()
+        # 9.9.7: every event of a worker thread is its progress (shared across reloads).
+        self.workers: WorkerWatch | None = None
         # 6.1.6: wall time of every processing step; recent calls give each step its AI share.
         self.stages = StageJournal(journal_path(path), lambda: self.settings.retention_days)
         self._recent_calls: deque[tuple[str | None, float, float, float]] = deque(maxlen=5000)
@@ -241,6 +244,8 @@ class MetricsRecorder:
             self._observe(event, context)
 
     def _observe(self, event: str, context: dict) -> None:
+        if self.workers is not None:
+            self.workers.progress()
         if self.health is not None:
             self.health.observe(event, context)
         self._track_state(event, context)

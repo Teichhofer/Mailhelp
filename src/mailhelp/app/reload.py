@@ -139,6 +139,7 @@ class ReloadService:
                 shared_store=old.store,
                 shared_stop=old.stop_event,
                 reload_service=self,
+                shared_workers=old.workers,
             )
         )
         if any(type(source.reader).__name__ == "_FailedAccessAdapter" for source in new.sources):

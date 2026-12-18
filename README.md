@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.9.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.9.7 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.9.7 überwacht Mailabruf, Mailanalyse und Befehlsverarbeitung. Bleibt einer länger als erlaubt
+ohne Fortschritt, startet Mailhelp begrenzt ab dem gespeicherten Stand neu und meldet wiederholte Ausfälle.
 
 Version 9.9.6 aktualisiert Problemhinweise auf jeder offenen Seite spätestens mit dem nächsten
 Statusabruf und verwirft verspätete Ergebnisse einer ersetzten Verbindung.

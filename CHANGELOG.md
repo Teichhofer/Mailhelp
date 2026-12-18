@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.9.7 – Hintergrundprozesse überwachen (AP 10)
+
+- Mailabruf, Mailanalyse und Befehlsverarbeitung melden ihre Tätigkeit und ihren letzten Fortschritt
+  (jedes Protokollereignis des Threads). Die erlaubte Stille folgt aus den Zeitlimits, Wiederholungen und
+  Wartezeiten in `timeouts`, mindestens zehn Minuten.
+- Geplante Pausen, das Warten auf eine Entscheidung oder Eingabe, langsame Anbieter und Ratenlimits
+  gelten nicht als Stillstand; es entsteht nie ein zweiter Worker.
+- Ein Wächter erkennt Stillstand, hält ihn in `worker-health.json` fest und startet Mailhelp ab dem
+  gespeicherten Stand neu: nur unter Aufsicht, höchstens einmal je Stunde und dreimal am Tag, erst bei
+  freier Zustandssperre. Ein unklarer Schreibvorgang bleibt bis zum Abgleich gesperrt.
+- Neuer Hinweis „… kam nicht weiter.“ mit Zeitpunkt, Ergebnis und bei Wiederholung der Zahl der Vorfälle.
+
 ## 9.9.6 – Statusbanner sofort aktualisieren (AP 03)
 
 - Jede angemeldete Seite folgt ihren Hinweisen: Erscheint, ändert oder erledigt sich ein Problem, lädt sie

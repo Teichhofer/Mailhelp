@@ -9,6 +9,7 @@ import pytest
 from mailhelp.app import composition
 from mailhelp.app.reload import ReloadService
 from mailhelp.runtime.lifecycle import Lifecycle
+from mailhelp.support.worker_watch import WorkerWatch
 from mailhelp.web.reload_site import ReloadSite
 from tests.fakes.learning_harness import learning
 from tests.fakes.shared_review import mail_state
@@ -23,6 +24,7 @@ def service(h):
     old.logger = Mock()
     old.stop_event = Mock()
     old._wait_for_user = True
+    old.workers = WorkerWatch()  # 9.9.7: a reload keeps the worker watch
     return ReloadService(old, h.directory, h.worker.secrets)
 
 
@@ -159,6 +161,7 @@ def test_prepared_configuration_guards_and_local_model_selection(learning, monke
         if what in {"ollama", "cloud"}:
             new, sec = r._build(r.current, stack)
             assert captured["shared_store"] is h.store and captured["reload_service"] is r
+            assert captured["shared_workers"] is r.current.workers
             assert (captured["local_llm"] is not None) == (what == "ollama")
         else:
             with pytest.raises(ValueError):

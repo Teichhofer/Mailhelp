@@ -1,6 +1,7 @@
 """Shared synthetic fixtures and doubles; no test-module dependencies."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -21,6 +22,9 @@ class Store:
         self.saved.append((name,value))
         self.values[name]=value
     def names(self, prefix=""): return sorted(name for name in self.values if name.startswith(prefix))
+    @contextmanager
+    def locked(self):
+        yield self
     def load_model(self, name, model, default=None):
         value=self.values.get(name)
         return default if value is None else model.model_validate(value)

@@ -330,6 +330,7 @@ Since 9.8.9 every problem you need to fix appears at the top of every page. Each
 - “The authorisation expires on ….” (since 9.9.0): when Google names an end of the authorisation, the notice appears three days before. Reconnect before then and everything keeps working. Without a known end there is no such notice.
 - Short outages at Google or the sign-in service (timeout, network error, server error) do not require a new sign-in; Mailhelp tries again later.
 - Unreadable mail folders (“Mail retrieval: … folder(s) unreadable.”) – new emails in these folders do not arrive.
+- Email analysis, mail retrieval or command processing made no progress (since 9.9.7): a background process showed no progress for longer than allowed. Mailhelp then restarts itself and continues from the saved state, at most once an hour and three times a day. If that was not possible, restart Mailhelp with **Restart Mailhelp**. If the notice repeats, it names the number of incidents; please check the logs then. Pauses between rounds, waiting for your decision and slow AI answers do not count as a stall. An interrupted entry in a calendar or task list is reconciled after the restart and never blindly repeated.
 - **Emails with an error** – **View errors** opens the failure list, where each email can be retried or ignored.
 - For operators also damaged records, isolated web inputs and Web Push notices.
 - **Saved changes take effect only after a restart** with **Restart Mailhelp**.

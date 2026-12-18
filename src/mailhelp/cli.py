@@ -198,9 +198,35 @@ _WINDOWS = os.name == "nt"
 RESTART_CHILD = "MAILHELP_RESTART_CHILD"
 
 
+def _command() -> list[str]:
+    return [sys.executable, "-c", "from mailhelp.cli import main; raise SystemExit(main())", *sys.argv[1:]]
+
+
+def _replace_process() -> Callable[[], None] | None:
+    """9.9.7: how the watchdog restarts a stalled Mailhelp; ``None`` where nothing would start it again.
+
+    Linux replaces the process image with the same arguments. Under Windows only a child of the restart
+    supervisor may end with the restart code; a first process in the terminal has no one to restart it.
+    """
+    if _WINDOWS and not os.environ.get(RESTART_CHILD):
+        return None
+
+    def replace() -> None:
+        for stream in (sys.stdout, sys.stderr):
+            stream.flush()
+        if _WINDOWS:
+            os._exit(RESTART_EXIT_CODE)
+            return
+        try:
+            os.execv(sys.executable, _command())
+        except OSError as exc:
+            print(tr("Neustart fehlgeschlagen: {error}", error=exc), file=sys.stderr)
+    return replace
+
+
 def _restart() -> int:
     """Start Mailhelp again with the same interpreter and arguments."""
-    command = [sys.executable, "-c", "from mailhelp.cli import main; raise SystemExit(main())", *sys.argv[1:]]
+    command = _command()
     if not _WINDOWS:
         try:
             os.execv(sys.executable, command)
@@ -502,6 +528,7 @@ def _run(args: argparse.Namespace,
             ).run(args.learn)
             return 0
         shutdown.stop = application.stop
+        application.replace_process = _replace_process()
         # Status page: confirm each service at once instead of after its first use.
         application.confirm_access_in_background()
         if args.ignore_historical_start:

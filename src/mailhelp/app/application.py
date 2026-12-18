@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from threading import Event, Lock, Thread
@@ -22,6 +23,7 @@ from ..processing.orchestrator import Orchestrator, ProcessingResult
 from ..processing.recovery import RecoveryService
 from ..proposals.target_profiles import ProfileWriters
 from ..runtime.retention import RetentionService
+from ..support.worker_watch import WorkerWatch
 from ..telegram import TelegramClient, TelegramDialogController
 from ..web import WebServer
 from . import access_checks, run_loop
@@ -86,6 +88,10 @@ class Application:
     services: ServiceCoordinator = field(default_factory=ServiceCoordinator)
     # Every enabled mailbox with its reader (3.1); ``imap`` is the reader of the first one.
     sources: list[MailboxSource] = field(default_factory=list)
+    # 9.9.7: progress and allowed waits of the mail loop and the command thread; a reload keeps them.
+    workers: WorkerWatch = field(default_factory=WorkerWatch, repr=False)
+    # 9.9.7: replaces the process for a restart from the durable state; ``None`` where nothing restarts it.
+    replace_process: Callable[[], None] | None = None
 
     mailbox: MailboxRunService = field(init=False, repr=False)
 
@@ -196,9 +202,17 @@ class Application:
         """From here on, Telegram input and web commands no longer wait for mail processing."""
         if self.dialog is not None:
             self.services.start_operator(
-                lambda: self._poll_telegram(timeout=0),
+                self._serve_commands,
                 min(self.settings.poll_interval_seconds, _TELEGRAM_ERROR_BACKOFF_SECONDS),
                 self.settings.poll_interval_seconds)
+
+    def _serve_commands(self) -> bool:
+        """9.9.7: one watched pass of the command thread; waiting for input is a planned pause."""
+        self.workers.busy("commands", "commands")
+        try:
+            return self._poll_telegram(timeout=0)
+        finally:
+            self.workers.pause(None, "input")
 
     def _idle(self, delay: float) -> None:
         return run_loop._idle(self, delay)

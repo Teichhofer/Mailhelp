@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from ..i18n import msg, tr
@@ -28,6 +28,9 @@ from ..support.connection_health import OAUTH, SIGN_IN, WRITERS, ConnectionExpir
 from ..support.diagnosis import diagnose
 from .banners import SystemBanner, digest
 from .labels import count_text
+
+if TYPE_CHECKING:
+    from ..runtime.watchdog import Incident
 
 _TASKS = {"todoist", "google_tasks", "caldav_tasks", "apple_reminders", "microsoft_todo", "notion"}
 _SIGN_IN_EFFECT = msg("Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten sind derzeit "
@@ -74,6 +77,32 @@ class ProblemFacts:
     hosted: bool = False
     mailbox_auth: dict[int, str] = field(default_factory=dict)
     expiring: tuple[ConnectionExpiry, ...] = ()
+    # 9.9.7: stalled workers of the last 24 hours, oldest first.
+    stalls: tuple[Incident, ...] = ()
+
+
+_ACTIVITIES = {"fetch": msg("Der Mailabruf"), "analysis": msg("Die Mailanalyse"),
+               "commands": msg("Die Befehlsverarbeitung")}
+
+
+def _stall(incidents: tuple[Incident, ...], zone: ZoneInfo) -> SystemBanner:
+    """9.9.7: the latest stall and whether Mailhelp resumed by itself; repeated stalls are named."""
+    last = incidents[-1]
+    when = day_time(last.detected_at.astimezone(zone))
+    title = tr("{activity} kam nicht weiter.", activity=_ACTIVITIES[last.activity])
+    repeated = len(incidents) > 1
+    suffix = tr(" {count}-mal in 24 Stunden; bitte die Protokolle prüfen.", count=len(incidents)) if repeated else ""
+    if last.outcome == "resumed":
+        text = tr("Mailhelp hat sich am {when} neu gestartet und setzt beim gespeicherten Stand fort.", when=when)
+        return SystemBanner(f"stall:resumed:{int(repeated)}", "warn" if repeated else "info", text + suffix,
+                            title=title)
+    if last.outcome == "ended":
+        text = tr("Seit dem {when} ohne Fortschritt; Mailhelp wurde danach neu gestartet.", when=when)
+        return SystemBanner(f"stall:ended:{int(repeated)}", "warn" if repeated else "info", text + suffix,
+                            title=title)
+    text = tr("Seit dem {when} ohne Fortschritt. Mailhelp konnte sich nicht selbst neu starten.", when=when)
+    return SystemBanner(f"stall:open:{int(repeated)}", "error", text + suffix, "/einstellungen/neustarten",
+                        tr("Mailhelp neu starten"), title=title)
 
 
 def _profile_name(name: str, number: int | None) -> str:
@@ -188,6 +217,8 @@ def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tu
     if operator and facts.quarantined:
         banners.append(SystemBanner(
             "quarantined", "error", tr("Beschädigte Web-Eingaben wurden isoliert. Bitte die Protokolle prüfen.")))
+    if facts.stalls:
+        banners.append(_stall(facts.stalls, zone))
     banners += [_connection(problem, zone, facts) for problem in facts.connections]
     banners += [banner for problem in facts.access if not _reported(problem, facts.connections)
                 if (banner := _access(problem, zone, facts)) is not None]

@@ -123,6 +123,19 @@ class JsonStore:
         with measured_lock(self._thread_lock, "store"):
             yield self
 
+    @contextmanager
+    def locked_within(self, seconds: float) -> Iterator[bool]:
+        """9.9.7: hold the thread lock if it is free within *seconds*; yields whether it is held.
+
+        The watchdog restarts Mailhelp only while no other thread is inside a store transaction.
+        """
+        acquired = self._thread_lock.acquire(timeout=seconds)
+        try:
+            yield acquired
+        finally:
+            if acquired:
+                self._thread_lock.release()
+
     def __enter__(self) -> JsonStore:
         self.directory.mkdir(parents=True, exist_ok=True)
         path = self.directory / ".lock"

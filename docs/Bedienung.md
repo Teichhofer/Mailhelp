@@ -451,6 +451,14 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
 - Kurze Störungen bei Google oder dem Anmeldedienst (Zeitüberschreitung, Netzfehler, Serverfehler)
   verlangen keine neue Anmeldung; Mailhelp versucht es später erneut.
 - Nicht lesbare Mailordner („Mailabruf: … Ordner nicht lesbar.“) – neue Mails dieser Ordner kommen nicht an.
+- Mailanalyse, Mailabruf oder Befehlsverarbeitung kam nicht weiter (seit 9.9.7): Ein Hintergrundprozess
+  zeigte länger als erlaubt keinen Fortschritt. Mailhelp startet sich dann selbst neu und setzt beim
+  gespeicherten Stand fort, höchstens einmal je Stunde und dreimal am Tag. Ging das nicht, starte Mailhelp
+  mit **Mailhelp neu starten** neu. Wiederholt
+  sich der Hinweis, nennt er die Zahl der Vorfälle; dann bitte die Protokolle prüfen. Pausen zwischen den
+  Runden, das Warten auf deine Entscheidung und langsame KI-Antworten gelten nicht als Stillstand. Ein
+  unterbrochener Eintrag in Kalender oder Aufgabenliste wird nach dem Neustart erst abgeglichen und nie
+  blind wiederholt.
 - **Mails mit Fehler** – **Fehler ansehen** öffnet die Fehlerliste; dort lässt sich jede Mail erneut
   versuchen oder ignorieren.
 - Für Betreiber zusätzlich beschädigte Datensätze, isolierte Web-Eingaben und Hinweise zu Web-Push.

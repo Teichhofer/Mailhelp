@@ -20,6 +20,8 @@ def kept(page):
     with page.expect_response(NOTICES):
         refresh(page)
     page.wait_for_timeout(300)
+    # The guard ran in this document; a later reload by the page itself replaces it before the harness collects.
+    page.collect()
     return page.evaluate("window.kept === true")
 
 
