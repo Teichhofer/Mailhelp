@@ -49,7 +49,8 @@ _CAUSES = {"target_pending": msg("Angemeldet, aber noch kein Ziel gewählt."),
            "target_missing": msg("Das gewählte Ziel wurde nicht gefunden."),
            "auth_reconnect": msg("Die Freigabe ist nicht mehr gültig."),
            "login_rejected": _CODES["login_rejected"],
-           "scope_missing": msg("Eine nötige Berechtigung fehlt.")}
+           "scope_missing": msg("Eine nötige Berechtigung fehlt."),
+           "read_only": msg("Das gewählte Ziel ist schreibgeschützt.")}
 _EXPIRY_EFFECT = msg("Danach sind Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten nicht "
                      "mehr möglich. Vorher erneut verbinden.")
 _RECONNECT = {"google": ({"google_oauth", "google_calendar", "google_tasks"}, msg("Google erneut verbinden")),
@@ -152,7 +153,7 @@ def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> Syst
         name = _profile_name(tr(WRITERS[problem.service]), problem.number)
         effect = str(_TASK_EFFECT if problem.service in _TASKS else _CALENDAR_EFFECT)
         link = "/einstellungen/zielprofile"
-        if problem.cause in {"target_pending", "target_missing"}:
+        if problem.cause in {"target_pending", "target_missing", "read_only"}:
             action = tr("Ziel auswählen")
             if problem.service == "google_calendar":
                 link = f"/google/kalender/wechseln?profile={problem.number or 1}"

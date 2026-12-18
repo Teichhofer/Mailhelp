@@ -41,6 +41,7 @@ WRITERS = {"todoist": "Todoist", "google_calendar": "Google Kalender", "google_t
 _SUCCESS = {"token_credentials_accepted", "access_confirmed", "create_completed", "duplicate_updated",
             "messages_discovered", "letters_listed", "request_completed", "message_fetched"}
 _IMAP_REFUSED = "IMAP-Anmeldung vom Server abgelehnt"
+_NO_SIGN_IN = frozenset({"accessNotConfigured", "SERVICE_DISABLED", "serviceDisabled", "apiDisabled"})
 _ISERV_REFUSED = ("IServSignInError", "IServ-Anmeldung fehlgeschlagen", "Unbekanntes IServ-Anmeldeformular")
 
 Code = Literal["refresh_denied", "login_rejected", "permission_denied"]
@@ -101,6 +102,10 @@ def classify(event: str, context: dict[str, Any]) -> tuple[str, str, int | None,
         number = _int(context.get("profile"))
         failed: dict[str, Code] = {"authentication_failed": "login_rejected",
                                    "target_access_failed": "permission_denied"}
+        # 9.9.1: a missing target (404) or a disabled interface is no sign-in problem; the access check
+        # names it with the dialog that repairs it ("Ziel auswählen").
+        if event == "target_access_failed" and (context.get("status") == 404 or context.get("reason") in _NO_SIGN_IN):
+            return None
         if event in failed:
             return service_key, service, number, failed[event]
         if event == "access_check_failed" and error.startswith("AuthenticationError"):

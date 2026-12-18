@@ -12,6 +12,7 @@ from ..llm.adapter import uncertain_write
 from .contracts import (
     CalendarAccessError,
     PreparedWrite,
+    Rights,
     TodoistTaskResponse,
     validation_path,
 )
@@ -54,6 +55,15 @@ class MicrosoftTodo(GraphResource, ProviderWriter):
 
     def check_access(self) -> None:
         self.policy.run(lambda: self._send("GET", f"/me/todo/lists/{quote(self._list(), safe='')}"))
+
+    def check_target(self) -> Rights:
+        """9.9.1: an own list is writable; for a list shared with this account Microsoft names no right."""
+        response = self.policy.run(lambda: self._send("GET", f"/me/todo/lists/{quote(self._list(), safe='')}"))
+        try:
+            body = response.json()
+        except ValueError:
+            return "unchecked"
+        return "writable" if isinstance(body, dict) and body.get("isOwner") is True else "unchecked"
 
     def _task(self, item: dict[str, Any]) -> GraphTask:
         try:

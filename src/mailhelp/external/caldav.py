@@ -23,7 +23,9 @@ from .contracts import (
     CalendarAccessError,
     CalendarOverlapEvent,
     PreparedWrite,
+    Rights,
     TodoistTaskResponse,
+    read_only,
 )
 from .ical import _ical_datetime
 from .icalendar_data import (
@@ -45,7 +47,9 @@ DAV, CALDAV = "DAV:", "urn:ietf:params:xml:ns:caldav"
 MAX_XML_BYTES = 5_000_000
 PROPFIND = (b'<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" '
             b'xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:resourcetype/>'
-            b'<c:supported-calendar-component-set/></d:prop></d:propfind>')
+            b'<c:supported-calendar-component-set/><d:current-user-privilege-set/></d:prop></d:propfind>')
+# 9.9.1: WebDAV privileges (RFC 3744) that allow adding entries to the collection.
+WRITE_PRIVILEGES = frozenset({"all", "write", "write-content", "bind"})
 
 
 def _query(component: str, time_range: tuple[str, str] | None = None) -> bytes:
@@ -68,6 +72,9 @@ def _xml(content: bytes) -> ElementTree.Element:
 
 class DavResource:
     """HTTP access to one CalDAV collection with Basic authentication (app password)."""
+
+    # 9.9.1: privileges named by the last PROPFIND; None when the server named none.
+    _privileges: set[str] | None = None
 
     service: str
     label: str
@@ -101,7 +108,8 @@ class DavResource:
             raise AuthenticationError(f"{self.label}: Anmeldung abgelehnt (Benutzername oder App-Passwort prüfen)")
         if response.status_code in {403, 404, 405}:
             self.logger.event("ERROR", self.service, "target_access_failed", status=response.status_code)
-            raise CalendarAccessError(f"{self.label}: Sammlung nicht erreichbar oder keine Berechtigung")
+            raise CalendarAccessError(f"{self.label}: Sammlung nicht erreichbar oder keine Berechtigung",
+                                      "forbidden" if response.status_code == 403 else "not_found")
         response.raise_for_status()
         return response
 
@@ -126,6 +134,19 @@ class DavResource:
         supported = [item.get("name", "").upper() for item in root.iter(f"{{{CALDAV}}}comp")]
         if supported and self.component not in supported:
             raise CalendarAccessError(self._unsupported())
+        privileges = root.find(f".//{{{DAV}}}current-user-privilege-set")
+        self._privileges = (None if privileges is None else
+                            {child.tag.removeprefix(f"{{{DAV}}}") for item in privileges.iter(f"{{{DAV}}}privilege")
+                             for child in item})
+
+    def check_target(self) -> Rights:
+        """9.9.1: the privileges the server names for this account; a server naming none stays unchecked."""
+        self.check_access()
+        if self._privileges is None:
+            return "unchecked"
+        if not self._privileges & WRITE_PRIVILEGES:
+            raise read_only(self.label, self.logger, self.service)
+        return "writable"
 
     def _unsupported(self) -> str:
         return f"{self.label}: Die Sammlung nimmt keine {self.component}-Einträge an"

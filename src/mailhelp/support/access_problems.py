@@ -10,6 +10,10 @@ also drops entries it no longer found, such as those of a deactivated profile.
 Until 9.8.8 a signed-in Google access without a chosen calendar was only named on the status page,
 so calendar entries stayed impossible for days without a visible hint.
 
+9.9.1: the sign-in and the target of a connection are kept apart. A refused sign-in hides, but keeps,
+the last finding about the target (which cannot be checked without it); an answer about the target proves
+that the sign-in works again.
+
 The entries live in memory only: the check after every start finds them again within seconds, and
 the stored state files keep their format, so returning to an older version needs no migration.
 """
@@ -21,7 +25,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 ACTIONABLE = frozenset({"target_pending", "api_disabled", "permission", "target_missing", "auth_reconnect",
-                        "login_rejected", "scope_missing"})
+                        "login_rejected", "scope_missing", "read_only"})
+# 9.9.1: causes of the sign-in; every other actionable cause is about the chosen target.
+SIGN_IN = frozenset({"login_rejected", "auth_reconnect", "scope_missing"})
 # Contacts that prove the service and profile work again (binding_activated: a new target was installed).
 SUCCESS = frozenset({"access_confirmed", "binding_activated", "create_completed", "duplicate_updated",
                      "letters_listed", "request_completed"})
@@ -51,7 +57,8 @@ class AccessProblems:
 
     def __init__(self, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
         self.clock = clock
-        self._items: dict[tuple[str, int], AccessProblem] = {}
+        # (service, number, "sign_in" | "target") -> the latest finding of that kind.
+        self._items: dict[tuple[str, int, str], AccessProblem] = {}
         self._round: set[tuple[str, int]] | None = None
 
     def observe(self, event: str, context: dict[str, Any]) -> bool:
@@ -63,29 +70,38 @@ class AccessProblems:
             checked, self._round = self._round, None
             if checked is None:
                 return False
-            stale = set(self._items) - checked
-            for key in stale:
+            before = self._shown()
+            for key in [key for key in self._items if key[:2] not in checked]:
                 del self._items[key]
-            return bool(stale)
+            return self._shown() != before
         service = context.get("service")
         if not isinstance(service, str) or not service:
             return False
-        key = (service, _number(context))
+        connection = (service, _number(context))
+        before = self._shown()
         if event == "access_check_failed":
             if self._round is not None:
-                self._round.add(key)
+                self._round.add(connection)
             cause = context.get("cause")
             if cause not in ACTIONABLE:
                 return False  # transient: neither a new problem nor proof of a repair
-            previous = self._items.get(key)
-            self._items[key] = AccessProblem(service, key[1], str(cause), self.clock())
-            return previous is None or previous.cause != cause
-        if event in SUCCESS:
-            return self._items.pop(key, None) is not None
-        return False
+            kind = "sign_in" if cause in SIGN_IN else "target"
+            if kind == "target":
+                self._items.pop((*connection, "sign_in"), None)  # the provider answered: the sign-in works
+            self._items[(*connection, kind)] = AccessProblem(service, connection[1], str(cause), self.clock())
+        elif event in SUCCESS:
+            for kind in ("sign_in", "target"):
+                self._items.pop((*connection, kind), None)
+        return self._shown() != before
+
+    def _shown(self) -> tuple[tuple[str, int, str], ...]:
+        return tuple((item.service, item.number, item.cause) for item in self.current())
 
     def current(self) -> tuple[AccessProblem, ...]:
-        return tuple(sorted(self._items.values(), key=lambda item: (item.service, item.number)))
+        """The problems to show: a refused sign-in instead of the target finding it makes unverifiable."""
+        shown = [item for (service, number, kind), item in self._items.items()
+                 if kind == "sign_in" or (service, number, "sign_in") not in self._items]
+        return tuple(sorted(shown, key=lambda item: (item.service, item.number)))
 
 
-__all__ = ["ACTIONABLE", "ROUND_FINISHED", "ROUND_STARTED", "SUCCESS", "AccessProblem", "AccessProblems"]
+__all__ = ["ACTIONABLE", "ROUND_FINISHED", "ROUND_STARTED", "SIGN_IN", "SUCCESS", "AccessProblem", "AccessProblems"]

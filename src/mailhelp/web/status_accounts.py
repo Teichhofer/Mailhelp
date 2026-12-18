@@ -57,6 +57,10 @@ def configured_accounts(settings: Settings) -> tuple[AccountInfo, ...]:
     return tuple(accounts)
 
 
+# 9.9.1: what the read-only target check proved; a provider that names no right leaves it unchecked.
+_RIGHTS = {"writable": msg("Schreibrecht geprüft"), "unchecked": msg("Schreibrecht ungeprüft")}
+
+
 def account_rows(accounts: tuple[AccountInfo, ...], runtime: dict[str, Any], zone: ZoneInfo) -> list[tuple[str, str]]:
     rows = []
     for account in accounts:
@@ -73,6 +77,8 @@ def account_rows(accounts: tuple[AccountInfo, ...], runtime: dict[str, Any], zon
         elif observed.get("status") == "ready":
             when = format_datetime_local(datetime.fromisoformat(observed["checked_at"]), zone)
             status = msg("zuletzt erfolgreich ") + when
+            if observed.get("rights") in _RIGHTS:
+                status = status + " · " + _RIGHTS[observed["rights"]]
         else:
             status = msg("noch nicht geprüft (seit Dienststart kein belegter Kontakt)")
         rows.append((account.label, status))

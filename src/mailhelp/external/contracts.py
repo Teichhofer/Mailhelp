@@ -55,7 +55,8 @@ class TargetAccessError(ExternalRefused):
     Der Grund wird strukturiert übergeben, damit Meldungen nie aus Antworttexten abgeleitet werden.
     """
 
-    def __init__(self, message: str, reason: Literal["not_found", "forbidden", "api_disabled"] = "not_found") -> None:
+    def __init__(self, message: str,
+                 reason: Literal["not_found", "forbidden", "api_disabled", "read_only"] = "not_found") -> None:
         super().__init__(message)
         self.reason = reason
 
@@ -150,6 +151,16 @@ class AccessTokenProvider(Protocol):
     def invalidate(self) -> None: ...
 
 
+# 9.9.1: what the read-only target check proved about the right to write.
+Rights = Literal["writable", "unchecked"]
+
+
+def read_only(label: str, logger: Any, service: str) -> TargetAccessError:
+    """The target exists, but this account may only read it; another target must be chosen."""
+    logger.event("WARNING", service, "target_read_only")
+    return TargetAccessError(f"{label}: Das gewählte Ziel ist schreibgeschützt", "read_only")
+
+
 class TargetWriter(ABC):
     """Common interface of every confirmed write target (calendar or task list).
 
@@ -173,6 +184,13 @@ class TargetWriter(ABC):
 
     @abstractmethod
     def check_access(self) -> None: ...
+
+    def check_target(self) -> Rights:
+        """9.9.1: read-only check of the stored target by its id and, where the provider names it, the right
+        to write. ``writable`` when proven, ``unchecked`` when the provider does not tell; a target the account
+        may only read raises ``TargetAccessError(reason="read_only")``. Never creates or changes an entry."""
+        self.check_access()
+        return "unchecked"
 
     @abstractmethod
     def reconcile(self, key: str) -> dict[str, Any] | None: ...

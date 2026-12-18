@@ -43,6 +43,21 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   eine neue Freigabe oder ein Erfolg ohne Datum verwerfen den gespeicherten Wert. Ein abgelehnter
   Google-Zugang eines Profils ergibt einen Hinweis, nicht zusätzlich je Kalender und Aufgabenliste.
   Rückkehr auf 9.8.13: `connection-expiry.json` wird ignoriert und kann bleiben.
+- **Kalender und Aufgabenlisten prüfen (9.9.1, AP 09).** `TargetWriter.check_target()` prüft das
+  gespeicherte Ziel nur lesend über seine ID (eine Umbenennung ändert nichts) und meldet das
+  Schreibrecht als `writable` oder `unchecked`. Belegt wird es über Google `calendarList.accessRole`
+  (`owner`/`writer`; `reader`/`freeBusyReader` sind schreibgeschützt, ohne Listenrecht ungeprüft),
+  Outlook `canEdit`, Microsoft To Do `isOwner`, CalDAV `current-user-privilege-set` (`write`,
+  `write-content`, `bind`, `all`) und Google Tasks (eigene Listen immer beschreibbar). Todoist und
+  Notion nennen kein Recht und bleiben ungeprüft. Ein schreibgeschütztes Ziel ergibt
+  `TargetAccessError(reason="read_only")`, Ereignis `target_read_only`, Ursache `read_only` und den
+  Hinweis „Das gewählte Ziel ist schreibgeschützt.“ mit „Ziel auswählen“. Die Zugriffsprüfung meldet
+  `access_confirmed` mit `rights`; die Statusseite zeigt „Schreibrecht geprüft“ oder „Schreibrecht
+  ungeprüft“. `AccessProblems` hält Anmeldung (`login_rejected`, `auth_reconnect`, `scope_missing`)
+  und Ziel getrennt: Eine abgelehnte Anmeldung verdeckt den letzten Zielbefund, ohne ihn zu löschen;
+  eine Antwort zum Ziel belegt die Anmeldung. Regression: HTTP 404 und eine deaktivierte Schnittstelle
+  galten im Verbindungsstatus als `permission_denied` und verdrängten „Ziel auswählen“; Graph und CalDAV
+  unterscheiden jetzt 403 (`permission`) von 404 (`target_missing`). Es entstehen keine Testeinträge.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:
@@ -50,7 +65,8 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   2. Isolierte Web-Eingaben (Fehler).
   3. Abgelehnte Anmeldungen und fehlende Berechtigungen aus dem gespeicherten Verbindungsstatus (7.9.2).
   4. Ursachen der Zugangsprüfung, die nur der Nutzer beheben kann: `target_pending`, `api_disabled`,
-     `permission`, `target_missing`, `auth_reconnect`, `login_rejected`, seit 9.9.0 `scope_missing`. Sie gelten für
+     `permission`, `target_missing`, `auth_reconnect`, `login_rejected`, seit 9.9.0 `scope_missing`, seit
+     9.9.1 `read_only`. Sie gelten für
      Kalender- und Aufgabenziele, KI, Telegram und IServ.
   5. Nicht lesbare IMAP-Ordner.
   6. Mails mit Fehler.

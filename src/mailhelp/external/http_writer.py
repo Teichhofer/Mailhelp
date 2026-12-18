@@ -5,6 +5,7 @@ import time
 import traceback
 from collections.abc import Callable
 from typing import Any
+from urllib.parse import quote
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
@@ -19,14 +20,26 @@ from .contracts import (
     AccessTokenProvider,
     CalendarEventResponse,
     PreparedWrite,
+    Rights,
     TargetWriter,
     TodoistTaskResponse,
     proposal_is_writable,
+    read_only,
     validation_path,
 )
 from .todoist import TodoistOperations
 from .transport import HttpTransport
 from .verification import EntryRead
+
+
+def _json_field(response: httpx.Response, name: str) -> str | None:
+    """One string field of an untrusted JSON object; anything else counts as unknown."""
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    value = body.get(name) if isinstance(body, dict) else None
+    return value if isinstance(value, str) else None
 
 
 class HttpWriter(CalendarOperations, TodoistOperations, HttpTransport, TargetWriter):
@@ -62,6 +75,23 @@ class HttpWriter(CalendarOperations, TodoistOperations, HttpTransport, TargetWri
         url = (f"/projects/{self.target}" if self.service == "todoist"
                else f"/calendars/{self.target}")
         self.policy.run(lambda: self._get(url, {}))
+
+    def check_target(self) -> Rights:
+        """9.9.1: for Google Calendar the account's role from its calendar list; by id, so a rename is fine.
+
+        Without the calendar-list right (403) or for a calendar not in the list (404) the right stays
+        unchecked; only ``reader`` and ``freeBusyReader`` prove a read-only calendar.
+        """
+        self.check_access()
+        if self.service != "google_calendar":
+            return "unchecked"
+        url = f"/users/me/calendarList/{quote(self.target, safe='')}"
+        self.logger.event("DEBUG", self.service, "http_request", method="GET", url="/users/me/calendarList")
+        response = self.policy.run(lambda: self.client.get(url, headers=self._auth_headers()))
+        role = _json_field(response, "accessRole") if response.status_code == 200 else None
+        if role in {"reader", "freeBusyReader"}:
+            raise read_only(self.label, self.logger, self.service)
+        return "writable" if role in {"owner", "writer"} else "unchecked"
 
 
     def reconcile(self, key: str) -> dict[str, Any] | None:

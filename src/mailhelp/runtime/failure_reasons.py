@@ -196,6 +196,7 @@ ACCESS_CAUSES: dict[str, str] = {
     "api_disabled": "Schnittstelle im Projekt des Anbieters nicht aktiviert",
     "permission": "keine Berechtigung für das gewählte Ziel",
     "target_missing": "Ziel nicht gefunden – Auswahl prüfen",
+    "read_only": "Ziel schreibgeschützt – ein beschreibbares Ziel wählen",
     "auth_reconnect": "Freigabe nicht mehr gültig – erneut verbinden",
     "scope_missing": "Berechtigung fehlt – erneut verbinden und alle Berechtigungen erteilen",
     "auth_unavailable": "Anmeldedienst nicht erreichbar",
@@ -213,7 +214,8 @@ def access_cause(error: BaseException) -> str:
     if isinstance(error, AuthenticationError):
         return "login_rejected"
     if isinstance(error, TargetAccessError):
-        return {"api_disabled": "api_disabled", "forbidden": "permission"}.get(error.reason, "target_missing")
+        return {"api_disabled": "api_disabled", "forbidden": "permission",
+                "read_only": "read_only"}.get(error.reason, "target_missing")
     if isinstance(error, ExternalUnavailable) and not isinstance(error, HostedUnavailable):
         return "network"
     reason = activation_reason(error)

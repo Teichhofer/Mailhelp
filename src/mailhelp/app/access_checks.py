@@ -38,7 +38,7 @@ def check_access(app: Application) -> dict[str, str | None]:
             raise RuntimeError("IMAP: " + "; ".join(failures))
 
     several = len(app.sources) > 1
-    checks: tuple[tuple[str, Callable[[], None]], ...] = (
+    checks: tuple[tuple[str, Callable[[], object]], ...] = (
         *((f"IMAP Postfach {source.mailbox.id} ({source.mailbox.label})" if several else "IMAP",
            lambda source=source: check_imap(source)) for source in app.sources),
         (app.openrouter.service_name, app.openrouter.check_access),
@@ -52,7 +52,8 @@ def check_access(app: Application) -> dict[str, str | None]:
                              for source in iserv.sources))
     profile_writers = getattr(app, "profile_writers", None)
     if isinstance(profile_writers, ProfileWriters):
-        checks = (*checks[:-2], *((f"{role}:{number} ({profile_label(app.settings, number)})", writer.check_access)
+        checks = (*checks[:-2], *((f"{role}:{number} ({profile_label(app.settings, number)})",
+            writer.check_target if isinstance(writer, TargetWriter) else writer.check_access)
             for number, pair in profile_writers.profiles.items() if number in active_profiles(app.settings)
             for role, writer in pair.slots.items()))
     results: dict[str, str | None] = {}
@@ -116,11 +117,12 @@ def confirm_access(app: Application) -> None:
                    else {"profile": getattr(client, "target_profile", 1)})
         try:
             # Looked up inside the guard: a client without a check counts as unconfirmed.
-            client.check_access()
+            # 9.9.1: write targets also report whether the right to write was proven.
+            rights = client.check_target() if isinstance(client, TargetWriter) else client.check_access()
         except Exception as exc:
             app.logger.event("WARNING", service, "access_check_failed", error=exc, cause=access_cause(exc), **context)
         else:
-            app.logger.event("INFO", service, "access_confirmed", **context)
+            app.logger.event("INFO", service, "access_confirmed", **context, **({"rights": rights} if rights else {}))
     app.logger.event("DEBUG", "access_check", ROUND_FINISHED)
 
 

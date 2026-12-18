@@ -34,6 +34,8 @@ def apply(store: JsonStore, command: ReviewCommand, orchestrator: Any = None) ->
                     orchestrator.remember_topics(state)
                 state.processing_retry = None
                 state.deferred_until = None
+                # The rebuilt state keeps the error checked above (mypy loses the narrowing).
+                assert state.error is not None
                 state.error.notification_marked_at = None
             else:
                 state.processing_filed = True

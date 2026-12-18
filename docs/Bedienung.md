@@ -439,6 +439,10 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
   **Ziel auswählen** führt zu **Einstellungen → Zielprofile**.
 - **Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert** und **Die Freigabe ist nicht mehr
   gültig**.
+- **Das gewählte Ziel ist schreibgeschützt** (seit 9.9.1): Das Konto darf den Kalender oder die
+  Aufgabenliste nur lesen. **Ziel auswählen** und ein beschreibbares Ziel wählen. Die Statusseite nennt
+  je Ziel „Schreibrecht geprüft“ oder, wenn der Anbieter das Recht nicht mitteilt, „Schreibrecht
+  ungeprüft“. Ein umbenanntes Ziel bleibt gültig, weil Mailhelp es über seine Kennung prüft.
 - **Eine nötige Berechtigung fehlt** (seit 9.9.0): erneut verbinden und auf der Zustimmungsseite alle
   angefragten Berechtigungen erteilen.
 - „Die Freigabe läuft am … ab.“ (seit 9.9.0): Nennt Google ein Ende der Freigabe, erscheint der Hinweis

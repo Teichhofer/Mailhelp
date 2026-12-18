@@ -103,7 +103,8 @@ class GraphResource:
             raise AuthenticationError(f"{self.label}: Microsoft hat den Zugriffstoken abgelehnt")
         if response.status_code in {403, 404}:
             self.logger.event("ERROR", self.service, "target_access_failed", status=response.status_code)
-            raise CalendarAccessError(f"{self.label}: Ziel nicht gefunden oder Berechtigung fehlt")
+            raise CalendarAccessError(f"{self.label}: Ziel nicht gefunden oder Berechtigung fehlt",
+                                      "forbidden" if response.status_code == 403 else "not_found")
         response.raise_for_status()
         return response
 

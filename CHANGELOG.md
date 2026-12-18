@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.9.1 – Kalender und Aufgabenlisten prüfen (AP 09)
+
+- Die Zugriffsprüfung prüft gespeicherte Kalender und Aufgabenlisten nur lesend über ihre Kennung und,
+  wo der Anbieter es nennt, das Schreibrecht. Schreibgeschützte Ziele führen zu „Ziel auswählen“.
+- Die Statusseite zeigt „Schreibrecht geprüft“ oder „Schreibrecht ungeprüft“.
+- Anmeldung und Ziel werden getrennt gehalten: Eine abgelehnte Anmeldung verdeckt den Zielbefund nur.
+- Regression: Ein gelöschter Kalender (HTTP 404) erschien als „Zugriff verweigert“ statt „Ziel nicht
+  gefunden“ mit „Ziel auswählen“. Outlook und CalDAV unterscheiden jetzt 403 und 404.
+
 ## 9.9.0 – Abgelaufene Google-Anmeldungen erkennen (AP 01)
 
 - Abgelehnte Erneuerung, fehlende Berechtigung und Störung werden getrennt behandelt. Nur eine

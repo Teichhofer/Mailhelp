@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.9.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.9.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.9.1 prüft gespeicherte Kalender und Aufgabenlisten samt Schreibrecht nur lesend. Gelöschte,
+schreibgeschützte und fehlende Ziele führen jeweils zu „Ziel auswählen“; die Statusseite zeigt, ob das
+Schreibrecht geprüft ist.
 
 Version 9.9.0 unterscheidet bei Google-Anmeldungen zwischen Ablehnung, fehlender Berechtigung und
 kurzer Störung. Nur die ersten beiden verlangen eine neue Anmeldung desselben Profils. Ein von Google

@@ -1000,6 +1000,7 @@ CATALOG: dict[str, str] = {
     'keine Berechtigung für das gewählte Ziel': 'no permission for the chosen target',
     'Ziel nicht gefunden – Auswahl prüfen': 'target not found – check the choice',
     'Freigabe nicht mehr gültig – erneut verbinden': 'grant no longer valid – connect again',
+    'Ziel schreibgeschützt – ein beschreibbares Ziel wählen': 'target is read-only – choose a writable target',
     'Berechtigung fehlt – erneut verbinden und alle Berechtigungen erteilen':
         'permission missing – connect again and grant every permission',
     'Anmeldedienst nicht erreichbar': 'sign-in service unreachable',

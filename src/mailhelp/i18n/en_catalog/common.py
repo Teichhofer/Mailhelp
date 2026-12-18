@@ -2612,6 +2612,9 @@ CATALOG: dict[str, str] = {
     'Das gewählte Ziel wurde nicht gefunden.': 'The chosen target was not found.',
     'Die Freigabe ist nicht mehr gültig.': 'The authorisation is no longer valid.',
     'Eine nötige Berechtigung fehlt.': 'A required permission is missing.',
+    'Das gewählte Ziel ist schreibgeschützt.': 'The chosen target is read-only.',
+    'Schreibrecht geprüft': 'write access verified',
+    'Schreibrecht ungeprüft': 'write access not verified',
     'Die Freigabe läuft am {when} ab.': 'The authorisation expires on {when}.',
     'Danach sind Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten nicht mehr möglich. '
     'Vorher erneut verbinden.': 'After that, syncing and changing the connected calendars and task lists is no '

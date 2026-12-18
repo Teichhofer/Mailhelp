@@ -18,6 +18,8 @@ from .contracts import (
     AccessTokenProvider,
     CalendarOverlapEvent,
     PreparedWrite,
+    Rights,
+    read_only,
     validation_path,
 )
 from .provider import ProviderWriter
@@ -72,6 +74,18 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
 
     def check_access(self) -> None:
         self.policy.run(lambda: self._send("GET", self._base))
+
+    def check_target(self) -> Rights:
+        """9.9.1: Microsoft names the right to write as ``canEdit`` of the calendar."""
+        response = self.policy.run(lambda: self._send("GET", self._base))
+        try:
+            body = response.json()
+        except ValueError:
+            return "unchecked"
+        can_edit = body.get("canEdit") if isinstance(body, dict) else None
+        if can_edit is False:
+            raise read_only(self.label, self.logger, self.service)
+        return "writable" if can_edit is True else "unchecked"
 
     def reconcile(self, key: str) -> dict[str, Any] | None:
         self.logger.event("INFO", self.service, "reconcile_started", call_id=key)

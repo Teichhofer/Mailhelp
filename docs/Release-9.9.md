@@ -50,3 +50,40 @@ mit aktualisiert werden; ältere Dienste liefern einfach kein Ende.
 
 **Rückkehr.** Auf 9.8.13 zurück: `connection-expiry.json` wird ignoriert und kann bleiben. Der
 Verbindungsstatus `connection-health.json` behält sein Schema.
+
+**Commit.** `a2ba8196`.
+
+## AP 09 – Kalender und Aufgabenlisten prüfen (9.9.1)
+
+**Ausgangslage.** Die Zugriffsprüfung las nur das Ziel (`GET /calendars/{id}`, Liste, PROPFIND), nie das
+Schreibrecht; ein schreibgeschütztes Ziel fiel erst beim Schreiben auf. Ein gelöschter Google-Kalender
+(404) erzeugte `target_access_failed`, das der Verbindungsstatus als `permission_denied` speicherte.
+Dieser Hinweis „Zugriff verweigert“ verdrängte „Ziel nicht gefunden → Ziel auswählen“. Microsoft Graph
+und CalDAV meldeten 403 und 404 gleich als `target_missing`.
+
+**Umsetzung.** `check_target()` je Anbieter (nur GET/PROPFIND), Ursache `read_only`, getrennte Haltung
+von Anmelde- und Zielbefund in `AccessProblems`, Schreibrecht auf der Statusseite. 404 und deaktivierte
+Schnittstelle zählen nicht mehr als Anmeldeproblem. Nebenbei zwei mypy-Fehler behoben
+(`access_checks.py`, `processing_actions.py`), ohne Verhaltensänderung.
+
+**Tests.** `tests/unit/test_target_check_99.py`, darunter
+`test_regression_a_deleted_calendar_is_no_refused_access_in_the_sign_in_status`,
+`test_a_read_only_google_calendar_is_refused_with_its_own_reason`,
+`test_a_read_only_caldav_task_list_is_refused_and_a_missing_one_named`,
+`test_a_renamed_calendar_with_the_same_id_stays_valid`,
+`test_the_access_check_reports_rights_and_the_matching_dialog_for_each_case` (gelöschter Kalender,
+schreibgeschützte Liste, fehlendes Ziel; nur lesende Anfragen) und
+`test_a_refused_sign_in_hides_but_keeps_the_target_finding`.
+
+**Ergebnis.** Python: 7.475 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung. Im
+Gesamtlauf überschritt `test_an_action_shows_its_result_within_half_a_second_with_two_thousand_mails`
+die Grenze knapp (508,9 ms statt 500 ms); drei Einzelwiederholungen bestanden. Der Test misst den
+Aktionspfad, den AP 09 nicht berührt; die Grenze ist unter Windows bekannt knapp. Die übrigen vier
+Lasttests bestanden. Browser: 1.062 bestanden, 234 übersprungen.
+
+**Grenzen.** Todoist und Notion nennen kein Schreibrecht; es bleibt „ungeprüft“. Ohne das
+Kalenderlistenrecht bleibt ein Google-Kalender ebenfalls ungeprüft. Eine im Verbindungsstatus
+gespeicherte alte Meldung zu einem gelöschten Kalender verschwindet mit der nächsten erfolgreichen
+Zielwahl.
+
+**Rückkehr.** Auf 9.9.0 zurück ohne Datenänderung; `rights` in Ereignissen wird ignoriert.

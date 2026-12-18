@@ -31,6 +31,7 @@ from .contracts import (
     ExternalUncertain,
     IntegrationModel,
     PreparedWrite,
+    Rights,
     TargetAccessError,
     TodoistTaskResponse,
     validation_path,
@@ -164,6 +165,11 @@ class GoogleTasks(ProviderWriter):
 
     def check_access(self) -> None:
         self.policy.run(lambda: self._send("GET", f"/users/@me/lists/{self._list()}"))
+
+    def check_target(self) -> Rights:
+        """9.9.1: Google Tasks lists belong to the signed-in account and cannot be shared read-only."""
+        self.check_access()
+        return "writable"
 
     def account_binding(self) -> str:
         """The list's own id; for ``@default`` that is the account's list, never the alias."""

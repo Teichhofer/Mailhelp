@@ -42,7 +42,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | AP | Zielversion | Funktion oder Freigabeschritt | Status |
 | --- | --- | --- | --- |
 | [01](Planung-9.9.md#ap-01) | 9.9.0 | Abgelaufene Google-Anmeldungen erkennen | Umgesetzt |
-| [09](Planung-9.9.md#ap-09) | 9.9.1 | Kalender und Aufgabenlisten prüfen | Offen |
+| [09](Planung-9.9.md#ap-09) | 9.9.1 | Kalender und Aufgabenlisten prüfen | Umgesetzt |
 | [04](Planung-9.9.md#ap-04) | 9.9.2 | Fehler mit konkretem nächsten Schritt erklären | Offen |
 | [07](Planung-9.9.md#ap-07) | 9.9.3 | Fehler nach Ursache gruppieren | Offen |
 | [08](Planung-9.9.md#ap-08) | 9.9.4 | Wiederholbarkeit innerhalb der Löschfristen sichern | Offen |
