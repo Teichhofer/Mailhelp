@@ -26,6 +26,7 @@ from ..i18n import msg, tr
 from ..i18n.formatting import day_time
 from ..support.access_problems import AccessProblem
 from ..support.connection_health import OAUTH, SIGN_IN, WRITERS, ConnectionExpiry, ConnectionProblem
+from ..support.diagnosis import diagnose
 from .banners import SystemBanner
 from .labels import count_text
 
@@ -106,7 +107,9 @@ def _connection(problem: ConnectionProblem, zone: ZoneInfo, facts: ProblemFacts)
         link = "/einstellungen/zielprofile"
     link, action = _repair(problem.service, problem.key, problem.number, facts, link)
     when = tr("Zuletzt fehlgeschlagen: {when}.", when=day_time(problem.last_seen.astimezone(zone)))
-    return SystemBanner(f"connection:{problem.key}:{problem.code}", "warn", f"{effect} {when}", link, action,
+    # 9.9.2: the next step from the shared diagnosis catalogue.
+    return SystemBanner(f"connection:{problem.key}:{problem.code}", "warn",
+                        f"{effect} {diagnose(problem.code).remedy} {when}", link, action,
                         title=f"{name}: {_CODES[problem.code]}")
 
 
@@ -162,8 +165,9 @@ def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> Syst
     else:
         return None  # a service without a page to repair it (e.g. an unavailable placeholder)
     when = tr("Zuletzt geprüft: {when}.", when=day_time(problem.seen.astimezone(zone)))
-    return SystemBanner(f"access:{problem.service}:{problem.number}:{problem.cause}", "warn", f"{effect} {when}",
-                        link, action, title=f"{name}: {_CAUSES[problem.cause]}")
+    return SystemBanner(f"access:{problem.service}:{problem.number}:{problem.cause}", "warn",
+                        f"{effect} {diagnose(problem.cause).remedy} {when}", link, action,
+                        title=f"{name}: {_CAUSES[problem.cause]}")
 
 
 def _reported(problem: AccessProblem, connections: Iterable[ConnectionProblem]) -> bool:

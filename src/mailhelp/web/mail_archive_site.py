@@ -87,19 +87,22 @@ class MailArchiveSite:
             )
         return controls + analysis_section(mail_id, state, record)
 
-    def failure_card(self, mail_id: str, subject: str, csrf: str) -> str:
+    def failure_card(self, mail_id: str, subject: str, csrf: str, *, operator: bool = False) -> str:
         """7.3.2: cause, advice and actions of a failed mail at the top of its page; the full report
         opens below and can be copied. Works without JavaScript; the list's "Details" opens it as a dialog."""
         try:
             state = self.site.views.store.peek_model(state_names.mail(mail_id), MailState)
         except CorruptState:
             return ""  # the analysis section below names the damaged state
-        report = error_report(state, subject, self.site.configured_timezone) if state is not None else None
+        report = (error_report(state, subject, self.site.configured_timezone, operator=operator)
+                  if state is not None else None)
         if state is None or report is None:
             return ""
         facts = [
             (msg("Betroffener Schritt"), stored(report.stage_label)),
             (msg("Fehlerursache"), f"{stored(report.label)}. {stored(report.explanation)}"),
+            (msg("Betroffene Funktion"), stored(report.function)),
+            (msg("Auswirkung"), stored(report.effect)),
             (msg("Empfehlung"), stored(report.advice)),
             (msg("Wiederholung"), stored(report.retry)),
             (msg("Fehler aufgetreten"), report.occurred),

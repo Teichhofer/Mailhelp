@@ -2615,6 +2615,61 @@ CATALOG: dict[str, str] = {
     'Das gewählte Ziel ist schreibgeschützt.': 'The chosen target is read-only.',
     'Schreibrecht geprüft': 'write access verified',
     'Schreibrecht ungeprüft': 'write access not verified',
+    'Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten sind nicht möglich.':
+        'Syncing and changing the connected calendars and task lists is not possible.',
+    'Anmeldung beim Anbieter':
+        'Sign-in with the provider',
+    'Auswirkung':
+        'Effect',
+    'Betroffene Funktion':
+        'Affected function',
+    'Das gewählte Ziel wurde gelöscht oder ist nicht mehr sichtbar. Ein vorhandenes Ziel auswählen.':
+        'The chosen target was deleted or is no longer visible. Choose an existing target.',
+    'Den Betreiber informieren; die Mail bleibt erhalten.':
+        'Inform the operator; the email is kept.',
+    'Den KI-Schlüssel (OPENROUTER_API_KEY) prüfen oder erneuern, dann erneut versuchen.':
+        'Check or renew the AI key (OPENROUTER_API_KEY), then try again.',
+    ('Der KI-Anbieter hat die Anfrage als ungültig abgelehnt. Modell und Parameter des genannten Schritts in '
+     'prompts.yaml prüfen, etwa ein nicht unterstütztes Antwortschema, dann erneut versuchen.'):
+        ('The AI provider refused the request as invalid. Check model and parameters of the named step in '
+         'prompts.yaml, for example an unsupported response schema, then try again.'),
+    'Der betroffene Vorgang ist angehalten; Mailhelp hat dabei nichts geschrieben.':
+        'The affected operation is paused; Mailhelp wrote nothing in doing so.',
+    'Die Auswertung wartet auf das Abfragelimit.':
+        'The analysis waits for the request limit.',
+    'Die Freigabe gilt nicht mehr. Erneut verbinden und dasselbe Konto wählen.':
+        'The authorisation is no longer valid. Reconnect and choose the same account.',
+    ('Die Ursache ließ sich nicht eindeutig zuordnen. Erneut versuchen; bleibt es dabei, den kopierten Bericht '
+     'an den Betreiber geben.'):
+        'The cause could not be determined clearly. Try again; if it persists, give the copied report to the operator.',
+    'Diese Mail wird nicht ausgewertet; eine Wiederholung allein ändert nichts. Andere Mails laufen weiter.':
+        'This email is not analysed; retrying alone changes nothing. Other emails continue.',
+    'Diese Mail wird nicht weiter ausgewertet; andere Mails laufen weiter.':
+        'This email is not analysed further; other emails continue.',
+    'Ein Ziel auswählen, in das dieses Konto schreiben darf.':
+        'Choose a target this account may write to.',
+    'Erneut verbinden und auf der Zustimmungsseite alle angefragten Berechtigungen erteilen.':
+        'Reconnect and grant every requested permission on the consent page.',
+    'Gewähltes Ziel (Kalender oder Aufgabenliste)':
+        'Chosen target (calendar or task list)',
+    'Guthaben beim KI-Anbieter aufladen, dann erneut versuchen.':
+        'Top up the credit with the AI provider, then try again.',
+    'Im Anwendungsprotokoll die Zeile zu diesem Zeitpunkt prüfen.':
+        'Check the application log entry at this time.',
+    'Im Projekt des Anbieters die benötigte Schnittstelle aktivieren und nach einigen Minuten erneut prüfen.':
+        "Enable the required interface in the provider's project and check again after a few minutes.",
+    'KI-Auswertung der Mail':
+        'AI analysis of the email',
+    'Keine Mail wird ausgewertet, bis der Zugang wieder gilt.':
+        'No email is analysed until the access is valid again.',
+    'Keine Mail wird ausgewertet, bis wieder Guthaben vorhanden ist.':
+        'No email is analysed until credit is available again.',
+    'Unter Zielprofile ein Ziel auswählen.':
+        'Choose a target under Target profiles.',
+    'Verarbeitung der Mail':
+        'Processing of the email',
+    'Zugangsdaten prüfen oder erneut verbinden.':
+        'Check the credentials or reconnect.',
     'Die Freigabe läuft am {when} ab.': 'The authorisation expires on {when}.',
     'Danach sind Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten nicht mehr möglich. '
     'Vorher erneut verbinden.': 'After that, syncing and changing the connected calendars and task lists is no '

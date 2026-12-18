@@ -87,3 +87,37 @@ gespeicherte alte Meldung zu einem gelöschten Kalender verschwindet mit der nä
 Zielwahl.
 
 **Rückkehr.** Auf 9.9.0 zurück ohne Datenänderung; `rights` in Ereignissen wird ignoriert.
+
+**Commit.** `b4bb7cd1`.
+
+## AP 04 – Fehler mit konkretem nächsten Schritt erklären (9.9.2)
+
+**Ausgangslage.** Empfehlungen hingen nur am Fehlercode. Jede dauerhaft abgelehnte Anfrage war
+`permanent_adapter_error` mit „Zugangsdaten und Kontostand beim Anbieter prüfen“, auch eine vom
+KI-Anbieter als ungültig abgelehnte Anfrage (HTTP 400, Anlass 9.8.7). Hinweise oben auf der Seite
+nannten Wirkung und Link, aber keinen nächsten Schritt. Kunden und Betreiber sahen dieselbe Empfehlung.
+
+**Umsetzung.** `support/diagnosis.py` mit Funktion, Auswirkung, nächstem Schritt und Betreiberteil je Code;
+neutrale Diagnose `unknown`. KI-Ursache aus dem HTTP-Status als `ValidationIssue` (kein neues Schema).
+Fehlerkarte, kopierter Bericht (`Diagnose:`) und Problemhinweise nutzen den Katalog.
+
+**Tests.** `tests/unit/test_diagnosis_99.py`, darunter
+`test_regression_an_invalid_ai_request_is_explained_as_such_in_the_pipeline`,
+`test_an_expired_grant_a_missing_target_and_an_invalid_ai_request_are_three_different_hints`,
+`test_customer_and_operator_get_the_same_cause_but_only_the_operator_the_repair_place` (kein Schlüssel,
+keine Anbieterantwort, kein Mailtext im Bericht), `test_every_diagnosis_is_complete_in_german_and_english`,
+`test_an_unknown_cause_gets_a_neutral_diagnosis`.
+
+**Ergebnis.** Python: 7.488 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Browser: 1.061 bestanden, 234 übersprungen, 1 fehlgeschlagen:
+`test_overview_refreshes_itself_but_never_discards_typed_text[mobile]` wartete 5 s vergeblich auf den
+Hinweis „Neue Daten“. Auf einem Export genau dieses Stands bestand der Test dreimal in allen drei
+Gerätevarianten; der Pfad (Übersichtsstand) ist von AP 04 nicht berührt. Gewertet als Zeitausreißer
+unter Parallellast.
+
+**Grenzen.** Die KI-Ursache wird nur für dauerhaft abgelehnte Aufrufe in KI-Schritten bestimmt; andere
+dauerhafte Ablehnungen behalten die allgemeine Empfehlung. Ältere Fehler ohne Ursache zeigen die
+bisherige Empfehlung.
+
+**Rückkehr.** Auf 9.9.1 zurück ohne Migration: Die zusätzliche Ursache ist ein gewöhnlicher Eintrag in
+`validation_errors` und wird von älteren Versionen als Validierungshinweis ohne Feldpfad gelesen.

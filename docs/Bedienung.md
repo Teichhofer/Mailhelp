@@ -505,10 +505,13 @@ Versuch angefordert“ in der Liste. **Ignorieren** (bis 7.3 Ablegen genannt) be
 verarbeitet und legt sie ab; die Mail bleibt im Archiv und verschwindet aus der Fehlerliste.
 
 Auf der Mailseite steht ein Fehler ganz oben im Abschnitt „Verarbeitungsfehler“ mit Stufe, Ursache,
-Empfehlung, Stand der Wiederholung und denselben Knöpfen. **Fehlerbericht anzeigen** klappt alle
+betroffener Funktion, Auswirkung, Empfehlung, Stand der Wiederholung und denselben Knöpfen. Seit 9.9.2
+unterscheidet die Empfehlung, ob der KI-Anbieter die Anfrage als ungültig abgelehnt hat, der KI-Schlüssel
+nicht mehr gilt oder Guthaben fehlt; als Betreiber siehst du zusätzlich, wo das behoben wird. Ist die
+Ursache unklar, sagt der Bericht das ausdrücklich. **Fehlerbericht anzeigen** klappt alle
 Angaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** legt den Bericht als
-Text in die Zwischenablage, etwa für die Fehlersuche; er enthält keinen Mailtext, keine Adressen und
-keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.
+Text in die Zwischenablage, etwa für die Fehlersuche; er nennt Fehlercode und Diagnose und enthält
+keinen Mailtext, keine Adressen und keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.
 
 Über der Fehlerliste stehen **Alle erneut versuchen** und **Alle ignorieren**. Eine
 Bestätigungsseite nennt vorher die Zahl der betroffenen Mails; erst dort wird die Aktion

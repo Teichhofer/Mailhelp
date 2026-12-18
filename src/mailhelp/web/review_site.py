@@ -118,7 +118,8 @@ class ReviewSite:
                         "nächsten Abruf.") + '</p>'
                    f'{recheck_form(csrf, mail_id, analysis_round)}</section>'
                    if analysis_round is not None else "")
-        recheck += self.site.archive.mail_archive.failure_card(mail_id, view.subject, csrf)
+        recheck += self.site.archive.mail_archive.failure_card(mail_id, view.subject, csrf,
+                                                               operator=self.site.auth.is_operator(session))
         page = mail_page(view, question, relevance_actions(csrf), recheck=recheck,
                          sender_actions=self.site.senders.actions(mail_id, view.sender, csrf),
                          message=message, message_kind=kind,

@@ -10,12 +10,15 @@ from ..domain.processing import ProcessingErrorCode, ValidationIssue
 from ..llm.adapter import PermanentError
 from ..llm.openrouter import RateLimitExceeded
 from ..mailbox.mime import MimeLimitExceeded
+from ..support.diagnosis import LLM_CAUSES, llm_cause
 from . import mail_pipeline as mail_pipeline_module
 from .analysis import (
     LlmInvalidJson,
     LlmProviderResponseInvalid,
     LlmSchemaValidationExceeded,
 )
+
+LLM_CODES = frozenset(LLM_CAUSES.values())
 
 if TYPE_CHECKING:
     from .mail_pipeline import MailPipeline, ProcessingOutcome, ProcessingRun
@@ -66,6 +69,11 @@ def handle_failure(pipeline: MailPipeline, run: ProcessingRun, exc: Exception) -
         pipeline.o.logger.event("ERROR", "orchestrator", "schema_validation_failed", mail_id=state.id,
                           stage=stage.value, error=exc, stacktrace=traceback.format_exc())
     elif isinstance(exc, PermanentError):
+        cause = llm_cause(exc, stage)
+        if cause is not None:
+            # 9.9.2: the typed cause of a refused AI request; a validation issue keeps the mail state's schema.
+            state.validation_errors = [issue for issue in state.validation_errors if issue.code not in LLM_CODES]
+            state.validation_errors.append(ValidationIssue(stage=stage, code=cause, occurred_at=datetime.now(UTC)))
         detail = getattr(exc, "safe_detail", None)
         suffix = f" {detail}" if detail else ""
         pipeline.o.failure(name, state, ProcessingErrorCode.PERMANENT_ADAPTER_ERROR, stage,

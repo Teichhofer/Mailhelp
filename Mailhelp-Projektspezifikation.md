@@ -58,6 +58,18 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   eine Antwort zum Ziel belegt die Anmeldung. Regression: HTTP 404 und eine deaktivierte Schnittstelle
   galten im Verbindungsstatus als `permission_denied` und verdrängten „Ziel auswählen“; Graph und CalDAV
   unterscheiden jetzt 403 (`permission`) von 404 (`target_missing`). Es entstehen keine Testeinträge.
+- **Fehler mit nächstem Schritt (9.9.2, AP 04).** `support/diagnosis.py` bildet jeden stabilen Code
+  (Anmeldung, Ziel, Verarbeitungsfehler und KI-Ursache) auf betroffene Funktion, Auswirkung und
+  nächsten Schritt ab, deutsch und englisch über den Katalog; `operator` ergänzt für Betreiber, wo
+  behoben wird, und erscheint nie bei Kunden. Ein unbekannter Code erhält eine neutrale Diagnose ohne
+  behauptete Ursache. Ein dauerhaft abgelehnter KI-Aufruf in einem KI-Schritt wird über den HTTP-Status
+  eingeordnet: 400/404/413/422 `llm_request_invalid`, 401/403 `llm_credentials_refused`, 402
+  `llm_credit_exhausted`. Die Ursache steht als `ValidationIssue` am Mailzustand (Schema 9 unverändert),
+  der Fehlercode bleibt `permanent_adapter_error`. Fehlerkarte und kopierter Bericht nennen
+  „Betroffene Funktion“, „Auswirkung“, „Empfehlung“ und die Zeile `Diagnose: <Code>`; Problemhinweise
+  ergänzen den nächsten Schritt. Texte sind fest; Anbieterantworten, Ausnahmetexte und Schlüssel
+  erscheinen nie. Regression: Eine ungültige KI-Anfrage empfahl bis 9.9.1 „Zugangsdaten und Kontostand
+  prüfen“.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:

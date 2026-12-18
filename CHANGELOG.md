@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.9.2 – Fehler mit konkretem nächsten Schritt erklären (AP 04)
+
+- Gemeinsamer Diagnosekatalog (Deutsch und Englisch): Fehlercode, betroffene Funktion, Auswirkung und
+  nächster Schritt für Anmeldung, Ziel, Verarbeitung und KI-Anfragen; neutrale Diagnose bei unklarer Ursache.
+- Regression: Eine vom KI-Anbieter als ungültig abgelehnte Anfrage (HTTP 400) empfahl „Zugangsdaten und
+  Kontostand prüfen“. Jetzt unterscheidet Mailhelp ungültige Anfrage, abgelehnten Schlüssel und fehlendes
+  Guthaben.
+- Fehlerkarte und kopierter Bericht nennen die Diagnose; Kunden sehen keine Betreiberhinweise.
+- Problemhinweise nennen den nächsten Schritt.
+
 ## 9.9.1 – Kalender und Aufgabenlisten prüfen (AP 09)
 
 - Die Zugriffsprüfung prüft gespeicherte Kalender und Aufgabenlisten nur lesend über ihre Kennung und,

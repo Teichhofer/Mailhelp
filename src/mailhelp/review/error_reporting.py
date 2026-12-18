@@ -3,6 +3,10 @@
 The report names only the processing stage, the typed error code, times, the number of attempts,
 validation paths and model call ids. Mail text, addresses, tokens and provider answers are never
 part of it, also not of the copyable text.
+
+9.9.2: every report carries a diagnosis from ``support.diagnosis`` – affected function, effect and next
+step. A permanently refused AI request is told apart by its HTTP status (invalid request, refused key,
+missing credit); the operator additionally sees where it is repaired, customers do not.
 """
 from __future__ import annotations
 
@@ -12,32 +16,12 @@ from zoneinfo import ZoneInfo
 
 from ..domain.mail import MailState
 from ..domain.processing import ProcessingErrorCode
+from ..support.diagnosis import DIAGNOSES, LLM_CAUSES, diagnose
 from .explanation import ERROR_TEXTS
 from .views import ERROR_LABELS, STAGE_LABELS
 
 MAX_ATTEMPTS = 5
-ADVICE = {
-    ProcessingErrorCode.MESSAGE_NOT_FOUND:
-        "Die Mail wurde gelöscht oder verschoben. Vorhandene Vorschläge bleiben erhalten; bei Bedarf manuell prüfen.",
-    ProcessingErrorCode.ANALYSIS_DATA_REMOVED:
-        "Die Mail kann nicht fortgesetzt werden; bei Bedarf ablegen und den Vorgang von Hand erledigen.",
-    ProcessingErrorCode.MIME_LIMIT_EXCEEDED:
-        "Grenzen unter Einstellungen → Aufrufbudget und Mailgrenzen prüfen oder die Mail ablegen.",
-    ProcessingErrorCode.LLM_SCHEMA_VALIDATION_EXHAUSTED:
-        "Später erneut versuchen; bleibt es dabei, das Modell des genannten Schritts prüfen.",
-    ProcessingErrorCode.PROVIDER_RESPONSE_INVALID:
-        "Später erneut versuchen; der Anbieter war vermutlich vorübergehend gestört.",
-    ProcessingErrorCode.INVALID_JSON:
-        "Später erneut versuchen; bleibt es dabei, das Modell des genannten Schritts prüfen.",
-    ProcessingErrorCode.SCHEMA_VALIDATION_FAILED:
-        "Später erneut versuchen; bleibt es dabei, das Modell des genannten Schritts prüfen.",
-    ProcessingErrorCode.PERMANENT_ADAPTER_ERROR:
-        "Zugangsdaten und Kontostand beim Anbieter prüfen (Diagnose), dann erneut versuchen.",
-    ProcessingErrorCode.LLM_RATE_LIMITED:
-        "Mailhelp versucht es automatisch erneut, sobald das Abfragelimit es zulässt.",
-    ProcessingErrorCode.INTERNAL_ERROR:
-        "Erneut versuchen; bleibt der Fehler, den kopierten Bericht für die Fehlersuche verwenden.",
-}
+ADVICE = {code: DIAGNOSES[code.value].remedy for code in ProcessingErrorCode}
 
 
 def retry_pending(state: MailState) -> bool:
@@ -78,6 +62,9 @@ class ErrorReport:
     label: str
     explanation: str
     advice: str
+    diagnosis: str
+    function: str
+    effect: str
     retry: str
     occurred: str
     first_failed: str
@@ -90,18 +77,23 @@ class ErrorReport:
     def text(self) -> str:
         """The copyable report: only identifiers, codes and times."""
         lines = ["=== Mailhelp Fehlerbericht ===", f"Mail-ID: {self.mail_id}", f"Betreff: {self.subject[:80]}",
-                 f"Fehlercode: {self.code}", f"Verarbeitungsstufe: {self.stage}", f"Zeitpunkt: {self.occurred_utc}",
+                 f"Fehlercode: {self.code}", f"Diagnose: {self.diagnosis}", f"Verarbeitungsstufe: {self.stage}",
+                 f"Zeitpunkt: {self.occurred_utc}",
                  f"Versuche: {self.attempts}"]
         lines += [f"Feldpfad: {path}" for path in self.paths]
         lines += [f"LLM-Calls: {', '.join(self.call_ids)}"] if self.call_ids else []
         return "\n".join([*lines, "=============================="])
 
 
-def error_report(state: MailState, subject: str, timezone: str) -> ErrorReport | None:
+def error_report(state: MailState, subject: str, timezone: str, *, operator: bool = False) -> ErrorReport | None:
     """The report of a failed mail that is not filed; ``None`` otherwise."""
     error = state.error
     if error is None or state.processing_filed:
         return None
+    causes = [issue.code for issue in state.validation_errors
+              if issue.stage == error.stage and issue.code in LLM_CAUSES.values()]
+    found = diagnose(causes[-1] if causes and error.code == ProcessingErrorCode.PERMANENT_ADAPTER_ERROR
+                     else error.code.value)
     zone, retry = ZoneInfo(timezone), state.processing_retry
     if retry is None:
         attempts = "angefordert" if retry_pending(state) else "–"
@@ -112,7 +104,8 @@ def error_report(state: MailState, subject: str, timezone: str) -> ErrorReport |
         stage_label=STAGE_LABELS.get(error.stage.value, error.stage.value), code=error.code.value,
         label=ERROR_LABELS.get(error.code.value, error.code.value), explanation=ERROR_TEXTS[error.code],
         advice=("Mit „Erneut versuchen“ die Originalmail neu abrufen und analysieren."
-                if state.missing_analysis_steps and state.can_retry_processing else ADVICE[error.code]),
+                if state.missing_analysis_steps and state.can_retry_processing else found.steps(operator=operator)),
+        diagnosis=found.code, function=found.function, effect=found.effect,
         retry=retry_text(state), occurred=_local(error.occurred_at, zone),
         first_failed=_local(retry.first_failed_at if retry else None, zone),
         last_failed=_local(retry.last_failed_at if retry else None, zone),
