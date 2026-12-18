@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.9.5 – Betroffene Mails nach Wiederherstellung erneut prüfen (AP 02)
+
+- Endet eine Verbindungsstörung, gleicht Mailhelp die fehlgeschlagenen Mails mit der reparierten
+  Verbindung ab und reiht sichere, fällige Schritte genau einmal wieder ein, auch nach zwei
+  Erfolgsmeldungen oder einem Neustart.
+- Aufgegebene Mails, kostenpflichtige Neuanalysen, fehlgeschlagene Duplikatprüfungen und unklare
+  Schreibvorgänge werden nur zur Prüfung aufgeführt; ein reparierter Kalender startet keine KI-Analyse.
+- Die Fehlerliste nennt, was nach der Wiederherstellung eingereiht wurde und was auf Prüfung wartet.
+- Manuelle und automatische Wiederholung kollidieren ohne Doppelarbeit.
+
 ## 9.9.4 – Wiederholbarkeit innerhalb der Löschfristen sichern (AP 08)
 
 - Vor der Bereinigung wird entschieden, ob eine fehlgeschlagene Mail später sicher neu starten darf.

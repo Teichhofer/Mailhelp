@@ -20,6 +20,7 @@ from .auth import WebSession
 from .failure_batch import batch_links, group_panel
 from .http import Request, Response
 from .pages import e, layout, notice
+from .recovery_notice import recovery_notices
 
 if TYPE_CHECKING:
     from .archive_site import ArchiveSite
@@ -53,6 +54,7 @@ class MailArchiveSite:
         items, total = queries.search(query)
         topics = sorted({topic for item in queries.items() for topic in item["topics"]})
         if query.state == "failed":
+            result += recovery_notices(self.site.views.store, self.site.clock(), self.site.configured_timezone)
             result += group_panel(queries.failure_groups(), queries.mailboxes, self.site.configured_timezone,
                                   query.gruppe) + batch_links(items, query.gruppe)
         page = mail_list_page(query, items, total, queries.damaged, topics, self.site.configured_timezone,

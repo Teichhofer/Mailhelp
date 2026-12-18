@@ -621,6 +621,12 @@ CATALOG: dict[str, str] = {
         'class="chart-grid-layout">'
     ),
     '<p><a href="{p0}">Zurück zur Fehlerliste</a></p>': '<p><a href="{p0}">Back to error list</a></p>',
+    # 9.9.5: recheck after a recovered connection
+    '{p0} (Profil {p1})': '{p0} (profile {p1})',
+    '{p0} ist wieder erreichbar ({p1}).': '{p0} is reachable again ({p1}).',
+    '{p0} erneut eingereiht.': '{p0} queued again.',
+    'Zur Prüfung: {p0}, {p1}.': 'For review: {p0}, {p1}.',
+    ' <a href="/abgleich">Vorschläge prüfen</a>': ' <a href="/abgleich">Review proposals</a>',
     # 9.9.3: failures grouped by cause
     'KI-Dienst': 'AI service',
     'Kalender und Aufgabenlisten': 'Calendars and task lists',

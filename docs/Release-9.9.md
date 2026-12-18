@@ -208,3 +208,42 @@ Vorschlägen oder Schreibversuchen bleiben wie bisher bis zur Erledigung geschü
 **Rückkehr.** Auf 9.9.3 zurück ohne Migration. Bereits bereinigte fehlgeschlagene Mails behalten dort
 ihren Fehler. Ein Neustart ist dort nicht möglich (fehlende Analysedaten), sie lassen sich aber
 ignorieren. Entfernte Inhalte kommen nicht zurück.
+
+**Commit.** `bd19800c`.
+
+## AP 02 – Betroffene Mails nach Wiederherstellung erneut prüfen (9.9.5)
+
+**Ausgangslage.** Eine behobene Störung entfernte nur den Hinweis. Fehlgeschlagene Mails warteten weiter
+auf ihre gestaffelte automatische Wiederholung oder blieben aufgegeben, ohne dass Mailhelp sie mit der
+reparierten Verbindung in Beziehung setzte.
+
+**Umsetzung.** `ConnectionHealthRecorder` hält das Ende eines Problems als Wiederherstellung in
+`connection-recoveries.json` fest. `processing/recovery.py` gleicht in jedem Durchlauf der Hauptschleife
+Stufe, Zielprofil, Anbieter und Konto der fehlgeschlagenen Mails mit der Verbindung ab. Nur ein laufender
+automatischer Versuch wird sofort fällig gemacht. Eine erneute Anforderung erkennt Mailhelp an der
+Runde. Alles andere wird aufgeführt (`recovery-outcomes.json`) und über der Fehlerliste angezeigt.
+`processing_actions` meldet eine schon angeforderte Wiederholung jetzt eindeutig als solche.
+
+**Tests.** `tests/services/test_recovery_99.py`, darunter
+`test_two_successes_and_a_restart_record_one_recovery`,
+`test_only_safe_due_mails_of_the_repaired_connection_are_queued_and_the_rest_is_listed`,
+`test_a_repeated_recovery_after_a_restart_queues_no_mail_twice`,
+`test_manual_and_automatic_requests_collide_without_double_work`,
+`test_a_repaired_target_resumes_the_duplicate_check_without_a_new_ai_analysis` (Orchestrator mit
+gezählten KI-Aufrufen: die Duplikatprüfung läuft erneut, die KI nicht),
+`test_a_mailbox_recovery_queues_preparation_failures_of_that_account_only`,
+`test_a_sign_in_recovery_covers_the_calendars_and_task_lists_it_serves`,
+`test_the_failure_list_tells_what_was_queued_and_what_waits_for_review`,
+`test_the_main_loop_never_stops_on_a_failed_recovery`.
+
+**Ergebnis.** Python: 7.534 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, die fünf
+Lasttests bestanden. Browser: 1.062 bestanden, 234 übersprungen.
+
+**Grenzen.** Zielprobleme ohne Anmeldebezug (gelöschter oder schreibgeschützter Kalender aus 9.9.1) liegen
+nur im Arbeitsspeicher und lösen keine Wiederherstellung aus. Die Anmeldung eines Postfachs und IServ
+passen zu keiner Mail. Der Abgleich nach Stufe ist bewusst eng gefasst: Ein Fehler anderer Ursache
+derselben Stufe und desselben Ziels wird ebenfalls einmal fällig gemacht, verursacht dabei aber keine
+Kosten und keine Schreibvorgänge.
+
+**Rückkehr.** Auf 9.9.4 zurück ohne Migration: `connection-recoveries.json` und `recovery-outcomes.json`
+werden ignoriert und können bleiben.

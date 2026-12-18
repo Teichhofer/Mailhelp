@@ -513,6 +513,15 @@ Angaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** le
 Text in die Zwischenablage, etwa für die Fehlersuche; er nennt Fehlercode und Diagnose und enthält
 keinen Mailtext, keine Adressen und keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.
 
+Seit 9.9.5 prüft Mailhelp nach einer behobenen Verbindungsstörung die betroffenen Mails erneut. Ist etwa
+der Zugriff auf einen Kalender wieder bestätigt, reiht Mailhelp Mails, deren Duplikatprüfung an diesem
+Kalender scheiterte und deren automatische Wiederholung noch lief, sofort und nur einmal wieder ein.
+Eine neue KI-Analyse startet dabei nicht. Über der Fehlerliste steht dann zum Beispiel „Google Kalender
+(Profil 1) ist wieder erreichbar … 1 Mail erneut eingereiht. Zur Prüfung: 2 Mails, 1 Vorschlag.“ Zur
+Prüfung bleiben aufgegebene Mails, Mails, die neu analysiert werden müssten, Vorschläge, deren
+Duplikatprüfung fehlte, und Einträge mit unklarem Schreibergebnis. Sie startest du selbst mit **Erneut
+versuchen** oder im Vorschlagsabgleich.
+
 Seit 9.9.4 gelten die Aufbewahrungsfristen auch für fehlgeschlagene Mails, deren automatische Versuche
 beendet sind und zu denen es noch keine Vorschläge, keinen Entwurf und keinen Schreibversuch gibt. Nach
 Ablauf der Frist bleibt die Mail mit Ursache in der Fehlerliste; **Erneut versuchen** ruft dann die

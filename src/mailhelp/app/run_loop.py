@@ -193,6 +193,7 @@ def _cycle(app: Application, max_mails: int | None, ignore_historical_start: boo
         if runtime is not None:
             runtime.apply_pending()
     app._maintain()
+    app._recover()
     # Only an already open, durable relevance decision precedes mailbox
     # work.  An unconditional Telegram long-poll here used to make
     # every fresh start look stuck for up to telegram_poll_seconds.

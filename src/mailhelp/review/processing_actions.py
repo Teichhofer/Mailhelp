@@ -21,7 +21,10 @@ def apply(store: JsonStore, command: ReviewCommand, orchestrator: Any = None) ->
             if state.analysis_round != command.version or state.error is None or state.processing_filed:
                 raise StaleCommand("Die Mail wurde inzwischen geändert oder verarbeitet.")
             if command.kind == CommandKind.RETRY_MAIL:
-                if not state.can_retry_processing or state.retry_requested:
+                if state.retry_requested:
+                    # 9.9.5: requested by hand or after a recovered connection; never twice.
+                    raise StaleCommand("Ein erneuter Versuch ist bereits angefordert.")
+                if not state.can_retry_processing:
                     raise StaleCommand("Analyse-Daten wurden entfernt; diese Mail kann nicht fortgesetzt werden.")
                 if state.missing_analysis_steps:
                     if orchestrator is None:

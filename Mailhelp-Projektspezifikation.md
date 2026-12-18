@@ -102,6 +102,22 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `message_not_found` mit dem Hinweis `source_replaced`, der neue Inhalt wird nicht gespeichert. Regression:
   Bis 9.9.3 analysierte „Erneut versuchen“ nach Fristablauf jede Nachricht, die unter der gespeicherten UID
   lag; fehlgeschlagene Mails ohne Abschluss behielten ihren Inhalt unbegrenzt.
+- **Erneute Prüfung nach Wiederherstellung (9.9.5, AP 02).** Endet ein Verbindungsproblem durch einen
+  bestätigten Kontakt, hält `ConnectionHealthRecorder` das als Wiederherstellung in
+  `connection-recoveries.json` fest; eine wiederholte Erfolgsmeldung hält nichts Neues fest. Die Hauptschleife
+  ruft in jedem Durchlauf `processing.recovery.RecoveryService.run` auf und gleicht jede fehlgeschlagene Mail
+  mit der reparierten Verbindung ab: Kalender- und Aufgabendienste (und ihre Anmeldung) passen zu
+  Fehlern der Duplikatprüfung desselben Zielprofils und Anbieters, ein IMAP-Postfach zu Fehlern der
+  Aufbereitung dieses Kontos. Eingereiht wird nur ein sicherer, fälliger Schritt: ein laufender
+  automatischer Versuch wird sofort fällig (Runde + 1, Schlüssel `recovery-<Folge>-<Mail>`, Verlauf mit
+  Quelle `system`). Aufgegebene Mails, Mails ohne Analysedaten (kostenpflichtige Neuanalyse), Vorschläge
+  mit fehlgeschlagener Duplikatprüfung (die Nachprüfung kann den KI-Abgleich aufrufen) und unklare
+  Schreibvorgänge (`uncertain`) werden nur zur Prüfung aufgeführt. Ein reparierter Kalender startet so
+  keine KI-Analyse. Eine bereits angeforderte Wiederholung wird nicht erneut eingereiht; eine manuelle
+  Anforderung nach der automatischen endet mit „Ein erneuter Versuch ist bereits angefordert.“ Das Ergebnis
+  steht in `recovery-outcomes.json` (Mail-IDs und Vorschlagsnamen) und erscheint über der Fehlerliste,
+  solange es jünger als ein Tag ist oder noch offene Punkte hat. IServ und die Anmeldung eines Postfachs
+  halten ihre Wiederherstellung fest, passen aber zu keiner Mail.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:

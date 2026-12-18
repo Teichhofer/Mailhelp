@@ -13,6 +13,10 @@ outage of the sign-in (``token_refresh_failed``) is none. When the provider name
 time-limited grant, the date is kept in a second file (``connection-expiry``) for an early
 notice; without such a date nothing is shown and nothing is guessed.
 
+9.9.5: the change of a connection from a problem to a confirmed contact is kept as a recovery in a
+third file (``connection-recoveries``). The main loop reads it and rechecks the mails that failed
+because of this connection (``processing.recovery``); a repeated success records nothing new.
+
 Timeouts, network errors and rate limits are other kinds of failure and leave the status
 alone. A later successful contact of the same connection clears exactly its warning; saving
 new credentials does not. The file holds codes, numbers and times, never provider texts,
@@ -30,6 +34,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 STATE = "connection-health"
 EXPIRY_STATE = "connection-expiry"
+RECOVERY_STATE = "connection-recoveries"
+RECOVERY_LIMIT = 50
 # 9.9.0: a known end of a grant is announced this long before; Google's shortest test grants last 7 days.
 EXPIRY_WARNING = timedelta(days=3)
 OAUTH = {"google_oauth": "Google-Anmeldung", "microsoft_oauth": "Microsoft-Anmeldung",
@@ -162,6 +168,31 @@ def _load_expiries(store: Any) -> ConnectionExpiries:
         return ConnectionExpiries()  # damaged: the next known date replaces it
 
 
+class Recovery(BaseModel):
+    """9.9.5: a connection whose problem a confirmed contact ended; the mails it affected wait for a recheck."""
+
+    model_config = ConfigDict(extra="forbid")
+    key: str = Field(pattern=r"^[a-z_]{2,40}(:[A-Za-z0-9_-]{1,64})?$")
+    service: str = Field(pattern=r"^[a-z_]{2,40}$")
+    number: int | None = Field(default=None, ge=1, le=99)
+    code: Code
+    at: datetime
+    sequence: int = Field(ge=1)
+
+
+class Recoveries(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal[1] = 1
+    pending: list[Recovery] = Field(default_factory=list, max_length=RECOVERY_LIMIT)
+
+
+def load_recoveries(store: Any) -> Recoveries:
+    try:
+        return Recoveries.model_validate(store.load(RECOVERY_STATE, {}))
+    except (ValueError, ValidationError, OSError):
+        return Recoveries()  # damaged: the next recovery starts a new list
+
+
 class ConnectionHealthRecorder:
     """Applies sign-in outcomes in order and keeps them in the readable state file."""
 
@@ -205,12 +236,23 @@ class ConnectionHealthRecorder:
                 return  # A retired client must not clear or recreate the new generation's warning.
             changed = self._apply(health, key, service, number, code, now) if event != "binding_selected" else None
             if changed is not None:
+                ended = health.problems.get(key)
+                if ended is not None and key not in changed.problems:
+                    self._recovered(ended, now, changed.sequence)
                 self._save(changed)
             elif proof:
                 self._save(health)
             if service in OAUTH and event != "binding_selected":
                 self._expiry(key, service, number, None if proof or code is not None
                              else _expires(context.get("refresh_expires_at")))
+
+    def _recovered(self, problem: ConnectionProblem, now: datetime, sequence: int) -> None:
+        """9.9.5: keep the end of a problem until the main loop has rechecked the affected mails."""
+        stored = load_recoveries(self.store)
+        item = Recovery(key=problem.key, service=problem.service, number=problem.number, code=problem.code,
+                        at=now, sequence=sequence)
+        pending = [*stored.pending, item][-RECOVERY_LIMIT:]
+        self.store.save(RECOVERY_STATE, Recoveries(pending=pending).model_dump(mode="json"))
 
     def _expiry(self, key: str, service: str, number: int | None, expires: datetime | None) -> None:
         """Keep the named end of a grant; a refusal, a new grant or a success without date forget it."""
@@ -303,6 +345,7 @@ def digest(problems: Iterable[ConnectionProblem]) -> str:
     return hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()[:16]
 
 
-__all__ = ["EXPIRY_STATE", "EXPIRY_WARNING", "OAUTH", "SIGN_IN", "STATE", "WRITERS", "ConnectionExpiries",
-           "ConnectionExpiry", "ConnectionHealth", "ConnectionHealthRecorder", "ConnectionProblem", "classify",
-           "current", "digest", "expiring", "used_connections"]
+__all__ = ["EXPIRY_STATE", "EXPIRY_WARNING", "OAUTH", "RECOVERY_STATE", "SIGN_IN", "STATE", "WRITERS",
+           "ConnectionExpiries", "ConnectionExpiry", "ConnectionHealth", "ConnectionHealthRecorder",
+           "ConnectionProblem", "Recoveries", "Recovery", "classify", "current", "digest", "expiring",
+           "load_recoveries", "used_connections"]

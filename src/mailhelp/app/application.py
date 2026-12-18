@@ -19,6 +19,7 @@ from ..mailbox.mailbox_settings import effective_settings
 from ..persistence.storage import JsonStore
 from ..processing.analysis import Analyzer
 from ..processing.orchestrator import Orchestrator, ProcessingResult
+from ..processing.recovery import RecoveryService
 from ..proposals.target_profiles import ProfileWriters
 from ..runtime.retention import RetentionService
 from ..telegram import TelegramClient, TelegramDialogController
@@ -227,6 +228,13 @@ class Application:
 
     def _announce_start(self) -> None:
         return run_loop._announce_start(self)
+
+    def _recover(self) -> None:
+        """9.9.5: recheck the mails of a recovered connection; never stops the main loop."""
+        try:
+            RecoveryService(self.store, self.logger).run()
+        except Exception as exc:
+            log_and_continue(self.logger, "recovery", "recovery_failed", exc)
 
     def _maintain(self) -> None:
         now = time.monotonic()
