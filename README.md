@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.9.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.9.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.9.4 wendet die Aufbewahrungsfristen auch auf fehlgeschlagene Mails an, die sicher neu starten
+können. „Erneut versuchen“ ruft sie danach neu ab und startet nichts, wenn unter der UID eine andere
+Nachricht liegt, der Ordner neu aufgebaut wurde oder die Mail fehlt.
 
 Version 9.9.3 gruppiert fehlgeschlagene Mails nach Ursache, Verarbeitungsstufe, Dienst und Postfach mit
 Anzahl, letztem Zeitpunkt und gefilterter Einzelliste; Sammelaktionen gelten dann nur für die Gruppe.

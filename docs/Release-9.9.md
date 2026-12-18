@@ -165,3 +165,46 @@ Versionen ohne gespeicherte KI-Ursache gruppieren unter ihrem Fehlercode.
 
 **Rückkehr.** Auf 9.9.2 zurück ohne Datenänderung: Gruppen werden nur aus dem Index berechnet und nicht
 gespeichert; der Parameter `gruppe` wird von 9.9.2 als ungültiger Filter abgelehnt.
+
+**Commit.** `7215f772`.
+
+## AP 08 – Wiederholbarkeit innerhalb der Löschfristen sichern (9.9.4)
+
+**Ausgangslage.** Die Bereinigung schützte jede Mail ohne Abschluss vollständig. Eine früh
+fehlgeschlagene Mail (etwa bei der Relevanzprüfung) behielt Mailtext und KI-Daten deshalb unbegrenzt.
+Der sichere Neuabruf aus 9.8.13 galt nur für abgeschlossene Mails mit fehlgeschlagener
+Aktionserkennung. Er prüfte nicht, ob unter der gespeicherten UID noch dieselbe Nachricht lag.
+
+**Umsetzung.** `MailState.safe_to_refetch` und `RetentionService.refetchable` legen vor der Bereinigung
+fest, welche fehlgeschlagenen Mails später aus einem frischen Abruf neu starten dürfen. Bedingungen:
+automatische Versuche beendet, kein Vorschlag, keine Vorschlagsnachricht, kein Entwurf, kein
+Schreibversuch, keine offene Rückfrage, keine Zusammenfassung im Zustand `sending`. Nur diese Mails folgen
+jetzt den Fristen. Daraus abgeleitete Zwischenergebnisse fallen mit dem Mailtext. Kennung, Schritte und
+Fehler bleiben. Eine solche Mail wird nicht automatisch fortgesetzt. „Erneut versuchen“ baut den Zustand
+neu auf und behält dabei, ob die Zusammenfassung schon gesendet wurde. Der Abruf läuft über Postfach,
+Ordner, UIDVALIDITY und UID. `DuplicateMailCheck.verify_source` vergleicht vor der Übernahme die
+Message-IDs, ohne solche den Inhaltsdigest, mit dem Duplikatindex. Eine neue UIDVALIDITY im Wiederaufnahmelauf
+endet jetzt wie eine fehlende Mail als `message_not_found` (bisher interner Fehler mit erneutem Versuch).
+
+**Tests.** `tests/services/test_retry_after_retention_99.py`, darunter
+`test_before_on_and_after_the_deadline` (29, 30 und 31 Tage bei Frist 30),
+`test_a_failed_mail_that_may_not_restart_keeps_what_it_needs` (laufende Versuche, Schreibversuch, unklar
+gesendete Zusammenfassung, Entwurf, offene Rückfrage), `test_an_earlier_write_attempt_prevents_a_restart`,
+`test_after_the_deadline_the_same_mail_is_fetched_again_and_processed_once`,
+`test_a_reused_uid_does_not_restart_the_mail`, `test_without_message_ids_the_content_decides`,
+`test_a_new_mailbox_generation_or_a_missing_mail_ends_the_retry_without_restart`,
+`test_a_cleaned_failed_mail_waits_for_a_manual_retry` und die Regression
+`test_regression_the_refetch_of_9_8_13_checks_that_the_uid_still_holds_the_same_mail` (vor dem Fix rot:
+die fremde Nachricht wurde analysiert). Zehn der neuen Tests scheitern gegen den Stand 9.9.3.
+
+**Ergebnis.** Python: 7.522 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Browser: 1.062 bestanden, 234 übersprungen.
+
+**Grenzen.** Ohne Eintrag im Duplikatindex, etwa nach einer manuellen Bereinigung, belegt nur die
+UIDVALIDITY die Identität. Ohne Message-ID entscheidet der Inhaltsdigest; eine künftig geänderte
+Textaufbereitung würde eine solche Mail vorsichtshalber als andere Nachricht werten. Mails mit
+Vorschlägen oder Schreibversuchen bleiben wie bisher bis zur Erledigung geschützt.
+
+**Rückkehr.** Auf 9.9.3 zurück ohne Migration. Bereits bereinigte fehlgeschlagene Mails behalten dort
+ihren Fehler. Ein Neustart ist dort nicht möglich (fehlende Analysedaten), sie lassen sich aber
+ignorieren. Entfernte Inhalte kommen nicht zurück.

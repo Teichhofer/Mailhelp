@@ -159,6 +159,10 @@ retention:
   debug_llm_days: disabled
   # 6.3.2: Sind benötigte Analyse-Ergebnisse entfernt, wird eine fehlgeschlagene
   # Aktionserkennung abgeschlossener Mails einmalig beendet statt erneut nachgeholt.
+  # Ab 9.9.4 folgen auch fehlgeschlagene Mails ohne Vorschläge, Entwurf oder Schreibversuch
+  # diesen Fristen, sobald ihre automatischen Versuche beendet sind. „Erneut versuchen“ ruft
+  # die Originalmail dann über Postfach, Ordner, UIDVALIDITY und UID neu ab und prüft,
+  # dass es dieselbe Nachricht ist.
   # Ab 1.2: kompakte Analyse (Relevanz, Begründung, Themen, Zusammenfassung) für die
   # Weboberfläche. Fehlt der Schlüssel, gilt wie bisher debug_llm_days. 30 bewusst setzen,
   # damit Analysen nach Abschluss eines Vorgangs 30 Tage sichtbar bleiben.

@@ -14,6 +14,10 @@ if TYPE_CHECKING:
     from .orchestrator import Orchestrator
 
 
+class SourceReplaced(RuntimeError):
+    """9.9.4: the stored IMAP identity now holds another message; the mail must not restart."""
+
+
 class DuplicateMailCheck:
     """Owned by the Orchestrator; reads its services through ``o``."""
 
@@ -42,6 +46,23 @@ class DuplicateMailCheck:
         digest = hashlib.sha256(json.dumps(stable, ensure_ascii=False, sort_keys=True,
                                            separators=(",", ":")).encode()).hexdigest()
         return normalized, digest, len(values)
+
+    def verify_source(self, state: MailState, mail: dict[str, Any]) -> None:
+        """9.9.4: a fresh fetch of a known mail must be the indexed message.
+
+        The Message-IDs decide; only without any the content digest does. Without an index entry the
+        UIDVALIDITY check of the fetch is the only evidence.
+        """
+        index = self.o.load_model("duplicate-index", DuplicateIndex, DuplicateIndex())
+        assert isinstance(index, DuplicateIndex)
+        known = next((entry for entry in index.entries if entry.mail_id == state.id), None)
+        if known is None:
+            return
+        message_ids, fingerprint, _count = self.identity(mail)
+        same = (known.message_ids == message_ids if known.message_ids or message_ids
+                else known.content_fingerprint == fingerprint)
+        if not same:
+            raise SourceReplaced("Unter dieser Kennung liegt eine andere Nachricht.")
 
     def check(self, name: str, state: MailState) -> bool:
         """Persist a conservative decision before any LLM call; return whether to skip."""

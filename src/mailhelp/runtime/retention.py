@@ -44,6 +44,15 @@ class CleanupResult:
     verification_removed: int = 0
 
 
+def _drop_derived(state: MailState) -> None:
+    """9.9.4: a failed mail that restarts from a fresh fetch needs nothing derived from its content."""
+    if state.error is not None and state.safe_to_refetch:
+        state.action_route = state.action_router_call_id = None
+        state.task_extraction = state.event_extraction = None
+        state.extraction_count_conflicts = []
+        state.user_note = state.forwarded_headers = state.list_signals = None
+
+
 class RetentionService:
     """Scrub content without deleting restart and duplicate-protection records."""
 
@@ -65,8 +74,19 @@ class RetentionService:
         return updated_at <= now - timedelta(days=period)
 
     @staticmethod
-    def _protected(state: MailState) -> bool:
-        if state.steps.completion != "completed" or state.awaiting_relevance:
+    def refetchable(state: MailState) -> bool:
+        """9.9.4: a failed mail whose automatic retries are over and that a fresh fetch restarts safely.
+
+        Its content and intermediate results expire like those of a completed mail; identity, steps and
+        error remain, and „Erneut versuchen“ fetches the original again (9.8.13).
+        """
+        retry = state.processing_retry
+        return (state.error is not None and not state.processing_filed and state.steps.completion == "pending"
+                and retry is not None and retry.abandoned and state.safe_to_refetch)
+
+    @classmethod
+    def _protected(cls, state: MailState) -> bool:
+        if state.steps.completion != "completed" and not cls.refetchable(state) or state.awaiting_relevance:
             return True
         return any(proposal.status in _OPEN_PROPOSALS or proposal.merge_review_required for proposal in state.proposals)
 
@@ -115,6 +135,7 @@ class RetentionService:
                     draft["text"] = ""
                     self.store.save(state_names.draft(state.id), draft)
                 state.mail = None
+                _drop_derived(state)
                 mail_scrubbed += 1
             if debug_changed:
                 state.relevance = None

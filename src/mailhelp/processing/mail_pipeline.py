@@ -135,6 +135,10 @@ class MailPipeline:
     def _prepare(self, run: ProcessingRun, fetched: FetchedMail) -> None:
         state, name = run.state, run.name
         if state.steps.preparation == "pending":
+            if state.duplicate is not None:
+                # 9.9.4: fetched again after an earlier decision (a retry after retention): verify first.
+                self.o.duplicates.verify_source(state, prepare(fetched.raw, self.o.max_bytes, fetched.received_at,
+                                                               self.o.user_timezone))
             cfg = self.o.effective_settings(state.imap.account_id) if self.o.mailbox_settings is not None else None
             state.proposal_policy = {
                 "schema_version": 1, "normalization_version": "2.4-v1",

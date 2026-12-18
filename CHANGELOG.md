@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.9.4 – Wiederholbarkeit innerhalb der Löschfristen sichern (AP 08)
+
+- Vor der Bereinigung wird entschieden, ob eine fehlgeschlagene Mail später sicher neu starten darf.
+  Solche Mails folgen jetzt den Aufbewahrungsfristen; Kennung, Schritte und Fehler bleiben.
+- „Erneut versuchen“ ruft nach Fristablauf die Originalmail über Postfach, Ordner, UIDVALIDITY und UID
+  neu ab und prüft, dass es dieselbe Nachricht ist. Eine neue UIDVALIDITY, eine andere Nachricht unter
+  der UID oder eine fehlende Mail beenden den Versuch ohne Neustart.
+- Mails mit Vorschlägen, Entwurf oder Schreibversuch bleiben geschützt und starten nie neu.
+- Regression: Bis 9.9.3 analysierte „Erneut versuchen“ nach Fristablauf jede Nachricht unter der
+  gespeicherten UID, und fehlgeschlagene Mails ohne Abschluss behielten ihren Inhalt unbegrenzt.
+
 ## 9.9.3 – Fehler nach Ursache gruppieren (AP 07)
 
 - Die Fehlerliste zeigt „Fehler nach Ursache“: Gruppen nach Postfach, Verarbeitungsstufe, Dienst und

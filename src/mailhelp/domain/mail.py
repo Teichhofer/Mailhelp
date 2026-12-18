@@ -92,15 +92,32 @@ class MailState(StrictModel):
         return data
 
     @property
+    def safe_to_refetch(self) -> bool:
+        """9.9.4: nothing of this mail left Mailhelp or waits for the user, so a fresh fetch may restart it.
+
+        No proposal, notification of a proposal, reply draft, write attempt or open question exists, and no
+        summary is being sent (``sending`` is an unclear send that must not be repeated).
+        """
+        return (self.steps.auto_draft == "pending" and self.steps.proposal_notification == "pending"
+                and self.steps.summary_notification != "sending"
+                and not any((self.proposals, self.normalized_proposals, self.proposal_notifications,
+                             self.write_attempts, self.awaiting_relevance, self.relevance_dialog)))
+
+    @property
     def can_retry_processing(self) -> bool:
-        """Only rebuild expired results before any proposal or external write."""
-        return not self.missing_analysis_steps or (
-            self.steps.completion == "completed" and self.steps.summary_notification == "completed"
-            and self.steps.action_detection in {"failed", "skipped"}
-            and self.steps.auto_draft == "pending" and self.steps.proposal_notification == "pending"
-            and not any((self.proposals, self.normalized_proposals, self.proposal_notifications,
-                         self.write_attempts, self.awaiting_relevance, self.relevance_dialog))
-        )
+        """Only rebuild expired results before any proposal or external write.
+
+        9.9.4: besides a completed mail whose action detection failed, a failed mail whose content was
+        removed after its retention period may restart from a fresh fetch.
+        """
+        if not self.missing_analysis_steps:
+            return True
+        if not self.safe_to_refetch:
+            return False
+        if self.steps.completion == "completed":
+            return (self.steps.summary_notification == "completed"
+                    and self.steps.action_detection in {"failed", "skipped"})
+        return self.error is not None
 
     @property
     def retry_requested(self) -> bool:

@@ -513,6 +513,13 @@ Angaben auf: Zeitpunkte, Feldpfade und Modellaufruf-IDs. **Bericht kopieren** le
 Text in die Zwischenablage, etwa für die Fehlersuche; er nennt Fehlercode und Diagnose und enthält
 keinen Mailtext, keine Adressen und keine Zugangsdaten. In der Fehlerliste öffnet **Details** denselben Bericht als Dialog.
 
+Seit 9.9.4 gelten die Aufbewahrungsfristen auch für fehlgeschlagene Mails, deren automatische Versuche
+beendet sind und zu denen es noch keine Vorschläge, keinen Entwurf und keinen Schreibversuch gibt. Nach
+Ablauf der Frist bleibt die Mail mit Ursache in der Fehlerliste; **Erneut versuchen** ruft dann die
+Originalmail neu ab. Liegt unter derselben Kennung inzwischen eine andere Nachricht, wurde der Ordner neu
+aufgebaut oder fehlt die Mail, startet Mailhelp nichts neu und meldet „Ursprüngliche Mail nicht mehr
+vorhanden“. Mails mit Vorschlägen oder Schreibversuchen behalten ihre Daten, bis sie erledigt sind.
+
 Seit 9.9.3 fasst „Fehler nach Ursache“ über der Fehlerliste gleichartige Fehler zusammen: je Ursache,
 Verarbeitungsstufe, betroffenem Dienst und Postfach eine Zeile mit der Zahl der Mails und dem letzten
 Zeitpunkt. Ein Klick auf die Ursache zeigt nur diese Mails; **Alle Fehler anzeigen** hebt den Filter

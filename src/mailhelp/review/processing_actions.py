@@ -26,11 +26,13 @@ def apply(store: JsonStore, command: ReviewCommand, orchestrator: Any = None) ->
                 if state.missing_analysis_steps:
                     if orchestrator is None:
                         raise StaleCommand("Erneuter Abruf ist nicht verfügbar.")
+                    # 9.9.4: a summary already sent is not sent again; one never sent still follows.
+                    sent = state.steps.summary_notification
                     state = MailState(id=state.id, imap=state.imap, created_at=state.created_at,
                                       analysis_round=state.analysis_round, display_headers=state.display_headers,
                                       duplicate=state.duplicate, llm_call_ids=state.llm_call_ids, error=state.error,
                                       config_fingerprint=orchestrator.fingerprint_for(state.imap.account_id))
-                    state.steps.summary_notification = "completed"
+                    state.steps.summary_notification = sent
                     orchestrator.remember_topics(state)
                 state.processing_retry = None
                 state.deferred_until = None

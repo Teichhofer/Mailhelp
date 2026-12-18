@@ -17,6 +17,7 @@ from .analysis import (
     LlmProviderResponseInvalid,
     LlmSchemaValidationExceeded,
 )
+from .mail_duplicates import SourceReplaced
 
 LLM_CODES = frozenset(LLM_CAUSES.values())
 
@@ -42,6 +43,15 @@ def handle_failure(pipeline: MailPipeline, run: ProcessingRun, exc: Exception) -
                           next_allowed_at=retry_at, duration_ms=round((time.perf_counter() - started) * 1000, 3),
                           error=exc, stacktrace=traceback.format_exc())
         return mail_pipeline_module.ProcessingOutcome.WAITING
+    if isinstance(exc, SourceReplaced):
+        state.validation_errors.append(ValidationIssue(stage=stage, code="source_replaced",
+                                                       occurred_at=datetime.now(UTC)))
+        pipeline.o.failure(name, state, ProcessingErrorCode.MESSAGE_NOT_FOUND, stage,
+                           "Unter der gespeicherten Kennung liegt inzwischen eine andere Nachricht. "
+                           "Mailhelp startet die Verarbeitung nicht neu.", False)
+        pipeline.o.logger.event("WARNING", "orchestrator", "resume_abandoned", mail_id=state.id,
+                                reason="source_replaced")
+        return mail_pipeline_module.ProcessingOutcome.FAILED
     if isinstance(exc, MimeLimitExceeded):
         pipeline.o.failure(name, state, ProcessingErrorCode.MIME_LIMIT_EXCEEDED, stage,
                       "Die Nachricht überschreitet ein Sicherheitslimit. "

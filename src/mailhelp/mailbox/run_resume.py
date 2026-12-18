@@ -12,7 +12,7 @@ from ..domain.processing_retry import blocked, failed
 from ..domain.run import ImapCheckpoint, MailRunEntry, MailRunEntryStatus, MailRunState
 from ..state_names import mail_state_names
 from . import mailbox_run as mailbox_run_module
-from .imap import MessageNotFound
+from .imap import MessageNotFound, UIDValidityChanged
 
 if TYPE_CHECKING:
     from .mailbox_run import MailboxRunService, MailboxSource, _Contexts, _MailBudget, _Run
@@ -194,10 +194,7 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
         state = None
         try:
             state = service.store.load_model(name, MailState)
-            if state is None or (state.steps.completion != "pending" and
-                                 state.steps.action_detection != "failed"):
-                continue
-            if state.awaiting_relevance:
+            if state is None or _not_due(state):
                 continue
             fingerprint = state.config_fingerprint
             active = getattr(service.orchestrator, "fingerprint_for", lambda _, fp=fingerprint: fp)(
@@ -246,9 +243,11 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
                 service.logger.event("ERROR", "orchestrator", "resume_failed", state_name=name,
                                   error=result.state.get("error"))
                 continue
-        except MessageNotFound:
+        except (MessageNotFound, UIDValidityChanged) as gone:
+            # 9.9.4: after a new mailbox generation the stored UID may name another message.
             assert state is not None
-            _abandon_missing_source(service, name, state, active, now)
+            _abandon_missing_source(service, name, state, active, now, "uidvalidity_changed"
+                                    if isinstance(gone, UIDValidityChanged) else "message_not_found")
         except Exception as exc:
             failure = getattr(service.orchestrator, "failure", None)
             if state is not None and failure is not None:
@@ -259,8 +258,16 @@ def resume_pending(service: MailboxRunService, budget: _MailBudget | None = None
     return results
 
 
+def _not_due(state: MailState) -> bool:
+    """Finished, waiting for an answer, or (9.9.4) without content after retention: only
+    „Erneut versuchen“ fetches such a mail again."""
+    return ((state.steps.completion != "pending" and state.steps.action_detection != "failed")
+            or state.awaiting_relevance
+            or (state.steps.completion != "completed" and bool(state.missing_analysis_steps)))
+
+
 def _abandon_missing_source(service: MailboxRunService, name: str, state: MailState,
-                            configuration: str, now: datetime) -> None:
+                            configuration: str, now: datetime, reason: str = "message_not_found") -> None:
     """Retain analysis and proposals without reporting unavailable work as done."""
     state.error = ProcessingError(code=ProcessingErrorCode.MESSAGE_NOT_FOUND,
                                   stage=ProcessingStage.PREPARATION,
@@ -268,7 +275,7 @@ def _abandon_missing_source(service: MailboxRunService, name: str, state: MailSt
     failed(state, configuration, now)
     service.store.save(name, state.model_dump(mode="json"))
     service.logger.event("WARNING", "orchestrator", "resume_abandoned",
-                         mail_id=state.id, reason="message_not_found")
+                         mail_id=state.id, reason=reason)
 
 
 def _unfinished_run(service: MailboxRunService, source: MailboxSource, waiting: set[str]) -> _Run | None:

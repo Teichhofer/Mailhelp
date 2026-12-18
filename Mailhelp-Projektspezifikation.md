@@ -84,6 +84,24 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   **Alle ignorieren** nur für diese Gruppe; die Bestätigung bindet weiter Mail und Analyse-Runde.
   Regression: Eine KI-Ursache einer früheren Ablehnung blieb bis 9.9.2 stehen und erklärte eine spätere
   Ablehnung ohne HTTP-Status derselben Stufe; sie wird jetzt bei jeder dauerhaften Ablehnung ersetzt.
+- **Wiederholbarkeit innerhalb der Löschfristen (9.9.4, AP 08).** Vor der Bereinigung entscheidet
+  `RetentionService.refetchable`, ob eine fehlgeschlagene Mail später aus einem frischen Abruf neu starten
+  darf: Fehler gesetzt, nicht abgelegt, Abschluss offen, automatische Versuche beendet und
+  `MailState.safe_to_refetch` (kein Vorschlag, keine Vorschlagsnachricht, kein Antwortentwurf, kein
+  Schreibversuch, keine offene Rückfrage, keine Zusammenfassung im unklaren Zustand `sending`). Solche Mails
+  folgen den Fristen wie abgeschlossene: Mailtext, Anhangsvorschauen, Entwurfstext und daraus abgeleitete
+  Zwischenergebnisse (Aktionszuordnung, Extraktionen, Notiz, Weiterleitungs- und Listenkopf) fallen mit
+  `full_mail_days`, KI-Diagnosedaten mit `debug_llm_days`; Kennung, Schritte und Fehler bleiben. Alle
+  anderen offenen Mails bleiben wie bisher geschützt. Eine Mail ohne Inhalt wird nicht automatisch
+  fortgesetzt, sondern wartet auf „Erneut versuchen“; `can_retry_processing` erlaubt das für solche Mails
+  und behält für abgeschlossene Mails die Regel aus 9.8.13. Der Neuaufbau übernimmt, ob die
+  Zusammenfassung schon gesendet ist. Der Neuabruf nutzt Postfach, Ordner, UIDVALIDITY und UID; eine neue
+  UIDVALIDITY oder eine fehlende Mail beenden den Versuch als `message_not_found` ohne Neustart. Vor dem
+  Übernehmen des frischen Inhalts prüft `DuplicateMailCheck.verify_source` die Message-IDs (ohne solche den
+  Inhaltsdigest) gegen den Duplikatindex; eine andere Nachricht unter derselben UID ergibt
+  `message_not_found` mit dem Hinweis `source_replaced`, der neue Inhalt wird nicht gespeichert. Regression:
+  Bis 9.9.3 analysierte „Erneut versuchen“ nach Fristablauf jede Nachricht, die unter der gespeicherten UID
+  lag; fehlgeschlagene Mails ohne Abschluss behielten ihren Inhalt unbegrenzt.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:
