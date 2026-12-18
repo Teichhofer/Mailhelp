@@ -52,17 +52,31 @@ function mailhelpText(text) {
     return Array.prototype.some.call(fields, function (field) { return field.value.trim() !== "" && field.value !== field.defaultValue; });
   }
 
+  // 9.9.6: a page that reloads only for its notices also keeps a changed switch or choice.
+  function hasChangedChoice() {
+    var switches = document.querySelectorAll("input[type='checkbox'], input[type='radio']");
+    return Array.prototype.some.call(switches, function (field) { return field.checked !== field.defaultChecked; }) ||
+      Array.prototype.some.call(document.querySelectorAll("select"), function (select) {
+        var initial = select.multiple || select.querySelector("option[selected]") ? -1 : 0;
+        return Array.prototype.some.call(select.options, function (option) {
+          return option.selected !== (option.defaultSelected || option.index === initial);
+        });
+      });
+  }
+
   function checkState() {
-    var current = document.body.dataset.fingerprint;
-    return fetch(document.body.dataset.stateUrl || "/api/stand", {
+    var page = document.body.dataset;
+    return fetch(page.stateUrl || "/api/stand", {
       cache: "no-store", credentials: "same-origin", headers: { Accept: "application/json" }
     })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (state) {
-        if (!state || state.fingerprint === current) {
+        // The page's own state, and since 9.9.6 its notices wherever the answer names them.
+        var own = page.fingerprint !== undefined && state && state.fingerprint !== page.fingerprint;
+        if (!own && !(state && state.notices !== undefined && state.notices !== page.notices)) {
           return;
         }
-        if (hasTypedText()) {
+        if (hasTypedText() || (page.fingerprint === undefined && hasChangedChoice())) {
           setConnection("update");
           return;
         }
@@ -141,7 +155,7 @@ function mailhelpText(text) {
       // Without the worker only the offline page is missing; everything else works.
       navigator.serviceWorker.register("/sw.js?lang=" + document.documentElement.lang).catch(function () { return null; });
     }
-    if (document.body.dataset.fingerprint) {
+    if (document.body.dataset.fingerprint || document.body.dataset.notices) {
       document.addEventListener("visibilitychange", whenVisible);
       window.setInterval(checkState, REFRESH_INTERVAL);
     }

@@ -14,6 +14,10 @@ so calendar entries stayed impossible for days without a visible hint.
 the last finding about the target (which cannot be checked without it); an answer about the target proves
 that the sign-in works again.
 
+9.9.6: a binding names the version of an OAuth connection (``binding_generation``). Once a new version is
+selected or activated, results tagged with an older one are late answers of the replaced client: they
+neither clear nor bring back a notice. Results without a version (connections without OAuth binding) count.
+
 The entries live in memory only: the check after every start finds them again within seconds, and
 the stored state files keep their format, so returning to an older version needs no migration.
 """
@@ -33,6 +37,8 @@ SUCCESS = frozenset({"access_confirmed", "binding_activated", "create_completed"
                      "letters_listed", "request_completed"})
 ROUND_STARTED = "access_round_started"
 ROUND_FINISHED = "access_round_finished"
+# 9.9.6: events that name the connection version in use.
+BINDINGS = frozenset({"binding_activated", "binding_selected"})
 
 
 @dataclass(frozen=True)
@@ -60,6 +66,8 @@ class AccessProblems:
         # (service, number, "sign_in" | "target") -> the latest finding of that kind.
         self._items: dict[tuple[str, int, str], AccessProblem] = {}
         self._round: set[tuple[str, int]] | None = None
+        # (service, number) -> the connection version in use, from the latest binding event.
+        self._bindings: dict[tuple[str, int], str] = {}
 
     def observe(self, event: str, context: dict[str, Any]) -> bool:
         """Apply one event; True when the shown problems changed."""
@@ -78,6 +86,11 @@ class AccessProblems:
         if not isinstance(service, str) or not service:
             return False
         connection = (service, _number(context))
+        generation = context.get("binding_generation")
+        if event in BINDINGS and isinstance(generation, str) and generation:
+            self._bindings[connection] = generation
+        elif generation and self._bindings.get(connection, generation) != generation:
+            return False  # 9.9.6: a late result of a replaced connection version
         before = self._shown()
         if event == "access_check_failed":
             if self._round is not None:
@@ -104,4 +117,5 @@ class AccessProblems:
         return tuple(sorted(shown, key=lambda item: (item.service, item.number)))
 
 
-__all__ = ["ACTIONABLE", "ROUND_FINISHED", "ROUND_STARTED", "SIGN_IN", "SUCCESS", "AccessProblem", "AccessProblems"]
+__all__ = ["ACTIONABLE", "BINDINGS", "ROUND_FINISHED", "ROUND_STARTED", "SIGN_IN", "SUCCESS", "AccessProblem",
+           "AccessProblems"]

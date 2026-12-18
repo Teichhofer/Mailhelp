@@ -16,7 +16,6 @@ is one notice, not a second one for each calendar or task list that uses it.
 """
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -27,7 +26,7 @@ from ..i18n.formatting import day_time
 from ..support.access_problems import AccessProblem
 from ..support.connection_health import OAUTH, SIGN_IN, WRITERS, ConnectionExpiry, ConnectionProblem
 from ..support.diagnosis import diagnose
-from .banners import SystemBanner
+from .banners import SystemBanner, digest
 from .labels import count_text
 
 _TASKS = {"todoist", "google_tasks", "caldav_tasks", "apple_reminders", "microsoft_todo", "notion"}
@@ -219,11 +218,6 @@ def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tu
             "restart", "warn", tr("Gespeicherte Änderungen werden erst nach einem Neustart aktiv."),
             "/einstellungen/neustarten", tr("Mailhelp neu starten")))
     return tuple(banners)
-
-
-def digest(banners: Iterable[SystemBanner]) -> str:
-    """Changes when a notice appears, changes its kind or disappears; not with every new check time."""
-    return hashlib.sha256("\n".join(sorted(banner.id for banner in banners)).encode("utf-8")).hexdigest()[:16]
 
 
 __all__ = ["ProblemFacts", "digest", "problem_banners"]

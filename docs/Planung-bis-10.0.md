@@ -47,7 +47,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [07](Planung-9.9.md#ap-07) | 9.9.3 | Fehler nach Ursache gruppieren | Umgesetzt |
 | [08](Planung-9.9.md#ap-08) | 9.9.4 | Wiederholbarkeit innerhalb der Löschfristen sichern | Umgesetzt |
 | [02](Planung-9.9.md#ap-02) | 9.9.5 | Betroffene Mails nach Wiederherstellung erneut prüfen | Umgesetzt |
-| [03](Planung-9.9.md#ap-03) | 9.9.6 | Statusbanner sofort aktualisieren | Offen |
+| [03](Planung-9.9.md#ap-03) | 9.9.6 | Statusbanner sofort aktualisieren | Umgesetzt |
 | [10](Planung-9.9.md#ap-10) | 9.9.7 | Hintergrundprozesse überwachen | Offen |
 | [05](Planung-9.9.md#ap-05) | 9.9.8 | Selbsttest nach Updates ausführen | Offen |
 | [14](Planung-9.10.md#ap-14) | 9.10.0 | Verbindungsstatus einheitlich darstellen | Offen |

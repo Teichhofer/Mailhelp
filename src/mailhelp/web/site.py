@@ -347,21 +347,28 @@ class MailhelpSite:
         return Response.html(status, error_page(tr("Aktion nicht möglich"), message))
 
     def state(self, request: Request, session: WebSession) -> Response:
-        """Fingerprint of the overview (or the status page); the page reloads when it changes."""
+        """Fingerprint of the overview (or the status page); the page reloads when it changes.
+
+        9.9.6: every answer also names the notices of the session (``notices``); ``seite=hinweise`` names
+        only them, for pages without a refresh signal of their own.
+        """
         report_id = parse_qs(request.query, max_num_fields=5).get("bericht")
         if report_id:
             return self.activity.state(report_id[0])
-        overview = self.overview()
         page = parse_qs(request.query, max_num_fields=5).get("seite")
+        notices = self.problem_digest(session)
+        if page == ["hinweise"]:
+            return Response.json(200, {"notices": notices})
         if page == ["verbindungen"]:
             # 7.9.2: the mail list reloads only when a notice appears or disappears (9.8.9: every problem).
-            return Response.json(200, {"fingerprint": self.problem_digest(session)})
+            return Response.json(200, {"fingerprint": notices, "notices": notices})
+        overview = self.overview()
         if page == ["status"]:
             metrics = self.archive.metrics
             return Response.json(200, {"fingerprint": self._status_fingerprint(
                 overview, self.views.system(self.clock()),
-                metrics.runtime() if metrics is not None else None, self._status_accounts())})
-        return Response.json(200, {"fingerprint": self.open_fingerprint(overview, session)})
+                metrics.runtime() if metrics is not None else None, self._status_accounts()), "notices": notices})
+        return Response.json(200, {"fingerprint": f"{overview.fingerprint}-{notices}", "notices": notices})
 
     def problem_digest(self, session: WebSession) -> str:
         """9.8.9: changes when a notice of this session appears, changes its kind or disappears."""

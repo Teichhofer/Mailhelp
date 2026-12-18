@@ -247,3 +247,48 @@ Kosten und keine Schreibvorgänge.
 
 **Rückkehr.** Auf 9.9.4 zurück ohne Migration: `connection-recoveries.json` und `recovery-outcomes.json`
 werden ignoriert und können bleiben.
+
+**Commit.** `b58e97fa`.
+
+## AP 03 – Statusbanner sofort aktualisieren (9.9.6)
+
+**Ausgangslage.** Nur Offen und Mails fragten mit dem Hinweis-Digest nach. Die Statusseite fragte einen
+eigenen Fingerabdruck ohne Hinweise ab, alle übrigen Seiten gar nichts. Nach der Zielwahl blieb der
+Hinweis dort stehen, bis man von Hand neu lud. Die Zugangsprobleme im Arbeitsspeicher kannten keine
+Verbindungsversion: Eine Prüfung des alten Kalenders, die erst nach der Zielwahl endete, legte „Ziel
+nicht gefunden“ wieder an.
+
+**Umsetzung.** Der Seitenrahmen trägt den Hinweis-Digest (`data-notices`). Jede Statusantwort nennt
+`notices`, und `/api/stand?seite=hinweise` dient Seiten ohne eigenen Statusabruf. `app.js` lädt bei
+geändertem Digest neu. Auf Seiten ohne eigenen Fingerabdruck verhindern auch geänderte Schalter und
+Auswahlen das Neuladen. `AccessProblems` merkt sich die Verbindungsversion je Dienst und Profil aus
+`binding_selected`/`binding_activated` und verwirft Ergebnisse einer anderen Version. `confirm_access`
+meldet Ergebnisse von Schreibdiensten über deren `ConnectionLogger` mit der eigenen Version. Die
+vorhandene Statusrevision (`store.touch`) steigt wie bisher bei jeder Änderung der Zugangsprobleme.
+Der Hinweis-Digest steht jetzt in jeder Statusantwort.
+
+**Tests.** `tests/web/test_status_refresh_99.py`, darunter
+`test_regression_a_late_failure_of_the_replaced_connection_does_not_bring_the_notice_back` und
+`test_regression_the_status_page_reloads_when_a_notice_disappears` (beide scheitern auf 9.9.5),
+`test_the_access_check_tags_a_writer_result_with_its_connection_version` (die Prüfung des alten Kalenders
+endet nach der Aktivierung der neuen Version) und
+`test_two_open_windows_lose_the_notice_with_their_next_state_request` (zwei Sitzungen, Status, Einstellungen,
+Mails und Offen: Der Hinweis verschwindet mit dem nächsten Statusabruf, ein verspäteter Fehler der alten
+Version bringt ihn nicht zurück). Browser: `ui_tests/test_ui_status_refresh.py` (Neuladen ohne eigenen
+Fingerabdruck; geänderter Schalter und geänderte Auswahl halten die Seite). Die eingefrorenen
+Seitenausgaben unterscheiden sich nur um `data-notices`, die Hinweis-Adresse und die Skriptversionen.
+
+**Ergebnis.** Python: 7.546 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, die fünf
+Lasttests bestanden. Im ersten Gesamtlauf fielen zwei Punkte auf und wurden behoben: Die Spezifikation
+nannte die Funktion in einer Schreibweise, die die Dokumentationsprüfung als Konfigurationsschlüssel
+liest, und der Rückfall `_none` in `web/banners.py` war ohne Test. Außerdem brach dort
+`tests/landing/test_landing_leads.py::HttpTests::test_wrong_origin_type_and_routes` unter Volllast mit
+WinError 10053 (Verbindung vom Hostcomputer abgebrochen) ab. Der Test bestand dreimal einzeln; AP 03
+berührt die Landingpage nicht. Browser: 1.065 bestanden, 234 übersprungen.
+
+**Grenzen.** Die Seiten fragen weiter alle 15 Sekunden; es gibt keine Push-Verbindung. Ergebnisse ohne
+Verbindungsversion (CalDAV, Todoist, IServ, KI, Telegram) zählen wie bisher, weil es für sie keine
+ersetzte Version gibt.
+
+**Rückkehr.** Auf 9.9.5 zurück ohne Migration: Es werden keine gespeicherten Formate geändert;
+`data-notices` und `notices` werden von älteren Seiten ignoriert.

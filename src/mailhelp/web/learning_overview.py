@@ -11,6 +11,7 @@ from ..i18n import msg, tr
 from ..review.proposal_evaluation import evaluate_proposals, get_learning_run_hint
 from ..review.views import german_number
 from ..rule_learning.service import digest
+from .banners import notice_digest
 from .http import Response
 from .labels import count_text
 from .learning_pages import UPDATED, cost_hint, heading
@@ -41,7 +42,7 @@ class LearningOverviewSite:
         return digest(json.dumps([mailbox, rules], sort_keys=True))
 
     def status(self, request: Any, session: Any) -> Response:
-        return Response.json(200, {"fingerprint": self.fingerprint(session)})
+        return Response.json(200, {"fingerprint": self.fingerprint(session), "notices": notice_digest()})
 
     def legacy_post(self, request: Any, session: Any, form: Any) -> Response:
         return Response.html(

@@ -17,7 +17,7 @@ from types import MappingProxyType
 from ..formatting import format_datetime_local
 from ..i18n import Locale, current, heading, msg, stored, tr
 from .auth import WebSession
-from .banners import PAGE_BANNERS, render_banners
+from .banners import digest, page_notices, render_banners
 from .js_texts import messages
 from .permissions import customer_may_link
 
@@ -193,6 +193,9 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
 
     *before* and *after* are further sections at the start and end of ``main``; *wide* selects the
     second of the two page widths (6.2.2) for tables and side-by-side comparisons.
+
+    9.9.6: a page of a signed-in request names the digest of its notices; a page without its own refresh
+    signal asks ``/api/stand?seite=hinweise`` for them, so it also reloads when a notice appears or disappears.
     """
     navigation = tab_bar = ""
     if signed_in:
@@ -200,14 +203,18 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
     else:
         navigation = _language_switch()
     meta_refresh = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
+    shown = page_notices() if signed_in else None
+    if shown is not None and not fingerprint and not state_url:
+        state_url = "/api/stand?seite=hinweise"
     data = f' data-ui-texts="{e(messages(current()))}"'
     data += f' data-fingerprint="{e(fingerprint)}"' if fingerprint else ""
     if state_url:
         # Pages with their own refresh signal (e.g. the status page).
         data += f' data-state-url="{e(state_url)}"'
+    data += f' data-notices="{digest(shown)}"' if shown is not None else ""
     window = HELP_WINDOW.get()
     widget = window() if signed_in and window is not None else ""
-    banners = render_banners(PAGE_BANNERS.get()()) if signed_in else ""
+    banners = render_banners(shown or ())
     page = f"""<!doctype html>
 <html lang="{current().value}">
 <head>

@@ -154,6 +154,7 @@
         var page = parse(html), scroll = items.scrollTop;
         main.replaceChildren.apply(main, Array.from(page.querySelector("main").childNodes));
         document.body.dataset.fingerprint = page.body.dataset.fingerprint;
+        document.body.dataset.notices = page.body.dataset.notices;
         enhance(pane);
         if (items) items.scrollTop = scroll;
       })

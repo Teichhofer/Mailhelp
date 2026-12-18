@@ -118,6 +118,21 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   steht in `recovery-outcomes.json` (Mail-IDs und Vorschlagsnamen) und erscheint über der Fehlerliste,
   solange es jünger als ein Tag ist oder noch offene Punkte hat. IServ und die Anmeldung eines Postfachs
   halten ihre Wiederherstellung fest, passen aber zu keiner Mail.
+- **Statushinweise sofort aktualisieren (9.9.6, AP 03).** Jede Seite einer angemeldeten Anfrage trägt den
+  Hinweis-Digest ihrer Sitzung (`data-notices`, `digest` in `web/banners.py`). Jede Statusantwort (`/api/stand`
+  mit allen `seite`-Werten, Aktivitätsbericht, `/api/lernen`, `/api/lernen/uebersicht`) nennt den
+  aktuellen Digest als `notices`; Seiten ohne eigenen Statusabruf fragen `/api/stand?seite=hinweise`, das
+  nur ihn nennt. `app.js` lädt neu, wenn sich der eigene Fingerabdruck oder der genannte Digest ändert,
+  alle 15 Sekunden und bei Rückkehr in den Vordergrund. Getippter Text verhindert das Neuladen wie
+  bisher; auf Seiten ohne eigenen Fingerabdruck auch geänderte Schalter und Auswahlen. Die geteilte
+  Ansicht übernimmt Fingerabdruck und Digest beim Aktualisieren an Ort und Stelle. Gastseiten (auch
+  Fehlerseiten ohne Sitzung) fragen nichts ab. Verspätete Ergebnisse älterer Verbindungsversionen:
+  `binding_selected` und `binding_activated` legen in `AccessProblems` die Version (`binding_generation`)
+  je Dienst und Profil fest; Ergebnisse mit einer anderen Version werden verworfen, Ergebnisse ohne
+  Version zählen weiter. `confirm_access` meldet das Ergebnis eines Schreibdienstes über dessen
+  `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
+  Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
+  Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:
@@ -160,12 +175,14 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
     `access_confirmed`, eine aktivierte Bindung und ein erfolgreicher Zugriff.
   - Eine abgeschlossene Prüfrunde (`access_round_started`/`access_round_finished`)
     verwirft Einträge nicht mehr geprüfter Dienste.
+  - Seit 9.9.6 zählen Ergebnisse einer ersetzten Verbindungsversion nicht mehr.
   - Gespeicherte Zustandsformate bleiben unverändert.
 
   Die Zahl der Mails mit Fehler stammt aus den zwischengespeicherten Mailkurzfassungen der
   veröffentlichten Übersicht (`Overview.failed`). Die Hinweise entstehen erst beim Rendern
-  einer Seite; JSON-Antworten und Aktionen berechnen sie nicht. Übersicht und Mailliste
-  laden neu, wenn ein Hinweis erscheint, seine Art ändert oder wegfällt (`/api/stand`).
+  einer Seite und für Statusantworten; Aktionen berechnen sie nicht. Übersicht und Mailliste
+  laden neu, wenn ein Hinweis erscheint, seine Art ändert oder wegfällt (`/api/stand`), seit 9.9.6
+  jede angemeldete Seite.
   Der eigene Bereich „Verbindungsprobleme“ über Offen und Mails entfällt. Bettet eine Seite
   eine andere ein (Detailansicht der Übersicht, Dokument im Hilfschat), entfernt sie deren
   `.system-banner`; Hinweise stehen je Seite genau einmal.

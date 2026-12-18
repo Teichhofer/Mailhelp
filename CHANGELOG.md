@@ -1,5 +1,19 @@
 # Änderungen
 
+## 9.9.6 – Statusbanner sofort aktualisieren (AP 03)
+
+- Jede angemeldete Seite folgt ihren Hinweisen: Erscheint, ändert oder erledigt sich ein Problem, lädt sie
+  spätestens beim nächsten Statusabruf (alle 15 Sekunden und bei Rückkehr in den Vordergrund) neu, auch
+  in mehreren offenen Fenstern. Bisher taten das nur Offen und Mails.
+- Seiten ohne eigenen Statusabruf fragen `/api/stand?seite=hinweise`; jede Statusantwort nennt die
+  Hinweise der Sitzung (`notices`). Getippter Text und auf solchen Seiten geänderte Schalter oder
+  Auswahlen gehen nie durch ein automatisches Neuladen verloren.
+- Ergebnisse einer ersetzten Verbindung werden verworfen: Die Zugangsprüfung nennt die Verbindungsversion
+  des Schreibdienstes, und ein verspäteter Fehler der alten Version bringt den Hinweis nach der Zielwahl
+  nicht zurück.
+- Regression: Die Statusseite lud bis 9.9.5 nach der Zielwahl nicht neu, und ein verspäteter Fehler der
+  alten Verbindung zeigte „Ziel nicht gefunden“ erneut an.
+
 ## 9.9.5 – Betroffene Mails nach Wiederherstellung erneut prüfen (AP 02)
 
 - Endet eine Verbindungsstörung, gleicht Mailhelp die fehlgeschlagenen Mails mit der reparierten

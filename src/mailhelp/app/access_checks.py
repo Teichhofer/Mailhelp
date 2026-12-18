@@ -8,6 +8,7 @@ from threading import Thread
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
+from ..external.connection_logger import ConnectionLogger
 from ..external.contracts import TargetWriter
 from ..logging import NullLogger
 from ..mailbox.mailbox_run import MailboxSource
@@ -115,14 +116,17 @@ def confirm_access(app: Application) -> None:
             return
         context = ({"account": client.account.id} if service == "iserv"
                    else {"profile": getattr(client, "target_profile", 1)})
+        # 9.9.6: a writer's result names its connection version, so a check of a replaced client that ends
+        # after the new target was chosen cannot bring its notice back.
+        log = client.logger if isinstance(getattr(client, "logger", None), ConnectionLogger) else app.logger
         try:
             # Looked up inside the guard: a client without a check counts as unconfirmed.
             # 9.9.1: write targets also report whether the right to write was proven.
             rights = client.check_target() if isinstance(client, TargetWriter) else client.check_access()
         except Exception as exc:
-            app.logger.event("WARNING", service, "access_check_failed", error=exc, cause=access_cause(exc), **context)
+            log.event("WARNING", service, "access_check_failed", error=exc, cause=access_cause(exc), **context)
         else:
-            app.logger.event("INFO", service, "access_confirmed", **context, **({"rights": rights} if rights else {}))
+            log.event("INFO", service, "access_confirmed", **context, **({"rights": rights} if rights else {}))
     app.logger.event("DEBUG", "access_check", ROUND_FINISHED)
 
 

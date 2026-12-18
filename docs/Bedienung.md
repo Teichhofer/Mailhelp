@@ -458,8 +458,11 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
 
 Ein Hinweis lässt sich nicht wegklicken und bleibt bei Filtern, Neuladen und Neustart sichtbar. Er
 verschwindet, sobald derselbe Dienst wieder erfolgreich erreicht oder das Ziel gewählt wurde; das
-Speichern neuer Zugangsdaten allein genügt nicht. **Offen** und **Mails** zeigen neue Hinweise und deren
-Wegfall nach spätestens 15 Sekunden, andere Seiten beim nächsten Aufruf. Zeitüberschreitungen und
+Speichern neuer Zugangsdaten allein genügt nicht. Seit 9.9.6 zeigt jede offene Seite neue Hinweise und
+deren Wegfall nach spätestens 15 Sekunden oder sobald du sie wieder in den Vordergrund holst, auch in
+mehreren Fenstern. Hast du auf der Seite gerade etwas eingetippt oder eine Auswahl geändert, lädt sie nicht
+selbst neu, sondern zeigt „Neue Daten – bitte neu laden“. Ein verspäteter Fehler der alten Verbindung
+bringt einen erledigten Hinweis nicht zurück. Zeitüberschreitungen und
 Netzwerkfehler gelten nicht als Problem. Mailhelp prüft verbundene Dienste beim Start und danach alle
 15 Minuten rein lesend und schreibt dabei nichts. Mailhelp schreibt nicht „abgelaufen“, wenn der Dienst
 nur eine Ablehnung meldet.

@@ -24,6 +24,7 @@ from ..domain.proposal import ProposalStatus
 from ..i18n import msg, tr
 from .activity_pages import disabled_page, list_page, mail_page, new_page, report_page
 from .auth import WebSession
+from .banners import notice_digest
 from .consumption import report_estimate_text, valuation
 from .http import Request, Response
 from .pages import layout, notice
@@ -175,7 +176,8 @@ class ActivitySite:
         report = self.service.store.load(report_id) if re.fullmatch(r"[a-f0-9]{32}", report_id) else None
         if report is None:
             return Response.json(404, {"error": msg("Bericht nicht vorhanden")})
-        return Response.json(200, {"fingerprint": fingerprint(report, self.service.store.mails(report_id))})
+        return Response.json(200, {"fingerprint": fingerprint(report, self.service.store.mails(report_id)),
+                                   "notices": notice_digest()})
 
     def act(self, request: Request, session: WebSession, form: dict[str, str], report_id: str) -> Response:
         assert self.service is not None

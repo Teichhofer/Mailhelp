@@ -12,6 +12,7 @@ from ..runtime.learning_jobs import LearningConflict, LearningSelection
 from ..usage.budget import decimal_of, limit_float, minimum_points, parse_points, points_to_usd, tokens_to_points
 from ..usage.points import Valuation
 from . import consumption
+from .banners import notice_digest
 from .http import Response
 from .labels import count_text
 from .learning_pages import heading
@@ -353,7 +354,8 @@ class LearningSite:
 
     def status(self, request: Any, session: Any) -> Response:
         state = self.jobs.state()
-        return Response.json(200, {"fingerprint": f"learning-{state.version}-{state.cursor}-{state.status}"})
+        return Response.json(200, {"fingerprint": f"learning-{state.version}-{state.cursor}-{state.status}",
+                                   "notices": notice_digest()})
 
     def act(self, request: Any, session: Any, form: Any) -> Response:
         customer = self.customer(session)
