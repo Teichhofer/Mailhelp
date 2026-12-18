@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.9.10 – Deployment von 9.9.9 dokumentieren
+
+- Produktion, Demo und `kunde` laufen seit 18.12.2026, 19:01 UTC, auf `mailhelp-production:9.9.9`
+  (Commit `0d0bf0e9`), der Anmeldedienst auf `inboxstride-auth:9.9.9-0d0bf0e`.
+- Betriebsnachweis (de/en), Serverhandbuch und Compose-Vorlagen nennen Images, Sicherungen, Host-Update,
+  die schreibgeschützte Probe aller Zustände mit dem Selbsttest, die Prüfungen und den Rückkehrpunkt 9.8.13.
+
 ## 9.9.9 – Gemeinsame Abnahme für 9.9
 
 - Automatisierte Abnahme der Reihe 9.9: Google-Ausfall parallel zu 25 OpenRouter-Fehlern und einem

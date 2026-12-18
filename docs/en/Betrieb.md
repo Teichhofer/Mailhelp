@@ -1,6 +1,16 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.8.13 on 18 Dec 2026.
+Reviewed for Mailhelp 9.9.9 and sign-in service 9.9.9 on 18 Dec 2026.
+
+## Version 9.9.9 with sign-in service and host update (18 Dec 2026) <!-- mailhelp-id:betrieb/version-999-mit-anmeldedienst-und-host-update-18122026 -->
+
+At 19:01 UTC production, demo and `kunde` switched to `mailhelp-production:9.9.9` (commit `0d0bf0e9`,
+pushed), the sign-in service to `inboxstride-auth:9.9.9-0d0bf0e`. Before the switch the candidate read
+all stored states of the three instances read-only with the self-test's check; all were readable. The
+host had no pending packages and needs no reboot. All ten HTTPS checks passed, no container restarted,
+and production's self-test passed all five checks. The landing page was current. To roll back use the
+verified backups ending in 9.9.9-20261218T185912Z and set `AUTH_IMAGE_TAG=9.3.8-42162fe`; the
+[German record](../Betrieb.md) has the details.
 
 ## Batch retry in 9.8.13 (18 Dec 2026) <!-- mailhelp-id:betrieb/sammelwiederholung-in-9813-18122026 -->
 

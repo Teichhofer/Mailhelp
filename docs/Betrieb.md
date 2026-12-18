@@ -1,6 +1,60 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.8.13 auf Produktion, Demo und `kunde`, 18.12.2026.
+Geprüft für Mailhelp 9.9.9 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.9.9, 18.12.2026.
+
+## Version 9.9.9 mit Anmeldedienst und Host-Update (18.12.2026)
+
+Am 18.12. um 19:01 UTC liefen Produktion, Demo und `kunde` auf `mailhelp-production:9.9.9`
+(Image-ID `sha256:d14cf77e34e0dc36c4c5c3ba26c0e9e7cb75cf297c7b9a631c89931daa0746b2`) aus Commit
+`0d0bf0e9` auf `origin/main`, alle Commits der Reihe 9.9 vorher gepusht. Der Anmeldedienst wechselte von
+`inboxstride-auth:9.3.8-42162fe` auf `inboxstride-auth:9.9.9-0d0bf0e`
+(`sha256:907c9105fc734adce7304537be58314c698306bb43be9cb074e7972b2d01f428`). Er meldet seither das von
+Google genannte Ende einer zeitlich begrenzten Freigabe (AP 01); das Zustandsformat blieb gleich.
+
+1. Lokal bestanden 7.578 Python-Tests und fünf Lasttests bei 100 % Zeilen- und Branch-Abdeckung sowie
+   1.065 Browsertests (Einzelheiten im [Releasebericht 9.9](Release-9.9.md)). Das Quellarchiv aus
+   `git -c core.autocrlf=false archive 0d0bf0e9` mit den Pfaden von 9.8.13 enthielt 1.180 Dateien,
+   SHA-256 `898124626decc698fac2996c92c679891591745fb3d3acf0db22f29daa4159ea`
+   (`/opt/mailhelp/uploads/candidate-999.json`). `stage999/build_remote.py` prüfte Archiv und Dateien,
+   baute mit `docker build --pull` den Kandidaten `mailhelp-production:9.9.9-candidate-898124626dec` und
+   aus demselben Verzeichnis mit `ops/auth/Dockerfile` das Auth-Image. Ohne Netzwerk bestanden Version
+   und Hilfeindex beider Sprachen, `--check` mit schreibgeschützter Produktionskonfiguration, die
+   Rauchtests von 9.8.13 (Einladung, PDF, OpenRouter-Schema, Problemhinweise) sowie neu Stillstandserkennung
+   und Selbsttest-Hinweis. `states_probe.py` las mit der Zustandsprüfung des Selbsttests alle Bestände
+   schreibgeschützt: Produktion 8.835 Dateien, Demo 3, `kunde` 6, alle lesbar.
+2. `backup_remote.py` sicherte bei gestoppten Containern fünf Archive unter `/opt/mailhelp/backups/` mit
+   den Präfixen `upgrade-`, `kunde-upgrade-` und `auth-upgrade-` und der Endung `9.9.9-20261218T185912Z`
+   (Hashes in `deployment.json` und `/opt/mailhelp/uploads/backup-999.json`) und startete die Dienste wieder.
+3. `host_update_remote.py` prüfte die Hashes und führte `apt-get update` und `apt-get upgrade -y` aus:
+   keine ausstehenden Pakete, keine Holds. `nginx -t` bestand, Binary `/usr/sbin/nginx` (1.28.3),
+   Docker 29.1.3, Certbot v5.10.0, Kernel 7.0.0-48-generic, kein `/var/run/reboot-required`.
+4. `rollout_remote.py` setzte in `/opt/inboxstride-auth/.env` nur `AUTH_IMAGE_TAG=9.9.9-0d0bf0e` und
+   erneuerte den Dienst `auth`. Danach kopierte es die Quelle nach `/opt/mailhelp/releases/9.9.9`,
+   markierte `mailhelp-production:9.9.9`, ersetzte in den drei Compose-Dateien Image (Produktion auch den
+   Buildpfad), prüfte je Projekt `config --quiet` und wechselte mit `up -d --no-build --no-deps`.
+   Alle zehn HTTPS-Prüfungen lieferten 200; Einladung mit `no-store`, PDF-Route mit Anmeldung.
+   Nach 150 Sekunden: alle Container 9.9.9, kein Neustart, kein Speichermangel.
+   `mailhelp-trial set-image` meldete IMAGE_UPDATED 0.
+
+Der Selbsttest der Produktion bestand alle fünf Prüfungen (Konfiguration, Zustände, Hilfeindex,
+Statusseite, Hintergrundprozesse; `runtime/data/production/update-check.json`). Demo (Demo-Modus) und
+`kunde` (Ersteinrichtung) starten ohne den normalen Ablauf und schreiben keinen Selbsttest. Seit dem
+Wechsel protokollierte die Produktion weder `worker_stalled` noch `watchdog_failed`. Die
+Fehlerprotokolle vor dem Wechsel (15:12–15:52 UTC) betreffen eine Mail, deren Zusammenfassung am
+Tokenlimit scheiterte.
+
+`python -m devtools.landing_release compare` meldete für `0d0bf0e9` LANDING_AKTUELL; Release
+`20261202T082959Z-42162fe` blieb aktiv. `retention_remote.py` behielt je Ziel die Sätze 9.9.9, 9.8.13 und
+9.8.12, prüfte ihre 15 Archive und entfernte die drei Sätze zu 9.8.11. Prüfprotokolle in
+`/opt/mailhelp/uploads/stage999/`, Ergebnisse in `backup-999.json`, `apt-999.log`,
+`deployment-999-result.json` und `retention-999.json`.
+
+Rückkehr: zuerst den aktuellen Stand sichern und offene Schreibvorgänge abgleichen. Aus den Sätzen
+`upgrade-9.9.9-20261218T185912Z` und `kunde-upgrade-9.9.9-20261218T185912Z` die Compose-Dateien
+wiederherstellen, je Projekt `config --quiet` prüfen und mit `up -d --no-build --no-deps` auf das
+vorhandene Image 9.8.13 wechseln. Für den Anmeldedienst `AUTH_IMAGE_TAG=9.3.8-42162fe` in `.env` setzen
+und `auth` neu erstellen; sein Zustand ist unverändert. Laufzeitdaten bleiben erhalten:
+`update-check.json` und `worker-health.json` liest 9.8.13 nicht. HTTPS-Prüfungen wiederholen.
 
 ## Sammelwiederholung in 9.8.13 (18.12.2026)
 

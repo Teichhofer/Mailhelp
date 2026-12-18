@@ -1,6 +1,6 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.8.13 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.3.8
+Geprüft für Mailhelp 9.9.9 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.9.9
 
 Stand: 18. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
@@ -21,13 +21,16 @@ Den Entwurf nur bei nachweislich unabhängigen Änderungen wie im
 [Betriebsnachweis](Betrieb.md) vom 17.12.2026 aktualisieren. Bei Überschneidungen
 die Unterschiede vor einer Übernahme mit dem Nutzer klären.
 
-Seit 18.12.2026, 06:34 UTC, laufen Produktion, Demo und `kunde` mit
-`mailhelp-production:9.8.13` aus `/opt/mailhelp/releases/9.8.13`.
-Der geprüfte Arbeitsstand basiert auf `951b8e5f` und enthält lokale Änderungen.
-Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-9813.json`.
-Auth bleibt auf `inboxstride-auth:9.3.8-42162fe`, die Landingpage auf
-`20261202T082959Z-42162fe`. Rückkehr auf 9.8.12 und Sicherungen vom 18.12.
-siehe [Betriebsnachweis](Betrieb.md). Die Kalenderwahl erfolgt direkt über
+Seit 18.12.2026, 19:01 UTC, laufen Produktion, Demo und `kunde` mit
+`mailhelp-production:9.9.9` aus `/opt/mailhelp/releases/9.9.9` (Commit `0d0bf0e9`).
+Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-999.json`.
+Auth läuft auf `inboxstride-auth:9.9.9-0d0bf0e` (Tag in `/opt/inboxstride-auth/.env`), die Landingpage
+auf `20261202T082959Z-42162fe`. Rückkehr auf 9.8.13 (Auth 9.3.8-42162fe) und Sicherungen vom 18.12.
+siehe [Betriebsnachweis](Betrieb.md). Seit 9.9.8 prüft jede neue Version beim ersten Start ihre
+Zustände, Hilfe und Statusseite (`update-check.json`); nicht lesbare Zustände halten den Start mit
+Ursache an. Vor einem Update daher wie für 9.9.9 die Zustände mit dem Kandidaten schreibgeschützt
+prüfen (`stage999/states_probe.py`). Seit 9.9.7 startet ein Wächter einen stehenden Mailhelp-Prozess
+höchstens einmal je Stunde und dreimal am Tag neu (`worker-health.json`, Ereignis `worker_stalled`). Die Kalenderwahl erfolgt direkt über
 `/google/kalender/wechseln?profile=1` für Profil 1. Andere Profile verwenden
 ihre eigene Nummer. Bei einer abgelaufenen Google-Freigabe startet „Weiter zu Google“ die erneute Anmeldung. IServ meldete am 17.12. einen DNS-Fehler.
 
