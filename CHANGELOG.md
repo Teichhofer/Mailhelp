@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.9.8 – Selbsttest nach Updates ausführen (AP 05)
+
+- Beim ersten Start einer neuen Version prüft Mailhelp vor jeder Nachricht und jedem Worker die
+  Konfiguration, alle gespeicherten Zustände, den Hilfeindex beider Sprachen und die Statusseite; nach dem
+  Start, ob Mailabruf und Befehlsverarbeitung arbeiten. Das Ergebnis steht je Version in
+  `update-check.json`.
+- Nicht lesbare Zustände beenden den Start mit Dateinamen, Ursache und Rückkehrweg; nichts wird verschoben,
+  verarbeitet oder gesendet, und der nächste Start prüft erneut.
+- Fehlender Hilfeindex, eine fehlerhafte Statusseite oder Worker ohne Aktivität schränken die Version nur
+  ein und erscheinen Betreibern als Hinweis.
+- Der Selbsttest liest nur: keine KI-Aufrufe, keine Nachrichten, keine externen Einträge.
+
 ## 9.9.7 – Hintergrundprozesse überwachen (AP 10)
 
 - Mailabruf, Mailanalyse und Befehlsverarbeitung melden ihre Tätigkeit und ihren letzten Fortschritt

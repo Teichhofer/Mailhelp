@@ -351,3 +351,45 @@ Mailhelp den Stillstand nur. Die Grenzen pro Stunde und Tag gelten über Neustar
 
 **Rückkehr.** Auf 9.9.6 zurück ohne Migration: `worker-health.json` wird von 9.9.6 nicht gelesen und kann
 liegen bleiben oder gelöscht werden.
+
+**Commit.** `92196135`.
+
+## AP 05 – Selbsttest nach Updates ausführen (9.9.8)
+
+**Ausgangslage.** Eine neue Version startete ohne Prüfung, ob sie den vorhandenen Bestand lesen kann.
+Ein Zustand, den das neue Modell ablehnte, fiel erst bei der Verarbeitung auf und wurde dann isoliert.
+Fehlte der Hilfeindex oder scheiterte die Statusseite, merkte das erst ein Nutzer.
+
+**Umsetzung.** `runtime/update_check.py` liest beim ersten Start einer Version jede Zustandsdatei, bekannte
+Arten mit ihrem Modell (Migrationen nur im Speicher), und verschiebt nichts. `app/self_test.py` prüft
+zusätzlich den Hilfeindex beider Sprachen und stellt die Statusseite im Prozess für eine synthetische
+Betreibersitzung dar. Das geschieht in `run_loop.run`, bevor Mailhelp die erste Nachricht sendet oder
+einen Worker startet, und nur auf Anforderung der Kommandozeile. Nach dem Start bestätigt
+`WorkerProbe`, dass Mail-Loop und Befehls-Thread tätig sind. Das Ergebnis steht je Version in
+`update-check.json`. Ein nicht lesbarer Zustand beendet den Start mit Dateinamen, Ursache und Rückkehrweg
+(„FATALER FEHLER: Selbsttest nach dem Update auf … fehlgeschlagen.“), alles andere schränkt die Version
+nur ein und erscheint Betreibern als Hinweis. Eine fehlgeschlagene oder unvollständige Prüfung läuft beim
+nächsten Start erneut, eine bestandene nicht.
+
+**Tests.** `tests/services/test_update_check_99.py`:
+`test_a_damaged_store_stops_the_start_with_its_cause_and_the_way_back` (beschädigtes JSON und
+schemawidriger Zustand: benannte Ursache, Rückkehr auf 9.9.7, alle Dateien bytegleich; die geprüfte
+Anwendung bietet weder Telegram noch Worker oder Anbieter, jeder Zugriff darauf würde scheitern),
+`test_an_intact_store_starts_and_its_workers_are_confirmed` (Prüfung vor der Begrüßung, Statusseite und
+Hilfeindex bestanden, Worker danach bestätigt, keine zweite Prüfung),
+`test_a_repeated_start_loses_no_jobs` (zwei fehlgeschlagene Starts, dann Reparatur: Mail und Vorschlag
+unverändert), eingeschränkter Hilfeindex, fehlerhafte Statusseite, Worker ohne Aktivität, Aufbewahrung
+je Version, Hinweis nur für Betreiber und Anforderung durch die Kommandozeile.
+
+**Ergebnis.** Python: 7.577 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, die fünf
+Lasttests bestanden. Im ersten Gesamtlauf scheiterte
+`tests/services/test_browser_operations.py::test_application_loop_runs_and_finishes_the_selected_generation`:
+Sein `Mock` meldete den Selbsttest als angefordert. Der Testaufbau setzt ihn jetzt ausdrücklich auf aus.
+Browser: 1.065 bestanden, 234 übersprungen, vollständige Skriptabdeckung.
+
+**Grenzen.** Die Konfiguration wird wie bisher beim Laden gegen das Schema geprüft; ein Fehler dort beendet
+den Start vor dem Selbsttest und wird nicht in `update-check.json` festgehalten. Der Selbsttest prüft keine
+Verbindungen zu Diensten (dafür gibt es den lesenden Selbsttest unter Diagnose). Ein eingeschränktes
+Ergebnis bleibt sichtbar, bis eine neue Version startet.
+
+**Rückkehr.** Auf 9.9.7 zurück ohne Migration: `update-check.json` wird von 9.9.7 nicht gelesen.

@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 from ..i18n import msg, tr
 from ..i18n.formatting import day_time
+from ..runtime.update_check import CHECK_LABELS
 from ..support.access_problems import AccessProblem
 from ..support.connection_health import OAUTH, SIGN_IN, WRITERS, ConnectionExpiry, ConnectionProblem
 from ..support.diagnosis import diagnose
@@ -30,6 +31,7 @@ from .banners import SystemBanner, digest
 from .labels import count_text
 
 if TYPE_CHECKING:
+    from ..runtime.update_check import VersionResult
     from ..runtime.watchdog import Incident
 
 _TASKS = {"todoist", "google_tasks", "caldav_tasks", "apple_reminders", "microsoft_todo", "notion"}
@@ -79,6 +81,8 @@ class ProblemFacts:
     expiring: tuple[ConnectionExpiry, ...] = ()
     # 9.9.7: stalled workers of the last 24 hours, oldest first.
     stalls: tuple[Incident, ...] = ()
+    # 9.9.8: the self-test of the running version.
+    update_check: VersionResult | None = None
 
 
 _ACTIVITIES = {"fetch": msg("Der Mailabruf"), "analysis": msg("Die Mailanalyse"),
@@ -103,6 +107,19 @@ def _stall(incidents: tuple[Incident, ...], zone: ZoneInfo) -> SystemBanner:
     text = tr("Seit dem {when} ohne Fortschritt. Mailhelp konnte sich nicht selbst neu starten.", when=when)
     return SystemBanner(f"stall:open:{int(repeated)}", "error", text + suffix, "/einstellungen/neustarten",
                         tr("Mailhelp neu starten"), title=title)
+
+
+def _operator_notes(facts: ProblemFacts) -> list[SystemBanner]:
+    """Push key warnings and, since 9.9.8, the limits the self-test found in this version."""
+    notes = [SystemBanner(f"push:{index}", "warn", str(text), "/einstellungen/benachrichtigungen",
+                          tr("Benachrichtigungen öffnen")) for index, text in enumerate(facts.push_warnings)]
+    result = facts.update_check
+    limited = [check for check in result.checks if check.status == "limited"] if result is not None else []
+    if result is not None and limited:
+        text = "; ".join(f"{tr(CHECK_LABELS[check.name])}: {check.cause}" for check in limited)
+        notes.append(SystemBanner("update-check:limited", "warn", text, title=tr(
+            "Selbsttest nach dem Update auf {version} eingeschränkt.", version=result.version)))
+    return notes
 
 
 def _profile_name(name: str, number: int | None) -> str:
@@ -241,9 +258,7 @@ def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tu
             secondary_href="/mails/fehler/alle?aktion=retry", secondary_label=tr("Alle erneut versuchen"),
             title=count_text(facts.failed_mails, tr("Mail mit Fehler."), tr("Mails mit Fehler."))))
     if operator:
-        banners += [SystemBanner(f"push:{index}", "warn", str(text), "/einstellungen/benachrichtigungen",
-                                 tr("Benachrichtigungen öffnen"))
-                    for index, text in enumerate(facts.push_warnings)]
+        banners += _operator_notes(facts)
     if facts.restart_pending:
         banners.append(SystemBanner(
             "restart", "warn", tr("Gespeicherte Änderungen werden erst nach einem Neustart aktiv."),

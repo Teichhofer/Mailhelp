@@ -529,6 +529,7 @@ def _run(args: argparse.Namespace,
             return 0
         shutdown.stop = application.stop
         application.replace_process = _replace_process()
+        application.self_test = True
         # Status page: confirm each service at once instead of after its first use.
         application.confirm_access_in_background()
         if args.ignore_historical_start:

@@ -451,6 +451,13 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
 - Kurze Störungen bei Google oder dem Anmeldedienst (Zeitüberschreitung, Netzfehler, Serverfehler)
   verlangen keine neue Anmeldung; Mailhelp versucht es später erneut.
 - Nicht lesbare Mailordner („Mailabruf: … Ordner nicht lesbar.“) – neue Mails dieser Ordner kommen nicht an.
+- „Selbsttest nach dem Update auf … eingeschränkt.“ (seit 9.9.8, nur für Betreiber): Beim ersten Start
+  einer neuen Version prüft Mailhelp Konfiguration, gespeicherte Daten, Hilfe, Statusseite und
+  Hintergrundprozesse. Der Hinweis nennt, was fehlt, etwa den Hilfechat einer Sprache; die
+  Mailverarbeitung läuft weiter. Sind gespeicherte Daten nicht lesbar, startet die neue Version gar nicht
+  und nennt im Protokoll die Dateien und den Weg zurück: die vorherige Version wieder installieren oder die
+  Dateien aus der Sicherung zurückspielen. Der Selbsttest verändert nichts, sendet nichts und ruft keine
+  KI auf.
 - Mailanalyse, Mailabruf oder Befehlsverarbeitung kam nicht weiter (seit 9.9.7): Ein Hintergrundprozess
   zeigte länger als erlaubt keinen Fortschritt. Mailhelp startet sich dann selbst neu und setzt beim
   gespeicherten Stand fort, höchstens einmal je Stunde und dreimal am Tag. Ging das nicht, starte Mailhelp

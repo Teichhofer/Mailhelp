@@ -108,7 +108,7 @@ def test_application_loop_runs_and_finishes_the_selected_generation(monkeypatch)
     from mailhelp.support.worker_watch import WorkerWatch
     from tests.fakes.shared_application import Store
     # 9.9.7: the run starts its watchdog with the store and the shared worker watch.
-    root=Mock(stop_event=Event(), store=Store(), workers=WorkerWatch(), replace_process=None)
+    root=Mock(stop_event=Event(), store=Store(), workers=WorkerWatch(), replace_process=None, self_test=False)
     new=Mock(_fatal_error=None)
     new._cycle.return_value=False
     root.reload.current=new

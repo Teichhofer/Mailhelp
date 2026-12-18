@@ -49,7 +49,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [02](Planung-9.9.md#ap-02) | 9.9.5 | Betroffene Mails nach Wiederherstellung erneut prüfen | Umgesetzt |
 | [03](Planung-9.9.md#ap-03) | 9.9.6 | Statusbanner sofort aktualisieren | Umgesetzt |
 | [10](Planung-9.9.md#ap-10) | 9.9.7 | Hintergrundprozesse überwachen | Umgesetzt |
-| [05](Planung-9.9.md#ap-05) | 9.9.8 | Selbsttest nach Updates ausführen | Offen |
+| [05](Planung-9.9.md#ap-05) | 9.9.8 | Selbsttest nach Updates ausführen | Umgesetzt |
 | [14](Planung-9.10.md#ap-14) | 9.10.0 | Verbindungsstatus einheitlich darstellen | Offen |
 | [13](Planung-9.10.md#ap-13) | 9.10.1 | Verbindungen zentral verwalten | Offen |
 | [15](Planung-9.10.md#ap-15) | 9.10.2 | Aus jedem Banner zur passenden Lösung führen | Offen |

@@ -2701,6 +2701,28 @@ CATALOG: dict[str, str] = {
         'No progress since {when}; Mailhelp was restarted afterwards.',
     'Seit dem {when} ohne Fortschritt. Mailhelp konnte sich nicht selbst neu starten.':
         'No progress since {when}. Mailhelp could not restart itself.',
+    # 9.9.8: self-test after an update
+    'Konfiguration': 'Configuration',
+    'Gespeicherte Zustände': 'Stored states',
+    'Hilfeindex': 'Help index',
+    'Statusseite': 'Status page',
+    'Hintergrundprozesse': 'Background processes',
+    'Mailabruf und Mailanalyse': 'Mail retrieval and email analysis',
+    'Befehlsverarbeitung': 'Command processing',
+    '{count} gespeicherte Zustände sind nicht lesbar: {names}': '{count} stored state(s) cannot be read: {names}',
+    'Rückkehr: Mailhelp {version} wieder installieren': 'Return: reinstall Mailhelp {version}',
+    'Rückkehr: die zuvor installierte Version wieder installieren':
+        'Return: reinstall the previously installed version',
+    'Selbsttest nach dem Update auf {version} fehlgeschlagen. {causes} Mailhelp verarbeitet nichts, '
+    'bis der Fehler behoben ist. {back} oder die genannten Dateien aus der Sicherung zurückspielen; '
+    'der Selbsttest hat nichts verändert.':
+        'Self-test after the update to {version} failed. {causes} Mailhelp processes nothing until the '
+        'error is fixed. {back} or restore the named files from the backup; the self-test changed nothing.',
+    'Ohne Aktivität nach dem Start: {names}': 'No activity after the start: {names}',
+    'Hilfechat nicht verfügbar ({languages})': 'Help chat not available ({languages})',
+    'Statusseite nicht darstellbar ({error})': 'Status page cannot be shown ({error})',
+    'Statusseite antwortet mit {status}': 'Status page answers with {status}',
+    'Selbsttest nach dem Update auf {version} eingeschränkt.': 'Self-test after the update to {version} limited.',
     'beschädigter Datensatz.': 'damaged record.',
     'beschädigte Datensätze.': 'damaged records.',
     'Mail mit Fehler.': 'email with an error.',

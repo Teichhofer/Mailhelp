@@ -133,6 +133,26 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Selbsttest nach Updates (9.9.8, AP 05).** Beim ersten Start einer Version prüft `app/self_test.py`
+  vor der ersten Nachricht und vor jedem Worker: Konfiguration (beim Laden gegen das Schema geprüft; ein
+  Fehler beendet den Start wie bisher mit Schlüsselpfad), alle gespeicherten Zustände
+  (`runtime/update_check.py`: jede `*.json`-Datei im Zustandsverzeichnis wird nur gelesen, bekannte Arten
+  mit ihrem Modell und Migrationen im Speicher, sonst als JSON), den Hilfeindex beider Sprachen und die
+  Statusseite (im Prozess für eine synthetische Betreibersitzung dargestellt, kein Browser kann sie nutzen).
+  Nach dem Start meldet `WorkerProbe` binnen 120 Sekunden, ob Mail-Loop und (mit Telegram) Befehls-Thread
+  eine Tätigkeit gemeldet haben. Das Ergebnis steht je Version in `update-check.json` (Schema 1, die
+  letzten 20 Versionen mit Zeitpunkt, Vorgängerversion und Ergebnis je Prüfung: `passed`, `limited`,
+  `failed`, `skipped`, `pending`) und im Ereignis `update_check_completed`. Eine bestandene oder
+  eingeschränkte Version wird nicht erneut geprüft; eine fehlgeschlagene oder unvollständige (Worker noch
+  offen) beim nächsten Start schon. Kritisch ist nur ein nicht lesbarer Zustand: Mailhelp beendet den Start,
+  bevor etwas verarbeitet oder gesendet wird, und nennt Dateien (höchstens fünf), Ursache und Rückkehrweg
+  („Mailhelp <Vorgänger> wieder installieren oder die genannten Dateien aus der Sicherung zurückspielen“);
+  Statusseite und Worker werden dann übersprungen, weil ein Lesen beschädigte Dateien isolieren würde.
+  Fehlender Hilfeindex, eine fehlerhafte Statusseite und Worker ohne Aktivität schränken die Version nur ein
+  und erscheinen Betreibern als Hinweis „Selbsttest nach dem Update auf … eingeschränkt.“ Der Selbsttest
+  verschiebt und schreibt nichts außer seinem Ergebnis, verbraucht keine Warteschlange und ruft weder KI,
+  Telegram noch Kalender- oder Aufgabendienste auf. Nur der normale Start der Kommandozeile fragt ihn an
+  (Feld `self_test` der Anwendung), nicht Lernmodus, Zugangsprüfung, Demo oder Neuladen der Einstellungen.
 - **Hintergrundprozesse überwachen (9.9.7, AP 10).** `support/worker_watch.py` führt je Arbeitsthread die
   laufende Tätigkeit (`fetch`, `analysis` des Mail-Loops, `commands` des Befehls-Threads), den Beginn und
   den letzten Fortschritt. Jedes Protokollereignis des Threads (über `MetricsRecorder.observe`) zählt als

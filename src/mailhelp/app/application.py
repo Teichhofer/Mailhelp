@@ -92,6 +92,8 @@ class Application:
     workers: WorkerWatch = field(default_factory=WorkerWatch, repr=False)
     # 9.9.7: replaces the process for a restart from the durable state; ``None`` where nothing restarts it.
     replace_process: Callable[[], None] | None = None
+    # 9.9.8: the command line asks for the self-test of a new version before the first message.
+    self_test: bool = False
 
     mailbox: MailboxRunService = field(init=False, repr=False)
 

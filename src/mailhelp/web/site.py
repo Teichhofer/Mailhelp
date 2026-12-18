@@ -22,7 +22,7 @@ from ..config import Settings, WebSettings, read_yaml
 from ..i18n import current, msg, tr
 from ..review.inbox import CommandInbox
 from ..review.views import Overview, ReviewViews, SystemStatus
-from ..runtime import watchdog
+from ..runtime import update_check, watchdog
 from ..support import connection_health
 from .activity_site import ActivitySite
 from .app import WebApp
@@ -205,7 +205,8 @@ class MailhelpSite:
             mailbox_auth=({box.id: box.auth_method for box in configuration.active.imap.configured_mailboxes()}
                           if configuration is not None else {}),
             expiring=connection_health.expiring(self.views.store, self.clock()),
-            stalls=watchdog.recent(self.views.store, self.clock()))
+            stalls=watchdog.recent(self.views.store, self.clock()),
+            update_check=update_check.latest(self.views.store))
 
     def setup_return(self, session: WebSession, path: str) -> str:
         """8.8.1: after an own connection step operators continue in the setup, customers on their targets.

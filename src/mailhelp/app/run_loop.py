@@ -15,9 +15,11 @@ from ..external.contracts import OAuthTokenError
 from ..logging import NullLogger, log_and_continue
 from ..mailbox.mailbox_run import _RunSummary
 from ..processing.orchestrator import ProcessingOutcome, ProcessingResult
+from ..runtime import update_check
 from ..runtime.watchdog import Watchdog, restart_from_safe_state
 from ..telegram.commands import STARTUP
 from . import application as application_module
+from . import self_test
 
 if TYPE_CHECKING:
     from ..mailbox.imap import FetchedMail
@@ -166,12 +168,17 @@ def _await_decision(app: Application) -> bool:
 
 def run(app: Application, max_mails: int | None = None, *,
         ignore_historical_start: bool = False) -> str | None:
+    # 9.9.8: a new version checks itself before its first message or worker; a damaged state stops it.
+    checked = self_test.run(app) if app.self_test else None
+    if checked is not None and checked.status == "failed":
+        return update_check.report(checked)
     app._wait_for_user = True
     app._announce_start()
     app._start_receiver()
     app._start_web()
     app._start_operator()
     watchdog = _start_watchdog(app)
+    probe = self_test.start_probe(app, checked)
     current = app
     try:
         while not app.stop_event.is_set():
@@ -182,6 +189,8 @@ def run(app: Application, max_mails: int | None = None, *,
                 break
     finally:
         watchdog.stop()
+        if probe is not None:
+            probe.stop()
         current._finish(max_mails)
         if app.reload is not None:
             app.reload.close()

@@ -121,6 +121,11 @@ class WorkerWatch:
         with self._lock:
             return self._beats.get(threading.get_ident())
 
+    def workers(self) -> frozenset[str]:
+        """9.9.8: the workers that reported an activity and are still running."""
+        with self._lock:
+            return frozenset(beat.worker for beat in self._beats.values())
+
     def leave(self) -> None:
         with self._lock:
             self._beats.pop(threading.get_ident(), None)
