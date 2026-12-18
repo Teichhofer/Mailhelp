@@ -2611,6 +2611,11 @@ CATALOG: dict[str, str] = {
         "The interface is not enabled in the provider's project.",
     'Das gewählte Ziel wurde nicht gefunden.': 'The chosen target was not found.',
     'Die Freigabe ist nicht mehr gültig.': 'The authorisation is no longer valid.',
+    'Eine nötige Berechtigung fehlt.': 'A required permission is missing.',
+    'Die Freigabe läuft am {when} ab.': 'The authorisation expires on {when}.',
+    'Danach sind Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten nicht mehr möglich. '
+    'Vorher erneut verbinden.': 'After that, syncing and changing the connected calendars and task lists is no '
+    'longer possible. Reconnect before then.',
     'Zuletzt geprüft: {when}.': 'Last checked: {when}.',
     'KI-Zugang': 'AI access',
     'Zugangsdaten prüfen': 'Check credentials',

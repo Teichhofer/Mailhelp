@@ -202,7 +202,8 @@ class MailhelpSite:
             push_warnings=self.experience.push_page.warnings(), restart_pending=restart,
             hosted=configuration is not None and configuration.active.hosted_auth.enabled,
             mailbox_auth=({box.id: box.auth_method for box in configuration.active.imap.configured_mailboxes()}
-                          if configuration is not None else {}))
+                          if configuration is not None else {}),
+            expiring=connection_health.expiring(self.views.store, self.clock()))
 
     def setup_return(self, session: WebSession, path: str) -> str:
         """8.8.1: after an own connection step operators continue in the setup, customers on their targets.

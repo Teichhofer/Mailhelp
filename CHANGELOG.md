@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.9.0 – Abgelaufene Google-Anmeldungen erkennen (AP 01)
+
+- Abgelehnte Erneuerung, fehlende Berechtigung und Störung werden getrennt behandelt. Nur eine
+  Ablehnung oder fehlende Berechtigung führt zur erneuten Anmeldung desselben Zielprofils.
+- Regression: HTTP 5xx/429 und unlesbare Antworten von Google sowie `temporarily_unavailable` des
+  Anmeldedienstes galten als abgelehnte Anmeldung und konnten in der Telegram-Verarbeitung den Dienst
+  beenden. Sie sind jetzt vorübergehende Störungen.
+- Nennt Google ein Ende der Freigabe, erscheint drei Tage vorher ein Hinweis mit „Google erneut
+  verbinden“. Ein unbekanntes Ende wird nicht angezeigt.
+- Ein abgelehnter Google-Zugang eines Profils erzeugt einen Hinweis statt zusätzlicher Hinweise je
+  Kalender und Aufgabenliste.
+
 ## 9.8.13 – Fehlgeschlagene Mails erneut versuchen
 
 - Der Fehlerhinweis führt direkt zur Sammelbestätigung. Bei fehlenden Analysedaten kann Mailhelp die Originalmail für eine neue Analyse abrufen, sofern keine Vorschläge oder Schreibversuche vorliegen.

@@ -439,6 +439,13 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
   **Ziel auswählen** führt zu **Einstellungen → Zielprofile**.
 - **Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert** und **Die Freigabe ist nicht mehr
   gültig**.
+- **Eine nötige Berechtigung fehlt** (seit 9.9.0): erneut verbinden und auf der Zustimmungsseite alle
+  angefragten Berechtigungen erteilen.
+- „Die Freigabe läuft am … ab.“ (seit 9.9.0): Nennt Google ein Ende der Freigabe, erscheint der Hinweis
+  drei Tage vorher. Vorher erneut verbinden, dann bleibt alles nutzbar. Ohne bekanntes Ende gibt es
+  keinen solchen Hinweis.
+- Kurze Störungen bei Google oder dem Anmeldedienst (Zeitüberschreitung, Netzfehler, Serverfehler)
+  verlangen keine neue Anmeldung; Mailhelp versucht es später erneut.
 - Nicht lesbare Mailordner („Mailabruf: … Ordner nicht lesbar.“) – neue Mails dieser Ordner kommen nicht an.
 - **Mails mit Fehler** – **Fehler ansehen** öffnet die Fehlerliste; dort lässt sich jede Mail erneut
   versuchen oder ignorieren.

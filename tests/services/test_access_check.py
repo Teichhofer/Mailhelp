@@ -271,7 +271,8 @@ def test_application_distinguishes_oauth_failure_without_logging_response_secret
 
     results = Application.check_access(with_sources(application))
 
-    assert results["Google Kalender"].startswith("Google OAuth-Anmeldung abgelehnt")
+    # 9.9.0: an unusable success is an outage of Google, not a refused sign-in.
+    assert results["Google Kalender"].startswith("Google-Anmeldedienst vorübergehend nicht erreichbar")
     logs = (tmp_path / "application.jsonl").read_text(encoding="utf-8")
     assert response_secret not in logs
     assert "client-secret" not in logs and "refresh-secret" not in logs

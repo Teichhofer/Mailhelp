@@ -63,7 +63,8 @@ def test_regression_a_local_absolute_path_is_broken_even_where_it_exists(tmp_pat
 
 def test_the_archive_holds_the_finished_plans_and_reports():
     docs = ROOT / "docs"
-    assert not list(docs.glob("Release-[1-6]*.md")) and not list(docs.glob("Planung-[1-6]*.md"))
+    # 9.9.0: "[1-6].*" – the plan for 10.0 (Planung-10.0.md) is a living document, not an archived 1.x plan.
+    assert not list(docs.glob("Release-[1-6].*.md")) and not list(docs.glob("Planung-[1-6].*.md"))
     assert (docs / "archiv" / "Release-6.9.md").is_file() and (docs / "archiv" / "Planung-3.6.md").is_file()
     index = (docs / "README.md").read_text(encoding="utf-8")
     # Only versioned documents count; a plan another session is still writing is not part of the index yet.

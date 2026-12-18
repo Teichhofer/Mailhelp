@@ -38,7 +38,15 @@ class AuthenticationError(ExternalRefused):
 
 
 class OAuthTokenError(AuthenticationError):
-    """Client oder Refresh-Token wurden am OAuth-Endpunkt abgelehnt."""
+    """Client oder Refresh-Token wurden am OAuth-Endpunkt abgelehnt.
+
+    9.9.0: *reason* trennt die abgelehnte Erneuerung (``refused``) von einer fehlenden Berechtigung
+    (``scope``); Netz- und Anbieterstörungen sind nie ein ``OAuthTokenError``.
+    """
+
+    def __init__(self, message: str, reason: Literal["refused", "scope"] = "refused") -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 class TargetAccessError(ExternalRefused):

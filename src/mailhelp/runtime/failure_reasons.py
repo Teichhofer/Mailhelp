@@ -15,7 +15,13 @@ import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from ..config.configuration import ConfigurationConflict
-from ..external.contracts import AuthenticationError, ExternalUnavailable, TargetAccessError, TargetPending
+from ..external.contracts import (
+    AuthenticationError,
+    ExternalUnavailable,
+    OAuthTokenError,
+    TargetAccessError,
+    TargetPending,
+)
 from ..external.hosted_oauth import HostedRefused, HostedUnavailable
 
 REASON_PATTERN = r"^[a-z_.]{0,40}$"
@@ -191,6 +197,7 @@ ACCESS_CAUSES: dict[str, str] = {
     "permission": "keine Berechtigung für das gewählte Ziel",
     "target_missing": "Ziel nicht gefunden – Auswahl prüfen",
     "auth_reconnect": "Freigabe nicht mehr gültig – erneut verbinden",
+    "scope_missing": "Berechtigung fehlt – erneut verbinden und alle Berechtigungen erteilen",
     "auth_unavailable": "Anmeldedienst nicht erreichbar",
     "network": "Dienst nicht erreichbar",
     "timeout": "Zeitüberschreitung",
@@ -201,6 +208,8 @@ def access_cause(error: BaseException) -> str:
     """A key of ACCESS_CAUSES for a failed access check; empty when the type tells nothing more."""
     if isinstance(error, TargetPending):
         return "target_pending"
+    if isinstance(error, OAuthTokenError) and error.reason == "scope":
+        return "scope_missing"  # 9.9.0: a missing right, not a refused renewal
     if isinstance(error, AuthenticationError):
         return "login_rejected"
     if isinstance(error, TargetAccessError):

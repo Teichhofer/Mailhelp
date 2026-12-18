@@ -325,6 +325,9 @@ Since 9.8.9 every problem you need to fix appears at the top of every page. Each
 - **Sign-in refused** or **missing permission** for a mailbox, IServ, calendar, task list, AI access or Telegram. Link: **Check connection** or **Check credentials**; for Google, Microsoft and Notion through Inboxstride directly **Reconnect Google**, **Reconnect Microsoft** or **Reconnect Notion**.
 - **Signed in, but no target chosen yet** or **The chosen target was not found**: **Select target** leads to **Settings → Target profiles**.
 - **The interface is not enabled in the provider's project** and **The authorisation is no longer valid**.
+- **A required permission is missing** (since 9.9.0): reconnect and grant every requested permission on the consent page.
+- “The authorisation expires on ….” (since 9.9.0): when Google names an end of the authorisation, the notice appears three days before. Reconnect before then and everything keeps working. Without a known end there is no such notice.
+- Short outages at Google or the sign-in service (timeout, network error, server error) do not require a new sign-in; Mailhelp tries again later.
 - Unreadable mail folders (“Mail retrieval: … folder(s) unreadable.”) – new emails in these folders do not arrive.
 - **Emails with an error** – **View errors** opens the failure list, where each email can be retried or ignored.
 - For operators also damaged records, isolated web inputs and Web Push notices.

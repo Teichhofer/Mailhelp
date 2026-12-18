@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 ACTIONABLE = frozenset({"target_pending", "api_disabled", "permission", "target_missing", "auth_reconnect",
-                        "login_rejected"})
+                        "login_rejected", "scope_missing"})
 # Contacts that prove the service and profile work again (binding_activated: a new target was installed).
 SUCCESS = frozenset({"access_confirmed", "binding_activated", "create_completed", "duplicate_updated",
                      "letters_listed", "request_completed"})

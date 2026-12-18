@@ -10,6 +10,9 @@ reads a mail or calls a provider; the facts come from the stored connection stat
 check, the published overview and the configuration. Customers get the notices about their own mails
 and connections; damaged records, isolated web inputs and push keys are the operator's. Links a
 session may not open are removed by the page frame.
+
+9.9.0: a known end of a time-limited grant is announced three days before; a refused sign-in of a profile
+is one notice, not a second one for each calendar or task list that uses it.
 """
 from __future__ import annotations
 
@@ -22,7 +25,7 @@ from zoneinfo import ZoneInfo
 from ..i18n import msg, tr
 from ..i18n.formatting import day_time
 from ..support.access_problems import AccessProblem
-from ..support.connection_health import OAUTH, WRITERS, ConnectionProblem
+from ..support.connection_health import OAUTH, SIGN_IN, WRITERS, ConnectionExpiry, ConnectionProblem
 from .banners import SystemBanner
 from .labels import count_text
 
@@ -45,8 +48,11 @@ _CAUSES = {"target_pending": msg("Angemeldet, aber noch kein Ziel gewählt."),
            "permission": _CODES["permission_denied"],
            "target_missing": msg("Das gewählte Ziel wurde nicht gefunden."),
            "auth_reconnect": msg("Die Freigabe ist nicht mehr gültig."),
-           "login_rejected": _CODES["login_rejected"]}
-_RECONNECT = {"google": ({"google_oauth", "google_calendar"}, msg("Google erneut verbinden")),
+           "login_rejected": _CODES["login_rejected"],
+           "scope_missing": msg("Eine nötige Berechtigung fehlt.")}
+_EXPIRY_EFFECT = msg("Danach sind Abgleich und Änderungen der damit verbundenen Kalender und Aufgabenlisten nicht "
+                     "mehr möglich. Vorher erneut verbinden.")
+_RECONNECT = {"google": ({"google_oauth", "google_calendar", "google_tasks"}, msg("Google erneut verbinden")),
               "microsoft": ({"microsoft_oauth", "outlook_calendar", "microsoft_todo"},
                             msg("Microsoft erneut verbinden")),
               "notion": ({"notion", "notion_oauth"}, msg("Notion erneut verbinden"))}
@@ -66,6 +72,7 @@ class ProblemFacts:
     restart_pending: bool = False
     hosted: bool = False
     mailbox_auth: dict[int, str] = field(default_factory=dict)
+    expiring: tuple[ConnectionExpiry, ...] = ()
 
 
 def _profile_name(name: str, number: int | None) -> str:
@@ -90,25 +97,44 @@ def _connection(problem: ConnectionProblem, zone: ZoneInfo, facts: ProblemFacts)
     elif problem.service == "iserv":
         name, effect, link = tr("IServ-Konto {number}", number=problem.number), str(_ISERV_EFFECT), _ISERV
     elif problem.service in OAUTH:
-        name = tr(OAUTH[problem.service])
-        if problem.number is not None:
-            name = (name + " · " + tr("Postfach {number}", number=problem.number) if ":mailbox-" in problem.key else
-                    tr("{service} (Zielprofil {number})", service=name, number=problem.number))
-        effect, link = str(_SIGN_IN_EFFECT), "/einstellungen/zielprofile"
+        name, effect, link = _sign_in_name(problem.service, problem.key, problem.number), str(_SIGN_IN_EFFECT), \
+            "/einstellungen/zielprofile"
     else:
         name = _profile_name(tr(WRITERS[problem.service]), problem.number)
         effect = str(_TASK_EFFECT if problem.service in _TASKS else _CALENDAR_EFFECT)
         link = "/einstellungen/zielprofile"
-    action = tr("Verbindung prüfen")
-    reconnect = _reconnect(problem.service, problem.number, facts.hosted)
-    if reconnect is not None:
-        link, action = reconnect
-    method = facts.mailbox_auth.get(problem.number or 0)
-    if (problem.service == "imap" or ":mailbox-" in problem.key) and method in {"gmail", "microsoft"}:
-        link, action = f"/postfach/oauth?provider={method}&mailbox={problem.number}", tr("Postfach erneut verbinden")
+    link, action = _repair(problem.service, problem.key, problem.number, facts, link)
     when = tr("Zuletzt fehlgeschlagen: {when}.", when=day_time(problem.last_seen.astimezone(zone)))
     return SystemBanner(f"connection:{problem.key}:{problem.code}", "warn", f"{effect} {when}", link, action,
                         title=f"{name}: {_CODES[problem.code]}")
+
+
+def _sign_in_name(service: str, key: str, number: int | None) -> str:
+    name = tr(OAUTH[service])
+    if number is None:
+        return name
+    return (name + " · " + tr("Postfach {number}", number=number) if ":mailbox-" in key else
+            tr("{service} (Zielprofil {number})", service=name, number=number))
+
+
+def _repair(service: str, key: str, number: int | None, facts: ProblemFacts, link: str) -> tuple[str, str]:
+    """Where a sign-in of this connection is repaired: connecting again where possible, else its setup page."""
+    action = tr("Verbindung prüfen")
+    reconnect = _reconnect(service, number, facts.hosted)
+    if reconnect is not None:
+        link, action = reconnect
+    method = facts.mailbox_auth.get(number or 0)
+    if (service == "imap" or ":mailbox-" in key) and method in {"gmail", "microsoft"}:
+        link, action = f"/postfach/oauth?provider={method}&mailbox={number}", tr("Postfach erneut verbinden")
+    return link, action
+
+
+def _expiry(item: ConnectionExpiry, zone: ZoneInfo, facts: ProblemFacts) -> SystemBanner:
+    """9.9.0: the provider named the end of the grant; connecting again before it keeps everything working."""
+    link, action = _repair(item.service, item.key, item.number, facts, "/einstellungen/zielprofile")
+    title = tr("Die Freigabe läuft am {when} ab.", when=day_time(item.expires.astimezone(zone)))
+    return SystemBanner(f"expiry:{item.key}", "warn", str(_EXPIRY_EFFECT), link, action,
+                        title=f"{_sign_in_name(item.service, item.key, item.number)}: {title}")
 
 
 def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> SystemBanner | None:
@@ -140,8 +166,10 @@ def _access(problem: AccessProblem, zone: ZoneInfo, facts: ProblemFacts) -> Syst
 
 
 def _reported(problem: AccessProblem, connections: Iterable[ConnectionProblem]) -> bool:
-    """The stored sign-in status already names this connection; one notice is enough."""
-    return any(item.service == problem.service and (item.number or 1) == problem.number for item in connections)
+    """The stored sign-in status already names this connection or its sign-in; one notice is enough."""
+    sign_in = SIGN_IN.get(problem.service)
+    return any((item.service == problem.service or item.service == sign_in and ":mailbox-" not in item.key)
+               and (item.number or 1) == problem.number for item in connections)
 
 
 def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tuple[SystemBanner, ...]:
@@ -159,6 +187,7 @@ def problem_banners(facts: ProblemFacts, timezone: str, *, operator: bool) -> tu
     banners += [_connection(problem, zone, facts) for problem in facts.connections]
     banners += [banner for problem in facts.access if not _reported(problem, facts.connections)
                 if (banner := _access(problem, zone, facts)) is not None]
+    banners += [_expiry(item, zone, facts) for item in facts.expiring]
     refused = {item.key for item in facts.connections}
     folders = [item for item in facts.imap_errors if f"imap:{item.get('account_id', '')}" not in refused]
     if folders:

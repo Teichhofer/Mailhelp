@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.8.13 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.9.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.9.0 unterscheidet bei Google-Anmeldungen zwischen Ablehnung, fehlender Berechtigung und
+kurzer Störung. Nur die ersten beiden verlangen eine neue Anmeldung desselben Profils. Ein von Google
+genanntes Ende der Freigabe wird drei Tage vorher angekündigt.
 
 Version 9.8.13 bietet im Fehlerhinweis „Alle erneut versuchen“. Bei fehlenden Analysedaten kann Mailhelp geeignete Mails erneut aus dem Postfach abrufen.
 

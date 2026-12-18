@@ -7,6 +7,7 @@ from mailhelp.logging import JsonlLogger
 from mailhelp.proposals.integrations import (
     AuthenticationError,
     CalendarAccessError,
+    ExternalUnavailable,
     GoogleOAuthTokenProvider,
     HttpWriter,
     OAuthTokenError,
@@ -41,24 +42,27 @@ def test_first_token_cached_regular_refresh_expiry_and_restart():
     restarted.close()
 
 
-@pytest.mark.parametrize("response", [
-    (400, {"error": "invalid_grant", "refresh_token": "must-not-log"}),
-    (200, {"access_token": "x", "expires_in": 10, "token_type": "MAC"}),
-    (200, {"access_token": "", "expires_in": 0, "token_type": "Bearer"}),
+@pytest.mark.parametrize(("response", "error", "event"), [
+    ((400, {"error": "invalid_grant", "refresh_token": "must-not-log"}), OAuthTokenError, "token_refresh_denied"),
+    # 9.9.0: an unusable success is an outage of Google, not a refusal of the grant.
+    ((200, {"access_token": "must-not-log", "expires_in": 10, "token_type": "MAC"}), ExternalUnavailable,
+     "token_refresh_failed"),
+    ((200, {"access_token": "", "expires_in": 0, "token_type": "Bearer"}), ExternalUnavailable,
+     "token_refresh_failed"),
 ])
-def test_authorization_is_permanently_denied_and_logs_are_redacted(tmp_path, response):
+def test_authorization_failures_are_classified_and_logs_are_redacted(tmp_path, response, error, event):
     status, body = response
     values = ("client-id-value", "client-secret-value", "refresh-value", "must-not-log")
     logger = JsonlLogger(tmp_path, secrets=values)
     transport = httpx.MockTransport(lambda request: httpx.Response(status, json=body, request=request))
     provider = GoogleOAuthTokenProvider(*values[:3], transport=transport, logger=logger)
-    with pytest.raises(OAuthTokenError, match="OAuth-Anmeldung abgelehnt"):
+    with pytest.raises(error):
         provider.access_token()
     provider.close()
     content = (tmp_path / "application.jsonl").read_text(encoding="utf-8")
     assert all(value not in content for value in (*values, "access_token"))
     records = [json.loads(line) for line in content.splitlines()]
-    assert records[-1]["event"] == "token_refresh_denied"
+    assert records[-1]["event"] == event
 
 
 def test_calendar_401_is_authentication_failure_without_second_write():

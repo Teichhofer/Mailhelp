@@ -24,15 +24,31 @@ class TokenIssuer:
         self._provider, self.monotonic, self._mark, self._refused = provider, monotonic, mark, refused
         # Short-lived access tokens only in memory, per connection: (token, valid until monotonic).
         self.tokens: dict[str, tuple[str, float]] = {}
+        # 9.9.0: end of a time-limited grant (monotonic), only when Google named it; kept in memory only.
+        self.grants: dict[str, float] = {}
         # One renewal per connection at a time; parallel requests reuse its result (Planung 8.0, 6).
         self._renewals: dict[str, threading.Lock] = {}
         self._renewals_lock = threading.Lock()
 
-    def cache(self, connection_id: str, token: str, expires_in: int) -> None:
+    def cache(self, connection_id: str, token: str, expires_in: int, grant: int | None = None) -> None:
         self.tokens[connection_id] = (token, self.monotonic() + expires_in - REFRESH_MARGIN)
+        self._grant(connection_id, grant)
+
+    def _grant(self, connection_id: str, grant: int | None) -> None:
+        if grant is None:
+            self.grants.pop(connection_id, None)  # unknown again: no date is passed on
+        else:
+            self.grants[connection_id] = self.monotonic() + grant
+
+    def grant_remaining(self, connection_id: str) -> int | None:
+        """Seconds until a time-limited grant ends; None while unknown or already over."""
+        end = self.grants.get(connection_id)
+        remaining = None if end is None else int(end - self.monotonic())
+        return remaining if remaining is not None and remaining > 0 else None
 
     def drop(self, connection_id: str) -> None:
         self.tokens.pop(connection_id, None)
+        self.grants.pop(connection_id, None)
 
     def access_token(self, instance_id: str, connection_id: str, purpose: str = "calendar") -> tuple[str, int]:
         """(access token, seconds valid) for a candidate or active access of exactly this instance."""
@@ -84,6 +100,7 @@ class TokenIssuer:
             if answer.refresh_token is not None:
                 self.store.put(connection.secret, answer.refresh_token)
             self.tokens[connection_id] = (answer.access_token, self.monotonic() + valid)
+            self._grant(connection_id, answer.refresh_token_expires_in)
             return current
 
         self.state.update(commit)

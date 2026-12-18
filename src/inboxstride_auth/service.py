@@ -227,7 +227,7 @@ class AuthService:
             return current.model_copy(update={"jobs": {**current.jobs, ready.id: ready},
                                               "connections": {**current.connections, connection.id: connection}})
         self.state.update(change)
-        self._issuer.cache(connection.id, answer.access_token, answer.expires_in)
+        self._issuer.cache(connection.id, answer.access_token, answer.expires_in, answer.refresh_token_expires_in)
         return f"{self._return_url(instance, job)}?{urlencode({'beleg': receipt})}"
 
     # Local completion ----------------------------------------------------------------------------
@@ -337,6 +337,10 @@ class AuthService:
 
     def access_token(self, instance_id: str, connection_id: str, purpose: str = "calendar") -> tuple[str, int]:
         return self._issuer.access_token(instance_id, connection_id, purpose)
+
+    def grant_remaining(self, connection_id: str) -> int | None:
+        """9.9.0: seconds until a time-limited Google grant ends; None while unknown."""
+        return self._issuer.grant_remaining(connection_id)
 
     def disconnect(self, instance_id: str, connection_id: str) -> None:
         self._issuer.disconnect(instance_id, connection_id)

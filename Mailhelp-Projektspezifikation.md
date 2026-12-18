@@ -27,6 +27,22 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   Datei kurz, etwa weil der andere Kanal sie liest, wiederholt Mailhelp das Ersetzen
   bis zu achtmal mit wachsenden Pausen (zusammen etwa 1,3 s). Eine dauerhafte Sperre
   wird als Fehler gemeldet.
+- **Google-Anmeldungen und Ablaufzeit (9.9.0, AP 01).** Der Tokenabruf trennt drei Ergebnisse:
+  Eine abgelehnte Erneuerung (Google HTTP 400/401/403, beim zentralen Dienst `reconnect_required`,
+  `disconnected` und übrige Ablehnungen) meldet `token_refresh_denied` und führt über den Hinweis zur
+  erneuten Anmeldung desselben Zielprofils. Eine fehlende Berechtigung (`missing_scopes`) meldet
+  `token_scope_missing` (Code `permission_denied`, Ursache `scope_missing`). Zeitüberschreitung,
+  Netzfehler, HTTP 429/5xx, eine unlesbare Antwort und `temporarily_unavailable` melden
+  `token_refresh_failed`, sind vorübergehend (`ExternalUnavailable`) und verlangen keine Anmeldung;
+  bis 9.8.13 beendete ein solcher Fehler in der Telegram-Verarbeitung sogar den Dienst.
+  Nennt Google `refresh_token_expires_in` (zeitlich begrenzte Freigabe), gibt der zentrale Dienst die
+  Restzeit als `refresh_expires_in` weiter (nur im Arbeitsspeicher). Die Instanz meldet sie als
+  `refresh_expires_at` in `token_credentials_accepted` und hält sie in `connection-expiry.json`
+  (Schema 1, je Verbindung Dienst, Nummer, Ende). Drei Tage vorher erscheint „Die Freigabe läuft am …
+  ab.“ mit dem Link zur erneuten Anmeldung. Ohne genanntes Ende wird nichts angezeigt; eine Ablehnung,
+  eine neue Freigabe oder ein Erfolg ohne Datum verwerfen den gespeicherten Wert. Ein abgelehnter
+  Google-Zugang eines Profils ergibt einen Hinweis, nicht zusätzlich je Kalender und Aufgabenliste.
+  Rückkehr auf 9.8.13: `connection-expiry.json` wird ignoriert und kann bleiben.
 - **Problemhinweise auf jeder Seite (9.8.9).** `web/problem_banners.py` füllt die
   Hinweisleiste aus 8.8.3 mit allen Problemen, die Handeln erfordern. Jeder Hinweis nennt
   Betroffenes, Wirkung und die Seite zur Behebung. Quellen und Reihenfolge:
@@ -34,7 +50,7 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   2. Isolierte Web-Eingaben (Fehler).
   3. Abgelehnte Anmeldungen und fehlende Berechtigungen aus dem gespeicherten Verbindungsstatus (7.9.2).
   4. Ursachen der Zugangsprüfung, die nur der Nutzer beheben kann: `target_pending`, `api_disabled`,
-     `permission`, `target_missing`, `auth_reconnect`, `login_rejected`. Sie gelten für
+     `permission`, `target_missing`, `auth_reconnect`, `login_rejected`, seit 9.9.0 `scope_missing`. Sie gelten für
      Kalender- und Aufgabenziele, KI, Telegram und IServ.
   5. Nicht lesbare IMAP-Ordner.
   6. Mails mit Fehler.

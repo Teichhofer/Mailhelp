@@ -10,7 +10,8 @@ import ssl
 import threading
 import time
 from collections.abc import Callable
-from typing import Any
+from datetime import UTC, datetime, timedelta
+from typing import Any, NoReturn
 
 import httpx
 
@@ -19,6 +20,10 @@ from ..logging import EventLogger, NullLogger
 from .contracts import ExternalUnavailable, OAuthTokenError
 
 MARGIN_SECONDS = 30
+# 9.9.0: refusals of the central service that a new sign-in of the same profile repairs; ``missing_scopes`` is a
+# missing right and ``temporarily_unavailable`` an outage. Other codes are refusals as before.
+OUTAGE = frozenset({"temporarily_unavailable"})
+SCOPE = frozenset({"missing_scopes"})
 # Connections disconnected in this process; the central service refuses them anyway after a restart.
 _disconnected: set[str] = set()
 _disconnected_lock = threading.RLock()
@@ -133,8 +138,9 @@ class HostedTokenProvider:
     """``AccessTokenProvider`` for a hosted OAuth connection; reports sign-in outcomes per provider."""
 
     def __init__(self, client: HostedAuthClient, connection: str, logger: EventLogger | None = None,
-                 clock: Callable[[], float] = time.monotonic, purpose: str = "calendar") -> None:
-        self.client, self.connection, self.clock = client, connection, clock
+                 clock: Callable[[], float] = time.monotonic, purpose: str = "calendar",
+                 wall: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
+        self.client, self.connection, self.clock, self.wall = client, connection, clock, wall
         self.purpose = purpose
         self._logger = logger or NullLogger()
         self._lock = threading.RLock()
@@ -161,20 +167,37 @@ class HostedTokenProvider:
                     data["purpose"] = self.purpose
                 answer = self.client.post("/intern/token", data)
             except HostedRefused as exc:
-                # The same event as a refused direct renewal: the warning of 7.9.2 names the provider sign-in.
-                self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=exc.code,
-                                   purpose=self.purpose)
-                if exc.code == "disconnected":
-                    forget_locally(self.connection)  # 9.3.7: also after a restart the setup shows the disconnect
-                raise OAuthTokenError(
-                    f"{self._label}-Zugang über Inboxstride nicht nutzbar; {self._label} erneut verbinden."
-                ) from None
+                self._refused(exc.code)
             token, valid = answer.get("access_token"), answer.get("expires_in")
             if not isinstance(token, str) or not token or not isinstance(valid, int) or valid <= 0:
                 raise HostedUnavailable("Antwort des Anmeldedienstes unvollständig")
             self._token, self._until = token, self.clock() + max(0, valid - MARGIN_SECONDS)
-            self._logger.event("INFO", self.service, "token_credentials_accepted", mode="hosted", purpose=self.purpose)
+            # 9.9.0: the end of the grant only when the service knows it; an unknown date is never invented.
+            grant = answer.get("refresh_expires_in")
+            known = ({"refresh_expires_at": (self.wall() + timedelta(seconds=grant)).isoformat()}
+                     if isinstance(grant, int) and not isinstance(grant, bool) and grant > 0 else {})
+            self._logger.event("INFO", self.service, "token_credentials_accepted", mode="hosted", purpose=self.purpose,
+                               **known)
             return token
+
+    def _refused(self, code: str) -> NoReturn:
+        """9.9.0: an outage, a missing right and a refused renewal are three different outcomes."""
+        if code in OUTAGE:
+            self._logger.event("WARNING", self.service, "token_refresh_failed", mode="hosted", reason=code,
+                               purpose=self.purpose)
+            raise HostedUnavailable("Inboxstride-Anmeldedienst vorübergehend nicht verfügbar")
+        if code in SCOPE:
+            self._logger.event("ERROR", self.service, "token_scope_missing", mode="hosted", reason=code,
+                               purpose=self.purpose)
+            raise OAuthTokenError(
+                f"{self._label}-Zugang über Inboxstride ohne nötige Berechtigung; {self._label} erneut verbinden "
+                "und alle Berechtigungen erteilen.", reason="scope")
+        # The same event as a refused direct renewal: the warning of 7.9.2 names the provider sign-in.
+        self._logger.event("ERROR", self.service, "token_refresh_denied", mode="hosted", reason=code,
+                           purpose=self.purpose)
+        if code == "disconnected":
+            forget_locally(self.connection)  # 9.3.7: also after a restart the setup shows the disconnect
+        raise OAuthTokenError(f"{self._label}-Zugang über Inboxstride nicht nutzbar; {self._label} erneut verbinden.")
 
     def invalidate(self) -> None:
         with self._lock:
@@ -184,5 +207,5 @@ class HostedTokenProvider:
         self.client.close()
 
 
-__all__ = ["MARGIN_SECONDS", "HostedAuthClient", "HostedRefused", "HostedTokenProvider", "HostedUnavailable",
-           "cached_client", "forget_locally", "is_disconnected", "mtls_transport"]
+__all__ = ["MARGIN_SECONDS", "OUTAGE", "SCOPE", "HostedAuthClient", "HostedRefused", "HostedTokenProvider",
+           "HostedUnavailable", "cached_client", "forget_locally", "is_disconnected", "mtls_transport"]

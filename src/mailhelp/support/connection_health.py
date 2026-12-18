@@ -8,6 +8,11 @@ page never reads logs and never calls a provider. Only explicit sign-in outcomes
   (``target_access_failed``, HTTP 403) of a calendar or task service,
 * a refused IMAP or IServ sign-in, also from the read-only access check.
 
+9.9.0: a sign-in without a needed right (``token_scope_missing``) is its own problem, and an
+outage of the sign-in (``token_refresh_failed``) is none. When the provider names the end of a
+time-limited grant, the date is kept in a second file (``connection-expiry``) for an early
+notice; without such a date nothing is shown and nothing is guessed.
+
 Timeouts, network errors and rate limits are other kinds of failure and leave the status
 alone. A later successful contact of the same connection clears exactly its warning; saving
 new credentials does not. The file holds codes, numbers and times, never provider texts,
@@ -18,12 +23,15 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Iterable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 STATE = "connection-health"
+EXPIRY_STATE = "connection-expiry"
+# 9.9.0: a known end of a grant is announced this long before; Google's shortest test grants last 7 days.
+EXPIRY_WARNING = timedelta(days=3)
 OAUTH = {"google_oauth": "Google-Anmeldung", "microsoft_oauth": "Microsoft-Anmeldung",
          "notion_oauth": "Notion-Anmeldung"}
 WRITERS = {"todoist": "Todoist", "google_calendar": "Google Kalender", "google_tasks": "Google Tasks",
@@ -85,6 +93,8 @@ def classify(event: str, context: dict[str, Any]) -> tuple[str, str, int | None,
     if service in OAUTH:
         if event == "token_refresh_denied":
             return service_key, service, profile if bound else None, "refresh_denied"
+        if event == "token_scope_missing":
+            return service_key, service, profile if bound else None, "permission_denied"
         return ((service_key, service, profile if bound else None, None)
                 if event == "token_credentials_accepted" else None)
     if service in WRITERS:
@@ -113,6 +123,38 @@ def classify(event: str, context: dict[str, Any]) -> tuple[str, str, int | None,
             return key, "iserv", number, "login_rejected"
         return (key, "iserv", number, None) if event in _SUCCESS else None
     return None
+
+
+class ConnectionExpiry(BaseModel):
+    """9.9.0: the end of a time-limited grant, exactly as the provider named it."""
+
+    model_config = ConfigDict(extra="forbid")
+    key: str = Field(pattern=r"^[a-z_]{2,40}(:[A-Za-z0-9_-]{1,64})?$")
+    service: str = Field(pattern=r"^[a-z_]{2,40}$")
+    number: int | None = Field(default=None, ge=1, le=99)
+    expires: datetime
+
+
+class ConnectionExpiries(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal[1] = 1
+    items: dict[str, ConnectionExpiry] = Field(default_factory=dict)
+
+
+def _expires(value: Any) -> datetime | None:
+    """An ISO time with zone from our own token providers; anything else counts as unknown."""
+    try:
+        parsed = datetime.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        return None
+    return parsed if parsed is not None and parsed.tzinfo is not None else None
+
+
+def _load_expiries(store: Any) -> ConnectionExpiries:
+    try:
+        return ConnectionExpiries.model_validate(store.load(EXPIRY_STATE, {}))
+    except (ValueError, ValidationError, OSError):
+        return ConnectionExpiries()  # damaged: the next known date replaces it
 
 
 class ConnectionHealthRecorder:
@@ -161,6 +203,18 @@ class ConnectionHealthRecorder:
                 self._save(changed)
             elif proof:
                 self._save(health)
+            if service in OAUTH and event != "binding_selected":
+                self._expiry(key, service, number, None if proof or code is not None
+                             else _expires(context.get("refresh_expires_at")))
+
+    def _expiry(self, key: str, service: str, number: int | None, expires: datetime | None) -> None:
+        """Keep the named end of a grant; a refusal, a new grant or a success without date forget it."""
+        stored = _load_expiries(self.store)
+        items = {name: item for name, item in stored.items.items() if name != key}
+        if expires is not None:
+            items[key] = ConnectionExpiry(key=key, service=service, number=number, expires=expires)
+        if items != stored.items:
+            self.store.save(EXPIRY_STATE, ConnectionExpiries(items=items).model_dump(mode="json"))
 
     @staticmethod
     def _apply(health: ConnectionHealth, key: str, service: str, number: int | None, code: Code | None,
@@ -199,9 +253,13 @@ class ConnectionHealthRecorder:
                     if item.service in wanted or key in keys}
             if kept != health.problems:
                 self._save(health.model_copy(update={"problems": kept}))
+            expiries = _load_expiries(self.store)
+            known = {key: item for key, item in expiries.items.items() if item.service in wanted}
+            if known != expiries.items:
+                self.store.save(EXPIRY_STATE, ConnectionExpiries(items=known).model_dump(mode="json"))
 
 
-_SIGN_IN = {"google_calendar": "google_oauth", "google_tasks": "google_oauth", "outlook_calendar": "microsoft_oauth",
+SIGN_IN = {"google_calendar": "google_oauth", "google_tasks": "google_oauth", "outlook_calendar": "microsoft_oauth",
             "microsoft_todo": "microsoft_oauth", "notion": "notion_oauth"}
 
 
@@ -209,7 +267,7 @@ def used_connections(writers: Iterable[str], imap_accounts: Iterable[str],
                      iserv_accounts: Iterable[int]) -> tuple[set[str], set[str]]:
     """(services, keys) of the configured connections, including the sign-in their writers use."""
     services = set(writers)
-    services |= {_SIGN_IN[name] for name in services if name in _SIGN_IN}
+    services |= {SIGN_IN[name] for name in services if name in SIGN_IN}
     keys = {f"imap:{account}" for account in imap_accounts} | {f"iserv:{number}" for number in iserv_accounts}
     return services, keys
 
@@ -223,11 +281,23 @@ def current(store: Any) -> tuple[ConnectionProblem, ...]:
     return tuple(sorted(health.problems.values(), key=lambda item: (item.first_seen, item.key)))
 
 
+def expiring(store: Any, now: datetime, warning: timedelta = EXPIRY_WARNING) -> tuple[ConnectionExpiry, ...]:
+    """9.9.0: grants whose named end lies within *warning*; past ends are told by the refusal itself."""
+    try:
+        problems = set(ConnectionHealth.model_validate(store.load(STATE, {})).problems)
+    except (ValueError, ValidationError, OSError):
+        problems = set()
+    return tuple(sorted((item for item in _load_expiries(store).items.values()
+                         if now < item.expires <= now + warning and item.key not in problems),
+                        key=lambda item: (item.expires, item.key)))
+
+
 def digest(problems: Iterable[ConnectionProblem]) -> str:
     """Changes when a warning appears, changes its kind or disappears (not on every repetition)."""
     parts = sorted((item.key, item.code) for item in problems)
     return hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()[:16]
 
 
-__all__ = ["OAUTH", "STATE", "WRITERS", "ConnectionHealth", "ConnectionHealthRecorder", "ConnectionProblem",
-           "classify", "current", "digest", "used_connections"]
+__all__ = ["EXPIRY_STATE", "EXPIRY_WARNING", "OAUTH", "SIGN_IN", "STATE", "WRITERS", "ConnectionExpiries",
+           "ConnectionExpiry", "ConnectionHealth", "ConnectionHealthRecorder", "ConnectionProblem", "classify",
+           "current", "digest", "expiring", "used_connections"]

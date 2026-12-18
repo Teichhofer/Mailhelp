@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 import httpx
 from pydantic import Field, ValidationError
 
 from ..config import TargetSettings
 from ..logging import EventLogger, NullLogger
-from .contracts import IntegrationModel, OAuthTokenError
+from .contracts import ExternalUnavailable, IntegrationModel, OAuthTokenError
 
 CALENDAR_SCOPES = ("https://www.googleapis.com/auth/calendar.events",
                    "https://www.googleapis.com/auth/calendar.calendars.readonly")
@@ -35,10 +36,20 @@ class OAuthTokenResponse(IntegrationModel):
     access_token: str = Field(min_length=1)
     expires_in: int = Field(gt=0)
     token_type: str
+    # 9.9.0: only set by Google for a time-limited grant; otherwise the lifetime of the grant is unknown.
+    refresh_token_expires_in: int | None = Field(default=None, gt=0)
+
+
+# 9.9.0: these answers refuse the grant itself (invalid_grant, invalid_client, ...); a new sign-in helps.
+REFUSED_STATUS = frozenset({400, 401, 403})
 
 
 class GoogleOAuthTokenProvider:
-    """Hält kurzlebige Google-Tokens ausschließlich im Arbeitsspeicher."""
+    """Hält kurzlebige Google-Tokens ausschließlich im Arbeitsspeicher.
+
+    9.9.0: nur eine abgelehnte Erneuerung ist ein ``OAuthTokenError``. Zeitüberschreitung, Netzfehler,
+    Ratenlimit, Serverfehler und eine unlesbare Antwort sind vorübergehend und verlangen keine neue Anmeldung.
+    """
 
     def __init__(self, client_id: str, client_secret: str, refresh_token: str, timeout: float = 30,
                  transport: httpx.BaseTransport | None = None, clock: Callable[[], float] = time.time,
@@ -50,6 +61,10 @@ class GoogleOAuthTokenProvider:
         self._client = httpx.Client(base_url="https://oauth2.googleapis.com", timeout=timeout, transport=transport)
         self._logger = logger or NullLogger()
 
+    def _unavailable(self, status: int | None, cause: str) -> ExternalUnavailable:
+        self._logger.event("WARNING", "google_oauth", "token_refresh_failed", status=status, cause=cause)
+        return ExternalUnavailable("Google-Anmeldedienst vorübergehend nicht erreichbar; später erneut versuchen.")
+
     def access_token(self) -> str:
         if self._token is not None and self._clock() < self._expires_at - self._margin:
             return self._token
@@ -59,24 +74,32 @@ class GoogleOAuthTokenProvider:
                 "client_id": self._client_id, "client_secret": self._client_secret,
                 "refresh_token": self._refresh_token, "grant_type": "refresh_token",
             })
-            response.raise_for_status()
-            value = OAuthTokenResponse.model_validate(response.json())
-            if value.token_type.lower() != "bearer":
-                raise ValueError("unerwarteter Token-Typ")
-        except (httpx.HTTPStatusError, ValueError, ValidationError) as exc:
-            self._logger.event("ERROR", "google_oauth", "token_refresh_denied",
-                               status=exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None)
-            # Do not chain the parser/HTTP exception: validation details may
-            # contain an untrusted token response and must not reach the
-            # access-check stacktrace.
+        except httpx.TimeoutException:
+            raise self._unavailable(None, "timeout") from None
+        except httpx.TransportError:
+            raise self._unavailable(None, "network") from None
+        if response.status_code in REFUSED_STATUS:
+            self._logger.event("ERROR", "google_oauth", "token_refresh_denied", status=response.status_code)
+            # Never chain or quote the answer: it may contain an untrusted token response.
             raise OAuthTokenError(
                 "Google OAuth-Anmeldung abgelehnt: Client-Zugangsdaten oder "
                 "Refresh-Zugang sind ungültig. Zugangsdaten erneuern und "
                 "'mailhelp --check-access' ausführen."
-            ) from None
+            )
+        if response.status_code != 200:
+            raise self._unavailable(response.status_code, "provider_unavailable")
+        try:
+            value = OAuthTokenResponse.model_validate(response.json())
+        except (ValueError, ValidationError):
+            raise self._unavailable(200, "provider_unavailable") from None
+        if value.token_type.lower() != "bearer":
+            raise self._unavailable(200, "provider_unavailable")
         self._token, self._expires_at = value.access_token, self._clock() + value.expires_in
+        known = ({"refresh_expires_at": datetime.fromtimestamp(
+            self._clock() + value.refresh_token_expires_in, UTC).isoformat()}
+            if value.refresh_token_expires_in is not None else {})
         self._logger.event("INFO", "google_oauth", "token_credentials_accepted",
-                           expires_in=value.expires_in)
+                           expires_in=value.expires_in, **known)
         return self._token
 
     def invalidate(self) -> None:
@@ -84,4 +107,3 @@ class GoogleOAuthTokenProvider:
 
     def close(self) -> None:
         self._client.close()
-

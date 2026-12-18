@@ -49,6 +49,8 @@ class TokenAnswer(BaseModel):
     token_type: str
     refresh_token: str | None = Field(default=None, min_length=1, max_length=4096)
     scope: str = Field(default="", max_length=4096)
+    # 9.9.0: Google names it only for a time-limited grant; the instance warns before that end.
+    refresh_token_expires_in: int | None = Field(default=None, gt=0)
 
 
 @dataclass(frozen=True)

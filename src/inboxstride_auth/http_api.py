@@ -141,7 +141,8 @@ def _call(service: AuthService, instance: str, path: str, data: dict[str, Any]) 
         return _activation_call(service, instance, path, data)
     if path == "/intern/token":
         token, valid = service.access_token(instance, str(data["connection"]), str(data.get("purpose", "calendar")))
-        return {"access_token": token, "expires_in": valid}
+        grant = service.grant_remaining(str(data["connection"]))
+        return {"access_token": token, "expires_in": valid, **({"refresh_expires_in": grant} if grant else {})}
     if path == "/intern/disconnect":
         service.disconnect(instance, str(data["connection"]))
         return {"status": "disconnected"}
