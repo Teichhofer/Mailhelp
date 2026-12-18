@@ -89,6 +89,17 @@ Profil 1 ist das Ziel aus der Ersteinrichtung (**Standardprofil 1 bearbeiten**).
    Zielprofilseite wählen (seit 8.8.4).
 4. Solche Änderungen ohne Anmeldung als Entwurf prüfen und übernehmen.
 
+## Alle Verbindungen auf einer Seite
+
+Seit 9.10.1 zeigt **Einstellungen → Verbindungen** jedes Postfach, jedes IServ-Konto sowie Kalender und
+Aufgabenliste jedes Zielprofils mit Zustand, letzter Prüfung, Ziel und Umfang (etwa „Termine nach
+Bestätigung eintragen“). Je Verbindung stehen die passenden Schritte bereit: **Jetzt prüfen** prüft lesend
+genau diese Verbindung, **Google erneut verbinden** oder **Microsoft erneut verbinden** gilt nur für das
+genannte Zielprofil, dazu **Ziel auswählen**, **Postfach bearbeiten** und **Zielprofil bearbeiten**. Zwei
+Google-Profile lassen sich so getrennt prüfen und reparieren. In einer Kundeninstanz erscheinen nur die
+eigenen Verbindungen; Betreiberseiten wie IServ-Einrichtung, Zugangsdaten und **Verbindungen prüfen**
+bleiben auch bei direktem Aufruf gesperrt. Ziele mit Adresse zeigen nur den Servernamen.
+
 ## Ändern, deaktivieren und entfernen
 
 | Vorhaben | Weg | Wirkung |

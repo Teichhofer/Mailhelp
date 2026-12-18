@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.1 führt alle Verbindungen auf einer Seite zusammen: Zustand, Ziel, Umfang und die passenden
+Schritte je Postfach, IServ-Konto und Zielprofil, auch in Kundeninstanzen.
 
 Version 9.10.0 zeigt den Zustand jeder Verbindung auf allen Seiten gleich: Funktionsfähig, Eingeschränkt,
 Handlung nötig oder Ungeprüft, jeweils mit Farbe, Zeichen und Wort (siehe

@@ -133,6 +133,19 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Verbindungen zentral (9.10.1, Planung 9.10 AP 13).** `GET /einstellungen/verbindungen`
+  (`web/connections_site.py`, auch für Kundensitzungen) listet die konfigurierten Konten wie die Statusseite,
+  gruppiert nach Postfächern, IServ-Konten, Zielprofilen und (nur Betreiber) Telegram. Je Verbindung:
+  Zustand nach AP 14, Zeitpunkt des letzten Belegs, Umfang (lesen bzw. nach Bestätigung eintragen), Ziel
+  (Kalender-, Listen- oder Projekt-ID; bei Adressen nur der Servername, nie Pfad oder Zugangsdaten) und
+  vorhandene Abläufe als Links: Postfach-OAuth erneut verbinden, Postfach bearbeiten, bei zentraler
+  Anmeldung `/<anbieter>/verbinden?profile=<n>` und für Google-Kalender `/google/kalender/wechseln?profile=<n>`,
+  sonst die Zielprofilseite. **Jetzt prüfen** sendet `POST /einstellungen/postfaecher/pruefen` mit genau der
+  Prüfung dieser Verbindung (`calendar:<n>`, `tasks:<n>`, `imap`; nur eigene Prüfungen) und kehrt mit
+  `zurueck=/einstellungen/verbindungen` dorthin zurück; jeder andere Rückweg führt zu den Postfächern.
+  Für Kunden entfallen Links auf Seiten außerhalb von `CUSTOMER_ROUTES` und die Telegram-Zeile; die Seite
+  ruft keinen Anbieter auf und ändert nichts. Deaktivierte oder ungenutzte Verbindungen haben keinen
+  Prüfknopf. Einstieg über die Einstellungsübersicht (Betreiber und Kunde).
 - **Einheitlicher Verbindungsstatus (9.10.0, Planung 9.10 AP 14).** `web/connection_state.py` leitet je
   Verbindung (`imap:<n>`, `iserv:<n>`, `<schreibdienst>:<profil>`, `telegram`) einen von vier Zuständen ab:
   `ok` (Funktionsfähig, grün, ✓), `limited` (Eingeschränkt, gelb, !), `action` (Handlung nötig, rot, ✕) und

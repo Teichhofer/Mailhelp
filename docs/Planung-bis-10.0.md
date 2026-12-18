@@ -51,7 +51,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [10](Planung-9.9.md#ap-10) | 9.9.7 | Hintergrundprozesse überwachen | Umgesetzt |
 | [05](Planung-9.9.md#ap-05) | 9.9.8 | Selbsttest nach Updates ausführen | Umgesetzt |
 | [14](Planung-9.10.md#ap-14) | 9.10.0 | Verbindungsstatus einheitlich darstellen | Umgesetzt |
-| [13](Planung-9.10.md#ap-13) | 9.10.1 | Verbindungen zentral verwalten | Offen |
+| [13](Planung-9.10.md#ap-13) | 9.10.1 | Verbindungen zentral verwalten | Umgesetzt |
 | [15](Planung-9.10.md#ap-15) | 9.10.2 | Aus jedem Banner zur passenden Lösung führen | Offen |
 | [12](Planung-9.10.md#ap-12) | 9.10.3 | Häufige Einstellungen zuerst zeigen | Offen |
 | [20](Planung-9.10.md#ap-20) | 9.10.4 | Ersteinrichtung mit Fortschritt führen | Offen |

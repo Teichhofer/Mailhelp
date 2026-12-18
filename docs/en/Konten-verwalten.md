@@ -71,6 +71,17 @@ Profile 1 is the target from the initial setup (**Edit default profile 1**). Add
    **Check own connections** on the target profiles page instead (since 8.8.4).
 4. Check the draft and take it.
 
+## All connections on one page <!-- mailhelp-id:konten-verwalten/alle-verbindungen-auf-einer-seite -->
+
+Since 9.10.1 **Settings → Connections** shows every mailbox, every IServ account and the calendar and task
+list of every target profile with state, last check, target and scope (for example "Add events after
+confirmation"). Each connection offers its own steps: **Check now** checks exactly this connection read-only,
+**Reconnect Google** or **Reconnect Microsoft** applies only to the named target profile, plus **Select
+target**, **Edit mailbox** and **Edit target profile**. Two Google profiles can thus be checked and repaired
+separately. In a customer instance only the own connections appear; operator pages such as the IServ setup,
+credentials and **Check connections** stay closed even when opened directly. Targets with an address show
+only the server name.
+
 ## Change, deactivate, and remove <!-- mailhelp-id:konten-verwalten/aendern-deaktivieren-und-entfernen -->
 
 | Task | Path | Effect |

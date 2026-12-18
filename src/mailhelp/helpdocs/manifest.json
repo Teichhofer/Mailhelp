@@ -1,8 +1,8 @@
 {
- "app_version": "9.10.0",
- "revision": "9fdf2ecfc3c7ce7dce3ca0765079398db892c990f04015486717d7a02f398694",
+ "app_version": "9.10.1",
+ "revision": "1ab836aeccf5a9cae7906d1ae94e014026aa6b99727ce743b0cae5ee15f6269e",
  "schema_version": 1,
- "sections": 185,
+ "sections": 186,
  "sources": [
   {
    "path": "docs/Web-Einstellungen.md",
@@ -14,7 +14,7 @@
   },
   {
    "path": "docs/Konten-verwalten.md",
-   "sha256": "498206923f66bd97646b0d5d0da98b06377d91bbfdfb36d8dfc212c7766994ba"
+   "sha256": "60715d465deacf8c42575edb8f0f581b2f384d8bd2a96fe0f5395b94bd3cd0d6"
   },
   {
    "path": "docs/Ziele-einrichten.md",

@@ -24,7 +24,7 @@ from .pages import e, layout, notice
 
 OWN_CHECKS = re.compile(r"imap|calendar|todoist|(?:calendar|tasks):[1-9][0-9]?")
 PATH = "/einstellungen/verbindungen/pruefen"
-BACK = ("/einstellungen/postfaecher", "/einstellungen/zielprofile")
+BACK = ("/einstellungen/postfaecher", "/einstellungen/zielprofile", "/einstellungen/verbindungen")
 COOLDOWN_SECONDS, BUDGET_SECONDS = 15.0, 30.0
 
 

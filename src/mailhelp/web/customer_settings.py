@@ -30,6 +30,8 @@ AREAS = (
      msg("Eigene Postfächer, Abrufordner und Regeln je Postfach.")),
     ("/einstellungen/zielprofile", msg("Zielprofile"),
      msg("Kalender und Aufgabenlisten, in die bestätigte Vorschläge eingetragen werden.")),
+    ("/einstellungen/verbindungen", msg("Verbindungen"),
+     msg("Zustand, Ziel und Reparatur deiner Postfächer, Kalender und Aufgabenlisten.")),
     ("/themen", msg("Themen"), msg("Was für dich relevant ist und was ausgeblendet wird.")),
     ("/einstellungen/absender", msg("Absender-Regeln"), msg("Absender und Domains immer zulassen oder ignorieren.")),
     ("/benachrichtigungen", msg("Benachrichtigungen"), msg("Kanäle, Zeiten und Push-Mitteilungen.")),

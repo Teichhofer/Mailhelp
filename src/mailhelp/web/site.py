@@ -32,6 +32,7 @@ from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
+from .connections_site import ConnectionsSite
 from .experience import ExperienceSite
 from .http import Request, Response
 from .invitation_site import InvitationSite
@@ -110,6 +111,8 @@ class MailhelpSite:
         self.pdf_reports.service.settings = settings.pdf_reports
         self.setup_page = SetupSite(self)
         self.mailbox_page = MailboxSite(self)
+        # 9.10.1: all connections on one page
+        self.connections_page = ConnectionsSite(self)
         self.mailbox_add = MailboxAddSite(self)
         self.iserv_page = IServSite(self)
         self.secrets_page = SecretsSite(self)
@@ -222,7 +225,7 @@ class MailhelpSite:
             checks = {name: result if result.checked_at is None or result.config_revision == fingerprint
                       else DiagnosticResult(status="unchecked", code="configuration")
                       for name, result in setup.diagnostics.state().results.items()}
-        shown = self._status_accounts() if accounts is None else accounts
+        shown = self.status_accounts() if accounts is None else accounts
         return ConnectionStates(
             observed=runtime.get("accounts", {}),
             failed_mailboxes=frozenset(f'imap:{error["mailbox"]}' for error in runtime.get("imap_errors", [])),
@@ -315,7 +318,7 @@ class MailhelpSite:
         system = self.views.system(now)
         metrics = self.archive.metrics
         runtime = metrics.runtime() if metrics is not None else None
-        accounts = self._status_accounts()
+        accounts = self.status_accounts()
         monthly = None
         if metrics is not None:
             monthly = metrics.month_cost(now, self.configured_timezone)
@@ -341,7 +344,7 @@ class MailhelpSite:
         )
         return Response.html(200, status_page(overview.run, overview, self.configured_timezone, system, info))
 
-    def _status_accounts(self) -> tuple[AccountInfo, ...]:
+    def status_accounts(self) -> tuple[AccountInfo, ...]:
         configuration = self.archive.configuration
         if configuration is None:
             return ()
@@ -393,7 +396,7 @@ class MailhelpSite:
             metrics = self.archive.metrics
             return Response.json(200, {"fingerprint": self._status_fingerprint(
                 overview, self.views.system(self.clock()),
-                metrics.runtime() if metrics is not None else None, self._status_accounts()), "notices": notices})
+                metrics.runtime() if metrics is not None else None, self.status_accounts()), "notices": notices})
         return Response.json(200, {"fingerprint": f"{overview.fingerprint}-{notices}", "notices": notices})
 
     def problem_digest(self, session: WebSession) -> str:

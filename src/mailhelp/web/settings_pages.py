@@ -224,6 +224,9 @@ def _overview(raw: dict[str, Any] | None, active: dict[str, Any] | None,
             )
             + _tile("/einstellungen/zielprofile", msg("Kalender und Aufgaben"),
                     msg("Zielprofile: Kalender und Aufgabenlisten je Postfach"))
+            # 9.10.1: every connection with state, target and repair on one page
+            + _tile("/einstellungen/verbindungen", msg("Verbindungen"),
+                    msg("Zustand, Ziel und Reparatur aller Verbindungen je Konto und Profil"))
             + _tile(
                 '/einstellungen?bereich={p0}'.format(p0=f'{CREDENTIALS_AREA}'),
                 msg("Zugangsdaten"),

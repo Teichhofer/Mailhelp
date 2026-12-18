@@ -61,4 +61,49 @@ die laufende Konfiguration betreffen. Telegram und IServ haben keine eigene Prü
 
 **Rückkehr.** Auf 9.9.10 zurück ohne Datenänderung; es wird kein Zustand geschrieben.
 
-**Commit.** Wird mit 9.10.1 nachgetragen.
+**Commit.** `ac8f27e6`.
+
+## AP 13 – Verbindungen zentral verwalten (9.10.1)
+
+**Ausgangslage.** Zustand, Ziel und Reparatur einer Verbindung lagen auf vier Seiten: die Statusseite
+(nur Betreiber) zeigte den Zustand, **Postfächer** und **Zielprofile** die Einstellungen, `/diagnose` (nur
+Betreiber) die Einzelprüfungen. Kunden konnten nur alle eigenen Verbindungen zugleich prüfen; zwei
+Google-Profile ließen sich nicht getrennt prüfen, und der Weg zum erneuten Verbinden eines Profils stand nur in
+einem Hinweis, solange ein Problem bestand.
+
+**Umsetzung.** `web/connections_site.py` mit `GET /einstellungen/verbindungen` (Kundenroute). Je Konto aus
+der Kontenliste der Statusseite eine Karte mit Zustand (AP 14), letzter Prüfung, Umfang, Ziel und den
+vorhandenen Abläufen: Postfach-OAuth erneut verbinden, Postfach bearbeiten, bei zentraler Anmeldung
+Google/Microsoft/Notion erneut verbinden für genau dieses Profil, Google-Kalender auswählen, sonst
+Zielprofil bearbeiten; IServ und Telegram verweisen auf ihre Betreiberseiten. **Jetzt prüfen** nutzt den
+vorhandenen Einzelprüfungsweg der Postfachseite mit der Prüfung dieser Verbindung und kehrt über
+`zurueck=/einstellungen/verbindungen` zurück (nur dieser Rückweg ist erlaubt). Für Kunden entfallen die
+Telegram-Zeile und jeder Link außerhalb der Kundenrouten. Ziele mit Adresse zeigen nur den Servernamen.
+Unten steht die Gesamtprüfung **Eigene Verbindungen**. Einstieg aus beiden Einstellungsübersichten.
+`MailhelpSite.status_accounts()` ist jetzt öffentlich (vorher `_status_accounts`).
+
+**Tests.** `tests/web/test_connections_910.py` (5 Tests):
+`test_acceptance_two_google_profiles_are_checked_and_repaired_separately` (zwei Google-Profile mit zentraler
+Anmeldung: getrennte Links, nur Profil 2 zeigt die abgelehnte Anmeldung, **Jetzt prüfen** ruft genau
+`profile_check(2, "calendar")` bzw. `(1, "tasks")`), `test_customers_see_their_own_connections_and_operator_pages_stay_closed`
+(keine Telegram-Zeile, keine Betreiberlinks; `/diagnose`, `/einstellungen/iserv`, `/einstellungen/zugangsdaten`,
+`/status` und `POST /diagnose/pruefen` bleiben 403),
+`test_the_operator_sees_every_connection_with_target_scope_and_its_own_pages` (CalDAV-Pfad nicht sichtbar,
+deaktiviertes Postfach ohne Prüfknopf), `test_without_configuration_or_setup_runtime_the_page_still_answers`,
+`test_a_check_returns_only_to_the_connections_page`. Browser: `ui_tests/test_ui_connections.py` (Einstieg,
+Barrierefreiheitsprüfung hell und dunkel, Einzelprüfung, ohne JavaScript).
+
+**Ergebnis.** Python: 7.605 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Der erste Gesamtlauf fand fünf Nachzüge der neuen Seite: Kachelanzahl der
+Einstellungsübersicht (jetzt 18), Seiteninventar `docs/Pruefung-Dokumentation-7.0.md`, die eingefrorene
+Einstellungsseite (nur die neue Kachel) und den fehlenden Indexeintrag von `Release-9.10.md` in
+`docs/README.md` (seit 9.10.0, dort noch nicht erkannt, weil die Datei erst mit dem Commit erfasst wird).
+Browser: 1.072 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Die Seite nutzt nur bestehende Abläufe; Microsoft- und Notion-Ziele werden weiter auf der
+Zielprofilseite gewählt. Eine Prüfung aller Postfächer bleibt eine Prüfung (`imap`), nicht je Postfach.
+IServ hat keine eigene lesende Prüfung.
+
+**Rückkehr.** Auf 9.10.0 zurück ohne Datenänderung.
+
+**Commit.** Wird mit 9.10.2 nachgetragen.

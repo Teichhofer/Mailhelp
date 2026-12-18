@@ -1016,4 +1016,27 @@ CATALOG: dict[str, str] = {
     'Vorübergehend nicht erreichbar; später erneut prüfen.': 'Temporarily unreachable; check again later.',
     'Ein Ordner war beim letzten Abruf nicht lesbar.': 'A folder could not be read at the last fetch.',
     'Stand: {when}': 'As of {when}',
+    # 9.10.1: the connections page (web.connections_site).
+    'Verbindungen': 'Connections',
+    'Postfächer, Kalender und Aufgabenlisten je Konto und Profil an einem Ort.':
+        'Mailboxes, calendars and task lists per account and profile in one place.',
+    'Zustand, Ziel und Reparatur aller Verbindungen je Konto und Profil':
+        'State, target and repair of every connection per account and profile',
+    'Zustand, Ziel und Reparatur deiner Postfächer, Kalender und Aufgabenlisten.':
+        'State, target and repair of your mailboxes, calendars and task lists.',
+    'Zustand': 'State',
+    'Letzte Prüfung': 'Last check',
+    'Umfang': 'Scope',
+    'Jetzt prüfen': 'Check now',
+    'Betrieb': 'Operation',
+    'Mails lesen': 'Read mail',
+    'Elternbriefe lesen': 'Read parent letters',
+    'Termine nach Bestätigung eintragen': 'Add events after confirmation',
+    'Aufgaben nach Bestätigung anlegen': 'Create tasks after confirmation',
+    'Nachrichten senden und Freigaben empfangen': 'Send messages and receive approvals',
+    'Postfach bearbeiten': 'Edit mailbox',
+    'IServ-Konto bearbeiten': 'Edit IServ account',
+    'Zielprofil bearbeiten': 'Edit target profile',
+    'Zielprofil {label} ({number})': 'Target profile {label} ({number})',
+    'noch nicht gewählt': 'not chosen yet',
 }

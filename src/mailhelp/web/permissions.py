@@ -48,6 +48,8 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ("GET POST", r"/einstellungen/zielprofile(?:/.*)?"),
         # 8.8.4: read-only pass over the own mailboxes and targets (cooldown, time limits, no model call)
         ("POST", r"/einstellungen/verbindungen/pruefen"),
+        # 9.10.1: the own connections on one page (state, target, scope and the flows that repair them)
+        ("GET", r"/einstellungen/verbindungen"),
         ("GET POST", r"/auth/(?:google|microsoft|notion)(?:/.*)?"),
         ("GET POST", r"/einrichtung/(?:google|microsoft|notion)(?:/.*)?"),
         # 8.8.1: hosted sign-in through Inboxstride for own targets and mailboxes (each step needs session + CSRF)

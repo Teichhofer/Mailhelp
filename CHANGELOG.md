@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.10.1 – Verbindungen zentral verwalten (AP 13)
+
+- Neue Seite **Einstellungen → Verbindungen**: jedes Postfach, IServ-Konto und Ziel je Zielprofil mit
+  Zustand, letzter Prüfung, Ziel, Umfang und den passenden Schritten (prüfen, erneut verbinden, Ziel
+  auswählen, bearbeiten).
+- **Jetzt prüfen** prüft genau eine Verbindung; zwei Google-Profile lassen sich getrennt prüfen und reparieren.
+- Kunden sehen nur ihre eigenen Verbindungen; Betreiberseiten bleiben auch bei direktem Aufruf gesperrt.
+
 ## 9.10.0 – Verbindungsstatus einheitlich darstellen (AP 14)
 
 - Jede Verbindung zeigt auf Statusseite, **Eigene Verbindungen** und **Verbindungen prüfen** denselben von

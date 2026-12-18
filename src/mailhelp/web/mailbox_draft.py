@@ -137,7 +137,9 @@ def check(site: MailboxSite, request: Request, session: WebSession, form: dict[s
         site.runtime.diagnostics.run(session.id, form["name"], int(form["version"]), form["key"])
     except (ValueError, KeyError, PermissionError):
         return Response.text(409, msg("Prüfung nicht gestartet; Seite neu laden und Sitzung prüfen."))
-    return Response.redirect("/einstellungen/postfaecher")
+    # 9.10.1: the connections page checks one connection and returns to itself.
+    back = "/einstellungen/verbindungen" if form.get("zurueck") == "/einstellungen/verbindungen" else ""
+    return Response.redirect(back or "/einstellungen/postfaecher")
 
 
 def affected(site: MailboxSite) -> dict[int, int]:

@@ -1095,6 +1095,17 @@
   "title": "Additional targets (Calendars and task lists)"
  },
  {
+  "id": "konten-verwalten/alle-verbindungen-auf-einer-seite",
+  "path": [
+   "Manage accounts",
+   "All connections on one page"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Konten-verwalten.md",
+  "text": "Since 9.10.1 **Settings → Connections** shows every mailbox, every IServ account and the calendar and task\nlist of every target profile with state, last check, target and scope (for example \"Add events after\nconfirmation\"). Each connection offers its own steps: **Check now** checks exactly this connection read-only,\n**Reconnect Google** or **Reconnect Microsoft** applies only to the named target profile, plus **Select\ntarget**, **Edit mailbox** and **Edit target profile**. Two Google profiles can thus be checked and repaired\nseparately. In a customer instance only the own connections appear; operator pages such as the IServ setup,\ncredentials and **Check connections** stay closed even when opened directly. Targets with an address show\nonly the server name.",
+  "title": "All connections on one page"
+ },
+ {
   "id": "konten-verwalten/aendern-deaktivieren-und-entfernen",
   "path": [
    "Manage accounts",
