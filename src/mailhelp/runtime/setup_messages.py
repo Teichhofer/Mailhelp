@@ -121,6 +121,9 @@ CATALOGUE: dict[str, Message] = {
         "„Google verbinden“ erneut ausführen.",
         "Solange die Google-App im Testmodus ist, laufen Freigaben nach 7 Tagen ab.")),
     "target.ok": Message(cause="Kalender und Aufgabenziel sind erreichbar."),
+    # 9.10.4: a profile without a task service.
+    "calendar.ok": Message(cause="Der Kalender ist erreichbar. Ohne Aufgabendienst werden keine Aufgaben "
+                                        "übernommen; dieser Teil ist übersprungen."),
     # General causes, used by every step
     "network": Message(cause="Der Dienst ist über das Netzwerk nicht erreichbar.", steps=(
         "Internetverbindung, Proxy und Firewall prüfen.",)),

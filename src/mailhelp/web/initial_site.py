@@ -92,7 +92,7 @@ class InitialSite:
 
     def _page(self, state: InitialDraft, session: WebSession, step: int, **extra: Any) -> str:
         return initial_page(state, self.auth.csrf_token(session.id), step, steps=self.setup.steps,
-                            reachable=self.setup.reachable(state), **extra)
+                            reachable=self.setup.reachable(state), passed=self.setup.passed(state), **extra)
 
     def save(self, _request: Request, session: WebSession, form: dict[str, str]) -> Response:
         try:

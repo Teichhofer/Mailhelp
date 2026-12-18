@@ -1,8 +1,10 @@
 """6.1.2: "Prüfen" in every step of the first setup – checks the entered values and changes nothing.
 
 Neither ``.env`` nor ``config.yaml`` nor the setup draft is written. Secrets typed into the form
-live only for the duration of the check. At most ten checks per minute and session protect the
-mailbox against password guessing and provider lockouts.
+live only for the duration of the check. 9.10.4: a passed check leaves a signed digest of the checked
+values (``InitialSetup.record_check``) for the progress of the setup; it holds no value and no secret.
+At most ten checks per minute and session protect the mailbox against password guessing and provider
+lockouts.
 """
 from __future__ import annotations
 
@@ -13,7 +15,8 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
-from .initial_setup import FIELDS, SECRET_FIELDS
+from ..config.target_settings import NO_TASKS
+from .initial_setup import CHECKED_STEPS, FIELDS, SECRET_FIELDS
 from .setup_messages import CheckResult, Finding, SetupProblem, classify, finding
 from .web_password import WebPassword
 
@@ -74,7 +77,10 @@ class InitialChecks:
         found = self._probe(step, candidate, env)
         # The session is checked again: a check that outlived its session shows nothing.
         self.setup._guard(actor)
-        return found if isinstance(found, CheckResult) else self._interpret(step, candidate, found)
+        result = found if isinstance(found, CheckResult) else self._interpret(step, candidate, found)
+        if result.ok:
+            self.setup.record_check(step, candidate, env)
+        return result
 
     def check_all(self, actor: str) -> list[CheckResult]:
         """6.1: the final overview – every step with the saved values; counts as one check."""
@@ -89,8 +95,12 @@ class InitialChecks:
         found = [self._operator(state, env) if step == 3 and self.setup.customer else self._probe(step, state, env)
                  for step in (2, 3, 4)]
         self.setup._guard(actor)
-        return results + [item if isinstance(item, CheckResult) else self._interpret(step, state, item)
-                          for step, item in zip((2, 3, 4), found, strict=True)]
+        checked = [item if isinstance(item, CheckResult) else self._interpret(step, state, item)
+                   for step, item in zip(CHECKED_STEPS, found, strict=True)]
+        for result in checked:
+            if result.ok:
+                self.setup.record_check(result.step, state, env)
+        return results + checked
 
     def _operator(self, state: InitialDraft, env: dict[str, str]) -> CheckResult:
         """9.3: the AI access of a customer instance as one operator finding – no key, balance or model."""
@@ -162,7 +172,10 @@ class InitialChecks:
 
     @staticmethod
     def _targets(step: int, candidate: InitialDraft, found: dict[str, Any]) -> CheckResult:
-        return CheckResult(step=step, ok=True, findings=[finding("target.ok", severity="ok")],
+        # 9.10.4: without a task service only the calendar was checked; the tasks are skipped, not failed.
+        none = candidate.config["targets"].get("task_provider") == NO_TASKS
+        return CheckResult(step=step, ok=True, findings=[finding("calendar.ok" if none else "target.ok",
+                                                                 severity="ok")],
                            facts={"Kalender": found.get("calendar", ""), "Aufgaben": found.get("tasks", "")})
 
 

@@ -53,10 +53,11 @@ class SetupRuntime:
         for name in list(self.diagnostics.checks):
             if name.startswith(("calendar:", "tasks:")):
                 del self.diagnostics.checks[name]
-        for number in configured:
+        for number, target in configured.items():
             if self.setup.draft_settings().target_profiles:
                 self.diagnostics.checks[f"calendar:{number}"] = self._profile_checker(number, "calendar")
-                self.diagnostics.checks[f"tasks:{number}"] = self._profile_checker(number, "tasks")
+                if target.has_tasks:  # 9.10.4: nothing to check without a task service
+                    self.diagnostics.checks[f"tasks:{number}"] = self._profile_checker(number, "tasks")
 
     def _profile_checker(self, number: int, role: str) -> Callable[[str], CheckOutcome]:
         return lambda actor: self.profile_check(number, role)

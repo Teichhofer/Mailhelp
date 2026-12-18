@@ -133,6 +133,21 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Ersteinrichtung mit Fortschritt (9.10.4, Planung 9.10 AP 20).** `initial_pages._navigation` zeigt über
+  jedem Schritt `<nav class="setup-progress">` mit „{n} % erledigt“, `<progress>` und einer Liste der für
+  die Rolle sichtbaren Schritte (Kunden: vier, ohne KI-Anbieter) mit `data-status` `done`, `unchecked` oder
+  `open` und `aria-current="step"`. Der Anteil ist `100 * erledigt // Einheiten`; Einheiten sind die
+  gespeicherten Pflichtschritte und die Prüfungen der Schritte 2–4 (`initial_setup.CHECKED_STEPS`), soweit
+  sichtbar. Eine Prüfung zählt nur, wenn ihr Fingerabdruck (`InitialSetup._fingerprint`: HMAC über die
+  Feldwerte des Schritts, in Schritt 3 das Modell, und die Geheimnisse des Schritts aus `.env`) zum
+  gespeicherten Stand passt; abgelegt in `initial-checks.json`, ohne Klartextwerte. Bestandene
+  Einzelprüfungen und **Alles prüfen** tragen sich ein; Fortsetzen nach Neustart oder abgebrochener
+  Anmeldung über den gespeicherten Entwurf. `targets.task_provider: none` (`NO_TASKS`, „Kein
+  Aufgabendienst“): `TargetSettings.has_tasks` ist falsch, `task_target` leer; `build_writers` liefert
+  `external.no_tasks.NoTasks` (Prüfung ohne Wirkung, `prepare` lehnt mit `NoTaskService` ab, kein
+  Dienstaufruf); `pipeline_proposals._writes_tasks` unterdrückt die Aufgabenextraktion für das Zielprofil
+  der Mail; Statusliste, Profilprüfungen (`tasks:<n>`) und `provider_services` lassen die Aufgabenverbindung
+  weg; die Zielprüfung der Einrichtung meldet `calendar.ok`.
 - **Häufige Einstellungen zuerst (9.10.3, Planung 9.10 AP 12).** Die Betreiberübersicht `/einstellungen`
   beginnt nach „Handlungsbedarf“ mit **Häufig genutzt** (`id="haeufig"`, `settings_pages.COMMON_PATHS`:
   `/einstellungen/postfaecher`, `/einstellungen/verbindungen`, `/einstellungen?bereich=benachrichtigungen`,

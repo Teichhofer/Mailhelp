@@ -78,8 +78,11 @@ def test_customer_setup_shows_four_steps_and_connects_google_through_the_central
         page.goto(origin + "/einrichtung/start")
         expect(page.get_by_text("Schritt 2 von 4")).to_be_visible()
         navigation = page.get_by_role("navigation", name="Einrichtungsschritte")
-        expect(navigation).to_have_text("1. Web-Zugang und Zeitzone · 2. Postfach · 3. Kalender und Aufgaben · "
-                                        "4. Abschluss")
+        # 9.10.4: the step list carries each step's state and the share done; no AI step for customers.
+        expect(navigation.get_by_role("listitem")).to_have_text(["1. Web-Zugang und Zeitzone erledigt",
+                                                                 "2. Postfach offen", "3. Kalender und Aufgaben offen",
+                                                                 "4. Abschluss offen"])
+        expect(navigation.get_by_text("20 % erledigt")).to_be_visible()
         harness.setup.save(harness.actor, harness.form(2, **{
             "imap.host": "imap.example.test", "IMAP_USERNAME": "kunde@example.test",
             "IMAP_PASSWORD": "synthetic-imap-password"}))

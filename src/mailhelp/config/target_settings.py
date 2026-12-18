@@ -27,6 +27,8 @@ class ProposalReconciliationSettings(ConfigModel):
 CALENDAR_PROVIDERS = ("google", "caldav", "outlook")
 
 TASK_PROVIDERS = ("todoist", "microsoft_todo", "caldav", "apple_reminders", "google_tasks", "notion")
+# 9.10.4 (AP 20): a profile may have no task service; the analysis then extracts no tasks for it.
+NO_TASKS = "none"
 
 # iCloud serves collections on caldav.icloud.com and on numbered partition hosts (p52-caldav…).
 ICLOUD_CALDAV = re.compile(r"https://(p\d{1,3}-)?caldav\.icloud\.com/")
@@ -59,7 +61,7 @@ class TargetSettings(ConfigModel):
 
     calendar_provider: Literal["google", "caldav", "outlook"] = "google"
     task_provider: Literal["todoist", "microsoft_todo", "caldav", "apple_reminders", "google_tasks",
-                           "notion"] = "todoist"
+                           "notion", "none"] = "todoist"
     todoist_project: str = Field(default="", max_length=500)
     google_calendar: str = Field(default="", max_length=500)
     # 8.0 / 8.2: references of accesses held by the central Inboxstride service (hosted mode);
@@ -123,8 +125,8 @@ class TargetSettings(ConfigModel):
     def task_target(self) -> str:
         """The project or list each task proposal is confirmed against."""
         return {"todoist": self.todoist_project, "microsoft_todo": self.microsoft_todo_list,
-                "google_tasks": self.google_tasks_list, "notion": self.notion_data_source_id}.get(
-            self.task_provider, self.caldav_task_url)
+                "google_tasks": self.google_tasks_list, "notion": self.notion_data_source_id,
+                NO_TASKS: ""}.get(self.task_provider, self.caldav_task_url)
 
     @property
     def calendar_binding(self) -> str:
@@ -152,6 +154,11 @@ class TargetSettings(ConfigModel):
         if provider in self.oauth_accounts:
             return self.task_provider + "-" + self.oauth_accounts[provider][:16]
         return self.task_provider
+
+    @property
+    def has_tasks(self) -> bool:
+        """9.10.4: whether this profile writes tasks at all."""
+        return self.task_provider != NO_TASKS
 
     @property
     def uses_microsoft(self) -> bool:

@@ -45,6 +45,11 @@ SECRET_FIELDS = {
 }
 
 
+# 9.10.4 (AP 20): the steps with a read-only check; a step counts as done once saved and checked as saved.
+CHECKED_STEPS = (2, 3, 4)
+CHECKS_NAME = "initial-checks"
+
+
 # 9.3: in customer mode the operator provides the AI access; no form, check or draft may carry these.
 LLM_FIELDS = frozenset({*FIELDS[3], *SECRET_FIELDS[3], "model"})
 LLM_DEFAULT = {"provider": "openrouter", "ollama_address": "localhost:11434"}
@@ -243,6 +248,29 @@ class InitialSetup:
             candidate.version += 1
             self._save(candidate)
             return candidate
+
+    def _fingerprint(self, step: int, state: InitialDraft, env: dict[str, str]) -> str:
+        """9.10.4: the checked values of one step; a signed digest, so no secret is stored."""
+        values = {}
+        for name in FIELDS[step]:
+            parent, _, key = name.rpartition(".")
+            values[name] = (state.config.get(parent, {}) if parent else state.config).get(key)
+        secrets = {name: env.get(name, "") for name in SECRET_FIELDS[step]}
+        return self.sign(json.dumps([step, values, state.model if step == 3 else "", secrets], sort_keys=True))
+
+    def record_check(self, step: int, state: InitialDraft, env: dict[str, str]) -> None:
+        """9.10.4: a successful check of *state* with *env*; a later change of the step's values voids it."""
+        with self.store.locked():
+            passed = dict(self.store.load(CHECKS_NAME, {}))
+            passed[str(step)] = self._fingerprint(step, state, env)
+            self.store.save(CHECKS_NAME, passed)
+
+    def passed(self, state: InitialDraft) -> frozenset[int]:
+        """9.10.4: the checked steps whose saved values and credentials are the ones that passed."""
+        stored = self.store.load(CHECKS_NAME, {})
+        env = self.environment()
+        return frozenset(step for step in CHECKED_STEPS if step <= state.completed_step
+                         and stored.get(str(step)) == self._fingerprint(step, state, env))
 
     def _probe(self, step: int, state: InitialDraft, env: dict[str, str]) -> dict[str, Any]:
         cfg = Settings.model_validate(state.config)

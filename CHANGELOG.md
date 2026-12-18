@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.10.4 – Ersteinrichtung mit Fortschritt führen (AP 20)
+
+- Der Einrichtungsassistent zeigt den erledigten Anteil in Prozent und jeden Schritt als „erledigt“,
+  „gespeichert, noch nicht geprüft“ oder „offen“; der aktuelle Schritt ist markiert. 100 % erscheinen erst,
+  wenn Postfach, KI-Anbieter sowie Kalender und Aufgaben mit den gespeicherten Werten geprüft sind; eine
+  spätere Änderung hebt die Prüfung auf.
+- Neu wählbar: **Kein Aufgabendienst** (`task_provider: none`). Die Einrichtung lässt sich dann nur mit
+  einem Kalender abschließen; die Analyse schlägt keine Aufgaben vor, Status und Prüfungen zeigen keine
+  Aufgabenverbindung.
+- Nach einer abgebrochenen Google- oder Microsoft-Anmeldung und nach einem Neustart geht es beim richtigen
+  Schritt weiter; der Prüfstand bleibt erhalten.
+
 ## 9.10.3 – Häufige Einstellungen zuerst zeigen (AP 12)
 
 - Die Einstellungsübersicht beginnt mit **Häufig genutzt**: Postfächer, Verbindungen, Benachrichtigungen

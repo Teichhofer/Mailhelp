@@ -75,6 +75,14 @@ Lösung. Die eingegebenen Werte bleiben stehen, Passwörter werden nie wieder an
 bleiben leer angezeigt: **Leer: gespeicherten Wert behalten**. Höchstens zehn Prüfungen pro Minute
 sind möglich, um Kontosperren beim Mailanbieter zu vermeiden.
 
+**Fortschritt (ab 9.10.4):** Über dem Formular stehen der erledigte Anteil in Prozent und alle Schritte mit
+ihrem Stand: **erledigt**, **gespeichert, noch nicht geprüft** oder **offen**; der aktuelle Schritt ist
+markiert. Ein Schritt mit Verbindung (Postfach, KI-Anbieter, Kalender und Aufgaben) gilt erst als erledigt,
+wenn seine gespeicherten Werte geprüft wurden. Ändert sich danach ein Wert, zählt die Prüfung nicht mehr.
+100 % erscheinen deshalb erst nach allen erforderlichen Prüfungen, etwa über **Alles prüfen**. Brichst du
+ab – auch eine Google- oder Microsoft-Anmeldung –, bleiben gespeicherte Schritte erhalten; nach einem
+Neustart geht es beim nächsten offenen Schritt weiter.
+
 1. **Web-Zugang und Zeitzone:** **Zeitzone** prüfen (z. B. `Europe/Berlin`) und ein
    **Web-Passwort (mindestens 12 Zeichen)** vergeben.
 2. **Postfach:** **IMAP-Server**, **Port**, **Verschlüsselung** (`ssl` meist Port 993,
@@ -86,7 +94,9 @@ sind möglich, um Kontosperren beim Mailanbieter zu vermeiden.
 4. **Kalender und Aufgaben:** **Kalenderdienst** und **Aufgabendienst** wählen und die passende
    Kennung eintragen (**Google-Kalender-ID**, **Todoist-Projekt-ID**, **CalDAV-Kalenderadresse**,
    **CalDAV-Aufgabenadresse**, **Outlook-Kalender-ID**, **Microsoft-To-Do-Liste**). Für Google und
-   Microsoft stehen **Google verbinden** bzw. **Microsoft verbinden** bereit. Einzelheiten:
+   Microsoft stehen **Google verbinden** bzw. **Microsoft verbinden** bereit. Ohne Aufgabenliste wählst du
+   **Kein Aufgabendienst** (ab 9.10.4): Dann werden nur Termine vorgeschlagen, die Prüfung testet nur den
+   Kalender, und die Schrittliste zeigt „Aufgaben übersprungen: kein Aufgabendienst“. Einzelheiten:
    [Einstellungen, Abschnitt Ziele](Web-Einstellungen.md#ziele).
 5. **Abschluss:** **Alles prüfen** zeigt jeden Schritt mit ✓ oder ✗ und einem Link dorthin.
    **Konfiguration speichern und Normalbetrieb starten** ankreuzen und **Speichern und starten**

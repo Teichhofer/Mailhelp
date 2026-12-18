@@ -715,6 +715,10 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .setup-page summary h2 { display: inline; }
 .setup-page label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .setup-page input[type="checkbox"] { width: 24px; min-height: 24px; flex: 0 0 24px; }
+/* 9.10.4: the setup progress; each step name carries its number, the share is also given as text. */
+.setup-progress ol { list-style: none; padding-left: 0; }
+.setup-progress li { margin: 4px 0; }
+.setup-progress progress { width: 100%; max-width: 320px; }
 
 /* Application frame: a quiet workspace, with navigation independent of the mail content. */
 .skip-link {

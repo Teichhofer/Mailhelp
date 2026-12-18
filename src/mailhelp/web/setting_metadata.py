@@ -161,6 +161,7 @@ PROVIDER_CHOICES = {
         ("apple_reminders", msg("Apple Erinnerungen (iCloud)")),
         ("google_tasks", msg("Google Tasks")),
         ("notion", msg("Notion")),
+        ("none", msg("Kein Aufgabendienst")),
     ),
 }
 

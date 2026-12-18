@@ -40,14 +40,15 @@ def configured_accounts(settings: Settings) -> tuple[AccountInfo, ...]:
                 msg("nicht verwendet"),
                 connection=target.model_dump_json(exclude={"id", "label"}),
             ),
-            AccountInfo(
+        ]
+        if target.has_tasks:  # 9.10.4: a profile without a task service has no task connection
+            accounts.append(AccountInfo(
                 f"{TASK_SERVICES[target.task_provider]}:{number}",
                 tr("Aufgaben · {p0} · {p1}", p0=label, p1=stored(TASK_LABELS[target.task_provider])),
                 number in active,
                 msg("nicht verwendet"),
                 connection=target.model_dump_json(exclude={"id", "label"}),
-            ),
-        ]
+            ))
     accounts.append(AccountInfo("telegram", "Telegram", settings.telegram.enabled))
     return tuple(accounts)
 

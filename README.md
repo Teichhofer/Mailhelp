@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.4 führt durch die Ersteinrichtung mit Fortschrittsanzeige: Jeder Schritt zeigt, ob er erledigt,
+nur gespeichert oder offen ist, und 100 % erscheinen erst nach allen Prüfungen. Ohne Aufgabenliste lässt sich
+die Einrichtung mit **Kein Aufgabendienst** abschließen; abgebrochene Anmeldungen und Neustarts setzen am
+richtigen Schritt fort.
 
 Version 9.10.3 zeigt in den Einstellungen zuerst die häufig genutzten Bereiche Postfächer, Verbindungen,
 Benachrichtigungen und Themen und ordnet alle weiteren nach Aufgabe; alle bisherigen Adressen bleiben gültig.

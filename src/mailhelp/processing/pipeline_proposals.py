@@ -5,6 +5,7 @@ import re
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from ..config.target_settings import NO_TASKS
 from ..domain.extraction import ActionRoute
 from ..domain.mail import MailState
 from ..domain.processing import ProcessingStage, ProposalNotification
@@ -13,6 +14,13 @@ from . import mail_pipeline as mail_pipeline_module
 
 if TYPE_CHECKING:
     from .mail_pipeline import MailPipeline, ProcessingRun
+
+
+def _writes_tasks(pipeline: MailPipeline, state: MailState) -> bool:
+    """9.10.4: a mailbox whose target profile has no task service gets no task extraction."""
+    targets = (state.proposal_policy or {}).get("targets")
+    provider = targets.get("task_provider") if isinstance(targets, dict) else pipeline.o.targets.task_provider
+    return provider != NO_TASKS
 
 
 def _detect_actions(pipeline: MailPipeline, run: ProcessingRun) -> None:
@@ -35,7 +43,7 @@ def _detect_actions(pipeline: MailPipeline, run: ProcessingRun) -> None:
     # Extraction is read-only. A candidate counted by an unclear
     # route should therefore become a reviewable proposal too.
     wants_tasks = (route.action_state in {"task", "task_and_event"}
-                   or route.task_count > 0)
+                   or route.task_count > 0) and _writes_tasks(pipeline, state)
     # An event candidate must not disappear merely because the
     # router is unsure whether the message is an invitation.  The
     # extractor and proposal boundary preserve that uncertainty,

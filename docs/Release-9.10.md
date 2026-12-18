@@ -198,4 +198,49 @@ lernt nicht aus der Nutzung.
 
 **Rückkehr.** Auf 9.10.2 zurück ohne Datenänderung.
 
-**Commit.** Wird mit 9.10.4 nachgetragen.
+**Commit.** `2cf4d295` – Mailhelp 9.10.3 – AP 12 – Häufige Einstellungen zuerst zeigen.
+
+## AP 20 – Ersteinrichtung mit Fortschritt führen (9.10.4)
+
+**Ausgangslage.** Der Einrichtungsassistent zeigte die Schritte nur als Links. Ob ein Schritt bloß
+gespeichert oder auch geprüft war, war nicht zu sehen. Ohne Aufgabendienst ließ sich die Einrichtung nicht
+abschließen, weil jeder Aufgabendienst Zugangsdaten verlangte und geprüft wurde.
+
+**Umsetzung.** `web/initial_pages.py`: Fortschrittsnavigation mit Prozentanteil, `<progress>` und
+Schrittliste (`erledigt`, `gespeichert, noch nicht geprüft`, `offen`, aktueller Schritt mit
+`aria-current`); nach Rolle gefilterte Schritte erscheinen nicht. `runtime/initial_setup.py`:
+`record_check`/`passed` mit einem signierten Fingerabdruck je geprüftem Schritt in `initial-checks.json`
+(keine Klartextwerte); `runtime/initial_checks.py` trägt bestandene Einzelprüfungen und **Alles prüfen** ein.
+Neuer Aufgabendienst `none` („Kein Aufgabendienst“): `config/target_settings.py` (`has_tasks`),
+`external/no_tasks.py` (`NoTasks` lehnt jede Aufgabe vor einem Dienstaufruf ab), `external/providers.py`,
+`processing/pipeline_proposals.py` (keine Aufgabenextraktion), `web/status_accounts.py`,
+`app/setup_runtime.py`, Auswahllisten in Einrichtung und Einstellungen; Prüfmeldung `calendar.ok`.
+Ein kleiner CSS-Block für `.setup-progress`.
+
+**Tests.** `tests/web/test_setup_progress_910.py` (12 Tests): Abschluss ohne Aufgabendienst bis
+`config.yaml`; Anteil 0 → 57 → 71 → 85 → 100 % nur mit Prüfungen der gespeicherten Werte, Rückfall nach
+Änderung; fehlgeschlagene Prüfung zählt nicht; **Alles prüfen** trägt 2–4 ein; ein abweichend eingegebenes
+Passwort zählt nicht und steht nicht in der Datei; Neustart setzt bei Schritt 4 mit gleichem Anteil fort;
+abgebrochene Google-Anmeldung (`access_denied`) bleibt bei Schritt 4 und lässt sich erneut abschließen;
+Kunden mit vier Schritten; `NoTasks` und `build_writers`. `tests/profiles/test_profiles_without_tasks_910.py`
+(3 Tests): keine `tasks:<n>`-Prüfung, keine Aufgabenzeile, keine Aufgabenextraktion je Zielprofil oder
+Richtlinie. Browser: `ui_tests/test_ui_initial_setup.py::test_setup_without_a_task_service_reaches_100_percent_only_after_its_checks`
+(drei Geräte, Barrierefreiheitsprüfung); angepasst: `ui_tests/test_ui_customer_setup.py`,
+`ui_tests/test_ui_search_documents.py`.
+
+**Ergebnis.** Python: 7.720 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden; `_build_writers` blieb durch die ausgelagerte Hilfsfunktion `_notion_writer` unter
+80 Zeilen, die eingefrorenen Seiten tragen den neuen Stylesheet-Stand. Browser: Der erste Lauf zeigte zwei
+erwartete Abweichungen älterer Tests (neue Auswahl „Kein Aufgabendienst“ in den Einstellungen, neue
+Schrittliste der Kundeneinrichtung); angepasst ergab der vollständige Lauf 1.084 bestanden, 234 übersprungen,
+Exit 0.
+
+**Grenzen.** Eine Aufgabe, die bei einem Profil ohne Aufgabendienst dennoch entsteht (etwa aus der manuellen
+Prüfung eines zu großen Anhangs) oder über Telegram bestätigt wird, wird beim Schreiben abgelehnt und nicht
+angelegt. Eine Prüfung vor dem Speichern zählt nur, wenn die gespeicherten Werte genau den geprüften
+entsprechen.
+
+**Rückkehr.** Auf 9.10.3 zurück: `task_provider: none` vorher auf einen Aufgabendienst umstellen, sonst
+lehnt 9.10.3 die Konfiguration ab; `initial-checks.json` wird ignoriert.
+
+**Commit.** Wird mit 9.10.5 nachgetragen.

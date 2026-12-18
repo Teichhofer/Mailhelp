@@ -146,3 +146,41 @@ def test_google_task_list_selection_saves_only_a_draft(page, initial_server):
     assert h.setup.state().config["targets"]["google_tasks_list"] == "selected"
     assert not (h.directory / "config.yaml").exists()
     assert len([r for r in calls if r.url.host == "tasks.googleapis.com"]) == 4
+
+
+# 9.10.4 (Planung 9.10, AP 20): the setup shows its progress; 100 % only after every required check.
+def save_step(page):
+    page.get_by_role('button', name='Speichern und weiter', exact=True).click()
+
+
+def test_setup_without_a_task_service_reaches_100_percent_only_after_its_checks(page, initial_server):
+    h = initial_server
+    login(page, h)
+    progress = page.locator('#einrichtung-fortschritt')
+    expect(progress).to_have_text('0 % erledigt')
+    page.get_by_label('Web-Passwort (mindestens 12 Zeichen)').fill('synthetic-browser-password')
+    save_step(page)
+    page.get_by_label('IMAP-Server', exact=True).fill('imap.example.test')
+    page.get_by_label('IMAP_USERNAME', exact=True).fill('synthetic@example.test')
+    page.get_by_label('IMAP_PASSWORD', exact=True).fill('synthetic-imap-password')
+    page.get_by_role('button', name='Prüfen', exact=True).click()
+    expect(page.get_by_role('combobox', name='Entwurfsordner', exact=True)).to_have_value('Entwürfe')
+    save_step(page)
+    page.get_by_label('OPENROUTER_API_KEY', exact=True).fill('synthetic-router-key')
+    save_step(page)
+    page.locator('select[name="targets.task_provider"]').select_option('none')
+    for name, value in {'GOOGLE_OAUTH_CLIENT_ID': 'synthetic-client', 'GOOGLE_OAUTH_CLIENT_SECRET': 'private-secret',
+                        'GOOGLE_OAUTH_REFRESH_TOKEN': 'private-refresh'}.items():
+        page.get_by_label(name, exact=True).fill(value)
+    save_step(page)
+    expect(page.get_by_role('heading', name='Mailhelp einrichten: Abschluss')).to_be_visible()
+    steps = page.get_by_role('navigation', name='Einrichtungsschritte')
+    expect(progress).to_have_text('57 % erledigt')  # a check before the drafts folder was chosen does not count
+    expect(steps.locator('li[data-status="unchecked"]')).to_have_count(3)
+    expect(steps.locator('li[aria-current="step"]')).to_contain_text('5. Abschluss')
+    expect(steps).to_contain_text('Aufgaben übersprungen: kein Aufgabendienst')
+    assert audit(page, 'setup-progress-' + page.device, page.mobile) == []
+    page.get_by_role('button', name='Alles prüfen', exact=True).click()
+    expect(progress).to_have_text('100 % erledigt')
+    expect(steps.locator('li[data-status="done"]')).to_have_count(4)
+    expect(page.get_by_text('Ohne Aufgabendienst werden keine Aufgaben übernommen')).to_be_visible()

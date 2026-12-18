@@ -400,7 +400,7 @@ Erzeugt mit `python -m devtools.inventory`: **316 Einstellungen**, davon **316**
 | `target_profiles[].oauth_pending` | list[Auswahl: calendar, tasks] | [] |  | Zielprofilseite | ja |
 | `target_profiles[].outlook_calendar` | str | 'default' | Länge ≥ 1, Länge ≤ 500 | Zielprofilseite | ja |
 | `target_profiles[].removal_window_minutes` | int | 10 | ≥ 1, ≤ 1440 | Zielprofilseite | ja |
-| `target_profiles[].task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion | 'todoist' |  | Zielprofilseite | ja |
+| `target_profiles[].task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion, none | 'todoist' |  | Zielprofilseite | ja |
 | `target_profiles[].todoist_project` | str | '' | Länge ≤ 500 | Zielprofilseite | ja |
 | `targets.caldav_calendar_url` | str | '' | Länge ≤ 2000 | Weboberfläche | ja |
 | `targets.caldav_task_url` | str | '' | Länge ≤ 2000 | Weboberfläche | ja |
@@ -429,7 +429,7 @@ Erzeugt mit `python -m devtools.inventory`: **316 Einstellungen**, davon **316**
 | `targets.oauth_pending` | list[Auswahl: calendar, tasks] | [] |  | Datei | ja |
 | `targets.outlook_calendar` | str | 'default' | Länge ≥ 1, Länge ≤ 500 | Weboberfläche | ja |
 | `targets.removal_window_minutes` | int | 10 | ≥ 1, ≤ 1440 | Datei | ja |
-| `targets.task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion | 'todoist' |  | Weboberfläche | ja |
+| `targets.task_provider` | Auswahl: todoist, microsoft_todo, caldav, apple_reminders, google_tasks, notion, none | 'todoist' |  | Weboberfläche | ja |
 | `targets.todoist_project` | str | '' | Länge ≤ 500 | Weboberfläche | ja |
 | `telegram.chat_id` | int | 1 |  | Weboberfläche | ja |
 | `telegram.enabled` | bool | True |  | Einrichtung | ja |

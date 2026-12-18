@@ -19,6 +19,7 @@ from .google_tasks import GoogleTasks
 from .hosted_oauth import HostedAuthClient, HostedTokenProvider
 from .http_writer import HttpWriter
 from .microsoft import MicrosoftTodo, MicrosoftTokenProvider, OutlookCalendar, TokenFile
+from .no_tasks import NoTasks
 from .notion import NotionTasks
 from .notion_oauth import NotionTokenFile, NotionTokenProvider, token_path
 from .oauth import GoogleOAuthTokenProvider
@@ -48,12 +49,14 @@ class Writers:
 
 CALENDAR_LABELS = {"google": "Google Kalender", "caldav": "CalDAV-Kalender", "outlook": "Outlook-Kalender"}
 TASK_LABELS = {"todoist": "Todoist", "microsoft_todo": "Microsoft To Do", "caldav": "CalDAV-Aufgaben",
-               "apple_reminders": "Apple Erinnerungen", "google_tasks": "Google Tasks", "notion": "Notion"}
+               "apple_reminders": "Apple Erinnerungen", "google_tasks": "Google Tasks", "notion": "Notion",
+               "none": "Kein Aufgabendienst"}
 
 
 def provider_services(targets: TargetSettings) -> list[str]:
     """Display names for the connection status: both targets and the sign-ins they need."""
-    names = [TASK_LABELS[targets.task_provider], CALENDAR_LABELS[targets.calendar_provider]]
+    names = [TASK_LABELS[targets.task_provider]] if targets.has_tasks else []
+    names += [CALENDAR_LABELS[targets.calendar_provider]]
     names += ["Google-Anmeldung"] if targets.uses_google else []
     names += ["Microsoft-Anmeldung"] if targets.uses_microsoft else []
     return names
@@ -179,7 +182,9 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
         stack.callback(google.close)
 
     tasks: TargetWriter
-    if "tasks" in targets.oauth_pending:
+    if not targets.has_tasks:
+        tasks = NoTasks(profile_id)  # 9.10.4: nothing to sign in to or reach
+    elif "tasks" in targets.oauth_pending:
         tasks = PendingTarget("tasks", targets.task_target, profile_id, targets.task_provider)
     elif targets.task_provider == "todoist":
         tasks = HttpWriter("todoist", secrets.todoist_token.get_secret_value(), targets.todoist_project,
@@ -195,12 +200,7 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
                             retry("google_tasks"), logger, settings.timezone)
     elif targets.task_provider == "notion":
         token = notion_tokens(settings, secrets, base_directory, timeout("notion"), transport, logger, profile_id)
-        if not isinstance(token, str):
-            resources.append(token)
-            stack.callback(token.close)
-        tasks = NotionTasks(token, targets.notion_data_source_id,
-                            targets.notion_properties, targets.notion_open_status,
-                            tuple(targets.notion_done_statuses), timeout("notion"), transport, retry("notion"), logger)
+        tasks = _notion_writer(targets, token, timeout("notion"), transport, retry("notion"), logger, resources, stack)
     else:
         kind = AppleReminders if targets.task_provider == "apple_reminders" else CalDavTasks
         tasks = kind(targets.caldav_task_url, *caldav, timeout("caldav"), transport, retry("caldav"), logger)
@@ -224,6 +224,17 @@ def _build_writers(settings: Settings, secrets: Secrets, base_directory: Path, *
     _bind_writers(targets, calendar, tasks, profile_id)
     stack.callback(calendar.close)
     return Writers(calendar, tasks, resources)
+
+
+def _notion_writer(targets: TargetSettings, token: Any, timeout: float, transport: httpx.BaseTransport | None,
+                   policy: RetryPolicy | None, logger: EventLogger | None, resources: list[Any],
+                   stack: ExitStack) -> NotionTasks:
+    """A Notion writer; a refreshing token source is closed with the other resources."""
+    if not isinstance(token, str):
+        resources.append(token)
+        stack.callback(token.close)
+    return NotionTasks(token, targets.notion_data_source_id, targets.notion_properties, targets.notion_open_status,
+                       tuple(targets.notion_done_statuses), timeout, transport, policy, logger)
 
 
 def _bind_writers(targets: TargetSettings, calendar: HttpWriter | OutlookCalendar | CalDavCalendar | PendingTarget,

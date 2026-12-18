@@ -27,6 +27,7 @@ abgelehnt. Solche Einträge bitte beim Anbieter bearbeiten.
 | CalDAV | Kalender und Aufgaben | `CALDAV_USERNAME`, `CALDAV_PASSWORD` (App-Passwort) | Adresse der Sammlung | Ressource mit UID, Feldern, Status | Serientermine werden nie verändert |
 | Apple Erinnerungen | Aufgaben (über CalDAV) | wie CalDAV (iCloud-App-Passwort) | Adresse der Liste | wie CalDAV | auf neue iCloud-Erinnerungen umgestellte Listen sind über CalDAV nicht erreichbar |
 | Kalenderdatei | Kalender (über Telegram) | – | – | nicht prüfbar | ob die Datei importiert wurde, kann Mailhelp nicht wissen |
+| Kein Aufgabendienst (9.10.4, `none`) | Aufgaben | – | – | nichts; die Prüfung testet nur den Kalender | die Analyse schlägt keine Aufgaben vor; eine trotzdem freigegebene Aufgabe (etwa aus einer manuellen Anhangprüfung) wird abgelehnt, ohne einen Dienst aufzurufen |
 
 ## Google Kalender
 

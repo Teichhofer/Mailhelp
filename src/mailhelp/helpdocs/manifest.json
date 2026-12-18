@@ -1,6 +1,6 @@
 {
- "app_version": "9.10.3",
- "revision": "300e08680c5dfc0611d1d404edfbd57fe8c6c01efd143d435153592b1b43337b",
+ "app_version": "9.10.4",
+ "revision": "0d19efba5ca07edfd5c6126db9678d791fe0bcae54428c82c0425c24c4adab9c",
  "schema_version": 1,
  "sections": 186,
  "sources": [
@@ -10,7 +10,7 @@
   },
   {
    "path": "docs/Ersteinrichtung.md",
-   "sha256": "5f8d7d18a4b02bdca34d0652c7dc6ca2f5dc05b234b3cf4f4a77c1fd8be20096"
+   "sha256": "83ee3645d626957abddef82216324af3e55cc8c94cd671c2ff4f8dca47ca3724"
   },
   {
    "path": "docs/Konten-verwalten.md",
@@ -18,7 +18,7 @@
   },
   {
    "path": "docs/Ziele-einrichten.md",
-   "sha256": "c1e8ec7e171ba8656ce129547cc38cda83855cb403a503fc3b1a6c32e72de957"
+   "sha256": "57d8083b37841cd819d4f53ea0c581247862e65d5d688261601f4e456706b06e"
   },
   {
    "path": "docs/Bedienung.md",

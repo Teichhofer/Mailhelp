@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..config.target_settings import NO_TASKS
 from ..external.hosted_oauth import is_disconnected
 from ..i18n import msg, tr
-from ..runtime.initial_setup import FIELDS, HIDDEN_FIELDS, SECRET_FIELDS, InitialDraft
+from ..runtime.initial_setup import CHECKED_STEPS, FIELDS, HIDDEN_FIELDS, SECRET_FIELDS, InitialDraft
 from ..runtime.setup_messages import CATALOGUE, CheckResult
 from .forms import field, post_form, select
 from .pages import e, layout
@@ -88,8 +89,14 @@ CHOICES = {
         'caldav',
         'apple_reminders',
         'google_tasks',
+        NO_TASKS,
     ),
 }
+# 9.10.4: a choice whose value says nothing on its own.
+CHOICE_LABELS = {NO_TASKS: msg("Kein Aufgabendienst")}
+# 9.10.4 (AP 20): the state of each visible step in the progress list; steps of another role are not listed.
+STATUS = {"done": msg("erledigt"), "unchecked": msg("gespeichert, noch nicht geprüft"), "open": msg("offen")}
+_NO_TASKS_NOTE = msg("Aufgaben übersprungen: kein Aufgabendienst")
 
 
 def _found(check: CheckResult | None) -> dict[str, Any] | None:
@@ -215,15 +222,53 @@ def _connected(targets: dict[str, object], key: str) -> bool:
     return bool(connection) and not is_disconnected(connection)
 
 
+def step_status(state: InitialDraft, step: int, passed: frozenset[int]) -> str:
+    """9.10.4: done once saved and, where a check exists, checked with the saved values."""
+    if step == 5:
+        return "done" if state.status == "done" else "open"
+    if step > state.completed_step:
+        return "open"
+    return "unchecked" if step in CHECKED_STEPS and step not in passed else "done"
+
+
+def progress(state: InitialDraft, steps: tuple[int, ...], passed: frozenset[int]) -> int:
+    """9.10.4: saved steps and passed checks; 100 only when every required check passed for the saved values."""
+    required = [step for step in steps if step != 5]
+    units = len(required) + sum(1 for step in required if step in CHECKED_STEPS)
+    done = (sum(1 for step in required if step <= state.completed_step)
+            + sum(1 for step in required if step in CHECKED_STEPS and step in passed))
+    return 100 * done // units
+
+
+def _navigation(state: InitialDraft, step: int, steps: tuple[int, ...], reachable: int,
+                passed: frozenset[int]) -> str:
+    """9.10.4: every step with its state, the current one marked, and the share already done."""
+    share = progress(state, steps, passed)
+    items = ""
+    for number, index in enumerate(steps, 1):
+        status = step_status(state, index, passed)
+        name = f"{number}. {e(TITLES[index - 1])}"
+        link = f'<a href="/einrichtung/schritt/{index}">{name}</a>' if index <= reachable else f"<span>{name}</span>"
+        note = tr(STATUS[status])
+        if index == 4 and state.config.get("targets", {}).get("task_provider") == NO_TASKS:
+            note += " · " + tr(_NO_TASKS_NOTE)
+        current = ' aria-current="step"' if index == step else ""
+        items += f'<li data-status="{status}"{current}>{link} <span class="meta">{e(note)}</span></li>'
+    return (f'<nav aria-label="{e(tr("Einrichtungsschritte"))}" class="setup-progress">'
+            + tr('<p id="einrichtung-fortschritt">{share} % erledigt</p>', share=share)
+            + f'<progress max="100" value="{share}" aria-labelledby="einrichtung-fortschritt">{share} %</progress>'
+            + f"<ol>{items}</ol></nav>")
+
+
 def initial_page(state: InitialDraft, csrf: str, step: int, *, checks: list[CheckResult] | None = None,
                  values: dict[str, str] | None = None, steps: tuple[int, ...] = ALL_STEPS,
-                 reachable: int | None = None) -> str:
-    """9.3: *steps* are the visible steps (four in a customer instance), *reachable* the furthest one."""
+                 reachable: int | None = None, passed: frozenset[int] = frozenset()) -> str:
+    """9.3: *steps* are the visible steps (four in a customer instance), *reachable* the furthest one.
+
+    9.10.4: *passed* are the checked steps whose saved values passed (``InitialSetup.passed``).
+    """
     reachable = state.completed_step + 1 if reachable is None else reachable
-    navigation = '<nav aria-label="Einrichtungsschritte">' + " · ".join(
-        f'<a class="button" href="/einrichtung/schritt/{index}">{number}. {e(TITLES[index - 1])}</a>'
-        if index <= reachable else f'<span>{number}. {e(TITLES[index - 1])}</span>'
-        for number, index in enumerate(steps, 1)) + '</nav>'
+    navigation = _navigation(state, step, steps, reachable, passed)
     body = tr(
         "<h1>Mailhelp einrichten: {p0}</h1><p>Schritt {p1} von {p3}</p>{p2}",
         p0=e(TITLES[step - 1]),
@@ -322,6 +367,7 @@ def _fields(state: InitialDraft, step: int, values: dict[str, str] | None = None
                 value = value if value in folders else suggested
                 body += select(name, LABELS[name], value, [(f, f) for f in folders])
                 continue
-        body += (select(name, LABELS[name], value, [(choice, choice) for choice in choices]) if choices
+        body += (select(name, LABELS[name], value, [(choice, tr(CHOICE_LABELS[choice]) if choice in CHOICE_LABELS
+                                                     else choice) for choice in choices]) if choices
                  else field(name, LABELS[name], value))
     return body

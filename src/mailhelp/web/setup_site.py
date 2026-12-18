@@ -135,7 +135,7 @@ CHOICE_LABELS = {
     "neutral": msg("Neutral (ohne Mailinhalte)"), "summary": msg("Zusammenfassung (Betreffzeilen an Telegram)"),
     "google": msg("Google Kalender"), "caldav": msg("CalDAV"), "outlook": msg("Outlook / Microsoft 365"),
     "todoist": msg("Todoist"), "microsoft_todo": msg("Microsoft To Do"), "apple_reminders": msg("Apple Erinnerungen"),
-    "google_tasks": msg("Google Tasks"),
+    "google_tasks": msg("Google Tasks"), "none": msg("Kein Aufgabendienst"),
 }
 # 8.5: the secrets the setup reports as missing or present, by name.
 SECRET_LABELS = {
@@ -148,7 +148,8 @@ CHOICES = {"telegram.enabled": ("true", "false"), "push.enabled": ("true", "fals
            "imap.connection_mode": ("ssl", "starttls", "plain"),
            "notifications.telegram_content": ("neutral", "summary"),
            "targets.calendar_provider": ("google", "caldav", "outlook"),
-           "targets.task_provider": ("todoist", "microsoft_todo", "caldav", "apple_reminders", "google_tasks")}
+           "targets.task_provider": ("todoist", "microsoft_todo", "caldav", "apple_reminders", "google_tasks",
+                                     "none")}
 
 
 def lookup(raw: Any, dotted: str) -> Any:

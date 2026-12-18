@@ -1061,6 +1061,14 @@ CATALOG: dict[str, str] = {
         'While the Google app is in testing mode, grants expire after 7 days.'
     ),
     'Kalender und Aufgabenziel sind erreichbar.': 'Calendar and task target are reachable.',
+    'Der Kalender ist erreichbar. Ohne Aufgabendienst werden keine Aufgaben übernommen; dieser Teil ist übersprungen.':
+        'The calendar is reachable. Without a task service no tasks are taken over; this part is skipped.',
+    'Kein Aufgabendienst': 'No task service',
+    'offen': 'open',
+    'gespeichert, noch nicht geprüft': 'saved, not checked yet',
+    'Aufgaben übersprungen: kein Aufgabendienst': 'tasks skipped: no task service',
+    'Einrichtungsschritte': 'Setup steps',
+    '<p id="einrichtung-fortschritt">{share} % erledigt</p>': '<p id="einrichtung-fortschritt">{share} % done</p>',
     'Der Dienst ist über das Netzwerk nicht erreichbar.': 'The service cannot be reached over the network.',
     'Internetverbindung, Proxy und Firewall prüfen.': 'Check the internet connection, proxy and firewall.',
     'Die verschlüsselte Verbindung kam nicht zustande.': 'The encrypted connection could not be established.',

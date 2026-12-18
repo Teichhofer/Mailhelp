@@ -35,6 +35,7 @@ rejected. Please edit such entries at the provider.
 | CalDAV | Calendar and Tasks | `CALDAV_USERNAME`, `CALDAV_PASSWORD` (app password) | Address of the collection | Resource with UID, fields, status | Recurring events are never changed |
 | Apple Reminders | Tasks (via CalDAV) | like CalDAV (iCloud app password) | Address of the list | like CalDAV | lists switched to new iCloud reminders are not reachable via CalDAV |
 | Calendar file | Calendar (via Telegram) | – | – | not checkable | whether the file was imported, Mailhelp cannot know |
+| No task service (9.10.4, `none`) | Tasks | – | – | nothing; the check tests only the calendar | the analysis proposes no tasks; a task confirmed anyway (for example from a manual attachment check) is refused without calling any service |
 
 ## Google Calendar <!-- mailhelp-id:ziele-einrichten/google-kalender -->
 
