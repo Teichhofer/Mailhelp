@@ -393,3 +393,50 @@ Verbindungen zu Diensten (dafür gibt es den lesenden Selbsttest unter Diagnose)
 Ergebnis bleibt sichtbar, bis eine neue Version startet.
 
 **Rückkehr.** Auf 9.9.7 zurück ohne Migration: `update-check.json` wird von 9.9.7 nicht gelesen.
+
+**Commit.** `fe10b715`.
+
+## Gemeinsame Abnahme für 9.9 (9.9.9)
+
+**Ablauf.** `tests/e2e/test_acceptance_99.py::test_after_signing_in_again_only_the_google_notices_disappear_and_no_other_job_restarts`
+verbindet die Pakete in einem Durchlauf mit simulierten Diensten. Während ein zweiter Thread 25-mal die
+Erneuerung der Google-Anmeldung ablehnen lässt (`token_refresh_denied`, AP 01), verarbeitet der
+Orchestrator 26 synthetische Mails: 25 scheitern an einer unbrauchbaren OpenRouter-Antwort
+(`provider_response_invalid` in der Relevanzstufe, AP 04/07), eine überschreitet das Größenlimit
+(`mime_limit_exceeded` bei der Aufbereitung, ohne KI-Aufruf). Danach wird die neue Anmeldung aktiviert
+(`binding_activated`). Die Wiederherstellung aus AP 02 prüft die betroffenen Mails, und die Hinweise
+werden wie in AP 03 über den Statusabruf neu gelesen.
+
+**Ergebnis.** Vor der Anmeldung zeigt jede Seite den Google-Hinweis und „26 Mails mit Fehler.“. Danach
+fehlt genau der Google-Hinweis; alle übrigen Hinweise bleiben unverändert. Der Hinweis-Digest ändert sich,
+damit offene Seiten neu laden. Die Wiederherstellung reiht keine Mail ein und legt keine zur Prüfung vor,
+weil keiner der 26 Fehler von Google abhing. Alle Mail- und Laufzustände bleiben bytegleich, keine Mail
+erhält eine Wiederholungsanforderung, es gibt keinen weiteren KI-Aufruf (25 insgesamt) und keine weitere
+Nachricht. Der Test bestand; die Gesamtprüfung dieses Stands steht unten.
+
+**Prüfung des Abnahmestands.** Python: 7.578 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung,
+die fünf Lasttests bestanden. Im ersten Gesamtlauf fehlte dem neuen Modul die Markierung `e2e`, die
+`tests/unit/test_test_markers.py` für `tests/e2e` verlangt; sie wurde ergänzt. Browser: Im ersten Lauf schlug
+`ui_tests/test_ui_pwa.py::test78_real_worker_switches_the_offline_language_with_the_browser_choice` fehl
+(Offline-Seite nach fünf Sekunden nicht sichtbar). Der Test bestand danach dreimal einzeln, und die
+Wiederholung der ganzen Suite bestand: 1.065 bestanden, 234 übersprungen, vollständige Skriptabdeckung.
+9.9.9 ändert keinen Anwendungscode.
+
+## Commits der Reihe 9.9
+
+| Version | Paket | Commit |
+| --- | --- | --- |
+| 9.8.13 | Ausgangsstand (Basiscommit) | `5b7d3a4b` |
+| 9.9.0 | AP 01 – Abgelaufene Google-Anmeldungen erkennen | `a2ba8196` |
+| 9.9.1 | AP 09 – Kalender und Aufgabenlisten prüfen | `b4bb7cd1` |
+| 9.9.2 | AP 04 – Fehler mit konkretem nächsten Schritt erklären | `60e47517` |
+| 9.9.3 | AP 07 – Fehler nach Ursache gruppieren | `7215f772` |
+| 9.9.4 | AP 08 – Wiederholbarkeit innerhalb der Löschfristen sichern | `bd19800c` |
+| 9.9.5 | AP 02 – Betroffene Mails nach Wiederherstellung erneut prüfen | `b58e97fa` |
+| 9.9.6 | AP 03 – Statusbanner sofort aktualisieren | `ee81800d` |
+| 9.9.7 | AP 10 – Hintergrundprozesse überwachen | `92196135` |
+| 9.9.8 | AP 05 – Selbsttest nach Updates ausführen | `fe10b715` |
+| 9.9.9 | Gemeinsame Abnahme | dieser Commit (Hash in `git log`) |
+
+Alle Commits liegen lokal auf `main`. Es gab keinen Push und kein Deployment; eine Git-Sicherung auf dem
+Server und die Veröffentlichung sind damit noch offen.

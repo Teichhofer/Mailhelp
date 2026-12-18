@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.9.9 – Gemeinsame Abnahme für 9.9
+
+- Automatisierte Abnahme der Reihe 9.9: Google-Ausfall parallel zu 25 OpenRouter-Fehlern und einem
+  Größenfehler. Nach der neuen Anmeldung verschwinden nur die Google-Hinweise, keine Mail wird erneut
+  gestartet, und es folgen weder KI-Aufrufe noch Nachrichten.
+- Der Releasebericht 9.9 nennt Testfälle, Ergebnisse und die Commits aller Pakete.
+
 ## 9.9.8 – Selbsttest nach Updates ausführen (AP 05)
 
 - Beim ersten Start einer neuen Version prüft Mailhelp vor jeder Nachricht und jedem Worker die
