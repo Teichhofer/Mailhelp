@@ -33,7 +33,8 @@ def test_a_refused_google_renewal_is_shown_above_every_list(web, path):
     assert 'data-banner="connection:google_oauth:refresh_denied"' in page
     assert "<strong>Google-Anmeldung: Anmeldung fehlgeschlagen.</strong>" in page
     assert "Zuletzt fehlgeschlagen: 18.11.2026, 21:18 Uhr." in page  # in the configured zone
-    assert 'href="/einstellungen/zielprofile">Verbindung prüfen</a>' in page
+    # 9.10.2: the card of the profile on the connections page, with the way back to this page.
+    assert 'href="/einstellungen/verbindungen?zurueck=%2F' in page and '#profil-1">Verbindung prüfen</a>' in page
     assert "abgelaufen" not in page.split('data-banner="connection:', 1)[1].split("</p>", 1)[0]
     assert page.index('data-banner="connection:') < page.index("</main>")
 
@@ -77,9 +78,9 @@ def test_each_connection_names_its_effect_and_setup_page():
     html = warnings(problems, "Europe/Berlin")
     assert html.count("system-banner") == 5
     assert "<strong>Postfach 2: Anmeldung abgelehnt.</strong> Neue Mails dieses Postfachs" in html
-    assert "<strong>Postfach: Anmeldung abgelehnt.</strong>" in html and 'href="/einstellungen/postfaecher"' in html
+    assert "<strong>Postfach: Anmeldung abgelehnt.</strong>" in html and 'href="/einstellungen/verbindungen#postfaecher"' in html
     assert "<strong>IServ-Konto 1: Anmeldung abgelehnt.</strong> Neue Elternbriefe" in html
-    assert 'href="/einstellungen/iserv"' in html
+    assert 'href="/einstellungen/verbindungen#iserv-1"' in html and 'href="/einstellungen/verbindungen#imap-2"' in html
     assert ("<strong>Google Kalender (Zielprofil 2): Zugriff verweigert – eine nötige Berechtigung fehlt.</strong> "
             "Kalenderabgleich und Kalenderänderungen") in html
     assert "<strong>Todoist: Anmeldung abgelehnt.</strong> Abgleich und Anlage von Aufgaben" in html

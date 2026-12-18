@@ -272,7 +272,7 @@ def test_the_expiry_notice_names_the_date_and_leads_to_the_same_profile():
     assert 'href="/google/verbinden?profile=2">Google erneut verbinden</a>' in text
     local = html(expiring=(expiry("google_oauth", None),))
     assert "<strong>Google-Anmeldung: Die Freigabe" in local
-    assert 'href="/einstellungen/zielprofile">Verbindung prüfen</a>' in local
+    assert 'href="/einstellungen/verbindungen#profil-1">Verbindung prüfen</a>' in local  # 9.10.2: its card
     mailbox = html(hosted=True, mailbox_auth={3: "gmail"}, expiring=(expiry("google_oauth:mailbox-3", 3),))
     assert 'href="/postfach/oauth?provider=gmail&amp;mailbox=3">Postfach erneut verbinden</a>' in mailbox
     with use_locale(Locale.EN):

@@ -152,7 +152,7 @@ def test_failed_mails_are_counted_from_the_overview_and_link_to_the_failure_list
     for path in ("/", "/verlauf", "/einstellungen"):
         text = page(web, path)
         assert 'data-banner="failed-mails:2"' in text and "<strong>2 Mails mit Fehler.</strong>" in text
-        assert 'href="/mails?state=failed">Fehler ansehen</a>' in text
+        assert 'href="/mails?state=failed&amp;gruppe=' in text and ">Fehler ansehen</a>" in text  # 9.10.2: one group
         assert 'href="/mails/fehler/alle?aktion=retry">Alle erneut versuchen</a>' in text
     state = web.store.load_model("mail-" + mail_id(6), MailState)
     state.processing_filed = True  # "Ignorieren" in the failure list files the mail
@@ -186,7 +186,7 @@ def test_each_access_cause_names_its_effect_and_repair():
     assert "<strong>Outlook-Kalender: Zugriff verweigert – eine nötige Berechtigung fehlt.</strong>" in text
     assert "<strong>Telegram: Anmeldung abgelehnt.</strong> Nachrichten und Freigaben über Telegram" in text
     assert "<strong>IServ-Konto 3: Anmeldung abgelehnt.</strong> Neue Elternbriefe" in text
-    assert 'href="/einstellungen/iserv">Verbindung prüfen</a>' in text
+    assert 'href="/einstellungen/verbindungen#iserv-3">Verbindung prüfen</a>' in text
     assert "Zuletzt geprüft: 15.12.2026, 07:12 Uhr." in text
     assert "unavailable" not in text and text.count("system-banner") == 6
     hosted = html(hosted=True, access=(access("google_calendar", "auth_reconnect", 2),
@@ -194,7 +194,7 @@ def test_each_access_cause_names_its_effect_and_repair():
                                        access("todoist", "login_rejected")))
     assert 'href="/google/verbinden?profile=2">Google erneut verbinden</a>' in hosted
     assert 'href="/google/kalender/wechseln?profile=1">Ziel auswählen</a>' in hosted
-    assert 'href="/einstellungen/zielprofile">Verbindung prüfen</a>' in hosted
+    assert 'href="/einstellungen/verbindungen#todoist-1">Verbindung prüfen</a>' in hosted
     with use_locale(Locale.EN):
         english = html(access=(access("google_calendar", "target_pending"), access("llm", "login_rejected")))
     assert "<strong>Google Calendar: Signed in, but no target chosen yet.</strong>" in english
@@ -216,7 +216,7 @@ def test_unreadable_folders_name_their_effect_and_skip_refused_mailboxes():
     assert 'href="/status#imap-fehler">Details anzeigen</a>' in operator
     optional = html(imap_errors=errors[1:], operator=False)
     assert "Nur zusätzlich abgerufene Ordner sind betroffen." in optional
-    assert 'href="/einstellungen/postfaecher">Postfächer prüfen</a>' in optional
+    assert 'href="/einstellungen/verbindungen#postfaecher">Postfächer prüfen</a>' in optional
     refused = html(imap_errors=errors[:1], connections=(connection("imap:" + "a" * 24, "imap", number=1),))
     assert "Mailabruf" not in refused and "<strong>Postfach 1: Anmeldung abgelehnt.</strong>" in refused
     with use_locale(Locale.EN):

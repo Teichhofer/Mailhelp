@@ -164,7 +164,7 @@ def test_hosted_google_warnings_lead_to_reconnecting(web, tmp_path):
     html = connection_warnings(problems, "UTC", hosted_google=True)
     assert 'href="/google/verbinden?profile=1">Google erneut verbinden' in html
     assert 'href="/google/verbinden?profile=2">Google erneut verbinden' in html
-    assert 'href="/einstellungen/zielprofile">Verbindung prüfen' in html
+    assert 'href="/einstellungen/verbindungen#todoist-1">Verbindung prüfen' in html  # 9.10.2: its card
     from tests.fakes.shared_application import settings
     configured = settings(tmp_path).model_copy(update={"hosted_auth": hosted_settings()})
     web.site.archive.configuration = SimpleNamespace(active=configured)

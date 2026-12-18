@@ -133,6 +133,18 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Hinweise führen zur Lösung (9.10.2, Planung 9.10 AP 15).** `problem_banners.connection_link` nennt
+  die Karte einer Verbindung auf `/einstellungen/verbindungen` (`#imap-<n>`, `#iserv-<n>`, `#profil-<n>`,
+  `#<dienst>-<n>`); sie ist Ziel jeder abgelehnten Anmeldung, jedes Ablaufhinweises und jedes
+  IServ-/Schreibdienst-Zugriffsfehlers ohne direkteren Weg (Postfach-OAuth, bei zentraler Anmeldung
+  `/<anbieter>/verbinden?profile=<n>`). Fehlendes oder schreibgeschütztes Ziel: Google-Kalender
+  `/google/kalender/wechseln?profile=<n>`, zentral Microsoft/Notion die Anmeldung, sonst
+  `/einstellungen/zielprofile`. Bei genau einer Fehlergruppe führt **Fehler ansehen** zu
+  `/mails?state=failed&gruppe=<id>`. Links zur Verbindungsseite tragen `zurueck=<Pfad der Seite>`; die
+  Seite zeigt **Zurück** nur für lokale Pfade (`/…`, kein `//`, nicht sich selbst) und gibt Abschnitten
+  Anker (`postfaecher`, `iserv`, `profil-<n>`, `betrieb`). Für Kunden ersetzt der Rahmen einen Link
+  außerhalb von `CUSTOMER_ROUTES` durch „Das kann nur der Betreiber beheben; bitte ihn informieren.“; ein
+  gesperrter Zweitlink entfällt.
 - **Verbindungen zentral (9.10.1, Planung 9.10 AP 13).** `GET /einstellungen/verbindungen`
   (`web/connections_site.py`, auch für Kundensitzungen) listet die konfigurierten Konten wie die Statusseite,
   gruppiert nach Postfächern, IServ-Konten, Zielprofilen und (nur Betreiber) Telegram. Je Verbindung:

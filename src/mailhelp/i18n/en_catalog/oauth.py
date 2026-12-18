@@ -1039,4 +1039,6 @@ CATALOG: dict[str, str] = {
     'Zielprofil bearbeiten': 'Edit target profile',
     'Zielprofil {label} ({number})': 'Target profile {label} ({number})',
     'noch nicht gewählt': 'not chosen yet',
+    'Das kann nur der Betreiber beheben; bitte ihn informieren.':
+        'Only the operator can fix this; please let them know.',
 }

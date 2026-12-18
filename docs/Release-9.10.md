@@ -106,4 +106,55 @@ IServ hat keine eigene lesende Prüfung.
 
 **Rückkehr.** Auf 9.10.0 zurück ohne Datenänderung.
 
-**Commit.** Wird mit 9.10.2 nachgetragen.
+**Commit.** `33877d18`.
+
+## AP 15 – Aus jedem Banner zur passenden Lösung führen (9.10.2)
+
+**Ausgangslage.** Die Hinweise oben auf jeder Seite verlinkten allgemeine Einrichtungsseiten: eine
+abgelehnte Anmeldung von Zielprofil 2, ein fehlendes CalDAV-Ziel und ein Todoist-Fehler führten alle zu
+**Zielprofile**, ein IServ-Fehler zur IServ-Seite, nicht lesbare Ordner zu **Postfächer**. In einer
+Kundeninstanz führten KI-Zugang und Telegram zu `/einstellungen/zugangsdaten` und endeten mit 403;
+**Fehler ansehen** öffnete immer die ganze Fehlerliste, auch wenn alle Mails dieselbe Ursache hatten.
+
+**Umsetzung.** `web/problem_banners.py`: `connection_link(service, key, number)` nennt die Karte der
+Verbindung auf `/einstellungen/verbindungen` (`#imap-<n>`, `#iserv-<n>`, `#profil-<n>` für eine
+Profilanmeldung, `#<dienst>-<n>` für Kalender und Aufgaben; eine Postfachanmeldung führt zu `#imap-<n>`).
+Sie ist das Ziel jeder abgelehnten Anmeldung, jedes Ablaufhinweises und jedes Zugriffsfehlers von IServ
+und Schreibdiensten, solange es keinen direkteren Weg gibt: Postfach-OAuth erneut verbinden, bei zentraler
+Anmeldung `/<anbieter>/verbinden?profile=<n>`. Fehlt ein Ziel, öffnet **Ziel auswählen** beim
+Google-Kalender die Auswahl des Profils, bei zentral angemeldetem Microsoft oder Notion die Anmeldung mit
+Zielauswahl, sonst die Zielprofilseite. Teilen alle Mails mit Fehler eine Fehlergruppe
+(`MailhelpSite._failure_group`, nur wenn es Fehler gibt), lautet der Link
+`/mails?state=failed&gruppe=<id>`. `_for_role` hängt an Links zur Verbindungsseite die Seite des Hinweises
+als `zurueck` an (nicht auf der Verbindungsseite selbst) und ersetzt für Kunden einen nicht erlaubten Link
+(`customer_may_link`) durch den Satz „Das kann nur der Betreiber beheben; bitte ihn informieren.“; ein
+nicht erlaubter Zweitlink entfällt. Die Verbindungsseite gibt Abschnitten Anker (`postfaecher`, `iserv`,
+`profil-<n>`, `betrieb`) und zeigt **Zurück**, wenn `zurueck` ein lokaler Pfad ist (kein `//`, kein
+Schema, nicht die Seite selbst). Der Seitenrahmen übergibt `request.path`.
+
+**Tests.** `tests/web/test_banner_targets_910.py`: Matrix aller 26 Hinweisarten (Anmeldung für Postfach,
+Postfach-OAuth, IServ, Profil mit und ohne zentrale Anmeldung, Schreibdienst; Ablauf mit und ohne zentrale
+Anmeldung; Zugriffsfehler für KI, Telegram, IServ, Schreibdienst; fehlender Google-Kalender, fehlendes
+CalDAV-Ziel, fehlendes Microsoft-Ziel zentral; Ordner; Mails mit Fehler mit und ohne Gruppe; beschädigte
+Datensätze; Quarantäne; Stillstand offen und fortgesetzt; Web-Push; Selbsttest; Neustart) × Betreiber und
+Kunde: Ziel je Art, für Kunden nur erlaubte Links oder der Alternativsatz. Dazu: Kunde folgt jedem Link ohne
+403; Google-Anmeldung abgelehnt → `/google/verbinden?profile=1` antwortet, gelöschter Kalender →
+Kalenderauswahl mit Auswahlfeld; eine Fehlergruppe öffnet genau ihre zwei Mails, eine zweite Ursache wieder
+die ganze Liste; Rückweg nur für lokale Pfade (acht Fälle, darunter `//evil.example`, `https://…`,
+`javascript:`); Karten und Abschnitte, die die Hinweise nennen, existieren. Angepasst:
+`test_problem_banners.py`, `test_connection_warnings_web.py`. Browser:
+`ui_tests/test_ui_problem_banners.py::test_a_notice_leads_to_the_card_of_its_connection_and_back`
+(Hinweis auf `/verlauf` → Karte im sichtbaren Bereich mit „Handlung nötig“ → **Zurück**).
+
+**Ergebnis.** Python: 7.682 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Der erste Gesamtlauf fand vier Nachzüge: zwei ältere Tests erwarteten noch den Link zur
+Zielprofilseite, „Zurück“ stand doppelt im englischen Katalog, und die Bedienungsanleitung zitierte
+Beispielnamen, die so nicht in der Oberfläche stehen. Browser: 1.075 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Ohne zentrale Anmeldung gibt es für Google, Microsoft und Notion keinen Anmeldeweg in der
+Weboberfläche; der Hinweis führt dann zur Karte mit Prüfung und Zielprofil. Bei mehreren Fehlergruppen
+öffnet der Hinweis die ganze Liste mit der Gruppenübersicht.
+
+**Rückkehr.** Auf 9.10.1 zurück ohne Datenänderung.
+
+**Commit.** Wird mit 9.10.3 nachgetragen.

@@ -9,13 +9,17 @@ existing flows; it calls no provider and changes nothing.
 Customers see their own connections; operator connections (Telegram) and operator pages (IServ setup,
 credentials, ``/diagnose``) are left out for them, and those routes stay refused on a direct call
 (``permissions``).
+
+9.10.2 (AP 15): notices lead to the card of the affected connection (``problem_banners.connection_link``);
+every section and card carries an anchor, and a ``zurueck`` page of the instance becomes a link back.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 from ..config import Settings
@@ -36,6 +40,8 @@ if TYPE_CHECKING:
 
 PATH = "/einstellungen/verbindungen"
 CHECK = "/einstellungen/postfaecher/pruefen"
+# 9.10.2: only a page of this instance is a way back; never another host or this page itself.
+_LOCAL = re.compile(r"/(?!/)[A-Za-z0-9/_.-]*")
 _CALENDARS, _TASKS = frozenset(CALENDAR_SERVICES.values()), frozenset(TASK_SERVICES.values())
 # 8.0: with the hosted sign-in a connection of these services is connected again per profile.
 _RECONNECT = {"google_calendar": ("google", msg("Google erneut verbinden")),
@@ -112,15 +118,24 @@ def rows(settings: Settings, accounts: tuple[AccountInfo, ...]) -> list[Row]:
     return result
 
 
-def _group(settings: Settings, key: str) -> str:
+def _group(settings: Settings, key: str) -> tuple[str, str]:
+    """The anchor and heading of the section of *key*; 9.10.2: notices link to the anchor."""
     service, _, raw = key.partition(":")
     if service == "imap":
-        return tr("Postfächer")
+        return "postfaecher", tr("Postfächer")
     if service == "iserv":
-        return tr("IServ-Konten")
+        return "iserv", tr("IServ-Konten")
     if service == "telegram":
-        return tr("Betrieb")
-    return tr("Zielprofil {label} ({number})", label=profile_label(settings, int(raw)), number=raw)
+        return "betrieb", tr("Betrieb")
+    return f"profil-{raw}", tr("Zielprofil {label} ({number})", label=profile_label(settings, int(raw)), number=raw)
+
+
+def back_link(query: str) -> str:
+    """9.10.2: the link back to the page a notice was shown on; nothing for a foreign or missing target."""
+    back = parse_qs(query).get("zurueck", [""])[0]
+    if not _LOCAL.fullmatch(back) or back.startswith(PATH):
+        return ""
+    return f'<p class="actions"><a class="button" href="{e(back)}">{e(tr("Zurück"))}</a></p>'
 
 
 class ConnectionsSite:
@@ -128,7 +143,7 @@ class ConnectionsSite:
         self.site = site
         site.app.route("GET", PATH, site.signed_in(self.index))
 
-    def index(self, _request: Request, session: WebSession) -> Response:
+    def index(self, request: Request, session: WebSession) -> Response:
         operator = self.site.auth.is_operator(session)
         configuration = self.site.archive.configuration
         head = page_head(tr("Verbindungen"), tr("Einstellungen"),
@@ -140,7 +155,8 @@ class ConnectionsSite:
         if not operator:
             accounts = tuple(account for account in accounts if account.key != "telegram")
         states = self.site.connection_states(accounts)
-        body = head + self._sections(configuration.active, accounts, states, session, operator)
+        body = head + back_link(request.query) + self._sections(configuration.active, accounts, states, session,
+                                                               operator)
         runtime = getattr(self.site.setup_page, "runtime", None)
         if runtime is not None:
             body += own_checks.section(runtime, self.site.auth.csrf_token(session.id), PATH, states)
@@ -158,13 +174,12 @@ class ConnectionsSite:
         zone = ZoneInfo(self.site.configured_timezone)
         checks, version = self._checks()
         csrf = self.site.auth.csrf_token(session.id)
-        groups: dict[str, str] = {}
+        groups: dict[tuple[str, str], str] = {}
         for row in rows(settings, accounts):
-            groups.setdefault(_group(settings, row.account.key), "")
-            groups[_group(settings, row.account.key)] += self._card(row, states, zone, checks, version, csrf,
-                                                                    operator)
-        return "".join(f'<section class="settings-section"><h2>{e(title)}</h2>{cards}</section>'
-                       for title, cards in groups.items())
+            group = _group(settings, row.account.key)
+            groups[group] = groups.get(group, "") + self._card(row, states, zone, checks, version, csrf, operator)
+        return "".join(f'<section class="settings-section" id="{anchor}"><h2>{e(title)}</h2>{cards}</section>'
+                       for (anchor, title), cards in groups.items())
 
     @staticmethod
     def _card(row: Row, states: ConnectionStates, zone: ZoneInfo, checks: set[str], version: int, csrf: str,
@@ -192,4 +207,4 @@ class ConnectionsSite:
                 + f'</dl><div class="actions">{links}{check}</div></article>')
 
 
-__all__ = ["CHECK", "PATH", "ConnectionsSite", "Row", "rows"]
+__all__ = ["CHECK", "PATH", "ConnectionsSite", "Row", "back_link", "rows"]

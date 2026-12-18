@@ -452,7 +452,9 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
   Microsoft und Notion über Inboxstride direkt **Google erneut verbinden**, **Microsoft erneut verbinden**
   oder **Notion erneut verbinden**.
 - **Angemeldet, aber noch kein Ziel gewählt** oder **Das gewählte Ziel wurde nicht gefunden**:
-  **Ziel auswählen** führt zu **Einstellungen → Zielprofile**.
+  **Ziel auswählen** öffnet beim Google Kalender direkt die Kalenderauswahl des betroffenen Zielprofils,
+  bei Microsoft und Notion über Inboxstride die Anmeldung mit anschließender Zielauswahl, sonst
+  **Einstellungen → Zielprofile**.
 - **Die Schnittstelle ist im Projekt des Anbieters nicht aktiviert** und **Die Freigabe ist nicht mehr
   gültig**.
 - **Das gewählte Ziel ist schreibgeschützt** (seit 9.9.1): Das Konto darf den Kalender oder die
@@ -483,9 +485,18 @@ derzeit nicht möglich.“), wann zuletzt geprüft wurde, und verlinkt die passe
   unterbrochener Eintrag in Kalender oder Aufgabenliste wird nach dem Neustart erst abgeglichen und nie
   blind wiederholt.
 - **Mails mit Fehler** – **Fehler ansehen** öffnet die Fehlerliste; dort lässt sich jede Mail erneut
-  versuchen oder ignorieren.
+  versuchen oder ignorieren. Haben alle Mails mit Fehler dieselbe Ursache, zeigt die Liste seit 9.10.2
+  gleich nur diese Fehlergruppe.
 - Für Betreiber zusätzlich beschädigte Datensätze, isolierte Web-Eingaben und Hinweise zu Web-Push.
 - **Gespeicherte Änderungen werden erst nach einem Neustart aktiv** mit **Mailhelp neu starten**.
+
+Seit 9.10.2 führt jeder Hinweis an die Stelle, an der sich das Problem lösen lässt: Eine abgelehnte
+Anmeldung führt ohne Inboxstride zur Karte genau dieser Verbindung auf **Einstellungen → Verbindungen**
+(etwa Postfach 2 oder ein bestimmtes Zielprofil), mit Inboxstride direkt zur erneuten Anmeldung. Auf der
+Verbindungsseite bringt **Zurück** dich auf die Seite, auf der du den Hinweis gesehen hast. Darfst du die
+Lösung nicht selbst öffnen, etwa die Zugangsdaten von KI-Zugang oder Telegram in einer Kundeninstanz,
+steht statt eines Links „Das kann nur der Betreiber beheben; bitte ihn informieren.“ Kein Hinweis endet
+so an einer Seite, die den Zugriff verweigert.
 
 Ein Hinweis lässt sich nicht wegklicken und bleibt bei Filtern, Neuladen und Neustart sichtbar. Er
 verschwindet, sobald derselbe Dienst wieder erfolgreich erreicht oder das Ziel gewählt wurde; das

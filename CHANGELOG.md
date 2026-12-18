@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.10.2 – Aus jedem Banner zur passenden Lösung führen (AP 15)
+
+- Jeder Hinweis führt zur Lösung für genau die betroffene Verbindung: zur Karte auf **Einstellungen →
+  Verbindungen**, mit Inboxstride direkt zur erneuten Anmeldung, bei fehlendem Google-Kalender zur
+  Kalenderauswahl des Profils und bei einer einzigen Fehlergruppe zu genau diesen Mails.
+- Auf der Verbindungsseite führt **Zurück** zur Seite, auf der der Hinweis stand.
+- Kunden erhalten statt eines gesperrten Links den Satz „Das kann nur der Betreiber beheben; bitte ihn
+  informieren.“; kein Hinweis endet an einer Zugriffsverweigerung.
+
 ## 9.10.1 – Verbindungen zentral verwalten (AP 13)
 
 - Neue Seite **Einstellungen → Verbindungen**: jedes Postfach, IServ-Konto und Ziel je Zielprofil mit

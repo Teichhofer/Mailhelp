@@ -183,13 +183,14 @@ class MailhelpSite:
             tr("Nur für den Betreiber"),
             tr("Diese Funktion verwaltet der Betreiber deiner Mailhelp-Instanz.")))
 
-    def banners(self, session: WebSession | None = None) -> tuple[SystemBanner, ...]:
+    def banners(self, session: WebSession | None = None, back: str = "") -> tuple[SystemBanner, ...]:
         """8.8.3: notices for every page of this request; the frame drops links the session may not open.
 
         9.8.9: every problem that needs attention, not only a pending restart (``problem_banners``).
+        9.10.2: *back* is the page the notices are shown on, the way back from the page that repairs them.
         """
         operator = session is None or self.auth.is_operator(session)
-        return problem_banners(self.problem_facts(), self.configured_timezone, operator=operator)
+        return problem_banners(self.problem_facts(), self.configured_timezone, operator=operator, back=back)
 
     def problem_facts(self) -> ProblemFacts:
         """From stored status, the latest access check and the published overview only; no provider call."""
@@ -211,7 +212,15 @@ class MailhelpSite:
                           if configuration is not None else {}),
             expiring=connection_health.expiring(self.views.store, self.clock()),
             stalls=watchdog.recent(self.views.store, self.clock()),
-            update_check=update_check.latest(self.views.store))
+            update_check=update_check.latest(self.views.store),
+            failure_group=self._failure_group(overview.failed))
+
+    def _failure_group(self, failed: int) -> str:
+        """9.10.2: the group all failed mails share, so the notice opens exactly those mails."""
+        if not failed:
+            return ""
+        groups = self.archive.queries.failure_groups()
+        return groups[0]["id"] if len(groups) == 1 else ""
 
     def connection_states(self, accounts: tuple[AccountInfo, ...] | None = None) -> ConnectionStates:
         """9.10.0: the evidence every page uses for the state of a connection; no provider call."""
@@ -289,7 +298,8 @@ class MailhelpSite:
         session = values[0]
         customer = CUSTOMER_VIEW.set(isinstance(session, WebSession) and not self.auth.is_operator(session))
         # 9.8.9: computed only when a page is rendered; JSON answers and actions skip it.
-        banners = PAGE_BANNERS.set(lambda: self.banners(session if isinstance(session, WebSession) else None))
+        banners = PAGE_BANNERS.set(lambda: self.banners(session if isinstance(session, WebSession) else None,
+                                                        request.path))
         window = HELP_WINDOW.set((lambda: self.archive.help.window.frame(
             session, request.path, request.query))
             if helps and isinstance(session, WebSession) else None)

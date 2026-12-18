@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.2 führt aus jedem Hinweis zur passenden Lösung: zur Karte der betroffenen Verbindung, zur
+Kalenderauswahl oder zu genau den Mails einer Fehlergruppe; Kunden sehen statt gesperrter Links einen
+verständlichen Hinweis.
 
 Version 9.10.1 führt alle Verbindungen auf einer Seite zusammen: Zustand, Ziel, Umfang und die passenden
 Schritte je Postfach, IServ-Konto und Zielprofil, auch in Kundeninstanzen.
