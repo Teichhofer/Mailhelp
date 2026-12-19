@@ -1,6 +1,18 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.10.10 and sign-in service 9.10.10 on 19 Dec 2026.
+Reviewed for Mailhelp 9.11.7 and sign-in service 9.10.10 on 19 Dec 2026.
+
+## Version 9.11.7 with host update and landing page (19 Dec 2026) <!-- mailhelp-id:betrieb/version-9117-mit-host-update-und-landingpage-19122026 -->
+
+At 16:52 UTC production, demo and `kunde` switched to `mailhelp-production:9.11.7` (commit `d1ae72ca`,
+pushed with the whole 9.11 series); the sign-in service stayed on `inboxstride-auth:9.10.10-2649cab`.
+Before the switch the candidate read copies of all stored states of the three instances; all were
+readable. No host packages were pending and no reboot is needed. All ten HTTPS checks passed, no
+container restarted, and production's self-test passed all five checks. The landing release
+`20261219T165512Z-d1ae72c` publishes the updated privacy pages. Production still reads its own
+`runtime/prompts.yaml`, so the prompt templates approved in 9.11.7 apply only to `kunde` and the demo for
+now. To roll back use the verified backups ending in 9.11.7-20261219T165059Z; the
+[German record](../Betrieb.md) has the details.
 
 ## Version 9.10.10 with sign-in service and host update (19 Dec 2026) <!-- mailhelp-id:betrieb/version-91010-mit-anmeldedienst-und-host-update-19122026 -->
 

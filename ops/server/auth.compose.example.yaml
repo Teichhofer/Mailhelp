@@ -1,4 +1,4 @@
-# Verifizierter Stand 19.12.2026, Mailhelp 9.10.10, Image inboxstride-auth:9.10.10-2649cab (Tag in .env).
+# Verifizierter Stand 19.12.2026, Mailhelp 9.11.7, Image inboxstride-auth:9.10.10-2649cab (Tag in .env).
 # Zielpfad auf dem Host: /opt/inboxstride-auth/compose.yaml, Compose-Projekt inboxstride-auth.
 # Image aus dem Release-Verzeichnis: docker build -f ops/auth/Dockerfile -t inboxstride-auth:<version>-<sha> .
 # Geheimnisse und Zustand liegen nur auf dem Host (Rechte siehe ops/server/README.md):

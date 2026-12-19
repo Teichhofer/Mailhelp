@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.7 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.8 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.8 dokumentiert die Auslieferung von 9.11.7 auf Produktion, Demo und `kunde` am 19.12.2026.
 
 Version 9.11.7 gibt nach geprüften Modellläufen die Promptvorlagen frei: Persönliche KI-Anweisungen wirken jetzt
 auf die Analyse neuer Mails, und Fragen zum Mailarchiv erhalten zusätzlich eine zusammenfassende KI-Antwort mit

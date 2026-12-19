@@ -3,7 +3,8 @@
 Lokale Umsetzung der [Planung 9.11](Planung-9.11.md) ab 19. Dezember 2026 auf Basis von 9.10.11
 (`a1983ce2`, deployt ist 9.10.10). Jedes Arbeitspaket erhält einen eigenen Commit. Alle Prüfungen laufen lokal
 unter Windows 11 (12 Threads, Python 3.12.10). Push und Deployment der Reihe 9.11 hat der Betreiber am
-19.12.2026 freigegeben (siehe 9.11.7). Der Commit-Hash eines Pakets wird mit dem folgenden Paket nachgetragen.
+19.12.2026 freigegeben (siehe 9.11.7). Seit 19.12.2026, 16:52 UTC, laufen Produktion, Demo und `kunde` auf
+9.11.7 (Betriebsnachweis in [Betrieb](Betrieb.md), dokumentiert mit 9.11.8). Der Commit-Hash eines Pakets wird mit dem folgenden Paket nachgetragen.
 
 Prüfbefehle je Paket: `python -m devtools.check full --workers 12` (Paketbau, alle Python-Tests mit
 100 % Zeilen- und Branch-Abdeckung, Lasttests), danach getrennt
@@ -375,7 +376,8 @@ Regel, dass Testmodule Hilfen nur über `tests/fakes` teilen – beides behoben.
 | 9.11.4 | `ea41c350` | AP 32 – Aus Nutzerentscheidungen bessere Regeln ableiten |
 | 9.11.5 | `fd3d8f54` | AP 33 – Fragen zum eigenen Mailarchiv beantworten |
 | 9.11.6 | `c18ff885` | Gemeinsame Abnahme |
-| 9.11.7 | dieser Commit | Promptvorlagen freigeben; An- und Cc-Zeile an die KI |
+| 9.11.7 | `d1ae72ca` | Promptvorlagen freigeben; An- und Cc-Zeile an die KI |
+| 9.11.8 | dieser Commit | Deployment von 9.11.7 dokumentieren |
 
 **Offen (Stand 9.11.6).** Zwei Promptvorlagen brauchten vor ihrer Wirkung einen geprüften Modelllauf und die
 namentliche Freigabe des Betreibers; beides ist mit 9.11.7 erfolgt.

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.11.8 – Deployment von 9.11.7 dokumentieren
+
+- Produktion, Demo und `kunde` laufen seit 19.12.2026, 16:52 UTC, auf 9.11.7; der Anmeldedienst bleibt auf
+  9.10.10. Host ohne ausstehende Pakete, kein Neustart nötig; Landing-Release `20261219T165512Z-d1ae72c` mit
+  der geänderten Datenschutzerklärung.
+- Betriebsnachweis (Deutsch und Englisch), Serverhandbuch und Serverkonfigurationsvorlagen auf diesen Stand.
+- Hinweis: Die Produktion liest weiterhin ihre eigene `runtime/prompts.yaml`; die freigegebenen Vorlagen
+  wirken dort erst nach bewusstem Ersetzen.
+
 ## 9.11.7 – Promptvorlagen für KI-Anweisungen und Archivfragen freigeben
 
 - Die Analyseschritte Relevanz, Zusammenfassung, Handlungsrouter, Aufgaben- und Terminextraktion erklären das Feld

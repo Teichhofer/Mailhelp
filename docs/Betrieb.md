@@ -1,6 +1,60 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.10.10 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 19.12.2026.
+Geprüft für Mailhelp 9.11.7 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 19.12.2026.
+
+## Version 9.11.7 mit Host-Update und Landingpage (19.12.2026)
+
+Auf Freigabe des Betreibers vom 19.12.2026 im Chat (Promptvorlagen, Push und Auslieferung) liefen am
+19.12. um 16:52 UTC Produktion, Demo und `kunde` auf `mailhelp-production:9.11.7` (Image-ID
+`sha256:28ed1d5f96d135bfab54a262bab4770d2805f620af0c403e19eea3b975e10c82`) aus Commit `d1ae72ca` auf
+`origin/main`; alle Commits der Reihe 9.11 (9.11.0 bis 9.11.7) waren vorher gepusht. Der Anmeldedienst blieb
+auf `inboxstride-auth:9.10.10-2649cab`, weil sich `ops/auth` seit `2649cabb` nicht geändert hat.
+
+1. Lokal bestanden 7.912 Python-Tests und fünf Lasttests bei 100 % Zeilen- und Branch-Abdeckung sowie
+   1.141 Browsertests (Einzelheiten im [Releasebericht 9.11](Release-9.11.md)). Das Quellarchiv aus
+   `git -c core.autocrlf=false archive d1ae72ca` mit den Pfaden von 9.10.10 enthielt 1.221 Dateien,
+   SHA-256 `91df69a74ee070750fe1a31b9d3656b233f1fed7f14d305816635ccda570dd85`
+   (`/opt/mailhelp/uploads/candidate-9117.json`). `stage9117/build_remote.py` prüfte Archiv und Dateien und
+   baute mit `docker build --pull` den Kandidaten `mailhelp-production:9.11.7-candidate-91df69a74ee0`; ohne
+   Netzwerk bestanden Version und Hilfeindex beider Sprachen, `--check` mit schreibgeschützter
+   Produktionskonfiguration und neu eine Prüfung der Paketvorlagen und Empfängerzeilen (Paketvorlagen mit `archive_question` und
+   fünf Schritten mit `user_instructions`, `prepare` liefert `to` und `cc`). Die Rauchtests von 9.10.10
+   bestanden. `states_probe.py` las Kopien aller Bestände: Produktion 8.876 Dateien, Demo 3, `kunde` 6,
+   alle lesbar.
+2. `backup_remote.py` sicherte bei gestoppten Containern die Archive unter `/opt/mailhelp/backups/` mit
+   den Präfixen `upgrade-`, `kunde-upgrade-` und `auth-upgrade-` und der Endung `9.11.7-20261219T165059Z`
+   (Hashes in `/opt/mailhelp/uploads/backup-9117.json`) und startete die Dienste wieder.
+3. `host_update_remote.py` prüfte die Hashes und führte `apt-get update` und `apt-get upgrade -y` aus:
+   keine Pakete ausstehend, keine Holds. `nginx -t` bestand, Binary `/usr/sbin/nginx` (1.28.3),
+   Certbot v5.10.0 aktuell, Kernel 7.0.0-48-generic, kein `/var/run/reboot-required`.
+4. `rollout_remote.py` kopierte die Quelle nach `/opt/mailhelp/releases/9.11.7`, markierte
+   `mailhelp-production:9.11.7`, ersetzte in den drei Compose-Dateien das Image (Produktion auch den
+   Buildpfad), prüfte je Projekt `config --quiet` und wechselte mit `up -d --no-build --no-deps`. Alle zehn
+   HTTPS-Prüfungen lieferten 200. Nach 150 Sekunden: alle Container 9.11.7, kein Neustart, keine Fehler im
+   Protokoll; der Selbsttest der Produktion bestand alle fünf Prüfungen. `mailhelp-trial set-image` meldete
+   IMAGE_UPDATED 0.
+
+`python -m devtools.landing_release compare` meldete für die Datenschutzseiten (Deutsch und Englisch,
+Empfängerangaben bei der KI-Übermittlung) LANDING_VEROEFFENTLICHEN. Das Release `20261219T165512Z-d1ae72c`
+wurde mit `landing_install.py` installiert (Mailhelp-Container unverändert, Formulardienst aktiv); `/`,
+`/en/`, `/datenschutz/`, `/en/privacy/` und der Formulardienst lieferten 200, beide Datenschutzseiten zeigen
+den neuen Text. `retention_remote.py` behielt je Ziel die Sätze 9.11.7, 9.10.10 und 9.9.9 und entfernte die
+drei Sätze zu 9.8.13; danach 2,4 GB frei (88 %). Prüfprotokolle in `/opt/mailhelp/uploads/stage9117/`.
+
+Hinweis: Die Produktion liest weiterhin ihre eigene `runtime/prompts.yaml` (unveränderter Repository-Stand
+`8e512ec2` vom November) und `runtime/decisions_prompts.yaml`. Die in 9.11.7 freigegebenen Vorlagen
+(persönliche KI-Anweisungen, Archivfragen, Empfängerabgleich) wirken deshalb nur auf `kunde` und der Demo;
+die Produktion erhält sie erst nach bewusstem Ersetzen dieser Dateien. Die An- und Cc-Zeile geht mit dem
+Image auf allen Instanzen an die KI.
+
+Rückkehr: zuerst den aktuellen Stand sichern und offene Schreibvorgänge abgleichen. Aus den Sätzen
+`upgrade-9.11.7-20261219T165059Z` und `kunde-upgrade-9.11.7-20261219T165059Z` die Compose-Dateien
+wiederherstellen, je Projekt `config --quiet` prüfen und mit `up -d --no-build --no-deps` auf das
+vorhandene Image 9.10.10 wechseln; der Anmeldedienst bleibt. 9.11 legt neue Zustandsdateien an
+(`ai-instructions-*`, `learned-sender-rules`, `archive-question-sources`), die 9.10.10 ungenutzt liegen lässt;
+Mails mit gespeicherten Anweisungsfassungen (`instructions`) vorher abschließen lassen. Landingpage:
+`/opt/inboxstride/current` auf `20261202T082959Z-42162fe` zurückstellen und `systemctl restart inboxstride`.
+HTTPS-Prüfungen wiederholen.
 
 ## Version 9.10.10 mit Anmeldedienst und Host-Update (19.12.2026)
 
