@@ -34,6 +34,7 @@ from .banners import PAGE_BANNERS, SystemBanner
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
+from .day_overview import DayOverview
 from .experience import ExperienceSite
 from .http import Request, Response
 from .invitation_site import InvitationSite
@@ -420,7 +421,7 @@ class MailhelpSite:
                 overview, self.views.system(self.clock()),
                 metrics.runtime() if metrics is not None else None, self.status_accounts()), "notices": notices,
                 "revision": revision})
-        return Response.json(200, {"fingerprint": f"{overview.fingerprint}-{notices}", "notices": notices,
+        return Response.json(200, {"fingerprint": self.open_fingerprint(overview, session), "notices": notices,
                                    "revision": revision})
 
     def revision(self) -> str:
@@ -447,9 +448,10 @@ class MailhelpSite:
         """9.8.9: changes when a notice of this session appears, changes its kind or disappears."""
         return digest(self.banners(session))
 
-    def open_fingerprint(self, overview: Overview, session: WebSession) -> str:
-        """The open decisions change, or a notice appears or disappears."""
-        return f"{overview.fingerprint}-{self.problem_digest(session)}"
+    def open_fingerprint(self, overview: Overview, session: WebSession, day: DayOverview | None = None) -> str:
+        """The open decisions or the day overview (9.10.6) change, or a notice appears or disappears."""
+        day = day if day is not None else self.review.day.build(overview)
+        return f"{overview.fingerprint}-{day.digest}-{self.problem_digest(session)}"
 
 
 __all__ = ["FORM_TYPE", "MailhelpSite", "PAIR_COOKIE", "SESSION_COOKIE"]

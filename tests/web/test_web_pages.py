@@ -175,8 +175,9 @@ def test_durations_on_the_status_page():
 def test_refresh_state_needs_a_session_and_changes_with_the_data(site, browser):
     state = json.loads(browser.request("GET", "/api/stand", accept="application/json").body)
     # 7.9.2: the open decisions and the notices (9.8.9: every problem; none here) together;
-    # 9.9.6: the notices also on their own, as every state answer names them.
-    assert state == {"fingerprint": ReviewViews(site.auth.store, "UTC").overview().fingerprint + "-"
+    # 9.9.6: the notices also on their own, as every state answer names them; 9.10.6: and the day overview.
+    overview = ReviewViews(site.auth.store, "UTC").overview()
+    assert state == {"fingerprint": overview.fingerprint + "-" + site.site.review.day.build(overview).digest + "-"
                      + digest(()), "notices": digest(()), "revision": site.site.revision()}
     stranger = Browser(site)
     assert stranger.request("GET", "/api/stand", accept="application/json").status == 401

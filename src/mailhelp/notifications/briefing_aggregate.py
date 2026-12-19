@@ -49,6 +49,36 @@ class BriefingContent:
         return not (self.events or self.tasks or self.relevance or self.summaries or self.damaged)
 
 
+@dataclass(frozen=True)
+class MailEntry:
+    """What a briefing takes from one finished mail: when it was analysed and its summary, if any."""
+
+    stamp: datetime
+    irrelevant: bool
+    summary: BriefingSummary | None
+
+
+def mail_entry(store: JsonStore, name: str) -> MailEntry | None:
+    """The entry of the mail state *name*; ``None`` until it is finished. Raises ``CorruptState``.
+
+    9.10.6: also read by the day overview, which keeps the entries of unchanged files.
+    """
+    state = store.peek_model(name, MailState)
+    analysis = store.peek_model("analysis-" + name[5:], AnalysisSnapshot, AnalysisSnapshot())
+    if state is None or state.steps.completion != "completed":
+        return None
+    stamp = analysis.recorded_at or state.created_at
+    if filed_as_irrelevant(state):
+        return MailEntry(stamp, True, None)
+    if state.steps.summary != "completed":
+        return MailEntry(stamp, False, None)
+    summary = None if analysis.removed else analysis.summary or state.summary
+    text = " ".join(summary.sentences) if summary else "Zusammenfassung nicht mehr aufbewahrt."
+    subject = state.display_headers.subject if state.display_headers else "Mail ohne Betreff"
+    return MailEntry(stamp, False, BriefingSummary(state.id, subject, shorten(text, 600),
+                                                   tuple(summary.deadlines) if summary else ()))
+
+
 class BriefingAggregator:
     def __init__(self, store: JsonStore, views: ReviewViews) -> None:
         self.store, self.views = store, views
@@ -76,23 +106,15 @@ class BriefingAggregator:
         scanned = irrelevant = damaged = 0
         for name in state_names.mail_state_names(self.store):
             try:
-                state = self.store.peek_model(name, MailState)
-                analysis = self.store.peek_model("analysis-" + name[5:], AnalysisSnapshot, AnalysisSnapshot())
+                entry = mail_entry(self.store, name)
             except CorruptState:
                 damaged += 1
                 continue
-            if state is None or state.steps.completion != "completed":
-                continue
-            stamp = analysis.recorded_at or state.created_at
-            if not start < stamp <= end:
+            if entry is None or not start < entry.stamp <= end:
                 continue
             scanned += 1
-            if filed_as_irrelevant(state):
+            if entry.irrelevant:
                 irrelevant += 1
-            elif state.steps.summary == "completed":
-                summary = None if analysis.removed else analysis.summary or state.summary
-                text = " ".join(summary.sentences) if summary else "Zusammenfassung nicht mehr aufbewahrt."
-                subject = state.display_headers.subject if state.display_headers else "Mail ohne Betreff"
-                result.append(BriefingSummary(state.id, subject, shorten(text, 600),
-                                               tuple(summary.deadlines) if summary else ()))
+            elif entry.summary is not None:
+                result.append(entry.summary)
         return result, scanned, irrelevant, damaged

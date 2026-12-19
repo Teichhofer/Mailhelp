@@ -133,6 +133,23 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Tagesübersicht (9.10.6, Planung 9.10 AP 11).** `ReviewViews.overview()` sammelt in
+  `Overview.agenda` jeden Vorschlag mit Beginn oder Fälligkeit (`AgendaEntry`). `web/day_overview.py`
+  sortiert sie in den Tag der konfigurierten Zeitzone (`day_window`: lokale Mitternacht bis zur nächsten):
+  zeitgebundene Termine, die den Tag schneiden, ganztägige Termine bis vor ihr (exklusives) Enddatum,
+  Aufgaben mit Fälligkeit heute oder früher (früher = „überfällig“). Geschriebene Zustände (`confirmed`,
+  `writing`, `verifying`, `created`, `simulated`) erscheinen unter Terminen und Aufgaben; offene
+  (`pending_confirmation`, `needs_clarification`) zählt „Heute zu entscheiden“ getrennt („n von m offenen
+  Entscheidungen …“), ohne die Karten der Liste darunter zu wiederholen. Wichtige Nachrichten sind die Zusammenfassungen des Tages
+  (`BriefingAggregator.messages`, höchstens fünf, bis `store.archive_revision` sich ändert oder 30 s
+  vergehen zwischengespeichert). Datenlücken: aktive Kalender- und Aufgabenverbindungen mit Zustand `action`
+  (`/zugaenge#<dienst>-<n>`) und „Kein Kalender verbunden“, wenn Ziele konfiguriert sind, aber kein Kalender
+  aktiv ist. Die Karte ist ein `<details id="tagesuebersicht-karte">` mit einer Zusammenfassungszeile (Anzahlen,
+  Datenlücken als Abzeichen), steht auf `/` und `/offen` vor der Werkzeugleiste (unter 720 px per Flex-`order`
+  direkt nach der Liste, damit die erste Entscheidung im ersten Bild bleibt) und entfällt bei Suche oder Filter;
+  `app.js` erhält beim Austausch den Auf-/Zu-Zustand jedes `details[id]`;
+  `open_fingerprint` und die Standantwort von `/api/stand` enthalten ihren Digest (auch das Datum), sodass sie
+  sich live aktualisiert. Kein Modell- und kein Anbieteraufruf beim Öffnen.
 - **Ergebnisse ohne Neuladen (9.10.5, Planung 9.10 AP 16).** Jede angemeldete Seite trägt
   `data-revision="<Prozess>.<n>"` (`MailhelpSite.revision`: zufällige Prozesskennung je Start und
   `store.revision`), jede Antwort von `/api/stand` nennt `revision`. Seiten mit einer Statusadresse aus

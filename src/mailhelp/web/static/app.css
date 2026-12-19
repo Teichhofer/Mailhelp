@@ -365,6 +365,28 @@ textarea { min-height: 88px; resize: vertical; }
 
 .recent li > span:first-child { overflow-wrap: anywhere; }
 
+/* 9.10.6: personal day overview above the open decisions */
+.day-overview > summary { flex-wrap: wrap; gap: 2px 12px; color: var(--text); }
+.day-overview > summary h2 { margin: 0; font-size: var(--text-l); }
+.day-overview > summary .badge { margin-left: 0; }
+.day-overview[open] > summary { margin-bottom: 8px; }
+.day-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; }
+.day-group h3 { font-size: var(--text-base); margin: 0 0 6px; }
+.day-group p { margin: 4px 0 0; }
+.day-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.day-list li { overflow-wrap: anywhere; line-height: 1.5; }
+.day-list .badge { margin-left: 4px; }
+/* On a phone the first decision stays on the first screen (6.2.8): the day card follows the open list. */
+@media (max-width: 719.98px) {
+  main:has(> .day-overview) { display: flex; flex-direction: column; }
+  main:has(> .day-overview) > * { min-width: 0; }
+  main > .day-overview { order: 1; }
+  main > .open-items ~ *, main > .split-view ~ * { order: 2; }
+  /* Flex items keep their margins apart; these keep the gaps of the normal flow (16 + 12 = 28 px). */
+  main:has(> .day-overview) > .open-toolbar { margin-top: 0; }
+  main:has(> .day-overview) .open-items > h2:first-child { margin-top: 12px; }
+}
+
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 16px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
 .stat strong { display: block; font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }

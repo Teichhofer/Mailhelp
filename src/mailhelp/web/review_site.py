@@ -15,6 +15,7 @@ from . import open_toolbar as tools
 from .actions import confirm_remove_page
 from .auth import WebSession
 from .command_cards import CommandCards
+from .day_overview import DaySource, render_day
 from .http import Request, Response
 from .pages import e
 from .proposal_evaluation_pages import learning_run_hint_banner
@@ -43,6 +44,7 @@ def refresh_target(request: Request) -> str:
 class ReviewSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
+        self.day = DaySource(site)
 
     def home(self, request: Request, session: WebSession) -> Response:
         csrf = self.site.auth.csrf_token(session.id)
@@ -52,6 +54,8 @@ class ReviewSite:
             return Response.text(422, tr("Ungültiger Filter."))
         selected = choice.filter
         overview = self.site.overview()
+        # 9.10.6: built from the whole overview; the tool row narrows only the list below.
+        day = self.day.build(overview)
         total = len(overview.open) + len(overview.relevance)
         def include(view: ProposalView) -> bool:
             # Only the attachment filter needs the mail; reading it for every card cost ~1 ms each.
@@ -81,7 +85,7 @@ class ReviewSite:
                                               min_rejections=min_rejections)
         hint_banner = learning_run_hint_banner(learning_hint, csrf) if learning_hint else ""
         # 9.8.9: problems are page-wide notices; the list reloads when one appears or disappears.
-        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session))
+        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session, day))
         # 4.4: every review result is shown on its card (or as "Deine Aktion"); no second
         # copy from ?ergebnis= on top, which would be announced twice.
         display = OverviewDisplay(
@@ -91,7 +95,8 @@ class ReviewSite:
             no_match=tools.no_match("/offen") if choice.narrowed else None,
         )
         page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
-                             before=hint_banner + tools.toolbar("/offen", choice),
+                             before=hint_banner + ("" if choice.narrowed else render_day(day))
+                             + tools.toolbar("/offen", choice),
                              after=cards.detached(references), display=display)
         return Response.html(200, page)
 

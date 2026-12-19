@@ -1262,6 +1262,18 @@
   "title": "Offene Entscheidungen"
  },
  {
+  "id": "bedienung/tagesuebersicht",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Tagesübersicht"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.10.6 steht über den offenen Entscheidungen die Karte **Heute**, auf dem Telefon direkt unter ihnen,\ndamit die erste Entscheidung im ersten Bild bleibt. Zugeklappt nennt sie den Tag in einer Zeile, etwa\n„1 Termin · 2 fällige Aufgaben (davon 1 überfällig) · 3 wichtige Nachrichten“; aufgeklappt zeigt sie die\nTermine des Tages, fällige und überfällige Aufgaben und die wichtigen Nachrichten von heute. Jede Zeile führt\nzu ihrem Vorschlag oder ihrer Mail. Die offenen Entscheidungen selbst stehen in der Liste; die Karte nennt,\nwie viele davon heute fällig oder überfällig sind. Aufgeklappt bleibt sie auch bei neuen Ergebnissen offen. Der Tag richtet sich nach der eingestellten\nZeitzone: Ein Termin über Mitternacht erscheint an beiden Tagen, ein ganztägiger Termin nur an seinen Tagen,\neine Aufgabe mit Fälligkeit vor heute ist als „überfällig“ markiert. Die Übersicht zeigt, was Mailhelp selbst\nangelegt hat oder anlegen will; den Kalender oder die Aufgabenliste liest sie beim Öffnen nicht und ruft auch\nkeine KI auf. Braucht ein Kalender oder eine Aufgabenliste eine Anmeldung, oder ist kein Kalender verbunden,\nerscheint das unter **Datenlücken** mit einem Link zur Verbindung. Suchst oder filterst du die Liste, wird\ndie Karte ausgeblendet.",
+  "title": "Tagesübersicht"
+ },
+ {
   "id": "bedienung/wischen-auf-dem-telefon",
   "path": [
    "Alltagsbedienung",

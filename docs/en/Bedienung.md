@@ -33,6 +33,10 @@ The bottom navigation remains on the phone even when scrolling at the visible
 screen edge. The safe distance to the Home indicator remains clear. Via “More”
 among other things Status and Settings can be reached.
 
+### Day overview <!-- mailhelp-id:bedienung/tagesuebersicht -->
+
+From 9.10.6 the card **Today** stands above the open decisions, on the phone directly below them so that the first decision stays on the first screen. Folded, it names the day in one line, for example “1 event · 2 due tasks (1 of them overdue) · 3 important messages”; unfolded, it lists today's events, due and overdue tasks and today's important messages. Each row leads to its proposal or email. The open decisions themselves are in the list; the card says how many of them are due today or overdue. Once unfolded, it stays open when new results arrive. The day follows the configured time zone: an event over midnight appears on both days, an all-day event only on its days, and a task due before today is marked “overdue”. The overview shows what Mailhelp has created or wants to create; opening it reads neither the calendar nor the task list and calls no AI. If a calendar or task list needs a sign-in, or no calendar is connected, this appears under **Data gaps** with a link to the connection. While you search or filter the list, the card is hidden.
+
 ### Swiping on the phone <!-- mailhelp-id:bedienung/wischen-auf-dem-telefon -->
 
 On release, the final finger position counts. Pulled to the right or left beyond the threshold, it triggers the displayed action; normal scrolling and a swipe canceled by the browser send nothing.

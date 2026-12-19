@@ -286,4 +286,47 @@ Andere Seiten laden wie bisher neu. Eine Textmarkierung innerhalb ersetzter Inha
 
 **Rückkehr.** Auf 9.10.4 zurück ohne Datenänderung; geöffnete Seiten laden danach wieder vollständig neu.
 
-**Commit.** Wird mit 9.10.6 nachgetragen.
+**Commit.** `233fd323` – Mailhelp 9.10.5 – AP 16 – Ergebnisse ohne Neuladen aktualisieren.
+
+## AP 11 – Persönliche Tagesübersicht auf der Startseite anzeigen (9.10.6)
+
+**Ausgangslage.** Die Startseite zeigte nur die offenen Entscheidungen. Termine, fällige Aufgaben und die
+Zusammenfassungen des Tages gab es nur im geplanten Briefing, das beim Versand Kalender und Aufgaben abfragt.
+
+**Umsetzung.** `ReviewViews.overview()` sammelt jeden Vorschlag mit Beginn oder Fälligkeit als `AgendaEntry`.
+`web/day_overview.py` ordnet sie in den Tag der eingestellten Zeitzone ein (Termine, die den Tag schneiden;
+ganztägige Termine bis vor ihr exklusives Enddatum; Aufgaben mit Fälligkeit heute oder früher, früher als
+„überfällig“) und zählt offene Vorschläge getrennt als „Heute zu entscheiden“. Wichtige Nachrichten sind die
+Zusammenfassungen des Tages (`briefing_aggregate.mail_entry`, mit dem Briefing gemeinsam); `DaySource` liest
+eine Mail nur nach einer Änderung ihrer Datei neu. Datenlücken: Kalender- und Aufgabenverbindungen mit
+Handlungsbedarf und „Kein Kalender verbunden“. Die Karte ist aufklappbar, nennt den Tag zugeklappt in einer
+Zeile, steht über der Liste (unter 720 px direkt nach ihr) und entfällt bei Suche oder Filter. Ihr Digest ist
+Teil des Fingerabdrucks von Offen und der Standantwort; `app.js` erhält beim Austausch den Zustand von
+`details[id]`.
+
+**Tests.** `tests/web/test_day_overview_910.py` (10 Tests: Abnahme mit Termin über Mitternacht, ganztägigem
+Termin, überfälligen Aufgaben und UTC-Zeitpunkten in Europe/Berlin; Tag mit Zeitumstellung; Nachrichten mit
+Grenze; Karte mit Links, Datenlücken und leeren Gruppen; Englisch; Startseite ohne Modell-, Briefing- und
+Schreibaufruf und ohne Karte bei Filter; Seite und Standantwort stimmen überein und folgen dem Datum;
+Datenlücken aus Zugriffsproblemen und ohne Kalender; Nachrichten werden nur nach Dateiänderung neu gelesen).
+Browser: `ui_tests/test_ui_day_overview.py` (zugeklappt mit Zusammenfassung, aufgeklappt mit Gruppen, neue
+überfällige Aufgabe ohne Neuladen bei offen bleibender Karte, Link zur Quelle; Desktop, iPhone, schmal).
+Angepasst: `tests/web/test_web_pages.py` (Standantwort mit Digest).
+
+**Ergebnis.** Python: 7.738 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Der erste Gesamtlauf scheiterte am Lasttest mit 2.000 Mails (Median 1,19 s statt unter 0,5 s), weil
+die Nachrichten bei jeder Änderung alle Mailzustände neu lasen; mit dem dateiweisen Zwischenspeicher lag der
+Median im A/B-Vergleich bei 357–421 ms gegenüber 395–400 ms auf 9.10.5. Browser: Der erste Lauf ergab 34
+Fehler, weil die Überschrift „Offene Entscheidungen für heute“ mit der Seitenüberschrift kollidierte, Titel
+doppelt erschienen und die Karte auf dem schmalen Telefon die erste Entscheidung aus dem ersten Bild schob;
+daraus entstanden die aufklappbare Karte, die gezählten Entscheidungen und die Anordnung unter 720 px. Der
+vollständige Lauf ergab 1.102 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Die Übersicht zeigt, was Mailhelp angelegt hat oder anlegen will; Einträge, die direkt im
+Kalender oder in der Aufgabenliste entstanden oder dort erledigt wurden, kennt sie nicht (eine dort erledigte
+Aufgabe bleibt „überfällig“). Wichtige Nachrichten sind alle Zusammenfassungen des Tages, höchstens fünf
+mit Link auf die übrigen.
+
+**Rückkehr.** Auf 9.10.5 zurück ohne Datenänderung; die Karte entfällt.
+
+**Commit.** Wird mit 9.10.7 nachgetragen.

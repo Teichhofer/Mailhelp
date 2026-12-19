@@ -33,6 +33,21 @@ Die untere Navigation bleibt auf dem Telefon auch beim Scrollen am sichtbaren
 Bildschirmrand. Der Sicherheitsabstand zum Home-Indikator bleibt frei. Über „Mehr“
 sind unter anderem Status und Einstellungen erreichbar.
 
+### Tagesübersicht
+
+Ab 9.10.6 steht über den offenen Entscheidungen die Karte **Heute**, auf dem Telefon direkt unter ihnen,
+damit die erste Entscheidung im ersten Bild bleibt. Zugeklappt nennt sie den Tag in einer Zeile, etwa
+„1 Termin · 2 fällige Aufgaben (davon 1 überfällig) · 3 wichtige Nachrichten“; aufgeklappt zeigt sie die
+Termine des Tages, fällige und überfällige Aufgaben und die wichtigen Nachrichten von heute. Jede Zeile führt
+zu ihrem Vorschlag oder ihrer Mail. Die offenen Entscheidungen selbst stehen in der Liste; die Karte nennt,
+wie viele davon heute fällig oder überfällig sind. Aufgeklappt bleibt sie auch bei neuen Ergebnissen offen. Der Tag richtet sich nach der eingestellten
+Zeitzone: Ein Termin über Mitternacht erscheint an beiden Tagen, ein ganztägiger Termin nur an seinen Tagen,
+eine Aufgabe mit Fälligkeit vor heute ist als „überfällig“ markiert. Die Übersicht zeigt, was Mailhelp selbst
+angelegt hat oder anlegen will; den Kalender oder die Aufgabenliste liest sie beim Öffnen nicht und ruft auch
+keine KI auf. Braucht ein Kalender oder eine Aufgabenliste eine Anmeldung, oder ist kein Kalender verbunden,
+erscheint das unter **Datenlücken** mit einem Link zur Verbindung. Suchst oder filterst du die Liste, wird
+die Karte ausgeblendet.
+
 ### Wischen auf dem Telefon
 
 Beim Loslassen zählt die endgültige Fingerposition. Nach rechts bzw. links über die

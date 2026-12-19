@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.6 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.6 zeigt auf der Startseite eine persönliche Tagesübersicht: Termine von heute, fällige und
+überfällige Aufgaben und wichtige Nachrichten, jeweils mit Link zur Quelle, dazu die Zahl der heute fälligen
+Entscheidungen – in der eingestellten Zeitzone und ohne zusätzlichen KI-Aufruf; fehlende Zugänge erscheinen
+als Datenlücke.
 
 Version 9.10.5 aktualisiert offene Entscheidungen, Mails und Verbindungen ohne Neuladen: Fokus,
 Scrollposition, Auswahl und angefangene Texte bleiben erhalten, veraltete Antworten werden verworfen, bei

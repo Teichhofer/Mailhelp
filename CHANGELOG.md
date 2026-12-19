@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.10.6 – Persönliche Tagesübersicht auf der Startseite (AP 11)
+
+- Über den offenen Entscheidungen (auf dem Telefon darunter) steht die aufklappbare Karte **Heute**: Termine
+  des Tages, fällige und überfällige Aufgaben und wichtige Nachrichten von heute, jede Zeile mit Link zur
+  Quelle, dazu die Zahl der heute fälligen offenen Entscheidungen; zugeklappt fasst eine Zeile den Tag zusammen.
+- Tage richten sich nach der eingestellten Zeitzone (Termine über Mitternacht, ganztägige Termine,
+  überfällige Aufgaben). Fehlende oder gestörte Kalender und Aufgabenlisten erscheinen als **Datenlücke**.
+- Beim Öffnen kein KI-Aufruf und kein Abruf beim Kalender- oder Aufgabendienst; die Karte aktualisiert sich
+  ohne Neuladen.
+
 ## 9.10.5 – Ergebnisse ohne Neuladen aktualisieren (AP 16)
 
 - **Offen**, **Mails** und **Einstellungen → Verbindungen** übernehmen neue Ergebnisse an Ort und Stelle,

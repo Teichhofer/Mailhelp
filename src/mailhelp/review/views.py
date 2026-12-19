@@ -80,6 +80,9 @@ from .view_models import (
     STATUS_LABELS as STATUS_LABELS,
 )
 from .view_models import (
+    AgendaEntry as AgendaEntry,
+)
+from .view_models import (
     ConflictChoice as ConflictChoice,
 )
 from .view_models import (
@@ -188,7 +191,8 @@ class ReviewViews:
             if cached is not None and cached[0] == key and now - cached[1] < OVERVIEW_MAX_AGE_SECONDS:
                 return cached[2]
             reader = _Reader(self.store, listing=listing)
-            proposals = self._proposals(reader)
+            agenda: list[AgendaEntry] = []
+            proposals = self._proposals(reader, agenda)
             relevance = self._relevance(reader)
             failed = self._failed(reader)
             run = self._run(reader)
@@ -199,7 +203,7 @@ class ReviewViews:
                         key=lambda view: view.updated_at or _EPOCH, reverse=True)[:RECENT_LIMIT]
         overview = Overview(
             relevance=tuple(relevance), open=tuple(open_views), recent=tuple(recent),
-            run=run, damaged=len(reader.damaged), failed=failed,
+            run=run, damaged=len(reader.damaged), failed=failed, agenda=tuple(agenda),
             fingerprint=_fingerprint(relevance, open_views, recent) + "-" + hashlib.sha256(
                 repr(key[:2]).encode()).hexdigest()[:8],
         )
@@ -351,7 +355,7 @@ class ReviewViews:
             started = run.created_at if started is None else max(started, run.created_at)
         return RunStatus(counters=counters, run_complete=complete, started_at=started)
 
-    def _proposals(self, reader: _Reader) -> list[tuple[ProposalView, tuple[int, int]]]:
+    def _proposals(self, reader: _Reader, agenda: list[AgendaEntry]) -> list[tuple[ProposalView, tuple[int, int]]]:
         pointer = reader.model("telegram-dialog", TelegramDialogState) or TelegramDialogState()
         outbox = reader.model("telegram-outbox", TelegramOutboxState) or TelegramOutboxState()
         queued = {(entry.mail_id, entry.proposal_id, entry.version)
@@ -377,6 +381,9 @@ class ReviewViews:
             view = self._view(proposal, mail, clarification, pointer, current,
                               (mail_id, proposal.id, proposal.version) in queued, self._verification(reader, proposal))
             result.append((view, _mail_position(mail, proposal)))
+            if proposal.start is not None or proposal.due is not None:
+                agenda.append(AgendaEntry(mail_id, proposal.id, proposal.kind.value, view.card.title, proposal.status,
+                                          proposal.start, proposal.end, proposal.due))
         return result
 
     def _verification(self, reader: _Reader, proposal: Proposal) -> VerificationSummary | None:

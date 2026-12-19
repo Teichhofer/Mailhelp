@@ -118,7 +118,13 @@ function mailhelpText(text) {
     if (lost) return false;
     var active = document.activeElement, x = window.scrollX, y = window.scrollY;
     var focused = main.contains(active) ? identity(active) : "";
+    // 9.10.6: a section the reader opened or closed (such as the day overview) keeps that state.
+    var folds = {};
+    main.querySelectorAll("details[id]").forEach(function (fold) { folds[fold.id] = fold.open; });
     main.replaceChildren.apply(main, Array.from(next.childNodes));
+    main.querySelectorAll("details[id]").forEach(function (fold) {
+      if (fold.id in folds) fold.open = folds[fold.id];
+    });
     var now = byIdentity(main, FIELDS);
     kept.forEach(function (pair) {
       var field = now[pair[0]];

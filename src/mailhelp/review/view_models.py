@@ -258,6 +258,20 @@ class RunStatus:
 
 
 @dataclass(frozen=True)
+class AgendaEntry:
+    """9.10.6: a dated event or task of the stored state, for the day overview; no provider is read."""
+
+    mail_id: str
+    proposal_id: str
+    kind: str
+    title: str
+    status: ProposalStatus
+    start: date | datetime | None = None
+    end: date | datetime | None = None
+    due: date | datetime | None = None
+
+
+@dataclass(frozen=True)
 class Overview:
     relevance: tuple[RelevanceView, ...]
     open: tuple[ProposalView, ...]
@@ -267,6 +281,8 @@ class Overview:
     fingerprint: str
     # 9.8.9: mails whose processing stopped with an error (as "Mails mit Fehler" on the status page).
     failed: int = 0
+    # 9.10.6: every dated event and task, open or written, for the day overview on the start page.
+    agenda: tuple[AgendaEntry, ...] = ()
 
 
 @dataclass(frozen=True)
