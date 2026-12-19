@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.7 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.7 lässt in der Fehlerliste einzelne Mails oder die ganze Seite per Kästchen markieren und
+gemeinsam erneut versuchen oder ignorieren; Markierungen bleiben beim Seitenwechsel erhalten, die
+Bestätigung nennt Zahl, Umfang und nicht ausführbare Mails mit Grund, und übersprungene Mails werden danach
+mit Namen gemeldet.
 
 Version 9.10.6 zeigt auf der Startseite eine persönliche Tagesübersicht: Termine von heute, fällige und
 überfällige Aufgaben und wichtige Nachrichten, jeweils mit Link zur Quelle, dazu die Zahl der heute fälligen

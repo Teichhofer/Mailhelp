@@ -18,6 +18,7 @@ from ..review.queries import ArchiveQueries
 from ..runtime.lifecycle import Lifecycle
 from ..support.metrics import MetricsRecorder
 from .failure_batch import FailureBatchSite
+from .failure_selection import MAX_SELECTION, SELECTION_KEYS
 from .help_site import HelpSite
 from .history_site import HistorySite
 from .http import Request, Response
@@ -50,6 +51,24 @@ class ArchiveSite:
         if any(len(value) != 1 for value in values.values()):
             raise ValueError("Doppelte Filter")
         return {key: value[0] for key, value in values.items()}
+
+    @staticmethod
+    def selection_parameters(request: Request) -> tuple[dict[str, str], list[str], bool]:
+        """9.10.7: the filters, the marked failed mails and whether to mark the whole page.
+
+        "Alle auf dieser Seite markieren" names its page (``markieren=<n>``); the other values of the
+        selection form are set aside.
+        """
+        values = parse_qs(request.query, max_num_fields=MAX_SELECTION + 40)
+        chosen = values.pop("mail", [])
+        mark = values.pop("markieren", [])
+        for key in SELECTION_KEYS:
+            values.pop(key, None)
+        if mark:
+            values["page"] = mark
+        if any(len(value) != 1 for value in values.values()):
+            raise ValueError("Doppelte Filter")
+        return {key: value[0] for key, value in values.items()}, chosen, bool(mark)
 
     def queue(self, request: Request, command: ReviewCommand | AdminCommand) -> Response:
         try:

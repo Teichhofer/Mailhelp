@@ -1549,6 +1549,18 @@
   "title": "Fehlgeschlagene Mails"
  },
  {
+  "id": "bedienung/mails-gezielt-auswaehlen",
+  "path": [
+   "Alltagsbedienung",
+   "Fehlgeschlagene Mails",
+   "Mails gezielt auswählen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.10.7 hat jede Zeile der Fehlerliste ein Kästchen **Auswählen**. **Alle auf dieser Seite markieren**\nsetzt alle Kästchen der angezeigten Seite. Mit **Vorherige Seite** und **Nächste Seite** bleiben deine\nMarkierungen erhalten; über der Liste steht dann, wie viele Mails auf anderen Seiten markiert sind. **Markierte erneut\nversuchen** und **Markierte ignorieren** führen zur Bestätigung, die Zahl und Umfang nennt („Möchtest du die\n3 markierten Mails …“) und jede markierte Mail aufführt, die gerade nicht ausgeführt werden kann – mit Grund,\netwa „inzwischen geändert“, „erneuter Versuch bereits angefordert“ oder „nur Ignorieren möglich“. Die Auswahl\ngilt für genau den Stand, den du gesehen hast: Ändert sich eine Mail vor dem Ausführen, wird sie übersprungen,\nund die Liste nennt sie danach mit Namen. Ein doppelter Klick reiht nichts doppelt ein („… waren bereits\neingereiht“); ist die Warteschlange voll, nennt die Liste jede nicht eingereihte Mail.",
+  "title": "Mails gezielt auswählen"
+ },
+ {
   "id": "bedienung/eigene-werte-in-einer-kundeninstanz",
   "path": [
    "Alltagsbedienung",

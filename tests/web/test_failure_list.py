@@ -216,8 +216,11 @@ def test_a_mail_changed_after_the_confirmation_is_skipped(web):
     state.analysis_round += 1
     web.store.save("mail-" + mail_id(2), state.model_dump(mode="json"))
     location = web.browser.request("POST", "/mails/fehler/alle", form).headers["Location"]
-    assert location.endswith("eingereiht=1&von=2")
-    assert "1 übersprungen (bereits eingereiht oder inzwischen geändert)." in         web.browser.request("GET", location).body.decode()
+    assert location.endswith(f"eingereiht=1&von=2&geaendert={mail_id(2)}")
+    # 9.10.7: the skipped mail is named with its reason.
+    page = web.browser.request("GET", location).body.decode()
+    assert "1 Mails eingereiht." in page
+    assert "Übersprungen, weil inzwischen geändert oder verarbeitet: „" in page
 
 
 def test_retrying_all_skips_requested_and_non_retryable_mails(web, monkeypatch):
@@ -254,4 +257,8 @@ def test_a_full_queue_stops_the_batch(web, monkeypatch):
     def full(command):
         raise CommandInboxFull("voll")
     monkeypatch.setattr(web.site.commands, "submit", full)
-    assert web.browser.request("POST", "/mails/fehler/alle", form).headers["Location"].endswith("eingereiht=0&von=2")
+    location = web.browser.request("POST", "/mails/fehler/alle", form).headers["Location"]
+    # 9.10.7: every mail not queued is named on the list, never lost unseen.
+    assert location.endswith("eingereiht=0&von=2&voll=" + ",".join(form["mails"].replace(":1", "").split(",")))
+    monkeypatch.undo()
+    assert "Nicht eingereiht, weil die Warteschlange voll ist" in web.browser.request("GET", location).body.decode()

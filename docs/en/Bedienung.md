@@ -383,6 +383,10 @@ Since 9.9.3, “Errors by cause” above the error list groups failures of the s
 
 Above the error list are **Try all again** and **Ignore all**. A confirmation page first states the number of affected Mails; only there is the action triggered. Afterwards the list reports how many Mails were queued. Mails that have changed in the meantime or are already queued are skipped. The banner also offers **Retry all**. When analysis data has expired and no proposals or write attempts exist, Mailhelp can retrieve the original email again if it is still available. This may use AI points. Both buttons only change the stored state. A new Event or a Task still requires its own confirmation of the suggestion.
 
+### Selecting emails one by one <!-- mailhelp-id:bedienung/mails-gezielt-auswaehlen -->
+
+From 9.10.7 every row of the error list has a **Select** box. **Mark all on this page** ticks all boxes of the page shown. With **Previous page** and **Next page** your marks stay; above the list it then says how many emails are marked on other pages. **Retry marked** and **Ignore marked** lead to a confirmation that states number and scope (“Do you want to queue the 3 marked emails …”) and lists every marked email that cannot run right now, with its reason, such as “changed meanwhile”, “retry already requested” or “can only be ignored”. The selection applies to exactly the state you saw: if an email changes before the action runs, it is skipped and the list names it afterwards. A double click queues nothing twice (“… were already queued”); if the queue is full, the list names every email that was not queued.
+
 ### Own values in a customer instance <!-- mailhelp-id:bedienung/eigene-werte-in-einer-kundeninstanz -->
 
 In a customer instance **Settings → General** (since 8.8.2) holds your own values: language, time zone,

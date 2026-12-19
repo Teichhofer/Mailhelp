@@ -19,6 +19,7 @@ from ..review.explanation import OUTCOME_LABELS, Explanation, Outcome, Step
 from ..review.queries import ArchiveQuery
 from ..review.search import Hit
 from ..review.views import STATUS_LABELS
+from . import failure_selection as selection
 from .actions import failure_forms, recheck_form
 from .calls_page import filters, metric_link
 from .charts import statistics_charts
@@ -264,7 +265,8 @@ def _archive_filters(query: ArchiveQuery, topics: list[str], mailboxes: dict[str
     return filters
 
 
-def _archive_row(item: dict[str, Any], zone: str, mailboxes: dict[str, tuple[int, str]], csrf: str = "") -> str:
+def _archive_row(item: dict[str, Any], zone: str, mailboxes: dict[str, tuple[int, str]], csrf: str = "",
+                 selected: frozenset[str] | None = None) -> str:
 
     badges = [f'<span class="badge">{e(RELEVANCE_LABELS.get(item["relevance"], item["relevance"]))}</span>']
     if mailboxes:
@@ -283,30 +285,39 @@ def _archive_row(item: dict[str, Any], zone: str, mailboxes: dict[str, tuple[int
                if csrf and item.get("recheck_round") is not None else "")
     return row(f'/mail/{item["id"]}', item["subject"],
                f'{sender_name(item["sender"])} · {_local_time(item["received"], zone)}', " ".join(badges),
-               summary + _hit(item.get("hit")) + recheck + _failure(item, csrf))
+               summary + _hit(item.get("hit")) + recheck + _failure(item, csrf, selected))
 
 
-def _failure(item: dict[str, Any], csrf: str) -> str:
-    """7.3: cause, stage and attempts of a failed mail, with its actions and the report link."""
+def _failure(item: dict[str, Any], csrf: str, selected: frozenset[str] | None = None) -> str:
+    """7.3: cause, stage and attempts of a failed mail, with its actions and the report link.
+
+    9.10.7: in the failure list (*selected* given) each failed mail can be chosen for a batch action.
+    """
     if not item["failed"]:
         return ""
+    choice = selection.checkbox(item, selected) if selected is not None else ""
     if item["retry_pending"]:
-        return tr(
+        return choice + tr(
             '<p class="row-detail">Erneuter Versuch angefordert; die Mail wird beim nächsten Abruf verarbeitet.</p>'
         )
     summary = error_summary(item["error_code"], item["error_stage"], item["error_attempts"])
     line = f'<p class="row-detail">{e(stored(summary))}</p>'
     forms = failure_forms(csrf, item["id"], item["analysis_round"], retryable=item["retryable"], back_to_list=True)
     # Without JavaScript the link jumps to the report on the mail page; with it, a dialog opens.
-    return line + forms + (f'<p><a class="button small" href="/mail/{e(item["id"])}#fehlerbericht" '
+    return choice + line + forms + (f'<p><a class="button small" href="/mail/{e(item["id"])}#fehlerbericht" '
                            f'data-error-report>Details</a></p>')
 
 
 def mail_list_page(query: ArchiveQuery, items: list[dict[str, Any]], total: int, damaged: int,
                    topics: list[str], zone: str, mailboxes: dict[str, tuple[int, str]] | None = None,
-                   csrf: str = "", *, result: str = "") -> str:
-    """Search and filters for stored mails; works without JavaScript."""
+                   csrf: str = "", *, result: str = "", chosen: list[tuple[str, int]] | None = None) -> str:
+    """Search and filters for stored mails; works without JavaScript.
+
+    9.10.7: *chosen* (the failure list only) adds the selection form and keeps the choice across pages.
+    """
     mailboxes = mailboxes or {}
+    selected = frozenset(mail_id for mail_id, _round in chosen) if chosen is not None else None
+    bar = selection.selection_bar(query, items, chosen) if chosen is not None else ""
     active = sum(1 for value in (query.relevance, query.topic, query.state, query.status is not None, query.since,
                                  query.until, query.sort != "received", query.postfach, query.gruppe) if value)
     body = (
@@ -334,7 +345,8 @@ def mail_list_page(query: ArchiveQuery, items: list[dict[str, Any]], total: int,
     )
     if not items:
         body += tr('<p class="empty">Keine gespeicherte Mail passt zu dieser Suche.</p>')
-    body += f'<ul class="row-list">{"".join(_archive_row(item, zone, mailboxes, csrf) for item in items)}</ul>'
+    rows = "".join(_archive_row(item, zone, mailboxes, csrf, selected) for item in items)
+    body += f'{bar}<ul class="row-list">{rows}</ul>'
     pages = []
     for number, text in ((query.page - 1, msg("Vorherige Seite")), (query.page + 1, msg("Nächste Seite"))):
         if 1 <= number <= max(1, (total + query.size - 1) // query.size):
@@ -342,7 +354,9 @@ def mail_list_page(query: ArchiveQuery, items: list[dict[str, Any]], total: int,
             parameters["page"] = number
             parameters = {k: v for k, v in parameters.items() if v not in ("", None)}
             pages.append(f'<a class="button" href="/mails?{e(urlencode(parameters))}">{text}</a>')
-    if pages:
+    if bar:
+        body += selection.page_buttons(query, total)
+    elif pages:
         body += f'<p class="actions">{" ".join(pages)}</p>'
     if damaged:
         body += notice(

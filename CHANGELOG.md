@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.10.7 – Mails gezielt per Checkbox auswählen (AP 17)
+
+- Jede Zeile der Fehlerliste hat ein Kästchen; **Alle auf dieser Seite markieren** markiert die angezeigte
+  Seite, und Markierungen bleiben beim Seitenwechsel erhalten.
+- **Markierte erneut versuchen** und **Markierte ignorieren** bestätigen Zahl und Umfang und nennen jede
+  markierte Mail, die nicht ausgeführt werden kann, mit Grund.
+- Die Auswahl ist an Mail und Analyserunde gebunden: Eine inzwischen geänderte Mail wird übersprungen und
+  danach in der Liste genannt; doppelte Klicks reihen nichts doppelt ein, bei voller Warteschlange wird jede
+  nicht eingereihte Mail genannt.
+
 ## 9.10.6 – Persönliche Tagesübersicht auf der Startseite (AP 11)
 
 - Über den offenen Entscheidungen (auf dem Telefon darunter) steht die aufklappbare Karte **Heute**: Termine

@@ -618,6 +618,18 @@ Die Analyse kann KI-Punkte verbrauchen.
 Beide Schaltflächen ändern nur den gespeicherten Zustand. Ein neuer Termin oder eine
 Aufgabe benötigt weiterhin eine eigene Bestätigung des Vorschlags.
 
+### Mails gezielt auswählen
+
+Ab 9.10.7 hat jede Zeile der Fehlerliste ein Kästchen **Auswählen**. **Alle auf dieser Seite markieren**
+setzt alle Kästchen der angezeigten Seite. Mit **Vorherige Seite** und **Nächste Seite** bleiben deine
+Markierungen erhalten; über der Liste steht dann, wie viele Mails auf anderen Seiten markiert sind. **Markierte erneut
+versuchen** und **Markierte ignorieren** führen zur Bestätigung, die Zahl und Umfang nennt („Möchtest du die
+3 markierten Mails …“) und jede markierte Mail aufführt, die gerade nicht ausgeführt werden kann – mit Grund,
+etwa „inzwischen geändert“, „erneuter Versuch bereits angefordert“ oder „nur Ignorieren möglich“. Die Auswahl
+gilt für genau den Stand, den du gesehen hast: Ändert sich eine Mail vor dem Ausführen, wird sie übersprungen,
+und die Liste nennt sie danach mit Namen. Ein doppelter Klick reiht nichts doppelt ein („… waren bereits
+eingereiht“); ist die Warteschlange voll, nennt die Liste jede nicht eingereihte Mail.
+
 ## Weitere Seiten
 
 ### Eigene Werte in einer Kundeninstanz

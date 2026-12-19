@@ -133,6 +133,19 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Mails gezielt auswählen (9.10.7, Planung 9.10 AP 17).** In der Fehlerliste (`/mails?state=failed`)
+  trägt jede fehlgeschlagene Zeile ein Kästchen `name="mail" value="<id>:<analysis_round>"
+  form="fehlerauswahl"` (`web/failure_selection.py`). Das GET-Formular `fehlerauswahl` über der Liste enthält
+  die Filter, `umfang=auswahl`, die Markierungen anderer Seiten als versteckte Werte sowie **Alle auf dieser
+  Seite markieren** (`formaction="/mails"`, `markieren=<Seite>`) und die Aktionen; die Seitenknöpfe senden
+  dasselbe Formular an `/mails`, sodass Markierungen erhalten bleiben (`ArchiveSite.selection_parameters`,
+  höchstens 200). `/mails/fehler/alle` mit `umfang=auswahl` bestätigt „die n markierten Mails“ und listet
+  unter „Nicht ausführbar“ jede markierte Mail mit Grund (`blocked_reason`: nicht mehr fehlgeschlagen,
+  inzwischen geändert, erneuter Versuch bereits angefordert, nur Ignorieren möglich); der Rückweg behält die
+  Markierungen. Die Ausführung leitet zur Liste mit `eingereiht`, `von`, `geaendert` (veraltet oder
+  Schlüsselkonflikt) und `voll` (nach `CommandInboxFull` nicht eingereiht) weiter; die Liste nennt diese Mails
+  mit Betreff und die bereits eingereihten als Anzahl. Ohne `umfang` gilt die Aktion wie bisher für alle
+  (oder die gewählte Gruppe).
 - **Tagesübersicht (9.10.6, Planung 9.10 AP 11).** `ReviewViews.overview()` sammelt in
   `Overview.agenda` jeden Vorschlag mit Beginn oder Fälligkeit (`AgendaEntry`). `web/day_overview.py`
   sortiert sie in den Tag der konfigurierten Zeitzone (`day_window`: lokale Mitternacht bis zur nächsten):

@@ -329,4 +329,40 @@ mit Link auf die übrigen.
 
 **Rückkehr.** Auf 9.10.5 zurück ohne Datenänderung; die Karte entfällt.
 
-**Commit.** Wird mit 9.10.7 nachgetragen.
+**Commit.** `44e4b3cd` – Mailhelp 9.10.6 – AP 11 – Persönliche Tagesübersicht auf der Startseite anzeigen.
+
+## AP 17 – Mails gezielt per Checkbox auswählen (9.10.7)
+
+**Ausgangslage.** Die Fehlerliste bot je Mail **Erneut versuchen** und **Ignorieren** sowie Sammelaktionen für
+alle Fehler oder eine Gruppe. Eine Teilmenge ließ sich nicht wählen; nach einer Sammelaktion nannte die Liste
+nur, wie viele Mails übersprungen wurden, nicht welche und warum, und ein Abbruch bei voller Warteschlange
+blieb unbenannt.
+
+**Umsetzung.** `web/failure_selection.py`: Kästchen je fehlgeschlagener Zeile (`<id>:<Analyserunde>`, über das
+`form`-Attribut am GET-Formular `fehlerauswahl`), **Alle auf dieser Seite markieren**, Seitenknöpfe, die die
+Markierungen mitsenden, und der Hinweis auf Markierungen anderer Seiten; `ArchiveSite.selection_parameters`
+liest bis zu 200 Markierungen. `failure_batch`: Bestätigung „die n markierten Mails“ mit „Nicht ausführbar“ und
+Grund je Mail (`blocked_reason`), Rückweg mit Markierungen; die Ausführung meldet veraltete Mails
+(`geaendert`) und bei voller Warteschlange nicht eingereihte (`voll`) mit Kennung, die Liste nennt sie mit
+Betreff und bereits eingereihte als Anzahl.
+
+**Tests.** `tests/web/test_failure_selection_910.py` (13 Tests: Abnahme mit 27 Fehlern, drei Markierungen über
+zwei Seiten, einer Änderung vor der Ausführung und doppeltem Absenden; ganze Seite markieren mit erhaltenen
+Markierungen und Seite; nicht ausführbare Mails mit Grund und leere Auswahl; Kästchen nur in der Fehlerliste;
+gefälschte und zu große Auswahlen; Schlüsselkonflikt; ungültige Ergebnisangaben). Browser:
+`ui_tests/test_ui_failure_selection.py` (Markieren über zwei Seiten und zurück, Änderung vor der Bestätigung,
+Doppelklick reiht genau zwei ein; Seite markieren, nicht ausführbare Mail, Rückweg mit Markierung). Angepasst:
+`tests/web/test_failure_list.py` (übersprungene und nicht eingereihte Mails werden jetzt benannt).
+
+**Ergebnis.** Python: 7.751 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Der erste Gesamtlauf scheiterte an der Dokumentationsprüfung, weil die Anleitung „Auf anderen
+Seiten markiert: 2“ mit Zahl zitierte; die Stelle ist umformuliert. Browser: 1.108 bestanden, 234
+übersprungen, Exit 0.
+
+**Grenzen.** Höchstens 200 Markierungen auf einmal; mehr lehnt die Bestätigung ab. Ändert sich der Filter
+(Suche, Gruppe), beginnt die Auswahl neu. Markierungen leben nur in der Adresse der Seite, nicht über die
+Sitzung hinaus.
+
+**Rückkehr.** Auf 9.10.6 zurück ohne Datenänderung; die Sammelaktionen für alle oder eine Gruppe bleiben.
+
+**Commit.** Wird mit 9.10.8 nachgetragen.

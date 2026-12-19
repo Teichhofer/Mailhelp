@@ -1797,4 +1797,24 @@ CATALOG: dict[str, str] = {
     '{count} offene Entscheidung, keine heute fällig.': '{count} open decision, none due today.',
     '{count} offene Entscheidungen, keine heute fällig.': '{count} open decisions, none due today.',
     'Heute zu entscheiden': 'To decide today',
+    # 9.10.7: marking failed mails
+    '„{subject}“ auswählen': 'Select “{subject}”',
+    'Auf anderen Seiten markiert: {count}': 'Marked on other pages: {count}',
+    'Alle auf dieser Seite markieren': 'Mark all on this page',
+    'Markierte erneut versuchen': 'Retry marked',
+    'Markierte ignorieren': 'Ignore marked',
+    'Möchtest du die {n} markierten Mails erneut zur Verarbeitung einreihen?':
+        'Do you want to queue the {n} marked emails for processing again?',
+    'Möchtest du die {n} markierten Mails als nicht verarbeitet ablegen?':
+        'Do you want to file the {n} marked emails as not processed?',
+    'nicht mehr fehlgeschlagen': 'no longer failed',
+    'inzwischen geändert': 'changed meanwhile',
+    'erneuter Versuch bereits angefordert': 'retry already requested',
+    'nur Ignorieren möglich': 'can only be ignored',
+    'Keine Mail markiert.': 'No email marked.',
+    'Nicht ausführbar': 'Cannot run',
+    '{count} waren bereits eingereiht.': '{count} were already queued.',
+    'Übersprungen, weil inzwischen geändert oder verarbeitet:': 'Skipped because changed or processed meanwhile:',
+    'Nicht eingereiht, weil die Warteschlange voll ist – bitte später erneut versuchen:':
+        'Not queued because the queue is full – please try again later:',
 }

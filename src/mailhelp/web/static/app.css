@@ -1308,6 +1308,12 @@ main.page-wide, main:has(.split-view) { max-width: var(--page-wide); }
 .row-meta { color: var(--muted); font-size: var(--text-s); }
 .row-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .row-item > :is(.row-detail, .search-hit, form) { flex-basis: 100%; margin: 0; }
+/* 9.10.7: marking failed mails for a batch action */
+.row-select { flex-basis: 100%; display: flex; align-items: center; gap: var(--space-2); min-height: 44px;
+  font-size: var(--text-s); cursor: pointer; }
+.row-select input { width: 22px; height: 22px; margin: 0; }
+.selection-bar { flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.selection-bar .meta { flex-basis: 100%; margin: 0; }
 .row-detail { color: var(--muted); font-size: var(--text-s); overflow: hidden; display: -webkit-box;
   -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 .row-heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text); }

@@ -18,6 +18,7 @@ from .actions import failure_forms, result_kind
 from .archive_pages import analysis_section, mail_list_page, processing_path_section, revisions_list
 from .auth import WebSession
 from .failure_batch import batch_links, group_panel
+from .failure_selection import parse
 from .http import Request, Response
 from .pages import e, layout, notice
 from .recovery_notice import recovery_notices
@@ -26,15 +27,29 @@ if TYPE_CHECKING:
     from .archive_site import ArchiveSite
 
 
-def _batch_result(queued: str, total: str) -> str:
-    """7.3.3: how many mails a batch action queued; the rest had changed or were handled meanwhile."""
-    if not (queued.isdigit() and total.isdigit()):
+_IDS = re.compile(r"^(?:[a-f0-9]{24}(?:,[a-f0-9]{24}){0,199})?$")
+
+
+def _batch_result(parameters: dict[str, str], subjects: dict[str, str]) -> str:
+    """7.3.3: how many mails a batch action queued; 9.10.7: each mail not queued is named with its reason."""
+    queued, total = parameters.pop("eingereiht", ""), parameters.pop("von", "")
+    changed, full = parameters.pop("geaendert", ""), parameters.pop("voll", "")
+    if not (queued.isdigit() and total.isdigit() and _IDS.match(changed) and _IDS.match(full)):
         return ""
-    skipped = int(total) - int(queued)
-    text = tr("{p0} Mails eingereiht.", p0=f"{queued}") + (
-        tr(" {p0} übersprungen (bereits eingereiht oder inzwischen geändert).", p0=skipped) if skipped > 0 else ""
-    )
-    return notice(text, "ok" if skipped <= 0 else "info")
+    changed_ids, full_ids = [item for item in changed.split(",") if item], [item for item in full.split(",") if item]
+    repeated = int(total) - int(queued) - len(changed_ids) - len(full_ids)
+    text = tr("{p0} Mails eingereiht.", p0=f"{queued}")
+    if repeated > 0:
+        text += " " + tr("{count} waren bereits eingereiht.", count=repeated)
+    parts = [notice(text, "ok" if not (changed_ids or full_ids) else "info")]
+    for ids, reason, kind in (
+            (changed_ids, msg("Übersprungen, weil inzwischen geändert oder verarbeitet:"), "info"),
+            (full_ids, msg("Nicht eingereiht, weil die Warteschlange voll ist – bitte später erneut versuchen:"),
+             "warn")):
+        if ids:
+            names = ", ".join(f"„{subjects.get(mail_id, mail_id)}“" for mail_id in ids)
+            parts.append(notice(f"{tr(reason)} {names}", kind))
+    return "".join(parts)
 
 
 class MailArchiveSite:
@@ -45,20 +60,27 @@ class MailArchiveSite:
     def mails(self, request: Request, session: WebSession) -> Response:
         queries = self.archive.queries
         try:
-            parameters = self.archive.parameters(request)
-            result = self._result(parameters.pop("ergebnis", ""), session) + _batch_result(
-                parameters.pop("eingereiht", ""), parameters.pop("von", ""))
+            parameters, picked, mark = self.archive.selection_parameters(request)
+            chosen = parse(picked)
+            if chosen is None:
+                raise ValueError("Ungültige Auswahl")
+            subjects = {item["id"]: item["subject"] for item in queries.items()} if "von" in parameters else {}
+            result = self._result(parameters.pop("ergebnis", ""), session) + _batch_result(parameters, subjects)
             query = ArchiveQuery.model_validate(parameters)
         except ValueError:
             return self.site._reply(request, 422, msg("Ungültige Suche oder Filter."))
         items, total = queries.search(query)
+        if mark:  # 9.10.7: "Alle auf dieser Seite markieren" adds every failed mail shown
+            chosen += [(item["id"], item["analysis_round"]) for item in items
+                       if item["failed"] and item["id"] not in {mail_id for mail_id, _round in chosen}]
         topics = sorted({topic for item in queries.items() for topic in item["topics"]})
         if query.state == "failed":
             result += recovery_notices(self.site.views.store, self.site.clock(), self.site.configured_timezone)
             result += group_panel(queries.failure_groups(), queries.mailboxes, self.site.configured_timezone,
                                   query.gruppe) + batch_links(items, query.gruppe)
         page = mail_list_page(query, items, total, queries.damaged, topics, self.site.configured_timezone,
-                              queries.mailboxes, self.site.auth.csrf_token(session.id), result=result)
+                              queries.mailboxes, self.site.auth.csrf_token(session.id), result=result,
+                              chosen=chosen if query.state == "failed" else None)
         # 9.10.5: the list follows its mails and the page-wide notices, and updates itself in place.
         return Response.html(200, layout(heading("Mails"), page, active="/mails",
                                          fingerprint=self.site.mails_fingerprint(session),
