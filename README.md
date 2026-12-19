@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.12.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.12.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.12.1 erkennt Termine, die im Kalender anders heißen, als möglichen Treffer mit nachvollziehbaren
+Gründen; du entscheidest mit **Trotzdem anlegen** oder **Schon im Kalender**.
 
 Version 9.12.0 zeigt vor der Übernahme eines Termins den Kalendertag des Ziels: vorhandene Einträge,
 Überschneidungen und Zeitumstellung, fremde private Termine nur als belegt. Datum, Uhrzeit und Ziel lassen sich

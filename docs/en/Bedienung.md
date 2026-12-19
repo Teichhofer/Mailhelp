@@ -28,6 +28,7 @@ reload; “Reset” shows everything again. The bar only changes the display.
 | **End editing** | discards a started change |
 | **Repeat duplicate check** | after a failed check for existing entries |
 | **Create again** | only after a question, if the same entry was already created earlier |
+| **Create anyway** / **Already in the calendar** | only after a question, if a similar event is in the calendar (from 9.12.1) |
 
 The bottom navigation remains on the phone even when scrolling at the visible
 screen edge. The safe distance to the Home indicator remains clear. Via “More”
@@ -101,6 +102,12 @@ If Mailhelp holds two Proposals for the same thing or an Email brings additional
 - **Adopt permanent acceptance:** Remembers a fixed assignment rule for future Proposals.
 
 If Mailhelp has submitted the assignment itself for review, the recommended button is highlighted.
+
+### Similar events in the calendar <!-- mailhelp-id:bedienung/aehnliche-termine-im-kalender -->
+
+From 9.12.1 Mailhelp also recognises an event in the calendar when it is named differently there – for example *Info evening for parents of 5b* and *Parents' evening class 5b*. What is unambiguous still counts first: an entry already created via Mailhelp, the same invitation or the same title. If nothing is found that way, Mailhelp compares the events of the same day: similar title, same class or group, time, place, whether the sender of the email takes part in the event and whether the entry was created from an earlier email of the same thread. Events of other days are never compared; equally named events of different weeks stay apart, as do *parents' evening 5b* and *parents' evening 7a*.
+
+The card names the event found and every reason, for example “similar title” and “same time”. Such a match closes nothing: before anything is created, Mailhelp asks on the web and in Telegram. **Create anyway** creates the event anew, **Already in the calendar** records it as done without creating anything.
 
 ## After creation <!-- mailhelp-id:bedienung/nach-dem-anlegen -->
 

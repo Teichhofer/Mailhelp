@@ -13,11 +13,11 @@ from ..domain.proposal import (
     ProposalStatus,
 )
 from ..external.calendar import CalendarOperations
-from ..external.contracts import MATCHER_EXCLUDED, ExternalWriter, TargetWriter
+from ..external.contracts import MATCHER_EXCLUDED, CalendarOverlapEvent, ExternalWriter, TargetWriter
 from ..external.roles import CALENDAR_SLOT, TASK_SLOT, profile_slot, provider_key, slot
 from ..logging import EventLogger, NullLogger
 from ..persistence.ledger import ActionLedgerPort
-from . import conference_supplement
+from . import conference_supplement, similar_events
 from .calendar_target import TARGETED, CalendarTargetFinder, keep_calendar_end
 
 
@@ -30,6 +30,7 @@ class DuplicatePreCheckService:
         ledger: ActionLedgerPort | None = None,
         logger: EventLogger | None = None,
         writers: dict[str, ExternalWriter] | None = None,
+        thread_events: similar_events.ThreadEvents | None = None,
     ) -> None:
         self.writer = writer
         self.writers: dict[str, ExternalWriter] = dict(writers) if writers is not None else {}
@@ -37,6 +38,8 @@ class DuplicatePreCheckService:
             self.writers[slot(writer)] = writer
         self.ledger = ledger
         self.logger = logger or NullLogger()
+        # 9.12.1: which of the day's entries Mailhelp created from mails of the same thread.
+        self.thread_events = thread_events
 
     def check_proposal(
         self, proposal: Proposal, mail_context: dict[str, Any] | None = None
@@ -95,9 +98,7 @@ class DuplicatePreCheckService:
             and proposal.end is not None
         ):
             try:
-                result = self._check_calendar(proposal, cal_writer)
-                if result is not None:
-                    return result
+                return self._check_calendar(proposal, cal_writer, mail_context)
             except Exception as exc:
                 return self._failed(proposal, "calendar", exc)
 
@@ -132,7 +133,8 @@ class DuplicatePreCheckService:
             "open_questions": list(dict.fromkeys([*proposal.open_questions,
                 "Dublettenprüfung nicht verfügbar; vor einer Anlage erneut prüfen."]))})
 
-    def _check_calendar(self, proposal: Proposal, writer: CalendarOperations) -> Proposal | None:
+    def _check_calendar(self, proposal: Proposal, writer: CalendarOperations,
+                        mail_context: dict[str, Any] | None = None) -> Proposal:
         assert proposal.start is not None and proposal.end is not None
 
         start_dt = (proposal.start if isinstance(proposal.start, datetime)
@@ -140,6 +142,9 @@ class DuplicatePreCheckService:
         end_dt = (proposal.end if isinstance(proposal.end, datetime)
                   else datetime.combine(proposal.end, datetime.min.time(), UTC))
 
+        if proposal.duplicate_match is not None and proposal.duplicate_match.similarity_score is not None:
+            # 9.12.1: a possible match is found anew each time; an earlier one may be gone.
+            proposal = proposal.model_copy(update={"duplicate_match": None})
         search_start = start_dt - timedelta(days=1)
         search_end = end_dt + timedelta(days=1)
 
@@ -190,7 +195,20 @@ class DuplicatePreCheckService:
                             details=f"Bereits im Kalender eingetragen ({writer.label})",
                         ),
                     })
-        return None
+        return self._possible(proposal, writer, events, mail_context)
+
+    def _possible(self, proposal: Proposal, writer: CalendarOperations, events: list[CalendarOverlapEvent],
+                  mail_context: dict[str, Any] | None) -> Proposal:
+        """9.12.1: no identity found; the most similar entry of the same day, for the user to decide."""
+        ids = frozenset(item.id for item in events)
+        thread = self.thread_events(mail_context, ids) if self.thread_events is not None and ids else frozenset()
+        found = similar_events.best(proposal, events, writer.calendar_timezone or "UTC",
+                                    people=similar_events.sender(mail_context), thread_events=thread)
+        if found is None:
+            return proposal
+        self.logger.event("INFO", "precheck", "possible_duplicate_found", proposal_id=proposal.id,
+                          existing_event_id=found.event.id, reasons=",".join(found.reasons))
+        return proposal.model_copy(update={"duplicate_match": similar_events.match_info(found, proposal.title)})
 
     def _ledger_supplement(self, proposal: Proposal, external_id: str | None) -> Proposal | None:
         """A supplement of the entry Mailhelp created earlier; None when nothing is missing there."""

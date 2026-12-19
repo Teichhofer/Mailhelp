@@ -13,7 +13,14 @@ from ..review.inbox import CommandEntry, CommandStatus
 from ..review.incoming import requires_ack
 from ..review.results import ResultStatus
 from ..review.views import ProposalView, RelevanceView
-from .actions import _button_form, needs_choice, proposal_actions, reject_reason_block, relevance_actions, result_kind
+from .actions import (
+    duplicate_choice,
+    needs_choice,
+    proposal_actions,
+    reject_reason_block,
+    relevance_actions,
+    result_kind,
+)
 from .demo_analytics import outcome_attributes
 from .pages import e, notice
 
@@ -81,9 +88,7 @@ class CommandCards:
         entries = self.matching(view.mail_id, view.proposal_id)
         def actions() -> str:
             if entries and needs_choice(entries[-1], view):
-                return ('<div class="actions">'
-                        + _button_form(self.csrf, view, CommandKind.CONFIRM_DUPLICATE, tr("Erneut anlegen"), "primary")
-                        + _button_form(self.csrf, view, CommandKind.REJECT, tr("Nicht erneut anlegen"), "") + '</div>')
+                return duplicate_choice(self.csrf, view)
             return proposal_actions(self.csrf)(view)
         return self.render(entries, actions)
 

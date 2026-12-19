@@ -85,6 +85,12 @@ class ActionLedgerService:
         )
         self.store.save("action-ledger", ledger.model_dump(mode="json"))
 
+    def entries(self) -> list[ActionLedgerEntry]:
+        """9.12.1: every recorded creation, oldest first."""
+        ledger = self.store.load_model("action-ledger", ActionLedger, ActionLedger())
+        assert isinstance(ledger, ActionLedger)
+        return list(ledger.entries)
+
     def prior_actions(self, proposal: Proposal) -> list[ActionLedgerEntry]:
         ledger = self.store.load_model("action-ledger", ActionLedger, ActionLedger())
         assert isinstance(ledger, ActionLedger)

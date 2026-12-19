@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.12.1 – Duplikate trotz anderer Formulierungen erkennen (AP 44)
+
+- Findet keine eindeutige Zuordnung (früher angelegt, gleiche Einladung, gleicher Titel) einen Termin, vergleicht
+  Mailhelp die Einträge desselben Tages: ähnlicher Titel, Klasse oder Gruppe, Uhrzeit, Ort, Absender als
+  Teilnehmer und Mailverlauf. Die Karte nennt den Termin und jeden Grund.
+- Ein solcher möglicher Treffer schließt nichts ab: Die Bestätigung fragt im Web und in Telegram nach –
+  **Trotzdem anlegen** oder **Schon im Kalender**.
+- Gleichnamige Termine verschiedener Wochen und Termine verschiedener Klassen bleiben getrennt.
+- Auf einem festen Vergleichsbestand (20 Fälle) findet die Prüfung 10 statt 2 von 11 Doppelungen; Fehlalarme
+  2 statt 1 von 9 (gegenüber der festen Regel von 9.8.13 ohne Kalender-Matcher).
+- Google, Outlook und CalDAV liefern dafür Organisator und Teilnehmer; an die KI gehen sie nicht.
+
 ## 9.12.0 – Kalendertag vor der Übernahme anzeigen (AP 36)
 
 - Neuer Link **Kalendertag ansehen** im Bearbeitungsbereich jedes Terminvorschlags mit Datum: Die Seite liest

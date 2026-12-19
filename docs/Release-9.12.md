@@ -63,3 +63,71 @@ nennt deshalb „Freigabe“ statt „Bestätigung“.
   bestanden.
 - Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
 - `ruff` und `mypy` ohne Befund.
+
+**Commit.** `4afcb882` – Mailhelp 9.12.0 – AP 36 – Kalendertag vor der Übernahme anzeigen.
+
+## AP 44 – Duplikate trotz anderer Formulierungen erkennen (9.12.1)
+
+**Ausgangslage.** Die Dublettenprüfung vor der Entscheidungsvorlage (`proposals/precheck.py`) kannte drei
+eindeutige Wege: den Ledger der über Mailhelp angelegten Einträge, die UID einer Einladung und den
+Kalender-Matcher, ohne Matcher den gleichen Titel. Ein Termin, der im Kalender anders hieß („Elternabend 5b“
+statt „Infoabend für Eltern der 5b“), blieb ohne Matcher unerkannt. Mit Matcher entschied allein die KI, ohne
+dass die Karte einen Grund nannte. Ein Treffer schloss den Vorschlag sofort als „bereits vorhanden“.
+
+**Umsetzung.** Die eindeutigen Wege bleiben unverändert vorn. Nur wenn keiner trifft, vergleicht
+`proposals/similar_events.py` die Einträge desselben lokalen Tages aus dem schon gelesenen Fenster: Titel
+(gleich 3 Punkte, ähnlich 2 über `titles_related` mit Wortteilen), gleiche Klasse oder Gruppe 1, Uhrzeit (gleich
+2, höchstens zwei Stunden entfernt 1; beide ganztägig 1), Ort 1, Absender der Mail unter Organisator und
+Teilnehmern 1, Eintrag aus einer früheren Mail desselben Verlaufs 3. Ab 4 Punkten mit Titel- oder Verlaufsgrund
+gilt der beste Eintrag als möglicher Treffer. Ein anderer Tag oder eine andere Klassenangabe schließt ihn aus.
+Der Treffer steht als `duplicate_match` mit `similarity_score` und einer Zeile je Grund am offenen Vorschlag;
+Web-Karte und Telegram-Karte nennen Termin und Gründe. Die Teilnehmer liefern Google (`attendees`,
+`organizer`), Outlook (`attendees`, `organizer`, im `$select` ergänzt) und CalDAV (`ORGANIZER`, `ATTENDEE`); der
+Matcher erhält sie nie. Den Verlauf bestimmt `review/threads.created_in_thread` über gemeinsame Message-IDs von
+Quellmail und analysierter Mail; die Anwendung reicht ihn nur für die Einträge des Tages ein.
+
+Die manuelle Entscheidung nutzt den vorhandenen, geprüften Weg der Doppelanlage: Die Bestätigung eines
+möglichen Treffers fragt nach („Möglicherweise schon im Kalender“), im Web mit **Trotzdem anlegen** und **Schon
+im Kalender**, in Telegram mit denselben Knöpfen. „Trotzdem anlegen“ setzt
+`explicit_duplicate_create_confirmed_version` auf genau diese Version, „Schon im Kalender“ schließt als
+erledigt ohne Schreibzugriff. Beide laufen wie jede Webaktion mit Sitzung, CSRF, Version und Einmalschlüssel.
+Findet die Prüfung bei der Bestätigung erstmals einen möglichen Treffer, entsteht eine neue Version. Ein mit
+Absender oder Verlauf gefundener Treffer bleibt, auch wenn die Prüfung ohne Mail ihn nicht sieht. „Dublettenprüfung
+wiederholen“ prüft mit der gespeicherten Mail.
+
+**Vergleichsbestand.** `tests/fixtures/duplicates_912/pairs.json` enthält 20 synthetische Fälle: 11 Doppelungen,
+9 ähnliche, aber verschiedene Termine. Er läuft durch den echten `DuplicatePreCheckService` mit simuliertem
+Google-Kalender ohne Matcher. „9.8.13“ zählt nur eindeutige Treffer (gleicher Titel im Fenster), „9.12.1“
+zusätzlich mögliche Treffer. Die KI-Entscheidung des Matchers ist nicht Teil des Vergleichs.
+
+| Regel | Erkannte Doppelungen (von 11) | Fehlalarme (von 9) |
+| --- | --- | --- |
+| 9.8.13 (gleicher Titel) | 2 | 1 („Teamsitzung“ vormittags und nachmittags) |
+| 9.12.1 (zusätzlich mögliche Treffer) | 10 | 2 (zusätzlich „Projekt Apollo“ und „Apollo“-Sendung zur selben Zeit) |
+
+Nicht erkannt wird „Kinderarzt U9“ gegenüber „Vorsorgeuntersuchung Paul“: Die Titel teilen kein Wort. Der neue
+Fehlalarm schließt nichts ab, sondern führt zur Rückfrage.
+
+**Tests.**
+
+- `tests/services/test_similar_events_912.py` (18 Tests), darunter:
+  - `test_acceptance_the_comparison_set_names_hits_and_false_alarms_against_9_8_13`
+  - `test_acceptance_a_reworded_parents_evening_is_a_possible_match_with_its_reasons`
+  - `test_acceptance_equally_named_events_of_different_weeks_stay_apart`
+  - `test_an_identity_found_by_the_matcher_comes_first_and_a_no_still_allows_a_possible_match`
+- `tests/web/test_possible_duplicates_912.py` (11 Tests), darunter:
+  - `test_acceptance_confirming_asks_and_create_anyway_writes_exactly_this_version`
+  - `test_acceptance_already_in_the_calendar_writes_nothing`
+  - `test_a_possible_match_found_only_at_confirmation_makes_a_new_version`
+- `tests/review/test_thread_entries_912.py` (3 Tests): Teilnehmer von Outlook und CalDAV, Verlauf über
+  Message-IDs, Anbindung in der Anwendung.
+- Angepasst: drei Tests, deren Ersatz für `check_proposal` den neuen Parameter `mail_context` nicht annahm.
+
+**Nebenbefund.** Auch dieser Abschnitt der Bedienungsanleitung verdrängte zunächst „Nach dem Anlegen“ bei der
+Hilfefrage nach einer nicht bestätigten Eintragung; er spricht deshalb von „anlegen“ statt „eintragen“.
+
+**Ergebnis.**
+- `devtools.check full`: 7.971 Tests bestanden, 1 übersprungen; 100 % Zeilen- und Branch-Abdeckung; Lasttests
+  bestanden.
+- Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
+- `ruff` und `mypy` ohne Befund.

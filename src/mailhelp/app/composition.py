@@ -1,7 +1,7 @@
 """Construction of the application: one factory per part (Planung 2.1, A4)."""
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from functools import partial
@@ -39,6 +39,7 @@ from ..mailbox.mailbox_runtime import MailboxRuntime
 from ..mailbox.pending_reader import PendingMailboxReader
 from ..mailbox.sources import build_iserv_sources, mailbox_labels
 from ..paths import runtime_path
+from ..persistence.ledger import ActionLedgerService
 from ..persistence.storage import JsonStore
 from ..processing.analysis import Analyzer
 from ..processing.mail_recheck import request_recheck
@@ -46,9 +47,11 @@ from ..processing.orchestrator import Orchestrator
 from ..processing.vision import VisionExtractor
 from ..proposals import profile_binding
 from ..proposals.precheck import DuplicatePreCheckService
+from ..proposals.similar_events import ThreadEvents
 from ..proposals.target_profiles import build_profile_writers
 from ..review.inbox import CommandInbox
 from ..review.learning_log import DecisionLearningLog
+from ..review.threads import created_in_thread
 from ..runtime.standalone import DisabledTelegram
 from ..support.connection_health import ConnectionHealthRecorder
 from ..support.metrics import DECISION_TEST_FILE, PRODUCTION_FILE, MetricsRecorder, adopt_legacy, metrics_directory
@@ -263,6 +266,20 @@ class _AnalysisConfiguration:
     jev_prompts: Any
 
 
+def _thread_events(store: JsonStore, dialog: TelegramDialogController) -> ThreadEvents:
+    """9.12.1: the entries of a day Mailhelp created from mails of the analysed mail's thread."""
+    ledger = ActionLedgerService(store)
+
+    def mail(mail_id: str) -> dict[str, Any] | None:
+        state = dialog.repository.load_mail(mail_id)
+        return state.mail if state is not None else None
+
+    def found(context: Mapping[str, Any] | None, ids: frozenset[str]) -> frozenset[str]:
+        entries = [(item.mail_id, item.external_id) for item in ledger.entries() if item.external_id in ids]
+        return created_in_thread(context, entries, mail)
+    return found
+
+
 def _build_orchestrator(analysis: _AnalysisConfiguration, store: JsonStore, sender_store: JsonStore,
                         logger: JsonlLogger, analyzer: Analyzer, dialog: TelegramDialogController,
                         writers: dict[str, Any], access_diagnostics: bool) -> Orchestrator:
@@ -272,6 +289,7 @@ def _build_orchestrator(analysis: _AnalysisConfiguration, store: JsonStore, send
         writers=writers,
         ledger=dialog.ledger,
         logger=logger,
+        thread_events=_thread_events(store, dialog),
     )
     vision = None
     dialog.decision_service.precheck = precheck

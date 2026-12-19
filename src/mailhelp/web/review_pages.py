@@ -120,7 +120,10 @@ def _card_labels(view: ProposalView, *, metadata: bool = True) -> list[str]:
 
 def _duplicate_label(match: Any) -> str:
     url = https_link(getattr(match, "external_link", None))
-    text = e(stored(getattr(match, "details", tr("Bereits vorhanden"))))
+    # 9.12.1: a possible match names its reasons line by line.
+    text = " · ".join(e(line) for line in stored(getattr(match, "details", tr("Bereits vorhanden"))).splitlines())
+    if getattr(match, "similarity_score", None) is not None:
+        text = f"„{e(match.matched_title)}“ – {text}"
     if url:
         return (f'<span class="badge info"><a href="{e(url)}" target="_blank" '
                 f'rel="noopener noreferrer">{text} ↗</a></span>')

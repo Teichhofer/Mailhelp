@@ -113,7 +113,7 @@ def test_recheck_unavailable_and_changed_target_do_not_commit_read_result(web):
     cmd = ReviewCommand(kind="recheck_proposal", source="web", actor="web:" + web.auth.sessions()[0].id,
         mail_id=first.source_mail_id, proposal_id=first.id, version=1, idempotency_key="recheck-unavailable")
     assert web.dialog.review.execute(cmd).status == ResultStatus.INVALID
-    def check(p):
+    def check(p, mail_context=None):
         web.dialog.persist(first.model_copy(update={"version": 2}))
         return p
     web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=check)
@@ -121,7 +121,7 @@ def test_recheck_unavailable_and_changed_target_do_not_commit_read_result(web):
     assert web.dialog.repository.load_current(first.source_mail_id, first.id).version == 2
     current = web.dialog.repository.load_current(first.source_mail_id, first.id)
     cmd = cmd.model_copy(update={"version": 2})
-    def begin_edit(p):
+    def begin_edit(p, mail_context=None):
         web.dialog.persist(current.model_copy(update={"status": ProposalStatus.NEEDS_CLARIFICATION}))
         return p
     web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=begin_edit)

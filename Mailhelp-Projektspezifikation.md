@@ -147,6 +147,24 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Duplikate trotz anderer Formulierungen (9.12.1, Planung 9.12 AP 44).** Eindeutige Zuordnungen bleiben
+  vorn und unverändert: Ledger, Einladungs-UID, Kalender-Matcher bzw. ohne ihn der gleiche Titel. Findet keine
+  davon einen Eintrag, vergleicht `proposals/similar_events.py` die Einträge desselben lokalen Tages aus dem
+  vorhandenen Fenster (±1 Tag) deterministisch: gleicher Titel 3 Punkte, ähnlicher Titel (`titles_related`) 2,
+  gleiche Klasse oder Gruppe (`5b`) 1, gleiche Uhrzeit 2 bzw. höchstens zwei Stunden entfernt 1, beide ganztägig
+  1, ähnlicher Ort 1, Absender der Mail unter Organisator und Teilnehmern 1, aus einer früheren Mail desselben
+  Verlaufs angelegt 3. Ein möglicher Treffer braucht 4 Punkte und einen Titel- oder Verlaufsgrund;
+  unterschiedliche Klassenangaben schließen ihn aus, ein anderer Tag ebenso. Der beste Treffer wird als
+  `duplicate_match` mit `similarity_score` (Anteil der Höchstpunktzahl) und einer Zeile je Grund gespeichert;
+  der Vorschlag bleibt offen. `CalendarOverlapEvent.attendees` (Google `attendees[].email`/`organizer.email`,
+  Outlook `attendees`/`organizer`, CalDAV `ORGANIZER`/`ATTENDEE` mit `mailto:`) erhält der Matcher nie. Den
+  Verlauf liefert die Anwendung (`review/threads.created_in_thread`): Ledger-Einträge des Tages, deren Quellmail
+  mit der analysierten Mail eine Message-ID aus Message-ID, In-Reply-To oder References teilt. Eine Bestätigung
+  eines möglichen Treffers fragt nach (Web-Ergebnisseite und Telegram): „Trotzdem anlegen“ bindet die Anlage
+  über `explicit_duplicate_create_confirmed_version` an genau diese Version, „Schon im Kalender“ schließt als
+  erledigt ohne Schreibzugriff. Findet die Prüfung bei der Bestätigung erstmals einen möglichen Treffer, entsteht
+  eine neue Version; ein mit der Mail gefundener bleibt, auch wenn die Prüfung ohne Mail ihn nicht mehr sieht.
+  „Dublettenprüfung wiederholen“ prüft mit der gespeicherten Mail.
 - **Kalendertag vor der Übernahme (9.12.0, Planung 9.12 AP 36).** `/vorschlag/<mail>/<vorschlag>/kalendertag`
   (Betreiber und Kunde, angemeldet, nur GET) liest für einen Terminvorschlag mit Datum den Tag aus dem Kalender des
   gewählten Zielprofils über `fetch_events_in_window(..., strict=True)` – nur lesend, kein Eintrag, kein Befehl.

@@ -298,6 +298,22 @@ def needs_choice(entry: CommandEntry, current: ProposalView | None) -> bool:
             and current is not None and current.status == ProposalStatus.PENDING_CONFIRMATION)
 
 
+def possible_match(view: ProposalView) -> bool:
+    """9.12.1: the card shows an entry that may be this event, not one Mailhelp created before."""
+    return getattr(view.duplicate_match, "similarity_score", None) is not None
+
+
+def duplicate_choice(csrf: str, view: ProposalView) -> str:
+    """The two answers after a confirmation met an earlier creation or (9.12.1) a possible match."""
+    if possible_match(view):
+        return ('<div class="actions">'
+                + _button_form(csrf, view, CommandKind.CONFIRM_DUPLICATE, tr("Trotzdem anlegen"), "primary")
+                + _button_form(csrf, view, CommandKind.ALREADY_DONE, tr("Schon im Kalender"), "") + "</div>")
+    return ('<div class="actions">'
+            + _button_form(csrf, view, CommandKind.CONFIRM_DUPLICATE, tr("Erneut anlegen"), "primary")
+            + _button_form(csrf, view, CommandKind.REJECT, tr("Nicht erneut anlegen"), "") + "</div>")
+
+
 def command_page(entry: CommandEntry, csrf: str, current: ProposalView | None) -> str:
     """Progress of a submitted command; reloads itself until the result is there."""
     running = entry.status in {CommandStatus.QUEUED, CommandStatus.RUNNING}
@@ -315,12 +331,10 @@ def command_page(entry: CommandEntry, csrf: str, current: ProposalView | None) -
     result = entry.result
     # Every other result returns to the overview; only this one needs a choice.
     assert needs_choice(entry, current) and current is not None
-    parts = [notice(result.message, _RESULT_KIND[result.status]),
-             f"<p>{e(tr('„{title}“ wurde schon einmal angelegt.', title=current.card.title))}</p>",
-             '<div class="actions">'
-             + _button_form(csrf, current, CommandKind.CONFIRM_DUPLICATE, tr("Erneut anlegen"), "primary")
-             + _button_form(csrf, current, CommandKind.REJECT, tr("Nicht erneut anlegen"), "")
-             + "</div>"]
+    text = (tr("„{title}“ steht möglicherweise schon im Kalender.", title=current.card.title)
+            if possible_match(current) else tr("„{title}“ wurde schon einmal angelegt.", title=current.card.title))
+    parts = [notice(result.message, _RESULT_KIND[result.status]), f"<p>{e(text)}</p>",
+             duplicate_choice(csrf, current)]
     parts.append(f'<p><a class="button" href="/">{tr("Zur Übersicht")}</a></p>')
     return layout(msg("Ergebnis"), f"<h1>{msg('Ergebnis')}</h1>" + "".join(parts))
 

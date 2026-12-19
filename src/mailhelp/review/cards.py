@@ -192,7 +192,8 @@ def _reminder_for_card(proposal: Proposal, reminder_setting: tuple[bool, int] | 
     duplicate_skipped = (
         proposal.status == ProposalStatus.ALREADY_EXISTS
         or (
-            proposal.duplicate_match is not None
+            # 9.12.1: a possible match is only asked about; created anyway, the reminder applies.
+            proposal.duplicate_match is not None and proposal.duplicate_match.similarity_score is None
             and proposal.explicit_duplicate_create_confirmed_version != proposal.version
         )
     )

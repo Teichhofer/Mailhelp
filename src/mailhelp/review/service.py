@@ -200,9 +200,12 @@ class ReviewService:
             precheck = self.controller.decision_service.precheck
             if precheck is None:
                 raise ValueError("Dublettenprüfung nicht verfügbar")
+            # 9.12.1: with the mail, so its sender and thread count for a possible match again.
+            source = self.controller.repository.load_mail(previous.source_mail_id)
             result = precheck.check_proposal(previous.model_copy(update={"duplicate_check_failed": False,
                 "open_questions": [q for q in previous.open_questions
-                    if q != "Dublettenprüfung nicht verfügbar; vor einer Anlage erneut prüfen."]}))
+                    if q != "Dublettenprüfung nicht verfügbar; vor einer Anlage erneut prüfen."]}),
+                mail_context=source.mail if source is not None else None)
             with self.controller.store.locked():
                 if self._recheck_target(command) != previous:
                     raise StaleCommand(de("Vorschlag inzwischen geändert"))

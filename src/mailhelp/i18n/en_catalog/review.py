@@ -2035,4 +2035,22 @@ CATALOG: dict[str, str] = {
     'Diese Angaben übernehmen': 'Use these details',
     'Dieser Vorschlag ist bereits entschieden und lässt sich nicht mehr ändern.':
         'This proposal has already been decided and can no longer be changed.',
+    # 9.12.1 (AP 44): possible matches in the calendar.
+    'gleicher Titel': 'same title',
+    'ähnlicher Titel': 'similar title',
+    'gleiche Klasse oder Gruppe': 'same class or group',
+    'gleiche Uhrzeit': 'same time',
+    'Uhrzeit höchstens zwei Stunden entfernt': 'time at most two hours apart',
+    'beide ganztägig': 'both all-day',
+    'gleicher Ort': 'same place',
+    'Absender der Mail nimmt teil': 'sender of the email takes part',
+    'aus einer früheren Mail desselben Verlaufs angelegt': 'created from an earlier email of the same thread',
+    'Möglicherweise schon im Kalender – bitte selbst entscheiden.':
+        'Possibly already in the calendar – please decide yourself.',
+    'Trotzdem anlegen': 'Create anyway',
+    'Schon im Kalender': 'Already in the calendar',
+    '„{title}“ steht möglicherweise schon im Kalender.': '“{title}” may already be in the calendar.',
+    'Möglicherweise schon im Kalender: „{title}“.': 'Possibly already in the calendar: “{title}”.',
+    'Soll der Termin trotzdem neu angelegt werden?': 'Should the event be created anyway?',
+    '🔁 Möglicherweise schon im Kalender: „{title}“': '🔁 Possibly already in the calendar: “{title}”',
 }

@@ -9,6 +9,7 @@ from ..domain.processing import TelegramDialogState
 from ..domain.proposal import (
     MATCHING_QUESTION,
     ActionLedgerEntry,
+    DuplicateMatchInfo,
     Proposal,
     ProposalKind,
     ProposalStatus,
@@ -18,6 +19,7 @@ from ..i18n import de
 from ..persistence.ledger import ActionLedgerPort
 from ..persistence.proposals import ProposalRepository
 from ..persistence.storage import JsonStore
+from ..proposals import similar_events
 from ..proposals.proposal_reconciliation import ProposalReconciliationService
 from ..review.errors import AnswerRequired, StaleCommand
 from ..review.results import ResultStatus
@@ -89,23 +91,23 @@ class ProposalDecisionService:
                 revised = invalidate_creation_permissions(revised)
                 self._commit(proposal, revised)
                 raise StaleCommand(de("Offene Entscheidungen haben sich geändert; neue Version prüfen"))
+        possible = similar_events.is_possible(proposal)
         if confirming and self.precheck is not None:
             checked = self.precheck.check_proposal(proposal)
             fields = ("status", "duplicate_check_failed", "target_event_id", "time_changes", "is_cancellation",
                       "calendar_supplement")
-            if any(getattr(checked, field) != getattr(proposal, field) for field in fields):
+            # 9.12.1: a possible match found only now is shown before anything is created; one found with
+            # the mail's sender or thread is kept even if the check without the mail no longer sees it.
+            newly_possible = similar_events.is_possible(checked) and not possible
+            if newly_possible or any(getattr(checked, field) != getattr(proposal, field) for field in fields):
                 checked = checked.model_copy(update={"version": proposal.version + 1,
                     "explicit_duplicate_create_confirmed_version": None})
                 checked = invalidate_creation_permissions(checked)
                 self._commit(proposal, checked)
                 raise StaleCommand(de("Dublettenprüfung hat den Vorschlag geändert; neue Version prüfen"))
-        duplicates = self.ledger.prior_actions(proposal) if confirming else []
-        if decision.action == DecisionAction.CONFIRM and duplicates:
-            self._ask_about_duplicate(decision, duplicates[-1])
+        if confirming and self._asked_about_duplicate(decision, proposal, possible):
             return (ResultStatus.NEEDS_DUPLICATE_CONFIRMATION,
                     de("✅ Doppelanlage-Prüfung wurde entgegengenommen."))
-        if decision.action == DecisionAction.CONFIRM_DUPLICATE and not duplicates:
-            raise StaleCommand(de("Die Doppelanlage-Bestätigung ist veraltet"))
         if confirming and write_authorizer is not None and not write_authorizer():
             raise StaleCommand(de("Websitzung vor Ausführung ungültig geworden"))
         changed = (
@@ -186,6 +188,35 @@ class ProposalDecisionService:
         self.telegram.send(self.allowed_chat, prompt)
         # The question itself is the confirmation; no second message.
         return ResultStatus.DONE, ""
+
+    def _asked_about_duplicate(self, decision: Decision, proposal: Proposal, possible: bool) -> bool:
+        """Before creating what was created before or (9.12.1) may be in the calendar, ask once."""
+        duplicates = self.ledger.prior_actions(proposal)
+        if decision.action == DecisionAction.CONFIRM_DUPLICATE:
+            if not duplicates and not possible:
+                raise StaleCommand(de("Die Doppelanlage-Bestätigung ist veraltet"))
+            return False
+        if duplicates:
+            self._ask_about_duplicate(decision, duplicates[-1])
+            return True
+        if possible:
+            assert proposal.duplicate_match is not None
+            self._ask_about_possible(decision, proposal.duplicate_match)
+            return True
+        return False
+
+    def _ask_about_possible(self, decision: Decision, match: DuplicateMatchInfo) -> None:
+        """9.12.1: an entry of the same day looks like this event: create it anyway or record it as there."""
+        reasons = match.details.splitlines()[1:]
+        create = decision.model_copy(update={"action": DecisionAction.CONFIRM_DUPLICATE})
+        there = decision.model_copy(update={"action": DecisionAction.ALREADY_DONE})
+        self.telegram.send(self.allowed_chat, "\n".join([
+            de("Möglicherweise schon im Kalender: „{title}“.", title=match.matched_title),
+            *(f"– {reason}" for reason in reasons),
+            de("Soll der Termin trotzdem neu angelegt werden?")]),
+            {"inline_keyboard": [[
+                {"text": de("Trotzdem anlegen"), "callback_data": create.encode(self.store)},
+                {"text": de("Schon im Kalender"), "callback_data": there.encode(self.store)}]]})
 
     def _ask_about_duplicate(self, decision: Decision, previous: ActionLedgerEntry) -> None:
         """An action like this was created before: ask before doing it twice."""

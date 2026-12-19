@@ -28,6 +28,7 @@ Neuladen erhalten; „Zurücksetzen“ zeigt wieder alles. Die Leiste ändert nu
 | **Bearbeitung beenden** | verwirft eine angefangene Änderung |
 | **Dublettenprüfung wiederholen** | nach einer fehlgeschlagenen Prüfung auf vorhandene Einträge |
 | **Erneut anlegen** | nur nach Rückfrage, wenn derselbe Eintrag schon früher angelegt wurde |
+| **Trotzdem anlegen** / **Schon im Kalender** | nur nach Rückfrage, wenn ein ähnlicher Termin im Kalender steht (ab 9.12.1) |
 
 Die untere Navigation bleibt auf dem Telefon auch beim Scrollen am sichtbaren
 Bildschirmrand. Der Sicherheitsabstand zum Home-Indikator bleibt frei. Über „Mehr“
@@ -189,6 +190,21 @@ entscheidest du im **Vorschlagsabgleich** (`/abgleich`):
 - **Dauerannahme übernehmen:** Merkt sich eine feste Zuordnungsregel für künftige Vorschläge.
 
 Hat Mailhelp die Zuordnung selbst zur Prüfung vorgelegt, ist die empfohlene Schaltfläche hervorgehoben.
+
+### Ähnliche Termine im Kalender
+
+Ab 9.12.1 erkennt Mailhelp einen Termin auch dann im Kalender, wenn er dort anders heißt – etwa *Infoabend für
+Eltern der 5b* und *Elternabend Klasse 5b*. Zuerst zählt wie bisher, was eindeutig ist: ein schon über Mailhelp
+angelegter Termin, dieselbe Einladung oder derselbe Titel. Findet sich so nichts, vergleicht Mailhelp die
+Termine desselben Tages: ähnlicher Titel, gleiche Klasse oder Gruppe, Uhrzeit, Ort, ob der Absender der Mail am
+Termin teilnimmt und ob der Termin aus einer früheren Mail desselben Verlaufs angelegt wurde. Termine anderer
+Tage werden nie verglichen; gleichnamige Termine verschiedener Wochen bleiben getrennt, ebenso *Elternabend 5b*
+und *Elternabend 7a*.
+
+Die Karte nennt den gefundenen Termin und jeden Grund, etwa „ähnlicher Titel“ und „gleiche Uhrzeit“. Ein
+solcher Treffer schließt nichts ab: Bevor etwas angelegt wird, fragt Mailhelp im Web und in Telegram nach.
+**Trotzdem anlegen** legt den Termin neu an, **Schon im Kalender** vermerkt ihn als erledigt, ohne etwas
+anzulegen.
 
 ## Nach dem Anlegen
 

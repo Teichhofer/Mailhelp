@@ -266,7 +266,7 @@ def test_a_failed_duplicate_check_can_be_repeated_from_the_card(web):
     with pytest.raises(IndexError):
         web.form("/", kind="recheck_proposal", proposal_id="formular")
     checked = []
-    web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=lambda p: checked.append(p) or p)
+    web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=lambda p, mail_context=None: checked.append(p) or p)
     web.submit(web.form(f"/vorschlag/{MAIL1}/elternabend", kind="recheck_proposal", proposal_id="elternabend"))
     web.run()
     rechecked = web.store.load(f"proposal-{MAIL1}-elternabend")

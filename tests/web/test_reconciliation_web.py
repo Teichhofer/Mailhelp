@@ -167,7 +167,7 @@ def test_recheck_failure_then_recovery_keeps_separate_confirmation(web):
     failed = first.model_copy(update={"duplicate_check_failed": True, "status": ProposalStatus.NEEDS_CLARIFICATION,
         "open_questions": ["Dublettenprüfung nicht verfügbar; vor einer Anlage erneut prüfen."]})
     web.dialog.persist(failed)
-    web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=lambda p: p)
+    web.dialog.decision_service.precheck = SimpleNamespace(check_proposal=lambda p, mail_context=None: p)
     post(web, kind="recheck_proposal", proposal_id=first.id)
     current = web.dialog.repository.load_current(first.source_mail_id, first.id)
     assert current.version == 2 and not current.duplicate_check_failed and current.status == "pending_confirmation"

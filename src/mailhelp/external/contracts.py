@@ -103,7 +103,9 @@ class CalendarListResponse(IntegrationModel):
 
 # What the duplicate matcher never sees of a calendar entry: its link and (9.11.1) the series fields.
 # 9.12.0: visibility and ownership only decide what the day preview shows; the matcher never sees them.
-MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime", "visibility", "own"})
+# 9.12.1: nor the participants' addresses, which only the deterministic likeness check compares.
+MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime", "visibility", "own", "attendees"})
+MAX_ATTENDEES = 100
 VISIBILITIES = frozenset({"default", "public", "private", "confidential"})
 
 
@@ -125,6 +127,25 @@ class CalendarOverlapEvent(IntegrationModel):
     # ``own`` is true for an entry the account organizes (Google ``organizer.self``, Outlook ``isOrganizer``).
     visibility: str | None = None
     own: bool | None = None
+    # 9.12.1: the case-folded addresses of organizer and attendees (Google, Outlook, CalDAV).
+    attendees: list[str] = Field(default_factory=list, max_length=MAX_ATTENDEES)
+
+    @model_validator(mode="before")
+    @classmethod
+    def provider_attendees(cls, value: object) -> object:
+        """Google's ``attendees[].email`` and ``organizer.email``; anything else is no address."""
+        if not isinstance(value, dict):
+            return value
+        people = list(value.get("attendees") or [])
+        organizer = value.get("organizer")
+        if isinstance(organizer, dict):
+            people.append(organizer)
+        found: list[str] = []
+        for person in people:
+            address = person.get("email") if isinstance(person, dict) else person
+            if isinstance(address, str) and "@" in address:
+                found.append(address.strip().casefold())
+        return {**value, "attendees": list(dict.fromkeys(found))[:MAX_ATTENDEES]}
 
     @model_validator(mode="before")
     @classmethod

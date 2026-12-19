@@ -14,11 +14,11 @@ deleted mail does not reappear through a reply that quoted it.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from email.utils import parseaddr
-from typing import Literal
+from typing import Any, Literal
 
 from ..text.quotes import own_text
 from .search import fold
@@ -48,6 +48,29 @@ def message_ids(raw: str | Iterable[str], limit: int = MAX_REFERENCES) -> tuple[
                 if len(found) == limit:
                     return tuple(found)
     return tuple(found)
+
+
+def header_ids(mail: Mapping[str, Any] | None) -> frozenset[str]:
+    """9.12.1: the Message-ID, In-Reply-To and References of a stored mail; none without headers."""
+    headers = (mail or {}).get("headers")
+    if not isinstance(headers, Mapping):
+        return frozenset()
+    raw = [str(headers.get(name) or "") for name in ("message_id", "in_reply_to", "references")]
+    return frozenset(message_ids(raw, limit=MAX_REFERENCES + 2))
+
+
+def created_in_thread(mail: Mapping[str, Any] | None, entries: Iterable[tuple[str, str | None]],
+                      load: Callable[[str], Mapping[str, Any] | None]) -> frozenset[str]:
+    """9.12.1: the external ids of *entries* (source mail, external id) whose mail shares a header id with *mail*.
+
+    The analysed mail names its predecessors, and two answers name the same first mail, so a shared Message-ID
+    of either side links them; subject and sender are not enough here.
+    """
+    ids = header_ids(mail)
+    if not ids:
+        return frozenset()
+    return frozenset(external for mail_id, external in entries
+                     if external is not None and header_ids(load(mail_id)) & ids)
 
 
 def subject_key(subject: str) -> str:
@@ -248,5 +271,5 @@ def statements(thread: Thread, texts: Mapping[str, str | None]) -> list[Statemen
 
 
 __all__ = ["FALLBACK_WINDOW", "MAX_MESSAGES", "MAX_REFERENCES", "MAX_STATEMENT", "MAX_STATEMENTS", "Link",
-           "Statement", "Thread", "ThreadMail", "address", "build", "is_reply_subject", "message_ids", "own_text",
-           "statements", "subject_key"]
+           "Statement", "Thread", "ThreadMail", "address", "build", "created_in_thread", "header_ids",
+           "is_reply_subject", "message_ids", "own_text", "statements", "subject_key"]

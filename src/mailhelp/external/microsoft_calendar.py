@@ -32,7 +32,7 @@ SCOPES = "offline_access Calendars.ReadWrite Tasks.ReadWrite"
 # Named MAPI property that carries the idempotency key on every Outlook event.
 KEY_PROPERTY = "String {6b1c9a0e-4f43-4c9a-9d55-6d61696c6865} Name mailhelpKey"
 _EVENT_FIELDS = ("id,subject,body,location,start,end,isAllDay,isCancelled,webLink,onlineMeeting,"
-                 "isReminderOn,reminderMinutesBeforeStart,sensitivity,isOrganizer")
+                 "isReminderOn,reminderMinutesBeforeStart,sensitivity,isOrganizer,attendees,organizer")
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
 
@@ -45,6 +45,18 @@ def _graph_time(value: dict[str, str]) -> tuple[dict[str, str], bool]:
         moment = datetime.fromisoformat(value["dateTime"]).astimezone(UTC)
         return {"dateTime": moment.strftime("%Y-%m-%dT%H:%M:%S"), "timeZone": "UTC"}, False
     return {"dateTime": f"{date.fromisoformat(value['date'])}T00:00:00", "timeZone": "UTC"}, True
+
+
+def _addresses(event: GraphEvent) -> list[str]:
+    """9.12.1: the e-mail addresses of organizer and attendees; entries without one are skipped."""
+    people = [*(event.attendees or []), event.organizer or {}]
+    found = []
+    for person in people:
+        address = person.get("emailAddress") if isinstance(person, dict) else None
+        value = address.get("address") if isinstance(address, dict) else None
+        if isinstance(value, str):
+            found.append(value)
+    return found
 
 
 def _neutral_time(value: dict[str, str], all_day: bool) -> dict[str, str]:
@@ -167,7 +179,7 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
                 else [],
                 # 9.12.0: Outlook's "personal" is not hidden; "normal" is the default.
                 "visibility": {"normal": "default"}.get(event.sensitivity or "", event.sensitivity),
-                "own": event.isOrganizer})
+                "own": event.isOrganizer, "attendees": _addresses(event)})
         except (ValidationError, ValueError, KeyError) as exc:
             raise ValueError(f"{self.label}: ungültige Antwort am Schlüsselpfad {exc}") from None
 

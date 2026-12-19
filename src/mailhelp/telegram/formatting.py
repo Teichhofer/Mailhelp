@@ -12,7 +12,7 @@ import re
 from zoneinfo import ZoneInfo
 
 from ..domain.proposal import Proposal, ProposalKind
-from ..i18n import tr
+from ..i18n import stored, tr
 from ..proposals import conflicts
 from ..review.calendar_display import candidate_label, change_parts
 from ..review.cards import (
@@ -69,6 +69,11 @@ def numbered_message_parts(
 def _calendar_lines(proposal: Proposal, configured_timezone: str) -> list[str]:
     """The change against the calendar and the entries offered for a choice (4.6, 17.4)."""
     lines = []
+    match = proposal.duplicate_match
+    if match is not None and match.similarity_score is not None:
+        # 9.12.1: a possible match and its reasons; the confirmation asks before creating anything.
+        lines.append(tr("🔁 Möglicherweise schon im Kalender: „{title}“", title=match.matched_title))
+        lines.extend(f"- {stored(reason)}" for reason in match.details.splitlines()[1:])
     if proposal.target_event_id is not None:
         if proposal.is_cancellation:
             lines.append(tr("❌ Termin im Kalender stornieren: Der bestehende Eintrag wird nach Bestätigung abgesagt"))

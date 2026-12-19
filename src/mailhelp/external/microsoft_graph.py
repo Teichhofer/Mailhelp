@@ -46,6 +46,9 @@ class GraphEvent(IntegrationModel):
     reminderMinutesBeforeStart: int | None = None
     sensitivity: str | None = None
     isOrganizer: bool | None = None
+    # 9.12.1: participants, only for the likeness of an existing entry.
+    attendees: list[Any] | None = None
+    organizer: dict[str, Any] | None = None
 
 
 class GraphTask(IntegrationModel):
