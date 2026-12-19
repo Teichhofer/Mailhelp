@@ -209,7 +209,7 @@ def card_kind(view: ProposalView) -> str:
 
 
 def proposal_card(view: ProposalView, *, actions: Actions | None = None,
-                  detail_link: bool = True) -> str:
+                  detail_link: bool = True, editor: str = "") -> str:
     card = view.card
     event = card.kind == ProposalKind.EVENT
     description = (
@@ -220,9 +220,11 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
     evidence = _expandable(card.evidence, card.evidence_full, msg("Beleg"), True)
     kind = card_kind(view)
     metadata = " ".join(_metadata(card))
-    context = (f'<details class="card-context"><summary class="context-label">{tr("Beschreibung und Beleg")}</summary>'
-               f'<p class="labels">{metadata}</p>{description}{evidence}</details>'
-               if detail_link else description + evidence)
+    # 9.10.9: in the list the quick editor folds next to "Beschreibung und Beleg", so a closed card keeps its height.
+    context = (f'<div class="card-tools"><details class="card-context"><summary class="context-label">'
+               f'{tr("Beschreibung und Beleg")}</summary>'
+               f'<p class="labels">{metadata}</p>{description}{evidence}</details>{editor}</div>'
+               if detail_link else description + evidence + editor)
     created = https_link(view.external_link)
     if view.can_remove:
         created_link = (f'<p class="card-links"><a class="button" '
@@ -271,7 +273,8 @@ def relevance_card(view: RelevanceView, actions: RelevanceActions | None = None,
 </article>"""
 
 
-def _proposal_items(views: tuple[ProposalView, ...], actions: Actions | None) -> list[str]:
+def _proposal_items(views: tuple[ProposalView, ...], actions: Actions | None,
+                    editor: Actions | None = None) -> list[str]:
     """Cards in the given order; members of a series stay together in a folded group."""
     items = []
     groups: dict[tuple[str, str | None, str | None], list[ProposalView]] = {}
@@ -280,7 +283,7 @@ def _proposal_items(views: tuple[ProposalView, ...], actions: Actions | None) ->
         identity = (view.mail_id, view.series_key, None if view.series_key else view.proposal_id)
         groups.setdefault(identity, []).append(view)
     for (mail_id, key, _proposal_id), group in groups.items():
-        cards = "".join(proposal_card(view, actions=actions) for view in group)
+        cards = "".join(proposal_card(view, actions=actions, editor=editor(view) if editor else "") for view in group)
         if key is not None and len(group) > 1:
             title = e(group[0].base_title or group[0].card.title)
             # A running or finished action of a member must not hide in a closed group (4.4).
@@ -320,6 +323,8 @@ class OverviewDisplay:
     sections: list[Section] | None = None
     empty: str | None = None
     no_match: str | None = None
+    # 9.10.9: the quick editor of an open card, if any.
+    editor: Actions | None = None
 
 
 DEFAULT_DISPLAY = OverviewDisplay()
@@ -352,14 +357,14 @@ def overview_page(overview: Overview, *, actions: Actions | None = None,
         for title, people, views in sections:
             items.append(f'<h2>{e(stored(title))} <span class="count">{len(people) + len(views)}</span></h2>')
             items.extend(relevance_card(view, relevance_actions) for view in people)
-            items.extend(_proposal_items(views, actions))
+            items.extend(_proposal_items(views, actions, display.editor))
     else:
         if overview.relevance:
             items.append(f"<h2>{tr('Relevanz klären')}</h2>")
             items.extend(relevance_card(view, relevance_actions) for view in overview.relevance)
         if overview.open:
             items.append(f"<h2>{msg('Vorschläge')}</h2>")
-            items.extend(_proposal_items(overview.open, actions))
+            items.extend(_proposal_items(overview.open, actions, display.editor))
     if items:
         # 6.3: app.js shows the swipe tip once on touch screens; without JavaScript there is no gesture.
         parts.append(swipe_hint(_first_is_relevance(overview, sections)))
@@ -511,12 +516,12 @@ def source_summary(mail: MailView | None) -> str:
 
 
 def detail_page(view: ProposalView, *, actions: Actions | None = None,
-                mail: MailView | None = None, after: str = "") -> str:
+                mail: MailView | None = None, after: str = "", editor: str = "") -> str:
     # 5.9.5: always collapsed from the server; app.js opens it from 1024 px (split view and
     # detail page). Without JavaScript and on small screens it stays collapsed.
     content = f"""<p><a href="/">← {tr("Zur Übersicht")}</a></p>
 <h1>{tr("Termin" if view.card.kind == ProposalKind.EVENT else "Aufgabe")}</h1>
-{proposal_card(view, actions=actions, detail_link=False)}
+{proposal_card(view, actions=actions, detail_link=False, editor=editor)}
 {disclosure(source_summary(mail), mail_section(mail), marker=" data-source-mail")}"""
     return layout(view.card.title, content, active="/", after=after)
 

@@ -236,7 +236,18 @@ class ReviewService:
             configured = getattr(handler, "targets", None)
             if configured is not None:
                 targets.add(configured.task_target if previous.kind.value == "task" else configured.calendar_target)
-            revised = edit_proposal(previous, command.patch, self.controller.configured_timezone, targets)
+            base = previous
+            if command.target_profile is not None:
+                # 9.10.9: the list editor changes target profile and fields together, as one new version.
+                cfg = getattr(handler, "mailbox_settings", None)
+                if cfg is None:
+                    raise ValueError("Zielprofile nicht verfügbar")
+                assert command.proposal_hash is not None  # the command validator requires both values
+                base = retarget(cfg, previous, command.target_profile, command.proposal_hash)
+                targets.add(base.target)
+            revised = edit_proposal(base, command.patch, self.controller.configured_timezone, targets)
+            if revised.version > previous.version + 1:
+                revised = revised.model_copy(update={"version": previous.version + 1})
             self._commit(previous, revised)
             record_event(self.controller.store, revised, "edit", command.source.value, command.idempotency_key)
             if revised.version != previous.version:

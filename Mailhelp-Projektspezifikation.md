@@ -133,6 +133,18 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Vorschläge in der Liste bearbeiten (9.10.9, Planung 9.10 AP 21).** Jede offene Karte (Status
+  `pending_confirmation` oder `needs_clarification`) in der Liste und in der Detailansicht trägt
+  `<details class="inline-edit">` mit Titel, Datum, Uhrzeit (nicht bei ganztägigen Terminen) und, wenn
+  `choices()` andere Zielprofile anbietet, Ziel (`web/inline_edit.py`). Das Formular sendet an
+  `POST /vorschlag/<mail>/<id>/schnell?version=<n>`; Feld-IDs enthalten die Version, damit die
+  Live-Aktualisierung (9.10.5) einen Entwurf nie auf eine neuere Version überträgt. Abweichende Version oder
+  entschiedener Vorschlag: 409 mit jetzigem Stand neben den Eingaben und einem Editor für die neue Version,
+  nichts gespeichert. Feldfehler: 422 mit `aria-invalid`/`aria-describedby` am Feld. Sonst wird der
+  versionsgebundene `EDIT`-Befehl eingereiht (Termine behalten ihre Dauer, ganztägige verschieben sich um ganze
+  Tage); `EDIT` darf zusätzlich `target_profile` mit `proposal_hash` tragen und stellt Zielprofil und Felder in
+  einer neuen Version um. Kein Schreibzugriff; ältere Bestätigungen scheitern an der Versionsprüfung. Gleicher
+  Idempotenzschlüssel: Weiterleitung zum ersten Ergebnis.
 - **Globale Suche (9.10.8, Planung 9.10 AP 19).** `GET /suche?q=…&postfach=…` (`web/global_search.py`, Menüpunkt
   **Suche**) durchsucht vier Bereiche lokal und ohne KI: Mails über `ArchiveQueries.search` (Fundstelle mit
   Hervorhebung, Link „Alle n Treffer in Mails“ nach `/mails?q=`), Aufgaben und Termine aus den gespeicherten

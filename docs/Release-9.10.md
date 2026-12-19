@@ -400,4 +400,50 @@ Link „Alle Treffer in Einstellungen“, weil ihre Einstellungsseite keine Such
 
 **Rückkehr.** Auf 9.10.7 zurück ohne Datenänderung; der Menüpunkt entfällt, alle anderen Suchen bleiben.
 
-**Commit.** Wird mit 9.10.9 nachgetragen.
+**Commit.** `83823c13` – Mailhelp 9.10.8 – AP 19 – Globale Suche über vier Bereiche anbieten.
+
+## AP 21 – Vorschläge direkt in der Liste bearbeiten (9.10.9)
+
+**Ausgangslage.** Ein Vorschlag ließ sich nur über **Felder bearbeiten** auf einer eigenen Seite mit
+ISO-Zeitangaben ändern. Ein Zielprofil wurde getrennt umgestellt, jeweils mit eigener Version. Ein Konflikt
+mit einer parallelen Telegram-Änderung zeigte nur „inzwischen geändert“, ohne die Werte.
+
+**Umsetzung.** `web/inline_edit.py`: **Bearbeiten** auf jeder offenen Karte der Liste (aufklappbar in derselben
+Zeile wie **Beschreibung und Beleg**, damit eine geschlossene Karte nicht höher wird) und der
+Detailansicht (Desktop) mit Titel, Datum, Uhrzeit und gegebenenfalls Zielprofil. Prüfung je Feld mit
+`aria-invalid` und Fehlertext. Termine behalten ihre Dauer, ganztägige verschieben sich um ganze Tage,
+Uhrzeiten in der Zeitumstellung werden abgewiesen. Das Formular ist über die Adresse
+(`?version=`) und die Feld-IDs an die Version gebunden. Abweichung oder Entscheidung: 409 mit jetzigem Stand
+neben den Eingaben und Editor für die neue Version. `ReviewCommand(EDIT)` darf `target_profile` mit
+`proposal_hash` tragen; `ReviewService` stellt Zielprofil und Felder in einer Version um. Gleicher
+Idempotenzschlüssel leitet zum ersten Ergebnis.
+
+**Tests.** `tests/web/test_inline_edit_910.py` (19 Tests: Abnahme mit neuer Version, erhaltener Dauer, keinem
+Schreibzugriff und abgewiesener älterer Bestätigung aus Web und Telegram; Telegram-Änderung als Konflikt mit
+anschließendem Speichern für Version 3; entschiedener Vorschlag; sieben Feldfehler; nichts geändert; Aufgabe
+verschieben, mit Uhrzeit, ohne Datum, Zeitumstellung; ganztägiger Termin, Termine ohne Ende und Konflikt ohne
+Uhrzeitzeile; doppeltes Absenden auch nach der Ausführung; abgewiesene Adresse, Schlüssel und Warteschlange;
+keine Bearbeitung für fremde oder neuere Stände; Zielprofil und Titel in einer Version und zurück; Befehl nur
+mit Profil und Hash, ohne Zielprofile abgewiesen). Browser: `ui_tests/test_ui_inline_edit.py` (Bearbeiten auf
+Telefon in der Karte und auf dem Desktop in der Detailansicht, leerer Titel vom Browser gehalten, Telegram-
+Änderung bei offenem Entwurf: Entwurf bleibt, Speichern zeigt den Konflikt, danach gespeichert).
+
+**Ergebnis.** Python: 7.776 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Browser: 1.120 bestanden, 234 übersprungen, Exit 0. Der erste Browserlauf zeigte 21 Fehler: Der
+Hinweis des Editors enthielt „Angelegt“, worauf die Wischtests als Erfolg warten, und die zugeklappte Zeile machte
+Karten auf 320 px breiten Telefonen höher als erlaubt (835 statt höchstens 793 px). Der Hinweis ist umformuliert,
+und **Bearbeiten** (vorher „Schnell bearbeiten“) klappt in derselben Zeile wie **Beschreibung und Beleg** auf. Ein
+früher Browsertest deckte außerdem auf, dass die Live-Aktualisierung einen Entwurf auf die neuere Version übertrug;
+seitdem tragen die Feld-IDs die Version. Im zweiten Lauf fehlte die Skriptabdeckung von fünf Zeilen in
+`settings.js`, weil `test_an_error_keeps_the_form_search_usable` die Seite per Formular verließ, bevor die
+Abdeckung gesammelt war; der Test sammelt jetzt vorher.
+
+**Grenzen.** Beschreibung, Ort und Videolink bleiben in **Felder bearbeiten**. Fehler des Servers (etwa die
+Zeitumstellung) erscheinen auf einer eigenen Seite mit dem Editor, nicht in der Liste; einfache Fehler hält
+bereits der Browser am Feld fest. Ein offener Entwurf hält die Live-Aktualisierung der Seite an, bis er
+gespeichert oder verworfen ist.
+
+**Rückkehr.** Auf 9.10.8 zurück ohne Datenänderung; die neuen Versionen sind gewöhnliche Vorschlagsversionen.
+Ein noch eingereihter `EDIT`-Befehl mit Zielprofil würde von 9.10.8 abgewiesen und müsste neu gesendet werden.
+
+**Commit.** Wird nach der gemeinsamen Abnahme nachgetragen.

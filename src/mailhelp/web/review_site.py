@@ -86,6 +86,9 @@ class ReviewSite:
         hint_banner = learning_run_hint_banner(learning_hint, csrf) if learning_hint else ""
         # 9.8.9: problems are page-wide notices; the list reloads when one appears or disappears.
         overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session, day))
+        # 9.10.9: every open card can be edited in place; saving makes a new version to confirm separately.
+        stored = {(proposal.source_mail_id, proposal.id): proposal for proposal in self.site.global_search.proposals()}
+        inline = self.site.inline_editing.card(stored, csrf)
         # 4.4: every review result is shown on its card (or as "Deine Aktion"); no second
         # copy from ?ergebnis= on top, which would be announced twice.
         display = OverviewDisplay(
@@ -93,6 +96,7 @@ class ReviewSite:
             count=tools.count(len(overview.open) + len(overview.relevance), total, choice),
             sections=tools.groups(overview.relevance, overview.open) if choice.group else None,
             no_match=tools.no_match("/offen") if choice.narrowed else None,
+            editor=inline,
         )
         page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
                              before=hint_banner + ("" if choice.narrowed else render_day(day))
@@ -180,6 +184,8 @@ class ReviewSite:
         link = (f'<p><a class="button" href="/vorschlag/{mail_id}/{proposal_id}/bearbeiten">'
                 f'{tr("Felder bearbeiten")}</a></p>')
         archive = self.site.archive.mail_archive
+        # 9.10.9: the desktop detail pane shows this page, so the card has the quick editor of the list as well.
+        quick = self.site.inline_editing.card({(mail_id, proposal_id): proposal}, self.site.auth.csrf_token(session.id))
         extra = (link + self.site.reconciliation_page.fragment(mail_id, proposal_id)
                  + (self.site.mailbox_page.target_forms(proposal, session) if proposal is not None else "")
                  + self.site.experience.editor(mail_id, self.site.auth.csrf_token(session.id))
@@ -187,8 +193,8 @@ class ReviewSite:
                  + disclosure(e(tr("Technische LLM-Analyse & Metriken")), archive.analysis(mail_id)))
         cards = CommandCards(self.site.commands._entries(), self.site.auth.csrf_token(session.id),
                              refresh_target(request), sender_hint_lookup=self._sender_hint, views=self.site.views)
-        page = detail_page(view, actions=cards.proposal,
-                           mail=self.site.views.mail(mail_id), after=extra)
+        page = detail_page(view, actions=cards.proposal, mail=self.site.views.mail(mail_id), after=extra,
+                           editor=quick(view))
         return Response.html(200, page)
 
     def confirm_remove(self, request: Request, session: WebSession, mail_id: str,

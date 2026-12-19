@@ -1274,6 +1274,18 @@
   "title": "Day overview"
  },
  {
+  "id": "bedienung/vorschlaege-direkt-bearbeiten",
+  "path": [
+   "Everyday operation",
+   "Open decisions",
+   "Editing proposals directly"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.10.9 every open proposal card has the section **Edit** (on the desktop in the detail view to the right of the list). There you change title, date and time, for tasks the due date; with several target profiles you also choose the target. A moved event keeps its duration; an all-day event moves by whole days. If something is missing or a value is wrong, the note appears right at the field – for example an empty title, a missing time or a time that does not exist because of the clock change. **Save change** creates a new version; nothing is created until you confirm it, and a confirmation of the old version no longer counts. If the proposal changes while you type – for example in Telegram or a second window –, your draft stays. On saving, Mailhelp then shows **Proposal changed in the meantime** with the current state next to your entries; nothing is saved until you choose **Save change** again for the new version. All fields (description, place, video link) are still edited with **Edit fields** in the detail view.",
+  "title": "Editing proposals directly"
+ },
+ {
   "id": "bedienung/wischen-auf-dem-telefon",
   "path": [
    "Everyday operation",

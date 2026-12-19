@@ -664,7 +664,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
      and the kind stripe stays on that card (5.0.7). */
   .master-pane .card.current { border-width: 1px 1px 1px 6px;
     border-color: var(--border) var(--border) var(--border) var(--kind-colour, var(--border)); }
-  .master-pane .card :is(blockquote, details, .actions, .questions, .notice, form, .card-links, p:not(.kind, .source, .labels)) { display: none; }
+  .master-pane .card :is(blockquote, details, .actions, .questions, .notice, form, .card-links, .card-tools, p:not(.kind, .source, .labels)) { display: none; }
   /* 4.4: the outcome of an action stays visible in the list, also for unselected items. */
   .master-pane .card [data-command-result] .notice { display: block; }
   .detail-pane { display: block; padding: 4px; }
@@ -767,6 +767,23 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .card-context { border-top: 1px solid var(--border); margin-top: 14px; }
 .card-context > summary { font-size: var(--text-s); font-weight: 600; }
 .card-context[open] { padding-bottom: 8px; }
+/* 9.10.9: editing title, date, time and target on the card itself. */
+.inline-edit { border-top: 1px solid var(--border); margin-top: 14px; }
+/* In the list both folds share one row; an opened one takes the whole width. */
+.card-tools { display: flex; flex-wrap: wrap; column-gap: 12px; border-top: 1px solid var(--border); margin-top: 14px; }
+.card-tools > :is(.card-context, .inline-edit) { border-top: 0; margin-top: 0; }
+.card-tools > details[open] { flex-basis: 100%; }
+.inline-edit > summary { font-size: var(--text-s); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.inline-edit-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start; padding-bottom: 8px; }
+.inline-edit-form .field { display: grid; gap: 4px; }
+.inline-edit-form .field:first-of-type { grid-column: 1 / -1; }
+.inline-edit-form :is(input, select) { min-height: 44px; font-size: var(--text-base); width: 100%; }
+.inline-edit-form :is(.meta, button) { grid-column: 1 / -1; margin: 0; }
+.inline-edit-form button { justify-self: start; }
+.field-error { color: var(--danger); font-size: var(--text-s); margin: 0; }
+[aria-invalid="true"] { border-color: var(--danger); }
+.conflict-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.conflict-table :is(th, td) { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .count { font-size: var(--text-s); line-height: 1.8; padding: 0 10px; vertical-align: middle; letter-spacing: 0; }
 .settings-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
 .settings-layout { display: grid; gap: 24px; align-items: start; }
@@ -1250,7 +1267,7 @@ main:has(.topic-field) > form { max-width: 760px; gap: 1rem; }
   .card .facts { gap: 2px; }
   .card .questions { padding: 8px 10px; margin: 8px 0; }
   .card .notice { padding: 8px 10px; margin: 8px 0; }
-  .card .card-links, .card .card-context { margin-top: 8px; }
+  .card .card-links, .card .card-tools { margin-top: 8px; }
   .card .decision-help { font-size: var(--text-s); }
   .topic-tabs .button { padding: 6px 8px; font-size: var(--text-m); }
 }

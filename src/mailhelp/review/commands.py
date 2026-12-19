@@ -119,11 +119,13 @@ class ReviewCommand(BaseModel):
                 raise ValueError("Zusammenführung benötigt die Zielversion")
         elif self.target_ref is not None or self.target_version is not None:
             raise ValueError("Nur Zusammenführung enthält ein Ziel")
-        if (self.kind in {CommandKind.RESTORE, CommandKind.DEFAULTS, CommandKind.RETARGET}) != (
+        # 9.10.9: an edit from the list may change the target profile in the same new version.
+        profiled_edit = self.kind == CommandKind.EDIT and self.target_profile is not None
+        if (self.kind in {CommandKind.RESTORE, CommandKind.DEFAULTS, CommandKind.RETARGET} or profiled_edit) != (
             self.proposal_hash is not None
         ):
             raise ValueError("Wiederherstellung und Dauerannahme benötigen den geprüften Hash")
-        if (self.kind == CommandKind.RETARGET) != (self.target_profile is not None):
+        if (self.kind == CommandKind.RETARGET) != (self.target_profile is not None) and not profiled_edit:
             raise ValueError("Zielwechsel benötigt die gewählte Profilnummer")
         if (self.kind == CommandKind.EDIT) != (self.patch is not None):
             raise ValueError("Nur strukturierte Bearbeitung enthält Felder")

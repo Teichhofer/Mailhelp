@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.10.9 – Vorschläge direkt in der Liste bearbeiten (AP 21)
+
+- Jede offene Vorschlagskarte hat **Bearbeiten**: Titel, Datum, Uhrzeit und – bei mehreren
+  Zielprofilen – das Ziel lassen sich direkt in der Liste ändern, auf dem Desktop in der Detailansicht daneben.
+- Fehler stehen am jeweiligen Feld (fehlender Titel, ungültiges Datum, fehlende Uhrzeit, Uhrzeit in der
+  Zeitumstellung); ein Termin behält beim Verschieben seine Dauer.
+- Speichern legt eine neue Version an, die separat bestätigt wird; kein Zugriff auf Kalender oder
+  Aufgabenliste. Eine Bestätigung der älteren Version gilt danach nicht mehr.
+- Wurde der Vorschlag inzwischen geändert, etwa über Telegram, überschreibt die Aktualisierung den Entwurf
+  nicht, und Speichern zeigt einen Konflikt mit dem jetzigen Stand neben deinen Eingaben – gespeichert wird
+  erst, wenn du es für die neue Version noch einmal bestätigst.
+
 ## 9.10.8 – Globale Suche über vier Bereiche (AP 19)
 
 - Neuer Menüpunkt **Suche** (`/suche`): Ein Suchwort durchsucht Mails, Aufgaben, Termine und Einstellungen auf

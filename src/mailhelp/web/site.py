@@ -38,6 +38,7 @@ from .day_overview import DayOverview
 from .experience import ExperienceSite
 from .global_search import GlobalSearch
 from .http import Request, Response
+from .inline_edit import InlineEditing
 from .invitation_site import InvitationSite
 from .iserv_site import IServSite
 from .learning_overview import LearningOverviewSite
@@ -121,6 +122,7 @@ class MailhelpSite:
         self.connections_page = ConnectionsSite(self)
         # 9.10.8: one search over mails, tasks, events and settings
         self.global_search = GlobalSearch(self)
+        self.inline_editing = InlineEditing(self)
         self.mailbox_add = MailboxAddSite(self)
         self.iserv_page = IServSite(self)
         self.secrets_page = SecretsSite(self)

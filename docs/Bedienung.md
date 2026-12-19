@@ -48,6 +48,21 @@ keine KI auf. Braucht ein Kalender oder eine Aufgabenliste eine Anmeldung, oder 
 erscheint das unter **Datenlücken** mit einem Link zur Verbindung. Suchst oder filterst du die Liste, wird
 die Karte ausgeblendet.
 
+### Vorschläge direkt bearbeiten
+
+Ab 9.10.9 hat jede offene Vorschlagskarte den Bereich **Bearbeiten** (auf dem Desktop in der
+Detailansicht rechts neben der Liste). Dort änderst du Titel, Datum und Uhrzeit, bei Aufgaben das
+Fälligkeitsdatum; gibt es mehrere Zielprofile, wählst du auch das Ziel. Ein verschobener Termin behält seine
+Dauer, ein ganztägiger verschiebt sich um ganze Tage. Fehlt etwas oder stimmt ein Wert nicht, steht der
+Hinweis direkt am Feld – etwa bei einem leeren Titel, einer fehlenden Uhrzeit oder einer Uhrzeit, die es
+wegen der Zeitumstellung nicht gibt. **Änderung speichern** legt eine neue Version an; angelegt wird erst,
+wenn du sie bestätigst, und eine Bestätigung der alten Version gilt dann nicht mehr. Ändert sich der
+Vorschlag, während du tippst – etwa über Telegram oder in einem zweiten Fenster –, bleibt dein Entwurf
+stehen. Beim Speichern zeigt Mailhelp dann **Vorschlag inzwischen geändert** mit dem jetzigen Stand neben
+deinen Eingaben; gespeichert wird erst, wenn du für die neue Version noch einmal **Änderung speichern**
+wählst. Alle Felder (Beschreibung, Ort, Videolink) bearbeitest du weiterhin über **Felder bearbeiten** in
+der Detailansicht.
+
 ### Wischen auf dem Telefon
 
 Beim Loslassen zählt die endgültige Fingerposition. Nach rechts bzw. links über die

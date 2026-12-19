@@ -1826,4 +1826,33 @@ CATALOG: dict[str, str] = {
         'Search emails, tasks, events and settings in one place.',
     'Suchwort': 'Search term',
     '{count} Treffer': '{count} hits',
+    'Bitte die markierten Felder prüfen.': 'Please check the marked fields.',
+    'Bitte ein gültiges Datum eingeben.': 'Please enter a valid date.',
+    'Bitte eine Uhrzeit angeben.': 'Please enter a time.',
+    'Bitte eine Uhrzeit im Format HH:MM eingeben.': 'Please enter a time as HH:MM.',
+    'Bitte einen Titel eingeben.': 'Please enter a title.',
+    'Deine Eingabe': 'Your entry',
+    'Der Titel darf höchstens 500 Zeichen lang sein.': 'The title may be at most 500 characters long.',
+    'Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht oder doppelt.':
+        'Because of the clock change, this time does not exist on that day or exists twice.',
+    'Dieser Vorschlag ist inzwischen entschieden ({status}). Deine Änderung wurde nicht gespeichert.':
+        'This proposal has been decided meanwhile ({status}). Your change was not saved.',
+    'Dieser Vorschlag wurde geändert, während du ihn bearbeitet hast – etwa über Telegram oder in einem anderen Fenster. Jetzt gilt Version {version}. Deine Eingaben sind nicht gespeichert.':
+        'This proposal was changed while you were editing it – for example in Telegram or another window. Version {version} now applies. Your entries are not saved.',
+    'Dieses Ziel steht nicht mehr zur Wahl.': 'This target is no longer available.',
+    'Du hast nichts geändert.': 'You did not change anything.',
+    'Ein Termin braucht ein Datum.': 'An event needs a date.',
+    'Feld': 'Field',
+    'Fällig am': 'Due on',
+    'Jetzt': 'Now',
+    'Prüfe die neue Version. Mit „Änderung speichern“ gelten deine Eingaben für sie.':
+        'Check the new version. “Save change” applies your entries to it.',
+    'Speichern legt eine neue Version an. In Kalender oder Aufgabenliste kommt sie erst nach deiner Bestätigung.':
+        'Saving creates a new version. It reaches the calendar or task list only after you confirm.',
+    'Uhrzeit': 'Time',
+    'Vorschlag bearbeiten': 'Edit proposal',
+    'Zur Uhrzeit fehlt das Datum.': 'The time needs a date.',
+    'Zurück zur Übersicht': 'Back to the overview',
+    '{name} (bisher)': '{name} (current)',
+    'Änderung speichern': 'Save change',
 }

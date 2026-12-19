@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.8 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.9 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.9 lässt Titel, Datum, Uhrzeit und Ziel eines Vorschlags direkt auf seiner Karte ändern
+(**Bearbeiten**), mit Fehlern am Feld; Speichern legt eine neue, separat zu bestätigende Version an,
+ohne Kalender oder Aufgabenliste zu berühren, und eine parallele Änderung über Telegram erscheint vor dem
+Speichern als Konflikt.
 
 Version 9.10.8 bietet unter **Suche** einen gemeinsamen Einstieg für Mails, Aufgaben, Termine und
 Einstellungen: Treffer stehen nach Bereich gruppiert mit Direktlinks, werden vor der Anzeige nach Rolle und

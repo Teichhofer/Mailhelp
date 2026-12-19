@@ -104,6 +104,9 @@ def test_an_error_keeps_the_form_search_usable(page, mailhelp):
     expect(status).to_contain_text("„Suchen“ funktioniert weiterhin")
     expect(results).to_be_hidden()
     page.unroute(API)
+    # 9.10.9: the submit replaces the document; collect its script coverage first. The collection triggered by the
+    # navigation event can come too late, and the error branch above then counted as not covered.
+    page.collect()
     page.get_by_role("button", name="Suchen").click()
     expect(page.locator("#einstellung-timezone")).to_be_visible()
 

@@ -1274,6 +1274,18 @@
   "title": "Tagesübersicht"
  },
  {
+  "id": "bedienung/vorschlaege-direkt-bearbeiten",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Vorschläge direkt bearbeiten"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.10.9 hat jede offene Vorschlagskarte den Bereich **Bearbeiten** (auf dem Desktop in der\nDetailansicht rechts neben der Liste). Dort änderst du Titel, Datum und Uhrzeit, bei Aufgaben das\nFälligkeitsdatum; gibt es mehrere Zielprofile, wählst du auch das Ziel. Ein verschobener Termin behält seine\nDauer, ein ganztägiger verschiebt sich um ganze Tage. Fehlt etwas oder stimmt ein Wert nicht, steht der\nHinweis direkt am Feld – etwa bei einem leeren Titel, einer fehlenden Uhrzeit oder einer Uhrzeit, die es\nwegen der Zeitumstellung nicht gibt. **Änderung speichern** legt eine neue Version an; angelegt wird erst,\nwenn du sie bestätigst, und eine Bestätigung der alten Version gilt dann nicht mehr. Ändert sich der\nVorschlag, während du tippst – etwa über Telegram oder in einem zweiten Fenster –, bleibt dein Entwurf\nstehen. Beim Speichern zeigt Mailhelp dann **Vorschlag inzwischen geändert** mit dem jetzigen Stand neben\ndeinen Eingaben; gespeichert wird erst, wenn du für die neue Version noch einmal **Änderung speichern**\nwählst. Alle Felder (Beschreibung, Ort, Videolink) bearbeitest du weiterhin über **Felder bearbeiten** in\nder Detailansicht.",
+  "title": "Vorschläge direkt bearbeiten"
+ },
+ {
   "id": "bedienung/wischen-auf-dem-telefon",
   "path": [
    "Alltagsbedienung",
