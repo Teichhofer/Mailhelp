@@ -1924,4 +1924,42 @@ CATALOG: dict[str, str] = {
         'The instructions were changed meanwhile. Please check the current state.',
     'Die Anweisungen sind leer, zu lang oder enthalten unzulässige Zeichen.':
         'The instructions are empty, too long or contain characters that are not allowed.',
+    # 9.11.4: sender rules learned from decisions (AP 32)
+    'aktiviert': 'activated',
+    'zurückgenommen': 'withdrawn',
+    'künftig ohne KI-Aufruf aussortieren': 'sort out in future without an AI call',
+    'künftig immer als relevant behandeln': 'always treat as relevant in future',
+    'Absender-Regeln aus Entscheidungen': 'Sender rules from decisions',
+    ('Wiederkehrende Entscheidungen als Regelvorschlag – mit Stichprobe, Gegenbeispielen und der'
+     ' Wirkung in einem getrennten Prüfzeitraum. Aktiv wird nur, was du bestätigst.'):
+        ('Recurring decisions as a rule proposal – with sample, counterexamples and the effect in a '
+         'separate test period. Only what you confirm becomes active.'),
+    ('Keine Vorschläge: Eine Regel braucht mindestens fünf gleichartige Entscheidungen und muss '
+     'sich im Prüfzeitraum bewähren.'):
+        ('No proposals: a rule needs at least five decisions of the same kind and must prove itself '
+         'in the test period.'),
+    '„{p0}“ {p1}': '“{p0}”: {p1}',
+    'ohne Betreff': 'no subject',
+    ('Im Prüfzeitraum hätte die Regel {p0} von {p1} Mails dieses Absenders richtig eingeordnet '
+     'und keine wichtige Mail falsch behandelt.'):
+        ('In the test period, the rule would have classified {p0} of {p1} emails from this sender '
+         'correctly and handled no important email wrongly.'),
+    'Stichprobe': 'Sample',
+    '{p0} gleichartige Entscheidungen': '{p0} decisions of the same kind',
+    'Gegenbeispiele': 'Counterexamples',
+    'Erwartete Wirkung': 'Expected effect',
+    'Regel aktivieren': 'Activate rule',
+    'Ablehnen': 'Reject',
+    'Zurücknehmen': 'Withdraw',
+    'Aktive gelernte Regeln': 'Active learned rules',
+    'Protokoll': 'Log',
+    'Regel': 'Rule',
+    'Diese gelernte Regel gibt es nicht mehr.': 'This learned rule no longer exists.',
+    'Dieser Vorschlag ist nicht mehr aktuell.': 'This proposal is no longer current.',
+    ('Wiederkehrende Entscheidungen zu einem Absender als Regel vorschlagen – mit Stichprobe, '
+     'Gegenbeispielen und erwarteter Wirkung. Aktiv wird nur, was du bestätigst.'):
+        ('Propose recurring decisions about a sender as a rule – with sample, counterexamples and '
+         'expected effect. Only what you confirm becomes active.'),
+    '{p0} Vorschläge': '{p0} proposals',
+    '{p0} gelernte Regeln aktiv.': '{p0} learned rules active.',
 }

@@ -115,6 +115,7 @@ class LearningOverviewSite:
             prop_metric,
             cost=False,
         )
+        body += self.sender_rules_card()
         body += tr('</div><p class="meta">Status wird automatisch lesend aktualisiert. ')
         body += tr("Das Öffnen dieser Seite startet keine Analyse.</p>")
         return Response.html(
@@ -126,6 +127,21 @@ class LearningOverviewSite:
                 fingerprint=self.fingerprint(session),
                 state_url="/api/lernen/uebersicht",
             ),
+        )
+
+    def sender_rules_card(self) -> str:
+        """9.11.4: sender rules from repeated decisions – computed locally, no AI call."""
+        found, active, _current = self.site.learned_rules.state()
+        return self.card(
+            msg("Absender-Regeln"),
+            "/lernen/absenderregeln",
+            msg(
+                "Wiederkehrende Entscheidungen zu einem Absender als Regel vorschlagen – mit Stichprobe, "
+                "Gegenbeispielen und erwarteter Wirkung. Aktiv wird nur, was du bestätigst."
+            ),
+            tr("{p0} Vorschläge", p0=len(found)),
+            tr("{p0} gelernte Regeln aktiv.", p0=len(active)),
+            cost=False,
         )
 
     @staticmethod

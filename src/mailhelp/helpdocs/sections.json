@@ -1493,6 +1493,18 @@
   "title": "Annahmequote messen und verbessern"
  },
  {
+  "id": "bedienung/absender-regeln-aus-entscheidungen",
+  "path": [
+   "Alltagsbedienung",
+   "Lernmodus (Lernfunktion)",
+   "Absender-Regeln aus Entscheidungen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Die Karte **Lernen → Absender-Regeln** führt zu `/lernen/absenderregeln`. Mailhelp\nwertet dort lokal und ohne KI-Aufruf deine Korrekturen und Ablehnungsgründe aus: Verwirfst du die Vorschläge\neines Absenders immer wieder mit „Werbung oder Rundschreiben“, „Betrifft mich nicht“ oder „Nur zur Information“, oder markierst du\nseine von der Analyse aussortierten Mails immer wieder als relevant, entsteht ein Regelvorschlag.\n\n1. Jede Karte nennt die Regel (künftig ohne KI-Aufruf aussortieren oder immer als relevant behandeln), die\n   „Stichprobe“ (mindestens fünf gleichartige Entscheidungen), die „Gegenbeispiele“ mit Betreff und die\n   „Erwartete Wirkung“. Die Wirkung misst Mailhelp an den jüngsten 30 % deiner Entscheidungen, die beim\n   Ableiten nicht verwendet wurden: Ein Vorschlag erscheint nur, wenn die Regel dort mindestens eine\n   Fehlentscheidung korrigiert und keine wichtige Mail falsch behandelt hätte. Ein einzelner Ausreißer\n   ergibt nie einen Vorschlag; mehr als 10 % Gegenbeispiele verhindern ihn ebenfalls.\n2. Haben mehrere Adressen derselben Domain dasselbe Muster, schlägt Mailhelp die Domain vor – nie aber\n   Domains großer Mailanbieter wie `gmail.com`.\n3. „Regel aktivieren“ legt die Regel wie eine selbst angelegte Absender-Regel an, mit eigener Herkunftsangabe.\n   Sie wirkt ab der nächsten Mail. „Ablehnen“ ändert keine Regel; der Vorschlag kommt nicht wieder.\n4. Bei jeder so aktivierten Regel nimmt „Zurücknehmen“ sie wieder heraus. Das\n   „Protokoll“ nennt jede Aktivierung, Rücknahme und Ablehnung mit Zeitpunkt.",
+  "title": "Absender-Regeln aus Entscheidungen"
+ },
+ {
   "id": "bedienung/ki-anweisungen",
   "path": [
    "Alltagsbedienung",

@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.11.4 – Aus Nutzerentscheidungen bessere Regeln ableiten (AP 32)
+
+- Neue Seite **Lernen → Absender-Regeln**: wiederholte Ablehnungen mit dem Grund Werbung,
+  „Betrifft mich nicht“ oder „Nur zur Information“ und wiederholte Korrekturen auf „relevant“ werden lokal, ohne
+  KI-Aufruf, zu Regelvorschlägen für einen Absender oder eine Domain.
+- Jeder Vorschlag nennt Stichprobe (mindestens fünf Entscheidungen), Gegenbeispiele und die erwartete Wirkung,
+  gemessen an den jüngsten 30 % der Entscheidungen, die beim Ableiten nicht verwendet wurden. Ein einzelner
+  Ausreißer ergibt keinen Vorschlag; eine Regel, die dort eine wichtige Mail getroffen hätte, auch nicht.
+- „Regel aktivieren“ legt eine gewöhnliche Absender-Regel mit Herkunft *gelernt* an, „Zurücknehmen“ entfernt
+  sie; beides steht nach dem Speichern im Protokoll. „Ablehnen“ ändert keine Regel.
+- Codeprüfung: eine zu lange Zeile aus 9.11.3 (`web/instructions_site.py`) umbrochen.
+
 ## 9.11.3 – Persönliche KI-Anweisungen verwalten (AP 31)
 
 - Neue Seite **Einstellungen → KI-Anweisungen**: eigene Wünsche an die KI für alle Postfächer oder ein

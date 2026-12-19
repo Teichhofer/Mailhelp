@@ -81,7 +81,8 @@ class InstructionsSite:
                 f'<label for="instructions-text">{e(tr("Deine Anweisungen"))}</label>'
                 f'<textarea id="instructions-text" name="text" rows="8" maxlength="{MAX_TEXT}">{e(text)}</textarea>'
                 f'<p class="meta">{e(limit)}</p>'
-                f'<div class="actions"><button type="submit" class="button primary">{e(tr("Als neue Fassung speichern"))}</button>'
+                '<div class="actions"><button type="submit" class="button primary">'
+                f'{e(tr("Als neue Fassung speichern"))}</button>'
                 f'<button type="submit" class="button" formaction="{PATH}/vorschau">{e(tr("Vorschau"))}</button>'
                 "</div></form>")
         switch = (f'<form method="post" action="{PATH}/ausschalten">{fields}'

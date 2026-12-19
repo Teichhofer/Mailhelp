@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.4 schlägt unter **Lernen → Absender-Regeln** Regeln aus wiederholten
+Korrekturen und Ablehnungsgründen vor – mit Stichprobe, Gegenbeispielen und der in einem getrennten
+Prüfzeitraum gemessenen Wirkung. Aktiv wird nur, was du aktivierst; Aktivierung und Rücknahme stehen im Protokoll.
 
 Version 9.11.3 bringt persönliche KI-Anweisungen je Postfach unter **Einstellungen → KI-Anweisungen**: mit
 Fassungen, Vorschau, Ausschalten und Rückkehr; sie erteilen keine Freigabe, und Widersprüche werden angezeigt.

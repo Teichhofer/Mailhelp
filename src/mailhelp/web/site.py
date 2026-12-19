@@ -43,6 +43,7 @@ from .inline_edit import InlineEditing
 from .instructions_site import InstructionsSite
 from .invitation_site import InvitationSite
 from .iserv_site import IServSite
+from .learned_rules_site import LearnedRulesSite
 from .learning_overview import LearningOverviewSite
 from .login_site import PAIR_COOKIE, SESSION_COOKIE, LoginSite
 from .mail_threads import MailThreads
@@ -135,6 +136,7 @@ class MailhelpSite:
         self.reconciliation_page = ReconciliationSite(self)
         self.rule_learning = RuleLearningSite(self)
         self.learning_overview = LearningOverviewSite(self)
+        self.learned_rules = LearnedRulesSite(self)
         self.proposal_evaluation = ProposalEvaluationSite(self)
         self.status_details = StatusDetails(self)
         self.usage = UsageSite(self)

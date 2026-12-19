@@ -1493,6 +1493,18 @@
   "title": "Measure and improve the acceptance rate"
  },
  {
+  "id": "bedienung/absender-regeln-aus-entscheidungen",
+  "path": [
+   "Everyday operation",
+   "Learning mode (learning function)",
+   "Sender rules from decisions"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "The card **Learning → Sender rules** leads to `/lernen/absenderregeln`. Mailhelp evaluates\nyour corrections and rejection reasons there, locally and without an AI call: if you keep rejecting the\nproposals of a sender with “Advertising or newsletter”, “Does not concern me” or “For information only”, or keep marking its emails\nthat the analysis sorted out as relevant, a rule proposal appears.\n\n1. Each card names the rule (sort out in future without an AI call, or always treat as relevant), the\n   “Sample” (at least five decisions of the same kind), the “Counterexamples” with their subjects and the\n   “Expected effect”. Mailhelp measures the effect on the newest 30 % of your decisions, which were not used\n   to derive the rule: a proposal appears only if the rule would have corrected at least one wrong decision\n   there and handled no important email wrongly. A single outlier never yields a proposal; more than 10 %\n   counterexamples prevent one as well.\n2. If several addresses of one domain show the same pattern, Mailhelp proposes the domain – but never the\n   domain of a large mail provider such as `gmail.com`.\n3. “Activate rule” creates the rule like a sender rule you add yourself, with its own origin marker. It takes effect\n   with the next email. “Reject” changes no rule; the proposal does not come back.\n4. Under “Active learned rules”, “Withdraw” removes a learned rule again. The “Log” lists every activation,\n   withdrawal and rejection with its time.",
+  "title": "Sender rules from decisions"
+ },
+ {
   "id": "bedienung/ki-anweisungen",
   "path": [
    "Everyday operation",

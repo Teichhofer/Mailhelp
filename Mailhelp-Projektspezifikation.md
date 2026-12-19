@@ -147,6 +147,21 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Absender-Regeln aus Entscheidungen (9.11.4, Planung 9.11 AP 32).** `rule_learning/sender_patterns.py` liest
+  das Lernprotokoll lokal ohne KI-Aufruf und bildet je Mail ein Urteil: *wichtig* (Vorschlag bestätigt,
+  bearbeitet, beantwortet oder als erledigt markiert, Mail als relevant markiert), *unerwünscht* (Ablehnung mit
+  Grund Werbung, betrifft mich nicht oder nur zur Information bzw. Mail als irrelevant markiert, nichts davon
+  wichtig) und *übersehen* (als relevant markiert, obwohl die Analyse irrelevant sagte). Nach der ersten
+  Entscheidung geordnet bilden die jüngsten 30 % den Prüfzeitraum, der Rest den Lernzeitraum. Eine Adresse (oder
+  eine Domain mit mehreren solchen Adressen, nie ein Freemail-Anbieter) wird zum Kandidaten für `ignore`
+  (unerwünscht) oder `vip` (übersehen), wenn sie im Lernzeitraum mindestens fünf solche Fehlentscheidungen und
+  höchstens 10 % Gegenbeispiele hat und im Prüfzeitraum mindestens eine korrigiert hätte, ohne eine einzige
+  wichtige (bei `vip`: unerwünschte) Mail zu treffen. Bestehende Regeln und abgelehnte Kandidaten entfallen. Die
+  Seite `/lernen/absenderregeln` (Betreiber und Kunde, Karte unter Lernen) zeigt Stichprobe, Gegenbeispiele und
+  erwartete Wirkung. „Regel aktivieren“ ist eine Absender-Regeländerung (`RuleChange`, `origin="learned"`) über die
+  gewohnte idempotente Aktion mit Sitzung, CSRF und Einmalschlüssel; die Konfiguration protokolliert Aktivierung
+  und Rücknahme erst nach gespeicherter Regeldatei (`learned-sender-rules`, `LearnedRuleState`, höchstens 200
+  Einträge). „Ablehnen“ prüft die Sitzung erneut und merkt sich nur den Kandidaten, ohne Regeldatei.
 - **Persönliche KI-Anweisungen (9.11.3, Planung 9.11 AP 31).** `processing/instructions.py` hält je Bereich
   (`ai-instructions-0` für alle Postfächer, `ai-instructions-<n>` je Postfachnummer) unveränderliche Fassungen
   (`InstructionSet`, höchstens 50, Text bis 1.000 Zeichen ohne Steuerzeichen außer Zeilenumbruch), die aktive

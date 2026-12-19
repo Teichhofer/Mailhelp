@@ -13,9 +13,11 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..domain.relevance import IrrelevantSenders, list_key
+from ..domain.learned_rules import LearnedRuleEvent
+from ..domain.relevance import IrrelevantSenders, SenderRule, list_key
 from ..domain.review_types import CommandSource, ResultStatus, ReviewResult
 from ..i18n import de
+from ..persistence import learned_rules
 from ..persistence.sender_filter import (
     change_irrelevant_senders,
     change_list_exception,
@@ -115,7 +117,8 @@ class RuleChange(BaseModel):
     mailbox_id: int | None = Field(default=None, ge=1, le=99)
     topic_ids: list[str] = Field(default_factory=list, max_length=20)
     note: str = Field(default="", max_length=200)
-    origin: Literal["manual", "mail", "hint", "telegram"] = "manual"
+    # 9.11.4: "learned" – a rule proposed from repeated decisions (rule_learning.sender_patterns).
+    origin: Literal["manual", "mail", "hint", "telegram", "learned"] = "manual"
     rule_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{16}$")
     mail_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{24}$")
     # 7.7.4: the header filters and their list exceptions.
@@ -470,11 +473,14 @@ class ConfigurationService:
         try:
             self._require_mailbox(change.mailbox_id)
             current, now = self._current_senders(), datetime.now(UTC)
+            # 9.11.4: a learned rule that is added or removed by this change, for the journal.
+            learned: SenderRule | None = None
             if change.rule_action == "add":
                 assert change.kind is not None  # RuleChange.complete
                 rule = new_rule(change.kind, change.value, change.action, now, mailbox=change.mailbox_id,
                                 topic_ids=change.topic_ids, note=change.note, origin=change.origin)
                 updated, outcome = put_rule(current, rule)
+                learned = rule if rule.origin == "learned" and outcome == "added" else None
                 message = {"exists": de("Diese Regel gibt es bereits."),
                            "changed": de("Regel für „{value}“ geändert.", value=rule.value),
                            "added": {"ignore": de("„{value}“ wird künftig ohne KI-Aufruf aussortiert.",
@@ -486,6 +492,7 @@ class ConfigurationService:
             elif change.rule_action == "remove":
                 assert change.rule_id is not None
                 updated, removed = drop_rule(current, change.rule_id)
+                learned = removed if removed is not None and removed.origin == "learned" else None
                 message = (de("Regel für „{value}“ entfernt.", value=removed.value) if removed is not None
                            else de("Diese Regel gibt es nicht mehr."))
             elif change.rule_action in {"enable", "disable"}:
@@ -513,10 +520,20 @@ class ConfigurationService:
                 if not verified and not self.authorize(actor):
                     return ReviewResult(status=ResultStatus.UNAUTHORIZED, message=de("Sitzung inzwischen abgelaufen."))
                 save_sender_filter(self.senders, updated)
+                if learned is not None:
+                    self._journal_learned(actor, change, learned)
             return ReviewResult(status=ResultStatus.DONE, message=message)
         except (ValueError, OSError):
             return ReviewResult(status=ResultStatus.INVALID,
                                 message=de("Regel nicht geändert: ungültig oder nicht schreibbar."))
+
+    def _journal_learned(self, actor: str, change: RuleChange, rule: SenderRule) -> None:
+        """9.11.4: activation and withdrawal of a learned rule, recorded once the rule file is saved."""
+        if rule.kind not in {"address", "domain"} or rule.action not in {"ignore", "vip"}:
+            return
+        learned_rules.record(self.store, LearnedRuleEvent(
+            at=datetime.now(UTC), event="activated" if change.rule_action == "add" else "withdrawn",
+            kind=rule.kind, value=rule.value, action=rule.action, note=rule.note, actor=actor[:40]))
 
     def change_senders(self, command: AdminCommand) -> ReviewResult:
         """Apply an idempotent sender change; it takes effect with the next mail."""

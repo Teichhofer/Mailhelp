@@ -67,6 +67,11 @@ def _read(path: Path) -> list[dict[str, Any]]:
     return records
 
 
+def records(store: JsonStore) -> list[dict[str, Any]]:
+    """9.11.4: every intact learning record of *store*, oldest first (rule_learning.sender_patterns)."""
+    return _read(learning_path(store.directory))
+
+
 def prune(directory: Path, period: int | str, now: datetime) -> int:
     """Remove records older than *period* days; ``disabled`` removes all, ``unlimited`` none."""
     path = learning_path(directory)

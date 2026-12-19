@@ -148,6 +148,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/lernen/postfach` | Lesender Lernlauf aus dem Postfach | Bedienung |
 | `/lernen/entscheidungen` | Regeln aus protokollierten Entscheidungen | Bedienung, Web-Einstellungen |
 | `/lernen/vorschlaege` | Annahmequote messen: Kacheln, Wochen, Themen, Absender, Gründe | [Bedienung](Bedienung.md) |
+| `/lernen/absenderregeln` | Absender-Regeln aus wiederholten Entscheidungen (seit 9.11.4) | [Bedienung](Bedienung.md) |
 | `/lernen/absender-hinweis` | Vorschau und Übernahme eines vorgeschlagenen Absenders | [Bedienung](Bedienung.md) |
 | `/status` | Status, Dienste, Neuladen | Web-Einstellungen, [Betrieb](Betrieb.md) |
 | `/diagnose` | Diagnose und Diagnosebericht | [Fehlerbehebung](Fehlerbehebung.md) |

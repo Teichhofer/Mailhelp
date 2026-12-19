@@ -227,3 +227,50 @@ Eine Instanz hat einen Satz Anweisungen; getrennte Anweisungen für mehrere Pers
 
 **Rückkehr.** Auf 9.11.2 zurück ohne Migration. Die Dateien `ai-instructions-*.json` bleiben ungenutzt liegen;
 Mails, deren Zustand `instructions` enthält, liest 9.11.2 nicht – sie vor der Rückkehr abschließen lassen.
+
+**Commit.** `fbf6a5d4` – Mailhelp 9.11.3 – AP 31 – Persönliche KI-Anweisungen verwalten.
+
+## AP 32 – Aus Nutzerentscheidungen bessere Regeln ableiten (9.11.4)
+
+**Ausgangslage.** Das Lernprotokoll hielt Bestätigungen, Ablehnungen mit Grund und Relevanzkorrekturen fest.
+Daraus entstanden nur Hinweise auf Absender mit niedriger Annahmequote (ohne Gegenbeispiele und ohne Prüfung der
+Wirkung) und – mit KI-Aufruf – Vorschläge für Themenregeln. Eine Absender-Regel aus wiederholten Entscheidungen
+mit belegter Wirkung, eigenem Ablehnen und Protokoll gab es nicht.
+
+**Umsetzung.** `rule_learning/sender_patterns.py` wertet das Lernprotokoll lokal aus: ein Urteil je Mail
+(wichtig, unerwünscht, übersehen), zeitlich geordnet, die jüngsten 30 % als getrennter Prüfzeitraum. Kandidat
+wird eine Adresse oder eine Domain mit mehreren Adressen (nie ein Freemail-Anbieter), wenn sie im Lernzeitraum
+mindestens fünf gleichartige Fehlentscheidungen und höchstens 10 % Gegenbeispiele hat und im Prüfzeitraum
+mindestens eine Fehlentscheidung korrigiert, ohne eine wichtige Mail zu treffen. Die Seite
+`/lernen/absenderregeln` (Betreiber und Kunde; Karte unter Lernen) zeigt je Kandidat Stichprobe, Gegenbeispiele
+mit Betreff, Beispiele und erwartete Wirkung. „Regel aktivieren“ stellt dieselbe idempotente Absender-Regeländerung
+in die Aktionswarteschlange wie die Regelseite (Sitzung, CSRF, Einmalschlüssel, Herkunft `learned`); ein
+inzwischen entfallener Kandidat wird mit 409 abgewiesen. `ConfigurationService.change_rules` protokolliert
+Aktivierung und Rücknahme gelernter Regeln erst nach gespeicherter Regeldatei (`learned-sender-rules`).
+„Ablehnen“ prüft die Sitzung erneut, merkt sich den Kandidaten und protokolliert die Ablehnung; die Regeldatei
+bleibt unberührt. Ohne Absenderverwaltung zeigt die Seite 503 und die Karte keine Vorschläge.
+
+**Tests.** `tests/services/test_learned_rules_911.py` (20 Tests), darunter
+`test_acceptance_a_single_outlier_yields_no_rule`,
+`test_acceptance_on_a_separate_test_set_wrong_decisions_fall_without_missing_important_mail` (auf einem eigenen,
+beim Lernen nicht verwendeten Bestand: Fehlentscheidungen 10 → 5, übersehene wichtige Mails 0 → 0),
+`test_acceptance_rejecting_leaves_the_rules_unchanged` (SHA-256 der Regeldatei gleich) und
+`test_acceptance_activating_creates_the_rule_and_withdrawing_removes_it_both_journaled`; außerdem Gegenbeispiele
+im Lern- und Prüfzeitraum, Domain-Regel und Freemail, `vip`-Regel, bekannte und abgelehnte Kandidaten,
+veraltete, unbekannte und ungültige Aktionen, erneute Sitzungsprüfung, fehlende Absenderverwaltung und Englisch.
+
+**Ergebnis.** Python: 7.882 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden; `ruff check` und `mypy` ohne Befund. Der erste Lauf scheiterte an sechs Prüfungen (Bedienungstext mit
+nicht vorhandener Beschriftung, Hilfe-Treffer für „gelernte Themen“, Funktionslänge, 503 der Seite in der Demo,
+Kartenzahl) – behoben: Seite antwortet ohne Absenderverwaltung mit Hinweis, Text umformuliert, Karte ausgelagert.
+Browser: 1.134 bestanden, 234 übersprungen; vier Breitbildprüfungen scheiterten am umbrochenen Kartenknopf
+„Absender-Regeln aus Entscheidungen öffnen“ – Kartentitel auf „Absender-Regeln“ gekürzt, danach
+`ui_tests/test_ui_widescreen.py` 16 bestanden und die Python-Gesamtprüfung erneut grün.
+
+**Grenzen.** Ausgewertet werden nur Absender (Adresse oder Domain), keine Betreffmuster oder Themen; dafür
+bleibt „Aus Entscheidungen lernen“. Der Prüfzeitraum besteht aus deinen eigenen jüngsten Entscheidungen; bei
+wenigen Mails eines Absenders ist er klein und der Beleg entsprechend schwach – die Seite nennt deshalb die
+Zahlen. Die Aufbewahrungsfrist des Lernprotokolls begrenzt, wie weit die Auswertung zurückreicht.
+
+**Rückkehr.** Auf 9.11.3 zurück: Regeln mit Herkunft `learned` vorher auf der Seite zurücknehmen, denn 9.11.3
+liest eine Regeldatei mit dieser Herkunft nicht. `learned-sender-rules.json` bleibt ungenutzt liegen.

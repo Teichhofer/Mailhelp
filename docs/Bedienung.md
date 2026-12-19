@@ -428,6 +428,26 @@ entstehen und wie du sie gezielt vermeidest.
    um deine Themenregeln nachzuschärfen. Der Hinweis erscheint höchstens einmal pro Woche
    und lässt sich mit „Ausblenden“ für sieben Tage pausieren.
 
+### Absender-Regeln aus Entscheidungen
+
+Die Karte **Lernen → Absender-Regeln** führt zu `/lernen/absenderregeln`. Mailhelp
+wertet dort lokal und ohne KI-Aufruf deine Korrekturen und Ablehnungsgründe aus: Verwirfst du die Vorschläge
+eines Absenders immer wieder mit „Werbung oder Rundschreiben“, „Betrifft mich nicht“ oder „Nur zur Information“, oder markierst du
+seine von der Analyse aussortierten Mails immer wieder als relevant, entsteht ein Regelvorschlag.
+
+1. Jede Karte nennt die Regel (künftig ohne KI-Aufruf aussortieren oder immer als relevant behandeln), die
+   „Stichprobe“ (mindestens fünf gleichartige Entscheidungen), die „Gegenbeispiele“ mit Betreff und die
+   „Erwartete Wirkung“. Die Wirkung misst Mailhelp an den jüngsten 30 % deiner Entscheidungen, die beim
+   Ableiten nicht verwendet wurden: Ein Vorschlag erscheint nur, wenn die Regel dort mindestens eine
+   Fehlentscheidung korrigiert und keine wichtige Mail falsch behandelt hätte. Ein einzelner Ausreißer
+   ergibt nie einen Vorschlag; mehr als 10 % Gegenbeispiele verhindern ihn ebenfalls.
+2. Haben mehrere Adressen derselben Domain dasselbe Muster, schlägt Mailhelp die Domain vor – nie aber
+   Domains großer Mailanbieter wie `gmail.com`.
+3. „Regel aktivieren“ legt die Regel wie eine selbst angelegte Absender-Regel an, mit eigener Herkunftsangabe.
+   Sie wirkt ab der nächsten Mail. „Ablehnen“ ändert keine Regel; der Vorschlag kommt nicht wieder.
+4. Bei jeder so aktivierten Regel nimmt „Zurücknehmen“ sie wieder heraus. Das
+   „Protokoll“ nennt jede Aktivierung, Rücknahme und Ablehnung mit Zeitpunkt.
+
 ## KI-Anweisungen
 
 Ab 9.11.3 schreibst du unter **Einstellungen → KI-Anweisungen** (`/einstellungen/ki-anweisungen`) in eigenen

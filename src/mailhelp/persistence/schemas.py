@@ -11,6 +11,7 @@ from ..activity.models import ActivityReport, ReportMail
 from ..app.reload import ReloadState
 from ..domain.duplicate import DuplicateIndex
 from ..domain.instructions import InstructionSet
+from ..domain.learned_rules import LearnedRuleState
 from ..domain.mail import MailState
 from ..domain.processing import (
     ProposalClarificationState,
@@ -47,6 +48,7 @@ __all__ = [
     "IncomingRecord",
     "InitialDraft",
     "InstructionSet",
+    "LearnedRuleState",
     "LearningJob",
     "IrrelevantSenders",
     "MailRunState",

@@ -189,7 +189,7 @@ def rule_value(kind: RuleKind, text: str) -> str:
 
 def new_rule(kind: RuleKind, text: str, action: RuleAction, at: datetime, *, mailbox: int | None = None,
              topic_ids: Iterable[str] = (), note: str = "",
-             origin: Literal["manual", "mail", "hint", "telegram", "migration"] = "manual") -> SenderRule:
+             origin: Literal["manual", "mail", "hint", "telegram", "migration", "learned"] = "manual") -> SenderRule:
     """A validated rule with its stable id; ``ValueError`` for an unusable value or combination."""
     value = rule_value(kind, text)
     return SenderRule(id=SenderRule.identity(kind, value, mailbox), kind=kind, value=value, action=action,

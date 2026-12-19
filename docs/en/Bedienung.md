@@ -297,6 +297,26 @@ Under **Learning → Proposals** (`/lernen/vorschlaege`), Mailhelp measures how 
 3. **Sender notices:** If a sender causes a conspicuously high number of incorrect proposals (at least 5 decided proposals in 90 days with an acceptance rate of no more than 10%), a notice appears on the Statistics page and the result card. “View” opens a preview of all stored Mails from this sender with accepted proposals marked. By pressing a button, the Address can be added to the sender prefilter after explicit confirmation. “Do not suggest again” hides the notice; previously dismissed notices can be allowed again at any time in the overview.
 4. **Notice about rule learning run:** If at least 20 new dismissals have occurred since the last rule learning run, Mailhelp recommends a new learning run at the top of “Open” and “Learning” in order to refine your topic rules. The notice appears at most once per week and can be paused for seven days with “Hide”.
 
+### Sender rules from decisions <!-- mailhelp-id:bedienung/absender-regeln-aus-entscheidungen -->
+
+The card **Learning → Sender rules** leads to `/lernen/absenderregeln`. Mailhelp evaluates
+your corrections and rejection reasons there, locally and without an AI call: if you keep rejecting the
+proposals of a sender with “Advertising or newsletter”, “Does not concern me” or “For information only”, or keep marking its emails
+that the analysis sorted out as relevant, a rule proposal appears.
+
+1. Each card names the rule (sort out in future without an AI call, or always treat as relevant), the
+   “Sample” (at least five decisions of the same kind), the “Counterexamples” with their subjects and the
+   “Expected effect”. Mailhelp measures the effect on the newest 30 % of your decisions, which were not used
+   to derive the rule: a proposal appears only if the rule would have corrected at least one wrong decision
+   there and handled no important email wrongly. A single outlier never yields a proposal; more than 10 %
+   counterexamples prevent one as well.
+2. If several addresses of one domain show the same pattern, Mailhelp proposes the domain – but never the
+   domain of a large mail provider such as `gmail.com`.
+3. “Activate rule” creates the rule like a sender rule you add yourself, with its own origin marker. It takes effect
+   with the next email. “Reject” changes no rule; the proposal does not come back.
+4. Under “Active learned rules”, “Withdraw” removes a learned rule again. The “Log” lists every activation,
+   withdrawal and rejection with its time.
+
 ## AI instructions <!-- mailhelp-id:bedienung/ki-anweisungen -->
 
 From 9.11.3 you write under **Settings → AI instructions** (`/einstellungen/ki-anweisungen`) in your own words how Mailhelp should sort and summarise your emails, for example *always treat parents' letters as relevant* or *keep summaries short*. At the top you choose whether the instructions apply to all mailboxes or to one; the instructions of a mailbox take precedence over those for all and have no effect in any other.

@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "LearnedRuleEvent": {
+      "additionalProperties": false,
+      "description": "One activation, withdrawal or rejection; activation and withdrawal only after the rule file changed.",
+      "properties": {
+        "action": {
+          "enum": [
+            "ignore",
+            "vip"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "actor": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Actor",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "activated",
+            "withdrawn",
+            "dismissed"
+          ],
+          "title": "Event",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "address",
+            "domain"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Note",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 320,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "event",
+        "kind",
+        "value",
+        "action"
+      ],
+      "title": "LearnedRuleEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "dismissed": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 500,
+      "title": "Dismissed",
+      "type": "array"
+    },
+    "journal": {
+      "items": {
+        "$ref": "#/$defs/LearnedRuleEvent"
+      },
+      "maxItems": 200,
+      "title": "Journal",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "LearnedRuleState",
+  "type": "object"
+}

@@ -76,10 +76,10 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         # 8.8.3: the controlled restart that makes saved values active (stopping stays operator only)
         ("GET POST", r"/einstellungen/neustarten"),
         # 8.7.4: learning shows points only; adoptions change only topics, sender rules and folders
-        ("GET POST", r"/lernen|/lernen/postfach|/lernen/entscheidungen|/themen/lernen"),
+        ("GET POST", r"/lernen|/lernen/postfach|/lernen/entscheidungen|/themen/lernen|/lernen/absenderregeln"),
         ("GET", r"/api/lernen|/api/lernen/uebersicht|/lernen/vorschlaege|/lernen/absender-hinweis"),
         ("POST", r"/lernen/absender-hinweis/(?:uebernehmen|nicht-mehr-vorschlagen|wieder-zulassen)"
-                 r"|/lernen/hinweis-ausblenden"),
+                 r"|/lernen/hinweis-ausblenden|/lernen/absenderregeln/(?:aktivieren|ablehnen|zuruecknehmen)"),
     )
 )
 

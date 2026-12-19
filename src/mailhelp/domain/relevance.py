@@ -62,7 +62,8 @@ class SenderRule(StrictModel):
     enabled: bool = True
     note: str = Field(default="", max_length=200)
     created_at: datetime
-    origin: Literal["manual", "mail", "hint", "telegram", "migration"] = "manual"
+    # 9.11.4: "learned" – proposed from repeated decisions and confirmed by the user.
+    origin: Literal["manual", "mail", "hint", "telegram", "migration", "learned"] = "manual"
 
     @staticmethod
     def identity(kind: str, value: str, mailbox: int | None) -> str:
