@@ -53,7 +53,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [Planung 9.14](Planung-9.14.md) | Datenschutz-Dashboard mit Löschfristen |
 | [Planung 9.13](Planung-9.13.md) | Kosten und Geschwindigkeit: Vorfilter, Wiederverwendung, Prognose, Abruffortschritt |
 | [Planung 9.12](Planung-9.12.md) | Kalender und Aufgaben: Tagesansicht, Duplikate, Erinnerungen, Unteraufgaben |
-| [Planung 9.11](Planung-9.11.md) | KI und Mailzusammenhänge: Verläufe, Verschiebungen, Absagen, eigene Anweisungen |
+| [Planung 9.11](Planung-9.11.md), [Release 9.11](Release-9.11.md) | KI und Mailzusammenhänge: Verläufe, Verschiebungen, Absagen, eigene Anweisungen |
 | [Planung 9.10](Planung-9.10.md), [Release 9.10](Release-9.10.md) | Bedienung und Navigation: Verbindungsstatus, Einstellungen, Ersteinrichtung, Suche |
 | [Planung 9.9](Planung-9.9.md), [Release 9.9](Release-9.9.md) | Stabilität und Zuverlässigkeit: Anmeldungen und Ziele prüfen, Fehler erklären und gruppieren, gezielt wiederholen, Selbsttest |
 | [Planung 9.8](Planung-9.8.md), [Release 9.8](Release-9.8.md) | Tests überarbeiten und beschleunigen, doppelte Entwürfe und verspätete Hilfschat-Antworten absichern, PDF-Suche, Upgrades und Wiederherstellung prüfen |

@@ -191,6 +191,15 @@ verarbeitet“ mit jedem Schritt und seinem Ergebnis. Hat Mailhelp etwas überse
 durch ein Tageslimit). Neue Befunde übernimmst du mit **Ergebnis übernehmen** als unbestätigte
 Vorschläge; **Nachanalyse abbrechen** beendet eine laufende.
 
+Gehört eine Mail zu einem Gespräch, zeigt ihre Seite ab 9.11.0 die Karte **Mailverlauf** mit allen
+gespeicherten Mails dieses Gesprächs in der Reihenfolge ihres Eingangs. Jeder Eintrag führt zu seiner Mail und
+nennt, warum er dazugehört („Antwort auf“, „Verweist auf“ oder – bei einer Antwort ohne entsprechende
+Kopfzeilen – „Gleicher Betreff und Absender wie“). Darunter steht, was diese Mail selbst geschrieben hat;
+zitierter Text erscheint nur bei der Mail, von der er stammt. Zwei Gespräche mit gleichem Betreff bleiben
+getrennt, Mails anderer Postfächer gehören nie dazu, und eine gelöschte Mail verschwindet samt ihrem Text aus
+dem Verlauf – auch aus Antworten, die sie zitiert haben. Ein Verlauf zeigt höchstens 50 Mails, die zeitlich
+nächsten.
+
 Im **Verlauf** findest du jede Änderung und Entscheidung mit ihrer Version. Du kannst nach Begriffen,
 Status und Art filtern, unter **Mehr Filter** auch nach Ereignis und Zeitraum.
 

@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.11.0 – Zusammengehörige Mailverläufe erkennen (AP 24)
+
+- Die Mailseite zeigt die Karte **Mailverlauf**, wenn eine Mail zu einem Gespräch gehört: alle gespeicherten
+  Mails in Eingangsreihenfolge, je mit Link, Absender, Datum, Grund der Zuordnung und dem, was diese Mail
+  selbst geschrieben hat.
+- Zugeordnet wird über Message-ID, In-Reply-To und References innerhalb eines Postfachs. Betreff, Absender und
+  Zeit helfen nur bei einer Antwort ohne diese Kopfzeilen und nur, wenn genau ein Gespräch passt; zwei
+  Gespräche mit gleichem Betreff bleiben getrennt.
+- Zitierter Text erscheint nur bei seiner Mail; eine gelöschte Mail verschwindet samt Text auch aus Antworten,
+  die sie zitiert haben. Widersprüchliche Verweise werden benannt, ein Verlauf zeigt höchstens 50 Mails.
+  Kein KI-Aufruf.
+
 ## 9.10.11 – Deployment von 9.10.10 dokumentieren
 
 - 9.10.10 läuft seit 19.12.2026, 06:03 UTC, auf Produktion, Demo und `kunde`; der Anmeldedienst nutzt

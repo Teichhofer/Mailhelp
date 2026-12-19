@@ -782,6 +782,13 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .inline-edit-form button { justify-self: start; }
 .field-error { color: var(--danger); font-size: var(--text-s); margin: 0; }
 [aria-invalid="true"] { border-color: var(--danger); }
+/* 9.11.0: the conversation of a mail; the current mail is marked by its border. */
+.thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.thread-entry { border-left: 3px solid var(--border); padding-left: 12px; min-width: 0; }
+.thread-entry.current { border-left-color: var(--accent); }
+.thread-head { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.thread-reason { flex-basis: 100%; font-size: var(--text-s); }
+.thread-entry blockquote { margin: 6px 0 0; overflow-wrap: anywhere; }
 .conflict-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .conflict-table :is(th, td) { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .count { font-size: var(--text-s); line-height: 1.8; padding: 0 10px; vertical-align: middle; letter-spacing: 0; }

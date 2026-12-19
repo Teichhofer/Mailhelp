@@ -116,6 +116,8 @@ If you accidentally confirmed a suggestion or the occasion no longer applies, yo
 
 **Mails** lists all processed Mails. The email page shows “This is how this email was processed” with each stage and its result. If Mailhelp overlooked something, **Task or Event overlooked?** starts a targeted re-analysis (**Analyze again**, limited by a daily limit). You take new findings with **Take result** as unconfirmed proposals; **Cancel re-analysis** ends a running one.
 
+If an email belongs to a conversation, its page shows the card **Conversation** from 9.11.0, with all stored emails of this conversation in the order they arrived. Each entry leads to its email and says why it belongs there (“Reply to”, “Refers to” or – for a reply without such headers – “Same subject and sender as”). Below it is what this email wrote itself; quoted text appears only with the email it comes from. Two conversations with the same subject stay apart, emails of other mailboxes never belong to it, and a deleted email disappears from the conversation with its text – also from replies that quoted it. A conversation shows at most 50 emails, the closest in time.
+
 In **History** you find every change and decision with its version. You can filter by terms, Status and Kind, under **More filters** also by Event and Time range.
 
 ## Learning mode (learning function) <!-- mailhelp-id:bedienung/lernmodus-lernfunktion -->

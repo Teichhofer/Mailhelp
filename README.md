@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.11 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.0 erkennt zusammengehörige Mails über ihre Kopfzeilen und zeigt auf der Mailseite die Karte
+**Mailverlauf**: jede Mail des Gesprächs mit Link, Grund der Zuordnung und ihrem eigenen Text, ohne Zitate
+und ohne gelöschte Mails.
 
 Version 9.10.11 dokumentiert die Inbetriebnahme von 9.10.10 auf Produktion, Demo, `kunde` und dem
 Anmeldedienst am 19.12.2026 samt Host-Update; der Anwendungscode entspricht 9.10.9.

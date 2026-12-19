@@ -1855,4 +1855,16 @@ CATALOG: dict[str, str] = {
     'Zurück zur Übersicht': 'Back to the overview',
     '{name} (bisher)': '{name} (current)',
     'Änderung speichern': 'Save change',
+    # 9.11.0 mail thread
+    'Antwort auf': 'Reply to',
+    'Die Verweise der Mails widersprechen sich; die Reihenfolge folgt dem Eingang.':
+        'The mails refer to each other in contradicting ways; the order follows their arrival.',
+    'Gleicher Betreff und Absender wie': 'Same subject and sender as',
+    'Kein eigener Text gespeichert.': 'No text of its own stored.',
+    'Mailverlauf': 'Conversation',
+    'Verweist auf': 'Refers to',
+    'Zugeordnet über die Kopfzeilen der Mails; zitierter Text erscheint nur bei seiner Mail.':
+        'Linked by the mail headers; quoted text appears only with its own mail.',
+    '{count} weitere Mails dieses Verlaufs liegen zeitlich weiter entfernt und sind nicht aufgeführt.':
+        '{count} more mails of this conversation are further away in time and not listed.',
 }

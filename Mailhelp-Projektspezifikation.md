@@ -133,6 +133,17 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Mailverläufe (9.11.0, Planung 9.11 AP 24).** `review/threads.py` verbindet gespeicherte Mails desselben
+  Postfachs über Message-ID, In-Reply-To und References (je Mail höchstens 50 normalisierte Kennungen; eine
+  mehrfach verwendete Message-ID gilt für ihre älteste Mail). Betreff ohne Antwortpräfix, Absenderadresse oder
+  -domain und Eingang höchstens 30 Tage nach einer früheren Mail verbinden nur eine Antwort (Präfix „Re:“,
+  „AW:“ …) ganz ohne diese Kopfzeilen, und nur wenn genau ein früheres Gespräch passt. Die Reihenfolge folgt
+  dem Eingang; widersprüchliche oder zyklische Verweise werden markiert. Ein Verlauf umfasst höchstens 50 Mails
+  (die zeitlich nächsten). Der Archivindex trägt dafür `thread_ids`; `web/mail_threads.py` baut die Verläufe
+  bei jeder Archivänderung neu und zeigt auf der Mailseite die Karte „Mailverlauf“ mit Grund je Eintrag und
+  den eigenen Absätzen jeder Mail (`statements`, ohne `>`-Zitate und ohne zitierte Nachricht, jeder Absatz
+  einmal, mit Quellmail). Zitate werden nie angezeigt; gelöschte Mails fehlen im Index, Mails ohne Text
+  tragen nichts bei. Kein Modellaufruf.
 - **Vorschläge in der Liste bearbeiten (9.10.9, Planung 9.10 AP 21).** Jede offene Karte (Status
   `pending_confirmation` oder `needs_clarification`) in der Liste und in der Detailansicht trägt
   `<details class="inline-edit">` mit Titel, Datum, Uhrzeit (nicht bei ganztägigen Terminen) und, wenn

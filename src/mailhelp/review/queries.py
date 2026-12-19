@@ -17,6 +17,7 @@ from .error_reporting import failure_cause
 from .failure_groups import failure_groups, group_id
 from .filters import matches
 from .search import SEPARATOR, bounded, excerpt, fold, terms
+from .threads import message_ids
 
 
 class ArchiveQuery(BaseModel):
@@ -127,6 +128,12 @@ class ArchiveQueries:
                           "duplicate": state.duplicate is not None,
                           "recheck_round": state.analysis_round if filed_as_irrelevant(state) else None,
                           "text_available": mail is not None and mail.text is not None,
+                          # 9.11.0: header identities for the conversation thread (bounded, normalised).
+                          "thread_ids": {
+                              "own": message_ids(mail.message_ids or [mail.headers.message_id]),
+                              "reply_to": message_ids(mail.headers.in_reply_to),
+                              "references": message_ids(mail.headers.references),
+                          } if mail is not None else {"own": (), "reply_to": (), "references": ()},
                           # Folded copies for matching; fields for the excerpt of a hit.
                           "fields": meta + content,
                           "meta_folded": SEPARATOR.join(fold(text) for _, text in meta),

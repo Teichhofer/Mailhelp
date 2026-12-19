@@ -132,7 +132,8 @@ class ReviewSite:
         page = mail_page(view, question, relevance_actions(csrf), recheck=recheck,
                          sender_actions=self.site.senders.actions(mail_id, view.sender, csrf),
                          message=message, message_kind=kind,
-                         after=self.site.reconciliation_page.mail_summary(mail_id)
+                         after=self.site.mail_threads.section(mail_id)
+                         + self.site.reconciliation_page.mail_summary(mail_id)
                          + self.site.archive.mail_archive.processing_path(mail_id)
                          + (self.site.reanalysis_page.section(mail_id, csrf)
                             if self.site.reanalysis_page is not None else "")

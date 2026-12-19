@@ -60,7 +60,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [17](Planung-9.10.md#ap-17) | 9.10.7 | Mails gezielt per Checkbox auswählen | Umgesetzt |
 | [19](Planung-9.10.md#ap-19) | 9.10.8 | Globale Suche über vier Bereiche anbieten | Umgesetzt |
 | [21](Planung-9.10.md#ap-21) | 9.10.9 | Vorschläge direkt in der Liste bearbeiten | Umgesetzt |
-| [24](Planung-9.11.md#ap-24) | 9.11.0 | Zusammengehörige Mailverläufe erkennen | Offen |
+| [24](Planung-9.11.md#ap-24) | 9.11.0 | Zusammengehörige Mailverläufe erkennen | Umgesetzt |
 | [28](Planung-9.11.md#ap-28) | 9.11.1 | Terminverschiebungen dem bestehenden Termin zuordnen | Offen |
 | [29](Planung-9.11.md#ap-29) | 9.11.2 | Absagen als Löschvorschlag erkennen | Offen |
 | [31](Planung-9.11.md#ap-31) | 9.11.3 | Persönliche KI-Anweisungen verwalten | Offen |
