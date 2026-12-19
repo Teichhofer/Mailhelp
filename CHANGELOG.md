@@ -1,5 +1,12 @@
 # Änderungen
 
+## 9.10.11 – Deployment von 9.10.10 dokumentieren
+
+- 9.10.10 läuft seit 19.12.2026, 06:03 UTC, auf Produktion, Demo und `kunde`; der Anmeldedienst nutzt
+  `inboxstride-auth:9.10.10-2649cab`. Host-Update mit sieben Paketen (curl, Perl), kein Neustart nötig.
+- Betriebsnachweis, Serverhandbuch und Servervorlagen auf diesen Stand gebracht, mit Sicherungen und
+  Rückkehr auf 9.9.9. Kein geänderter Anwendungscode.
+
 ## 9.10.10 – Gemeinsame Abnahme für 9.10
 
 - Browserabnahme auf Desktop, schmalem Telefon und iPhone: vom ersten Login über Einstellungen und

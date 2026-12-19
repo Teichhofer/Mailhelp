@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.10 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.11 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.11 dokumentiert die Inbetriebnahme von 9.10.10 auf Produktion, Demo, `kunde` und dem
+Anmeldedienst am 19.12.2026 samt Host-Update; der Anwendungscode entspricht 9.10.9.
 
 Version 9.10.10 schließt die Reihe 9.10 mit einer gemeinsamen Browserabnahme ab (erster Login bis
 geänderter Vorschlag, zwei Sitzungen, Kundenrolle); der Anwendungscode entspricht 9.10.9.

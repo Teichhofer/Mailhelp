@@ -1,6 +1,59 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.9.9 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.9.9, 18.12.2026.
+Geprüft für Mailhelp 9.10.10 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 19.12.2026.
+
+## Version 9.10.10 mit Anmeldedienst und Host-Update (19.12.2026)
+
+Am 19.12. um 06:03 UTC liefen Produktion, Demo und `kunde` auf `mailhelp-production:9.10.10`
+(Image-ID `sha256:9b69f7660fc15cbb9c5a9ec61fe537dd7817307442cd7d4771ba57c2151788b7`) aus Commit
+`2649cabb` auf `origin/main`, alle Commits der Reihe 9.10 vorher gepusht. Der Anmeldedienst wechselte von
+`inboxstride-auth:9.9.9-0d0bf0e` auf `inboxstride-auth:9.10.10-2649cab`
+(`sha256:ee036b4c01e9fe608676f400a942f243c3e1800e0663e495600eb4f8429ebf25`); das Zustandsformat blieb gleich.
+
+1. Lokal bestanden 7.776 Python-Tests und fünf Lasttests bei 100 % Zeilen- und Branch-Abdeckung sowie
+   1.129 Browsertests (Einzelheiten im [Releasebericht 9.10](Release-9.10.md)). Das Quellarchiv aus
+   `git -c core.autocrlf=false archive 2649cabb` mit den Pfaden von 9.9.9 enthielt 1.188 Dateien,
+   SHA-256 `736cdfc53c12f99a945d618c4cf8af41bf94c68d88141fe1433990e34d45b71a`
+   (`/opt/mailhelp/uploads/candidate-91010.json`). `stage91010/build_remote.py` prüfte Archiv und Dateien,
+   baute mit `docker build --pull` den Kandidaten `mailhelp-production:9.10.10-candidate-736cdfc53c12` und
+   aus demselben Verzeichnis mit `ops/auth/Dockerfile` das Auth-Image. Ohne Netzwerk bestanden Version
+   und Hilfeindex beider Sprachen, `--check` mit schreibgeschützter Produktionskonfiguration und die
+   Rauchtests von 9.9.9 (Einladung, PDF, OpenRouter-Schema, Problemhinweise, Stillstandserkennung,
+   Selbsttest-Hinweis). `states_probe.py` las alle Bestände schreibgeschützt: Produktion 8.842 Dateien,
+   Demo 3, `kunde` 6, alle lesbar.
+2. `backup_remote.py` sicherte bei gestoppten Containern die Archive unter `/opt/mailhelp/backups/` mit
+   den Präfixen `upgrade-`, `kunde-upgrade-` und `auth-upgrade-` und der Endung `9.10.10-20261219T060040Z`
+   (Hashes in `/opt/mailhelp/uploads/backup-91010.json`) und startete die Dienste wieder.
+3. `host_update_remote.py` prüfte die Hashes und führte `apt-get update` und `apt-get upgrade -y` aus:
+   sieben Pakete aktualisiert (`curl`, `libcurl4t64` und `libcurl3t64-gnutls` auf 8.18.0-1ubuntu2.9,
+   `perl`, `perl-base`, `perl-modules-5.40` und `libperl5.40` auf 5.40.1-7ubuntu0.7), keine Holds.
+   `nginx -t` bestand, Binary `/usr/sbin/nginx` (1.28.3), Docker 29.1.3, Certbot v5.10.0,
+   Kernel 7.0.0-48-generic, kein `/var/run/reboot-required`.
+4. `rollout_remote.py` setzte in `/opt/inboxstride-auth/.env` nur `AUTH_IMAGE_TAG=9.10.10-2649cab` und
+   erneuerte den Dienst `auth`. Danach kopierte es die Quelle nach `/opt/mailhelp/releases/9.10.10`,
+   markierte `mailhelp-production:9.10.10`, ersetzte in den drei Compose-Dateien Image (Produktion auch den
+   Buildpfad), prüfte je Projekt `config --quiet` und wechselte mit `up -d --no-build --no-deps`.
+   Alle zehn HTTPS-Prüfungen lieferten 200. Nach 150 Sekunden: alle Container 9.10.10, kein Neustart.
+   `mailhelp-trial set-image` meldete IMAGE_UPDATED 0.
+
+Der Selbsttest der Produktion bestand alle fünf Prüfungen (Konfiguration, Zustände, Hilfeindex,
+Statusseite, Hintergrundprozesse; `runtime/data/production/update-check.json`). Der Anmeldedienst meldete
+kurz nach dem Wechsel `healthy`. Seit dem Wechsel protokollierte die Produktion weder `worker_stalled`
+noch `watchdog_failed`.
+
+`python -m devtools.landing_release compare` meldete für `2649cabb` LANDING_AKTUELL; Release
+`20261202T082959Z-42162fe` blieb aktiv. `retention_remote.py` behielt je Ziel die Sätze 9.10.10, 9.9.9 und
+9.8.13 und entfernte die drei Sätze zu 9.8.12. Danach 2,7 GB frei (86 %). Prüfprotokolle in
+`/opt/mailhelp/uploads/stage91010/`, Ergebnisse in `backup-91010.json`, `apt-91010.log`,
+`deployment-91010-result.json` und `retention-91010.json`.
+
+Rückkehr: zuerst den aktuellen Stand sichern und offene Schreibvorgänge abgleichen. Aus den Sätzen
+`upgrade-9.10.10-20261219T060040Z` und `kunde-upgrade-9.10.10-20261219T060040Z` die Compose-Dateien
+wiederherstellen, je Projekt `config --quiet` prüfen und mit `up -d --no-build --no-deps` auf das
+vorhandene Image 9.9.9 wechseln. Für den Anmeldedienst `AUTH_IMAGE_TAG=9.9.9-0d0bf0e` in `.env` setzen
+und `auth` neu erstellen; sein Zustand ist unverändert. Laufzeitdaten bleiben erhalten; Vorschläge, die
+9.10 in der Liste bearbeitet hat, sind gewöhnliche neue Versionen und für 9.9.9 lesbar.
+HTTPS-Prüfungen wiederholen.
 
 ## Version 9.9.9 mit Anmeldedienst und Host-Update (18.12.2026)
 
