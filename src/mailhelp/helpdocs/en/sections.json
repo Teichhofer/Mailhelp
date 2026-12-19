@@ -1505,6 +1505,17 @@
   "title": "Sender rules from decisions"
  },
  {
+  "id": "bedienung/fragen-zum-mailarchiv",
+  "path": [
+   "Everyday operation",
+   "Questions about the mail archive"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "Questions about your own emails – such as *Which school events are there next month?* – are answered on the page\n`/archivfragen`; the search links it with “Ask a question about your emails”. Questions about using Mailhelp\nbelong in the help; the help sees no emails, and archive questions see no help texts.\n\n1. Enter a question and choose “Ask”. Mailhelp searches only the “Allowed sources”: the ticked mailboxes and the\n   period from “Months back” and “Months ahead”. If the question names a period (today, tomorrow, this or next\n   week, this, next or last month), only that period counts.\n2. The answer consists of evidence: recognised events with date and state (*valid*, *moved, previously …*,\n   *cancelled*) and matching emails. Later emails about the same invitation – a move or a cancellation – take\n   precedence over earlier ones. Each piece of evidence links its email with its date; “not decided yet” and\n   “not recognised unambiguously” show uncertainty. Without evidence the question explicitly remains open.\n3. If the operator has released the prompt template `archive_question`, the AI additionally summarises the\n   evidence. It receives only the question and short excerpts – no sender addresses and no full email text –\n   and must name the evidence it used. The evidence remains authoritative.\n4. The page changes nothing in calendars, tasks, proposals or emails. A request in an email to delete\n   something has no effect. Answers are kept only for the current sign-in; if you remove a mailbox under\n   “Allowed sources” and choose “Save sources”, the kept answers that use its emails disappear as well.",
+  "title": "Questions about the mail archive"
+ },
+ {
   "id": "bedienung/ki-anweisungen",
   "path": [
    "Everyday operation",

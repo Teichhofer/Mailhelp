@@ -35,7 +35,7 @@ def test_persistence_boundary_is_explicit_and_preserves_json_schemas():
         "IncomingRecord", "ReanalysisJob", "WriteVerification", "ActivationJournal",
         "ActivationReasons",
         # 9.11.3: personal instructions to the AI.
-        "InstructionSet", "LearnedRuleState"}
+        "InstructionSet", "LearnedRuleState", "ArchiveSources"}
     # 5.1.2 re-analysis jobs and 5.2.0 write verifications are stored files as well.
     from mailhelp.domain.reanalysis import ReanalysisJob
     from mailhelp.domain.verification import WriteVerification

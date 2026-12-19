@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.11.5 – Fragen zum eigenen Mailarchiv beantworten (AP 33)
+
+- Neue Seite **Fragen zum Mailarchiv** (`/archivfragen`, Link aus der Suche): Fragen wie „Welche Schultermine gibt
+  es nächsten Monat?“ werden aus den erlaubten Postfächern und Zeiträumen beantwortet – mit Belegen, die ihre Mail
+  verlinken, Datum, Stand (verschoben, abgesagt) und Unsicherheiten. Ohne Beleg bleibt die Frage offen.
+- Erlaubte Quellen (Postfächer, Monate zurück und voraus) lassen sich auf der Seite festlegen; ein herausgenommenes
+  Postfach verschwindet auch aus gemerkten Antworten.
+- Die Seite schreibt nichts in Kalender, Aufgaben oder Vorschläge und ist von der Produkthilfe getrennt.
+- Eine zusammenfassende KI-Antwort (Schritt `archive_question`, nur Auszüge, Belegpflicht) ist vorbereitet; die
+  Promptvorlage braucht einen geprüften Modelllauf und die Freigabe des Betreibers und ist noch offen.
+
 ## 9.11.4 – Aus Nutzerentscheidungen bessere Regeln ableiten (AP 32)
 
 - Neue Seite **Lernen → Absender-Regeln**: wiederholte Ablehnungen mit dem Grund Werbung,

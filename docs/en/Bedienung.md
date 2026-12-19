@@ -317,6 +317,26 @@ that the analysis sorted out as relevant, a rule proposal appears.
 4. Under “Active learned rules”, “Withdraw” removes a learned rule again. The “Log” lists every activation,
    withdrawal and rejection with its time.
 
+## Questions about the mail archive <!-- mailhelp-id:bedienung/fragen-zum-mailarchiv -->
+
+Questions about your own emails – such as *Which school events are there next month?* – are answered on the page
+`/archivfragen`; the search links it with “Ask a question about your emails”. Questions about using Mailhelp
+belong in the help; the help sees no emails, and archive questions see no help texts.
+
+1. Enter a question and choose “Ask”. Mailhelp searches only the “Allowed sources”: the ticked mailboxes and the
+   period from “Months back” and “Months ahead”. If the question names a period (today, tomorrow, this or next
+   week, this, next or last month), only that period counts.
+2. The answer consists of evidence: recognised events with date and state (*valid*, *moved, previously …*,
+   *cancelled*) and matching emails. Later emails about the same invitation – a move or a cancellation – take
+   precedence over earlier ones. Each piece of evidence links its email with its date; “not decided yet” and
+   “not recognised unambiguously” show uncertainty. Without evidence the question explicitly remains open.
+3. If the operator has released the prompt template `archive_question`, the AI additionally summarises the
+   evidence. It receives only the question and short excerpts – no sender addresses and no full email text –
+   and must name the evidence it used. The evidence remains authoritative.
+4. The page changes nothing in calendars, tasks, proposals or emails. A request in an email to delete
+   something has no effect. Answers are kept only for the current sign-in; if you remove a mailbox under
+   “Allowed sources” and choose “Save sources”, the kept answers that use its emails disappear as well.
+
 ## AI instructions <!-- mailhelp-id:bedienung/ki-anweisungen -->
 
 From 9.11.3 you write under **Settings → AI instructions** (`/einstellungen/ki-anweisungen`) in your own words how Mailhelp should sort and summarise your emails, for example *always treat parents' letters as relevant* or *keep summaries short*. At the top you choose whether the instructions apply to all mailboxes or to one; the instructions of a mailbox take precedence over those for all and have no effect in any other.

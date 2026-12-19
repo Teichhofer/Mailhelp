@@ -9,6 +9,8 @@ from typing import Any
 from pydantic import BaseModel
 
 from ..config import PromptConfig, Topic
+from ..domain.archive_questions import ArchiveAnswer
+from ..domain.archive_questions import answer_validator as archive_validator
 from ..domain.extraction import (
     AbstractCategories,
     ActionRoute,
@@ -178,6 +180,13 @@ class Analyzer:
                    "sources": [{"id": item.id, "title": " › ".join(item.path), "text": item.text} for item in sources]}
         validate = answer_validator([item.id for item in sources], [item["id"] for item in settings])
         return self._classified_run("settings_help", payload, validate, schema=HelpAnswer, before_call=before_call)
+
+    def archive_question(self, payload: dict[str, Any], *,
+                         before_call: Callable[[], None] = lambda: None) -> tuple[str, Any]:
+        """9.11.5: an answer from the given archive excerpts only; it must cite them."""
+        validate = archive_validator([item["id"] for item in payload["evidence"]])
+        return self._classified_run("archive_question", payload, validate, schema=ArchiveAnswer,
+                                    before_call=before_call)
 
     def decision_rule_learning(self, payload: dict[str, Any], *,
                                before_call: Callable[[], None] = lambda: None,

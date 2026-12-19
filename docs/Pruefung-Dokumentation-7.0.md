@@ -126,6 +126,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/sprache` | Sprachwahl der Oberfläche (7.5.1, setzt nur ein Cookie) | [Bedienung](Bedienung.md) |
 | `/mails/fehler/alle` | Sammelaktion für fehlgeschlagene Mails (7.3.3) | [Bedienung](Bedienung.md) |
 | `/suche` | Globale Suche über Mails, Aufgaben, Termine und Einstellungen (9.10.8) | [Bedienung](Bedienung.md) |
+| `/archivfragen` | Fragen zum eigenen Mailarchiv mit Belegen und erlaubten Quellen (seit 9.11.5) | [Bedienung](Bedienung.md) |
 | `/mail/…` | Mail mit Verarbeitungsweg, Anhängen und Originalen | [Bedienung](Bedienung.md) |
 | `/abgleich` | Vorschlagsabgleich | [Bedienung](Bedienung.md) |
 | `/verlauf` | Verlauf und Revisionen | [Bedienung](Bedienung.md) |

@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.5 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.5 beantwortet Fragen zum eigenen Mailarchiv unter `/archivfragen` (Link aus der Suche): nur aus
+erlaubten Postfächern und Zeiträumen, mit Mailbelegen, Datum, Verschiebungen und Absagen; ohne Beleg bleibt die
+Frage offen. Eine zusammenfassende KI-Antwort folgt erst nach Freigabe der Promptvorlage durch den Betreiber.
 
 Version 9.11.4 schlägt unter **Lernen → Absender-Regeln** Regeln aus wiederholten
 Korrekturen und Ablehnungsgründen vor – mit Stichprobe, Gegenbeispielen und der in einem getrennten

@@ -147,6 +147,22 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Fragen zum Mailarchiv (9.11.5, Planung 9.11 AP 33).** `/archivfragen` (Betreiber und Kunde; Link aus der
+  Suche) beantwortet Fragen nur aus erlaubten Quellen: `ArchiveSources` (`archive-question-sources`) nennt
+  Postfächer (alle oder ausgewählte) und Monate zurück und voraus; Änderungen mit CSRF, Revision und
+  Einmalschlüssel, ein nicht mehr eingerichtetes Postfach ist nie Quelle. `review/archive_answers.py` bestimmt den
+  Zeitraum (in der Frage genannt oder das erlaubte Fenster), die Suchwörter (ohne Frage-, Zeit- und Terminwörter;
+  „Schultermine“ sucht „schul“) und die Belege: Terminvorschläge gespeicherter Mails, nach Einladungs-UID oder
+  Ziel-/externer Eintrags-ID gruppiert, die jüngste Mail gilt (Stand *gilt*, *verschoben* mit früherem Datum,
+  *abgesagt*; abgelehnte, zusammengeführte und entfernte Vorschläge zählen nicht), dazu passende Mails im
+  Zeitraum. Unsicherheiten: offener Vorschlag, unsichere oder mehrdeutige Erkennung. Ohne Beleg bleibt die Frage
+  offen, und kein Modell wird gefragt. Mit dem optionalen Promptschritt `archive_question` erhält das Modell nur
+  Frage, Zeitraum und Auszüge (Titel, Datum, Stand, bis 300 Zeichen Beleg, keine Adressen); die Antwort muss
+  gesendete Belege nennen (`ArchiveAnswer`), die Sitzung wird vor jedem Aufruf geprüft, ein Fehler lässt die
+  Belege stehen. Antworten liegen nur im Speicher je Sitzung (höchstens 10), ein wiederholter Einmalschlüssel
+  fragt nicht erneut; eine Antwort, deren Mail nicht mehr erlaubt ist, und alle Antworten beendeter Sitzungen
+  werden verworfen. Die Seite hat keine Schreibfunktion außer den eigenen Quellen; die Produkthilfe bleibt
+  getrennt.
 - **Absender-Regeln aus Entscheidungen (9.11.4, Planung 9.11 AP 32).** `rule_learning/sender_patterns.py` liest
   das Lernprotokoll lokal ohne KI-Aufruf und bildet je Mail ein Urteil: *wichtig* (Vorschlag bestätigt,
   bearbeitet, beantwortet oder als erledigt markiert, Mail als relevant markiert), *unerwünscht* (Ablehnung mit

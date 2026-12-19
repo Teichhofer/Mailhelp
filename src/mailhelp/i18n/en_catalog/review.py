@@ -1962,4 +1962,42 @@ CATALOG: dict[str, str] = {
          'expected effect. Only what you confirm becomes active.'),
     '{p0} Vorschläge': '{p0} proposals',
     '{p0} gelernte Regeln aktiv.': '{p0} learned rules active.',
+    # 9.11.5: questions about the own mail archive (AP 33)
+    'gilt': 'valid',
+    'verschoben': 'moved',
+    'noch nicht entschieden': 'not decided yet',
+    'nicht eindeutig erkannt': 'not recognised unambiguously',
+    ('Antworten bestehen aus den gefundenen Belegen. Eine zusammenfassende KI-Antwort gibt es '
+     'erst, wenn der Betreiber die Promptvorlage dafür nach einem geprüften Modelllauf '
+     'freigegeben hat.'):
+        ('Answers consist of the evidence found. A summarising AI answer is available only once the '
+         'operator has released its prompt template after a reviewed model run.'),
+    'Fragen zum Mailarchiv': 'Questions about the mail archive',
+    ('Fragen zu deinen eigenen Mails – beantwortet nur aus den erlaubten Postfächern und '
+     'Zeiträumen, mit Mailbelegen. Fragen zur Bedienung beantwortet die Hilfe.'):
+        ('Questions about your own emails – answered only from the allowed mailboxes and periods, '
+         'with evidence from your emails. Questions about using Mailhelp are answered by the help.'),
+    'Deine Frage': 'Your question',
+    'Zum Beispiel: Welche Schultermine gibt es nächsten Monat?':
+        'For example: Which school events are there next month?',
+    'Fragen': 'Ask',
+    'verschoben, vorher {p0}': 'moved, previously {p0}',
+    'Mail vom {p0}': 'Email of {p0}',
+    'Zeitraum {p0} bis {p1}': 'Period {p0} to {p1}',
+    'Keine Belege gefunden – die Frage bleibt offen.': 'No evidence found – the question remains open.',
+    'KI-Antwort, gestützt auf': 'AI answer, based on',
+    'Maßgeblich sind die Belege.': 'The evidence is authoritative.',
+    'Unsicher:': 'Uncertain:',
+    '{p0} Belege gefunden.': '{p0} pieces of evidence found.',
+    'Die KI-Antwort ist gerade nicht verfügbar.': 'The AI answer is not available right now.',
+    'Belege': 'Evidence',
+    'Erlaubte Quellen': 'Allowed sources',
+    'Monate zurück': 'Months back',
+    'Monate voraus': 'Months ahead',
+    'Quellen speichern': 'Save sources',
+    'Bitte eine Frage mit höchstens 300 Zeichen eingeben.': 'Please enter a question of at most 300 characters.',
+    'Die Quellen wurden inzwischen geändert. Bitte prüfe den Stand.':
+        'The sources were changed meanwhile. Please check the current state.',
+    'Die Angaben zu den Quellen sind ungültig.': 'The source settings are invalid.',
+    'Eine Frage zu deinen Mails stellen': 'Ask a question about your emails',
 }

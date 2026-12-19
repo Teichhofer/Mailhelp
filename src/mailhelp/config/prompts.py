@@ -157,7 +157,9 @@ class OllamaPromptSettings(ConfigModel):
 # Steps a prompts.yaml from an earlier release may lack; the feature is then off.
 OPTIONAL_PROMPT_STEPS = frozenset({
     "vision_ocr", "draft_reply", "activity_relevance", "activity_events", "diagnostic_test", "open_proposal_match",
-    "settings_help", "decision_rule_learning"})
+    "settings_help", "decision_rule_learning",
+    # 9.11.5: answers about the own archive; without it, only the evidence is shown.
+    "archive_question"})
 
 class PromptConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)

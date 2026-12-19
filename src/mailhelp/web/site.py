@@ -29,6 +29,7 @@ from ..runtime.diagnostics import DiagnosticResult
 from ..support import connection_health
 from .activity_site import ActivitySite
 from .app import WebApp
+from .archive_questions_site import ArchiveQuestionsSite
 from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
@@ -126,6 +127,8 @@ class MailhelpSite:
         self.connections_page = ConnectionsSite(self)
         # 9.10.8: one search over mails, tasks, events and settings
         self.global_search = GlobalSearch(self)
+        # 9.11.5: questions about the own archive, separate from the product help
+        self.archive_questions = ArchiveQuestionsSite(self)
         self.inline_editing = InlineEditing(self)
         self.mail_threads = MailThreads(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox

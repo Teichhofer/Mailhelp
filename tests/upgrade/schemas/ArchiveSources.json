@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "description": "The mailboxes and the time window archive questions may search; changed only with the page's revision.\n\n``all_mailboxes`` includes every configured mailbox; otherwise only ``mailboxes`` are allowed. Withdrawing a\nmailbox also hides every cached answer that used one of its mails.",
+  "properties": {
+    "all_mailboxes": {
+      "default": true,
+      "title": "All Mailboxes",
+      "type": "boolean"
+    },
+    "keys": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Keys",
+      "type": "array"
+    },
+    "mailboxes": {
+      "items": {
+        "maximum": 99,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 99,
+      "title": "Mailboxes",
+      "type": "array"
+    },
+    "months_ahead": {
+      "default": 12,
+      "maximum": 24,
+      "minimum": 0,
+      "title": "Months Ahead",
+      "type": "integer"
+    },
+    "months_back": {
+      "default": 12,
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Months Back",
+      "type": "integer"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "ArchiveSources",
+  "type": "object"
+}

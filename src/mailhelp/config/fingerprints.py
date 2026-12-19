@@ -53,7 +53,7 @@ SOURCES = frozenset({"iserv"})
 PREPARATION = frozenset({"vision", "attachments"})
 PREPARATION_PROMPTS = frozenset({
     "vision_ocr", "draft_reply", "activity_relevance", "activity_events", "diagnostic_test", "open_proposal_match",
-    "settings_help", "decision_rule_learning"})
+    "settings_help", "decision_rule_learning", "archive_question"})
 
 
 def _hash(value: Any) -> str:

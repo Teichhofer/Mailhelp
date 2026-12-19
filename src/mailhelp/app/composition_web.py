@@ -129,6 +129,8 @@ def _attach_views(application: Application, components: Any, configuration: Conf
     components.site.archive.metrics = logger.metrics
     # 9.11.3: the steps whose prompt templates explain personal instructions; the analyzer may be reloaded.
     components.site.instructions_page.steps = lambda: active_steps(application.analyzer.prompts)
+    # 9.11.5: archive questions use the active analyzer only if its prompts carry the released step.
+    components.site.archive_questions.analyzer = lambda: application.analyzer
     # _attach_metrics always gives the recorder its sign-in status (7.9.2).
     assert logger.metrics is not None and logger.metrics.health is not None
     # 7.9.2: a removed or deactivated connection leaves no warning behind.

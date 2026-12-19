@@ -448,6 +448,27 @@ seine von der Analyse aussortierten Mails immer wieder als relevant, entsteht ei
 4. Bei jeder so aktivierten Regel nimmt „Zurücknehmen“ sie wieder heraus. Das
    „Protokoll“ nennt jede Aktivierung, Rücknahme und Ablehnung mit Zeitpunkt.
 
+## Fragen zum Mailarchiv
+
+Fragen zu deinen eigenen Mails – etwa *Welche Schultermine gibt es nächsten Monat?* – beantwortet die Seite
+`/archivfragen`; die Suche verlinkt sie mit „Eine Frage zu deinen Mails stellen“. Fragen zur Bedienung von
+Mailhelp gehören dagegen in die Hilfe; die Hilfe sieht keine Mails, und die Archivfragen sehen keine Hilfetexte.
+
+1. Frage eingeben und „Fragen“ wählen. Mailhelp sucht nur in den Quellen unter „Erlaubte Quellen“: den angekreuzten
+   Postfächern und dem Zeitraum aus „Monate zurück“ und „Monate voraus“. Nennt die Frage einen Zeitraum
+   (heute, morgen, diese oder nächste Woche, diesen, nächsten oder letzten Monat), gilt nur dieser.
+2. Die Antwort besteht aus Belegen: erkannte Termine mit Datum und Stand (*gilt*, *verschoben, vorher …*,
+   *abgesagt*) und passende Mails. Spätere Mails zu derselben Einladung – Verschiebung oder Absage – gehen
+   früheren vor. Jeder Beleg verlinkt seine Mail mit Datum; „noch nicht entschieden“ und „nicht eindeutig
+   erkannt“ zeigen Unsicherheiten. Ohne Beleg bleibt die Frage ausdrücklich offen.
+3. Hat der Betreiber die Promptvorlage `archive_question` freigegeben, fasst die KI die Belege zusätzlich
+   zusammen. Sie erhält nur die Frage und kurze Auszüge der Belege – keine Absenderadressen und keinen
+   vollständigen Mailtext – und muss die verwendeten Belege nennen. Maßgeblich bleiben die Belege.
+4. Die Seite ändert nichts an Kalendern, Aufgaben, Vorschlägen oder Mails. Ein Wunsch in einer Mail, etwas
+   zu löschen, bleibt wirkungslos. Antworten werden nur für die laufende Anmeldung gemerkt; nimmst du unter
+   „Erlaubte Quellen“ ein Postfach heraus und wählst „Quellen speichern“, verschwinden auch die gemerkten
+   Antworten, die Mails daraus verwenden.
+
 ## KI-Anweisungen
 
 Ab 9.11.3 schreibst du unter **Einstellungen → KI-Anweisungen** (`/einstellungen/ki-anweisungen`) in eigenen

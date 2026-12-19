@@ -159,6 +159,9 @@ class GlobalSearch:
         body = page_head(tr("Suche"), msg("Arbeitsbereich"),
                          tr("Mails, Aufgaben, Termine und Einstellungen an einer Stelle durchsuchen."))
         body += self._form(q, postfach, mailboxes)
+        # 9.11.5: a question about the own mails goes to the archive questions, not to the help.
+        body += (f'<p class="meta"><a href="/archivfragen">{e(tr("Eine Frage zu deinen Mails stellen"))}</a>'
+                 "</p>")
         if not terms(q):
             body += f'<p class="meta">{e(tr("Gib ein Suchwort ein. Die Suche läuft lokal, ohne KI."))}</p>'
         else:

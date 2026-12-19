@@ -226,8 +226,8 @@ class ClassifiedRun:
             # authoritative in the system message instead of relying on a data
             # field next to untrusted mail or Telegram content.
             request_prompt = f"{self.prompt}\n\n{SCHEMA_REPAIR_INSTRUCTION}"
-        guard_arguments: dict[str, Any] = ({"before_call": self.before_call}
-                                           if self.step in {"settings_help", "decision_rule_learning"} else {})
+        guarded = {"settings_help", "decision_rule_learning", "archive_question"}
+        guard_arguments: dict[str, Any] = {"before_call": self.before_call} if self.step in guarded else {}
         return self.client.complete(
             route.model, route.parameters, request_prompt, request_payload, stage=self.step,
             retry_type=retry_type, retry_number=retry_number,
