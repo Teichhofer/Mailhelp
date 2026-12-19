@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.12.4 – Gemeinsame Abnahme 9.12
+
+- Abnahmetest über die vier Pakete mit echten Schreibadaptern gegen simulierte Google-Kalender- und
+  Google-Tasks-APIs: verschobener Elternabend mit ähnlich benanntem eigenem Termin, geänderte Erinnerung und
+  Teilschritte der Rückmeldung. Vor der Bestätigung nur lesende Anfragen; nach verlorenen Antworten keine doppelten
+  Einträge.
+- Releasebericht 9.12 mit allen Commits und offenen Punkten.
+
 ## 9.12.3 – Komplexe Aufgaben in Unteraufgaben gliedern (AP 42)
 
 - Neue Seite **Teilschritte bearbeiten** für jede offene Aufgabe: Hauptaufgabe, Teilschritte und deren Quelle in

@@ -276,3 +276,51 @@ plus einen neuen.
   Das ist kein Rückschritt, sondern der bekannte knappe Abstand unter Windows (siehe Release 9.8).
 - Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
 - `ruff` und `mypy` ohne Befund.
+
+**Commit.** `a59be3ef` – Mailhelp 9.12.3 – AP 42 – Komplexe Aufgaben in Unteraufgaben gliedern.
+
+## Gemeinsame Abnahme 9.12 (9.12.4)
+
+**Szenario.** `tests/services/test_joint_acceptance_912.py` spielt die vier Pakete gemeinsam durch, mit echten
+Schreibadaptern (`HttpWriter` für Google Kalender, `GoogleTasks`) gegen simulierte APIs:
+
+1. Eine Schulmail verschiebt den Elternabend der 4b auf den 21.01. und bittet um eine Rückmeldung in drei Punkten.
+2. Im Kalender stehen der alte Termin am 14.01. und am neuen Abend ein eigener Eintrag „Infoabend für Eltern der
+   4b“. Die Dublettenprüfung erkennt ihn als möglichen Treffer und nennt die Gründe (AP 44).
+3. Die Karte schlägt 30 Minuten Vorlauf für Schultermine vor; im Bearbeitungsbereich wird eine Stunde gewählt
+   (AP 39, Version 2).
+4. Die Teilschritte der Aufgabe werden aus der Beschreibung übernommen (AP 42, Version 2).
+5. Bis zur Bestätigung erhalten Kalender und Aufgabenliste nur lesende Anfragen.
+6. Die Bestätigung des Termins fragt nach dem möglichen Treffer, „Trotzdem anlegen“ schreibt. Die Antwort geht
+   verloren, nachdem der Kalender den Termin gespeichert hat. Der nächste Durchlauf findet ihn über seinen
+   Schlüssel: genau ein neuer Termin mit einer Erinnerung von 60 Minuten; die eigenen Einträge bleiben unverändert.
+7. Die Aufgabe wird angelegt, danach ihre Teilschritte. Die Antwort auf den zweiten Schritt geht verloren; er wird
+   über seinen Schlüssel gefunden, nicht erneut gesendet. Am Ende stehen genau eine Hauptaufgabe und drei
+   Unteraufgaben in der Liste.
+
+**Ergebnis.** Vor der Bestätigung keine Änderung an einem simulierten Dienst; nach den Verbindungsabbrüchen keine
+doppelten Einträge.
+
+**Prüfungen 9.12.4.**
+- `devtools.check full`: 8.025 Tests bestanden, 1 übersprungen; 100 % Zeilen- und Branch-Abdeckung.
+- Lasttests: 4 bestanden, `test_load_result_latency.py` erneut knapp darüber (Median 544 ms). 9.12.4 ändert am
+  Anwendungscode nur die Versionsnummer. Danach einzeln drei Läufe mit 425–458 ms, alle bestanden; siehe den
+  A/B-Vergleich unter AP 42.
+- Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
+- `ruff` und `mypy` ohne Befund.
+
+**Commits der Reihe 9.12.**
+
+| Version | Paket | Commit |
+| --- | --- | --- |
+| 9.12.0 | AP 36 – Kalendertag vor der Übernahme anzeigen | `4afcb882` |
+| 9.12.1 | AP 44 – Duplikate trotz anderer Formulierungen erkennen | `2ccaece4` |
+| 9.12.2 | AP 39 – Erinnerungen nach Terminart vorschlagen | `e683563b` |
+| 9.12.3 | AP 42 – Komplexe Aufgaben in Unteraufgaben gliedern | `a59be3ef` |
+| 9.12.4 | Gemeinsame Abnahme 9.12 | dieser Commit |
+
+**Offene Punkte.**
+
+- KI-Anweisungen für Erinnerungen (AP 39) und KI-Vorschläge für Teilschritte (AP 42) brauchen eine Prompt-Änderung
+  mit Modelllauf und Freigabe; beide sind nicht umgesetzt.
+- Push und Deployment der Reihe 9.12 sind nicht freigegeben und nicht erfolgt.
