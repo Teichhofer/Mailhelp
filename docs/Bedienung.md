@@ -206,6 +206,20 @@ solcher Treffer schließt nichts ab: Bevor etwas angelegt wird, fragt Mailhelp i
 **Trotzdem anlegen** legt den Termin neu an, **Schon im Kalender** vermerkt ihn als erledigt, ohne etwas
 anzulegen.
 
+### Erinnerung vor dem Termin
+
+Ab 9.12.2 schlägt Mailhelp für jeden neuen Termin eine Erinnerung passend zur Art des Termins vor und nennt auf
+der Karte den Grund: drei Stunden vor Reisen, eine Stunde vor Arztterminen, Ämtern und Prüfungen, 30 Minuten vor
+Schulterminen, zehn Minuten vor Videoterminen. Nennt die Mail den Termin wichtig, kommt die Erinnerung doppelt so
+früh, mindestens eine Stunde vorher. Die für das Ziel eingestellten Minuten der Kalendererinnerung gelten als
+kürzester Vorlauf; ist „Kalendererinnerung hinzufügen“ ausgeschaltet, schlägt Mailhelp keine vor. Ganztägige Termine
+erinnern am Vortag um 18:00 Uhr Ortszeit.
+
+Im Bearbeitungsbereich der Karte wählst du unter „Erinnerung“ einen anderen Vorlauf, „Keine Erinnerung“ oder
+wieder den „Vorschlag von Mailhelp“. Wie jede Änderung entsteht dabei eine neue Fassung, die du erneut freigibst;
+die frühere Freigabe gilt nicht mehr. Ändert Mailhelp einen Termin, der schon im Kalender steht, bleibt dessen
+Erinnerung, wie sie ist („Erinnerung: bleibt wie im Kalender“), damit sie nicht doppelt erscheint.
+
 ## Nach dem Anlegen
 
 Mailhelp ruft jeden geschriebenen Eintrag frisch beim Anbieter ab:

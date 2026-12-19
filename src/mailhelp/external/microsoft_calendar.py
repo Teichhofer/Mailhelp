@@ -138,8 +138,7 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
                 result["reminderMinutesBeforeStart"] = overrides[0]["minutes"]
             else:
                 result["isReminderOn"] = False
-        elif result.get("isAllDay"):
-            result["isReminderOn"] = False
+        # 9.12.2: without reminders in the body (a change) the entry keeps its own.
         return result
 
     def _insert_calendar_event(self, proposal: Proposal, key: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -202,7 +201,7 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
         assert item is not None
         raw = GraphEvent.model_validate(item)
         all_day = "date" in event.start
-        reminder = None if all_day else reminder_fact_from_microsoft(raw.isReminderOn, raw.reminderMinutesBeforeStart)
+        reminder = reminder_fact_from_microsoft(raw.isReminderOn, raw.reminderMinutesBeforeStart)
         facts = event_facts(event.summary, event.description, None, None, all_day,
                             event.location, self.target, reminder=reminder)
         return EntryRead({**facts, "start": event.start.get("dateTime") or event.start.get("date"),

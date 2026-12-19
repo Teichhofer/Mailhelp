@@ -1,5 +1,17 @@
 # Änderungen
 
+## 9.12.2 – Erinnerungen nach Terminart vorschlagen (AP 39)
+
+- Neue Termine erhalten eine Erinnerung passend zur Art: Reisen 3 Stunden, Arzt, Amt und Prüfung 1 Stunde,
+  Schule 30 Minuten, Videotermine 10 Minuten vorher; als wichtig genannte Termine doppelt so früh, mindestens
+  1 Stunde. Der eingestellte Vorlauf des Ziels bleibt das Minimum, eine ausgeschaltete Erinnerung bleibt aus.
+- Ganztägige Termine erinnern am Vortag um 18:00 Uhr Ortszeit – in Google, Outlook und CalDAV.
+- Die Karte nennt Zeitpunkt und Grund; im Bearbeitungsbereich lässt sich die Erinnerung ändern oder entfernen.
+  Das erzeugt eine neue Version, die erneut bestätigt werden muss.
+- Beim Ändern eines vorhandenen Termins bleibt dessen Erinnerung unverändert, damit sie nicht doppelt erscheint.
+  Ein mit einer älteren Version angelegter Termin lässt sich weiterhin entfernen, auch wenn sich der Vorschlag
+  der Erinnerung inzwischen geändert hat.
+
 ## 9.12.1 – Duplikate trotz anderer Formulierungen erkennen (AP 44)
 
 - Findet keine eindeutige Zuordnung (früher angelegt, gleiche Einladung, gleicher Titel) einen Termin, vergleicht

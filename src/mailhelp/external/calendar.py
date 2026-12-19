@@ -40,7 +40,7 @@ from .contracts import (
     PreparedWrite,
     validation_path,
 )
-from .reminders import google_reminders_payload, reminder_fact_from_google
+from .reminders import reminder_fact_from_google
 from .verification import EntryRead, compare, event_facts
 
 
@@ -67,6 +67,9 @@ class CalendarOperations(CalendarMatchingMixin):
                                  requires_write=False, expected=CANCELLED, kind="remove")
         expected = self._calendar_expected(proposal, key)
         if expected is not None:
+            # 9.12.2: the reminder is recomputed from today's rules and settings, so an entry created earlier with
+            # another reminder is not a changed one; title, times, place and text decide.
+            expected.pop("reminder", None)
             actual = self._read_calendar(event_id)
             if actual is not None:
                 diffs = compare(expected, actual.facts)
@@ -160,7 +163,8 @@ class CalendarOperations(CalendarMatchingMixin):
             raise ValueError("Google Calendar events: ungültige Antwort am Schlüsselpfad "
                              f"{validation_path(exc)}") from exc
         all_day = "dateTime" not in event.start
-        reminder = None if all_day else reminder_fact_from_google(event.reminders)
+        # 9.12.2: an all-day event has a reminder of its own as well.
+        reminder = reminder_fact_from_google(event.reminders)
         facts = event_facts(event.summary, event.description, None, None, all_day, event.location, self.target,
                             reminder=reminder)
         return EntryRead({**facts, "start": _point(event.start), "end": _point(event.end)}, link=event.htmlLink)
@@ -268,11 +272,7 @@ class CalendarOperations(CalendarMatchingMixin):
             "extendedProperties": {"private": {"mailhelp_key": key}}}
         if validated.location is not None:
             body["location"] = validated.location
-        reminders = google_reminders_payload(
-            self.calendar_reminder_enabled, self.calendar_reminder_minutes, all_day=validated.all_day
-        )
-        if reminders is not None:
-            body["reminders"] = reminders
+        # 9.12.2: a change keeps the reminders the entry has; none is added a second time.
         return body
 
     def _insert_calendar_event(self, proposal: Proposal, key: str, body: dict[str, Any]) -> dict[str, Any]:

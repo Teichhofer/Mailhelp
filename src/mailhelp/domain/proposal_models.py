@@ -104,6 +104,16 @@ class InvitationIdentity(StrictModel):
     recurrence_id: date | datetime | None = None
 
 
+# 9.12.2: Google Calendar accepts reminders up to four weeks before the start; the others have no lower limit.
+MAX_REMINDER_MINUTES = 40320
+
+
+class ReminderChoice(StrictModel):
+    """9.12.2: the reminder the user chose for this proposal; ``minutes`` None means no reminder at all."""
+
+    minutes: int | None = Field(default=None, ge=0, le=MAX_REMINDER_MINUTES)
+
+
 class PreviousInterval(StrictModel):
     """9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.
 

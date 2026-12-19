@@ -139,7 +139,8 @@ def test_calendar_payloads_separate_timed_and_all_day_intervals():
         "location":"Raum 1", "extendedProperties":{"private":{"mailhelp_key":"timed"}},
         "reminders":{"useDefault":False,"overrides":[{"method":"popup","minutes":5}]},
     }
-    assert "reminders" not in payloads[1]
+    # 9.12.2: all-day events are reminded at 18:00 the evening before.
+    assert payloads[1]["reminders"] == {"useDefault": False, "overrides": [{"method": "popup", "minutes": 360}]}
     assert payloads[1]["start"] == {"date":"2026-05-10"}
     assert payloads[1]["end"] == {"date":"2026-05-11"}  # exclusive
     assert payloads[1]["description"] == "" and "location" not in payloads[1]

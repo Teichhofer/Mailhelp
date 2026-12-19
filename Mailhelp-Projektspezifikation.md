@@ -147,6 +147,20 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Erinnerungen nach Terminart (9.12.2, Planung 9.12 AP 39).** `external/reminders.plan`
+  bestimmt die Erinnerung eines neuen Termins: eigene Wahl (`Proposal.reminder`, `ReminderChoice.minutes`
+  `0`–`40320` oder `None` = keine) vor allem anderen; sonst bei `calendar_reminder_enabled = false` keine; ganztägig
+  360 Minuten vor Mitternacht (18:00 Uhr Ortszeit am Vortag); sonst Vorlauf nach Terminart (Wortanfang in Titel
+  oder Ort: Reise 180, Arzt 60, Amt/Prüfung 60, Schule 30; Videotermin 10; sonst die Einstellung), bei
+  „wichtig“, „dringend“, „unbedingt“, „Pflicht“, „verbindlich“ oder „nicht vergessen“ in Titel, Beschreibung oder
+  Beleg doppelt, mindestens 60; nie kürzer als `calendar_reminder_minutes`. Eine Änderung (`target_event_id`) oder
+  Absage sendet keine Erinnerung; der Eintrag behält seine eigene, auch beim Ändern (der PATCH enthält keine
+  `reminders` mehr), und die Prüfung beim Entfernen vergleicht die Erinnerung nicht. Google (`popup`), Outlook
+  (`isReminderOn`, auch ganztägig) und CalDAV (ein `VALARM` `DISPLAY`) erhalten genau eine Erinnerung; die
+  Nachleseprüfung liest sie auch für ganztägige Einträge. Die Karte nennt Zeitpunkt und Grund. Der
+  Bearbeitungsbereich bietet das Feld `erinnerung` (`auto`, `none` oder eine angebotene Minutenzahl); eine
+  andere Wahl erzeugt wie jede Änderung eine neue, bestätigungspflichtige Version. Freitext-KI-Anweisungen werden
+  für die Erinnerung nicht ausgewertet.
 - **Duplikate trotz anderer Formulierungen (9.12.1, Planung 9.12 AP 44).** Eindeutige Zuordnungen bleiben
   vorn und unverändert: Ledger, Einladungs-UID, Kalender-Matcher bzw. ohne ihn der gleiche Titel. Findet keine
   davon einen Eintrag, vergleicht `proposals/similar_events.py` die Einträge desselben lokalen Tages aus dem

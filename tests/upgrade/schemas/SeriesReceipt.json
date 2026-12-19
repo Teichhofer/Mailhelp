@@ -976,6 +976,17 @@
           "default": null,
           "title": "Reject Reason"
         },
+        "reminder": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReminderChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "resolution": {
           "anyOf": [
             {
@@ -1263,6 +1274,19 @@
           "default": null,
           "title": "Meeting Mode"
         },
+        "reminder": {
+          "anyOf": [
+            {
+              "pattern": "^(?:auto|none|\\d{1,5})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reminder"
+        },
         "start": {
           "anyOf": [
             {
@@ -1425,6 +1449,28 @@
       ],
       "title": "ProposalStatus",
       "type": "string"
+    },
+    "ReminderChoice": {
+      "additionalProperties": false,
+      "description": "9.12.2: the reminder the user chose for this proposal; ``minutes`` None means no reminder at all.",
+      "properties": {
+        "minutes": {
+          "anyOf": [
+            {
+              "maximum": 40320,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minutes"
+        }
+      },
+      "title": "ReminderChoice",
+      "type": "object"
     },
     "ReviewCommand": {
       "additionalProperties": false,

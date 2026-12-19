@@ -67,9 +67,13 @@ from .proposal_models import (
 from .proposal_models import (
     ProposalStatus as ProposalStatus,
 )
+from .proposal_models import (
+    ReminderChoice as ReminderChoice,
+)
 
 # 9.11.1: optional additions that older releases do not know; absent in the stored form while empty.
-OMITTED_WHEN_EMPTY = ("invitation", "previous_interval")
+# 9.12.2: so is the reminder the user chose for this proposal.
+OMITTED_WHEN_EMPTY = ("invitation", "previous_interval", "reminder")
 
 
 class Proposal(StrictModel):
@@ -185,6 +189,8 @@ class Proposal(StrictModel):
     # of the stored form while empty, so proposals without them keep their form and their version hash.
     invitation: InvitationIdentity | None = None
     previous_interval: PreviousInterval | None = None
+    # 9.12.2: None follows the suggestion by event type; a choice of the user overrides it.
+    reminder: ReminderChoice | None = None
 
     @model_serializer(mode="wrap")
     def _omit_empty_additions(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:

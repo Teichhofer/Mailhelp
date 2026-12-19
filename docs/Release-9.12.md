@@ -131,3 +131,81 @@ Hilfefrage nach einer nicht bestätigten Eintragung; er spricht deshalb von „a
   bestanden.
 - Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
 - `ruff` und `mypy` ohne Befund.
+
+**Commit.** `2ccaece4` – Mailhelp 9.12.1 – AP 44 – Duplikate trotz anderer Formulierungen erkennen.
+
+## AP 39 – Erinnerungen nach Terminart vorschlagen (9.12.2)
+
+**Ausgangslage.** Seit 8.4 erhielt jeder neue Termin denselben Vorlauf aus der Einstellung des Zielprofils
+(Standard 5 Minuten). Ganztägige Termine bekamen keine Erinnerung. Eine Änderung schrieb die Erinnerung neu.
+Eine eigene Wahl je Vorschlag gab es nicht.
+
+**Umsetzung.** `external/reminders.plan` bestimmt die Erinnerung eines neuen Termins:
+
+- Die eigene Wahl des Vorschlags (`Proposal.reminder`) geht vor.
+- Ist die Erinnerung für das Ziel ausgeschaltet, bleibt sie aus.
+- Ganztägige Termine erinnern am Vortag um 18:00 Uhr Ortszeit (360 Minuten vor Mitternacht; die Zeitumstellung
+  liegt nie in diesen sechs Stunden).
+- Sonst zählt die Terminart nach Wortanfang in Titel oder Ort: Reise 180, Arzt 60, Amt und Prüfung 60, Schule 30,
+  Videotermin 10 Minuten. Als wichtig genannte Termine erhalten den doppelten Vorlauf, mindestens 60 Minuten.
+- Der eingestellte Vorlauf bleibt das Minimum.
+
+Die Karte nennt Zeitpunkt und Grund, etwa „Erinnerung: 30 Minuten vor Beginn (Vorlauf für Schultermine)“. Der
+Bearbeitungsbereich bietet das Feld „Erinnerung“ mit „Vorschlag von Mailhelp“, „Keine Erinnerung“ und festen
+Vorläufen (ganztägig: Vortag 18:00 Uhr, Vortag 9:00 Uhr, zwei Tage vorher 18:00 Uhr, zum Beginn des Tages). Jede
+andere Wahl erzeugt eine neue Version; die frühere Bestätigung wird abgelehnt.
+
+**Kanäle.** Google (`reminders.overrides`, Methode `popup`, höchstens vier Wochen), Outlook (`isReminderOn`,
+`reminderMinutesBeforeStart`, auch ganztägig) und CalDAV (genau ein `VALARM` mit `ACTION:DISPLAY`) unterstützen
+eine Erinnerung auf dem Gerät, auch bei ganztägigen Terminen. Die Nachleseprüfung liest sie jetzt auch dort.
+
+**Vorhandene Erinnerungen.** Eine Änderung oder Absage eines vorhandenen Eintrags sendet keine Erinnerung mehr;
+der Eintrag behält seine. Ein Ersatz für ein vorhandenes `VALARM` schreibt genau eines. Damit erscheint keine
+Erinnerung doppelt.
+
+**Geänderte Tests (beabsichtigte Verhaltensänderung).**
+
+- `tests/external/test_calendar_reminders_84.py`: ganztägig jetzt 360 Minuten statt keiner Erinnerung (Google,
+  Outlook, Karte); der PATCH einer Änderung enthält keine `reminders`; ein Termin ohne Terminart heißt
+  „Vereinstreffen“ statt „Elternabend“, weil Schultermine jetzt 30 Minuten Vorlauf haben.
+- `tests/telegram/test_telegram_cards.py`, `tests/services/test_service_integrations.py`: ganztägige Karten und
+  Anlagen mit Erinnerung.
+- `tests/external/test_entry_readers.py`: die Erinnerung ist keine Abweichung mehr, die zur Ablehnung führt.
+
+**Nebenbefund (behoben).** Das Entfernen eines angelegten Termins verglich die aus heutigen Regeln berechnete
+Erinnerung mit der des Eintrags. Ein mit 5 Minuten angelegter Zahnarzttermin wäre danach als „geändert“
+abgelehnt worden. Die Prüfung vor dem Entfernen vergleicht die Erinnerung nicht mehr;
+`tests/external/test_external_remove.py` deckte den Fehler auf und dient als Regressionstest.
+
+**Nebenbefund (behoben, Regressionstest).** Die erste Fassung behandelte jede Änderung als vorhandenen Eintrag.
+Wird die Änderung eines nicht mehr auffindbaren Termins ausdrücklich neu angelegt
+(`explicit_create_fallback_confirmed`), erhielt der neue Eintrag keine Erinnerung und Google setzte seine
+Voreinstellung. Der Text eines neuen Eintrags plant die Erinnerung jetzt immer wie für einen neuen Termin
+(`reminders.for_new_entry`); `test_regression_a_change_created_anew_because_its_entry_is_gone_gets_the_reminder_of_a_new_entry`
+schlug vorher fehl (keine statt 180 Minuten).
+
+**Gespeichertes Format.** `Proposal.reminder` ist optional und fehlt in der gespeicherten Form, solange keine
+eigene Wahl besteht; ältere Dateien bleiben gültig und behalten ihren Versionshash. Die Schema-Schnappschüsse
+von `Proposal` und den sechs Modellen, die ihn enthalten, sind neu geschrieben.
+
+**Offener Punkt.** „Persönliche Vorgaben“ sind die Einstellungen des Zielprofils und die eigene Wahl je
+Vorschlag. Freitext-KI-Anweisungen („mich immer einen Tag vorher erinnern“) wertet Mailhelp für die Erinnerung
+nicht aus; das bräuchte eine Prompt-Änderung mit Modelllauf und Freigabe.
+
+**Tests.**
+
+- `tests/external/test_reminder_plan_912.py` (20 Tests), darunter:
+  - `test_acceptance_the_lead_follows_the_kind_and_the_importance`
+  - `test_acceptance_an_all_day_event_is_reminded_at_18_local_time_also_on_clock_changes`
+  - `test_acceptance_an_existing_reminder_appears_only_once`
+  - Terminarten, Wichtigkeit, Minimum aus der Einstellung, ausgeschaltete Erinnerung, Texte Deutsch und Englisch.
+- `tests/web/test_reminders_912.py` (5 Tests), darunter:
+  - `test_acceptance_changing_or_removing_the_reminder_makes_a_new_version_to_confirm`
+  - `test_an_all_day_event_offers_evening_times_and_a_change_offers_none`
+  - `test_the_confirmed_choice_is_what_the_calendar_receives`
+
+**Ergebnis.**
+- `devtools.check full`: 7.996 Tests bestanden, 1 übersprungen; 100 % Zeilen- und Branch-Abdeckung; Lasttests
+  bestanden.
+- Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
+- `ruff` und `mypy` ohne Befund.

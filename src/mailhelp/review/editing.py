@@ -11,6 +11,7 @@ from ..domain.proposal import (
     Proposal,
     ProposalKind,
     ProposalStatus,
+    ReminderChoice,
     required_revision_questions,
     settled_conflict_questions,
     time_question,
@@ -29,6 +30,15 @@ class ProposalEditPatch(BaseModel):
     location: str | None = Field(default=None, max_length=1000)
     video_link: str | None = Field(default=None, max_length=2000)
     meeting_mode: Literal["video", "in_person", "hybrid", "unknown"] | None = None
+    # 9.12.2: "auto" follows the suggestion, "none" means no reminder, a number the minutes before the start.
+    reminder: str | None = Field(default=None, pattern=r"^(?:auto|none|\d{1,5})$")
+
+
+def reminder_choice(value: str) -> ReminderChoice | None:
+    """The stored form of an edited reminder; None follows the suggestion again."""
+    if value == "auto":
+        return None
+    return ReminderChoice(minutes=None if value == "none" else int(value))
 
 
 def local_time(value: str | None, zone: str, date_only: bool = False) -> date | datetime | None:
@@ -57,7 +67,7 @@ def edit_proposal(previous: Proposal, patch: ProposalEditPatch, zone: str, targe
     changes = patch.model_dump(exclude_unset=True)
     if "target" in changes and changes["target"] not in targets:
         raise ValueError("Unzulässiges Ziel")
-    calendar_fields = {"start", "end", "all_day", "location", "video_link", "meeting_mode"}
+    calendar_fields = {"start", "end", "all_day", "location", "video_link", "meeting_mode", "reminder"}
     if previous.kind == ProposalKind.TASK and set(changes) & calendar_fields:
         raise ValueError("Aufgaben haben keine Kalenderfelder")
     if previous.kind == ProposalKind.EVENT and "due" in changes:
@@ -66,6 +76,8 @@ def edit_proposal(previous: Proposal, patch: ProposalEditPatch, zone: str, targe
         changes[field] = local_time(changes[field], zone, bool(changes.get("all_day", previous.all_day)))
     if changes.get("video_link") and not changes["video_link"].startswith("https://"):
         raise ValueError("Videolinks benötigen HTTPS")
+    if "reminder" in changes:
+        changes["reminder"] = reminder_choice(changes["reminder"])
     for field in {"location", "video_link"} & changes.keys():
         changes[field] = changes[field] or None
     if changes.get("video_link"):

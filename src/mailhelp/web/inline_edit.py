@@ -49,15 +49,48 @@ class Values:
     day: str
     clock: str
     profile: str = ""
+    # 9.12.2: "auto", "none" or minutes before the start; empty where the form has no such field.
+    reminder: str = ""
+
+
+# 9.12.2: the reminders on offer; a choice of the user outside these stays selectable as it is.
+TIMED_REMINDERS = (("0", msg("Zum Beginn")), ("10", msg("10 Minuten vorher")), ("30", msg("30 Minuten vorher")),
+                   ("60", msg("1 Stunde vorher")), ("120", msg("2 Stunden vorher")), ("180", msg("3 Stunden vorher")),
+                   ("1440", msg("1 Tag vorher")))
+ALL_DAY_REMINDERS = (("360", msg("Am Vortag um 18:00 Uhr")), ("900", msg("Am Vortag um 9:00 Uhr")),
+                     ("1800", msg("2 Tage vorher um 18:00 Uhr")), ("0", msg("Zum Beginn des Tages")))
+
+
+def reminder_value(proposal: Proposal) -> str:
+    choice = proposal.reminder
+    if choice is None:
+        return "auto"
+    return "none" if choice.minutes is None else str(choice.minutes)
+
+
+def has_reminder(proposal: Proposal) -> bool:
+    """A new event has a reminder to choose; a change keeps the entry's own."""
+    return (proposal.kind == ProposalKind.EVENT and proposal.target_event_id is None
+            and not proposal.is_cancellation)
+
+
+def reminder_options(proposal: Proposal) -> list[tuple[str, str]]:
+    options = [("auto", tr("Vorschlag von Mailhelp")), ("none", tr("Keine Erinnerung"))]
+    options += [(value, tr(label)) for value, label in (ALL_DAY_REMINDERS if proposal.all_day else TIMED_REMINDERS)]
+    current = reminder_value(proposal)
+    if current not in {value for value, _label in options}:
+        options.append((current, tr("{minutes} Minuten vorher", minutes=current)))
+    return options
 
 
 def shown(proposal: Proposal, zone: str) -> Values:
     """The card's current values in the configured time zone."""
     moment = proposal.start if proposal.kind == ProposalKind.EVENT else proposal.due
+    reminder = reminder_value(proposal) if has_reminder(proposal) else ""
     if isinstance(moment, datetime):
         local = moment.astimezone(ZoneInfo(zone))
-        return Values(proposal.title, local.date().isoformat(), local.strftime("%H:%M"))
-    return Values(proposal.title, moment.isoformat() if moment is not None else "", "")
+        return Values(proposal.title, local.date().isoformat(), local.strftime("%H:%M"), reminder=reminder)
+    return Values(proposal.title, moment.isoformat() if moment is not None else "", "", reminder=reminder)
 
 
 def has_clock(proposal: Proposal) -> bool:
@@ -66,7 +99,7 @@ def has_clock(proposal: Proposal) -> bool:
 
 def sent(form: dict[str, str]) -> Values:
     return Values(form.get("title", "").strip(), form.get("datum", "").strip(), form.get("uhrzeit", "").strip(),
-                  form.get("zielprofil", "").strip())
+                  form.get("zielprofil", "").strip(), form.get("erinnerung", "").strip())
 
 
 def _date(text: str) -> date | None:
@@ -151,6 +184,11 @@ def read(values: Values, proposal: Proposal, zone: str,
     elif values.title != proposal.title:
         patch["title"] = values.title
     patch.update(moment_changes(values, proposal, zone, errors))
+    if values.reminder and has_reminder(proposal) and values.reminder != reminder_value(proposal):
+        if values.reminder not in {value for value, _label in reminder_options(proposal)}:
+            errors["erinnerung"] = msg("Diese Erinnerung steht nicht zur Wahl.")
+        else:
+            patch["reminder"] = values.reminder
     profile = None
     if values.profile:
         if not values.profile.isdigit() or int(values.profile) not in offered:
@@ -201,6 +239,14 @@ class Editor:
             parts.append(_field(ident, "uhrzeit", msg("Uhrzeit"),
                                 f'<input id="{ident}-uhrzeit" name="uhrzeit" type="time" value="{e(values.clock)}"'
                                 f'{_invalid(ident, "uhrzeit", errors.get("uhrzeit"))}>', errors.get("uhrzeit")))
+        if has_reminder(proposal):
+            chosen = values.reminder or reminder_value(proposal)
+            items = "".join(f'<option value="{e(value)}"{" selected" if value == chosen else ""}>{e(label)}</option>'
+                            for value, label in reminder_options(proposal))
+            parts.append(_field(ident, "erinnerung", msg("Erinnerung"),
+                                f'<select id="{ident}-erinnerung" name="erinnerung"'
+                                f'{_invalid(ident, "erinnerung", errors.get("erinnerung"))}>{items}</select>',
+                                errors.get("erinnerung")))
         if self.offered:
             options = [("", tr("{name} (bisher)", name=self.current_profile))]
             options += [(str(number), name) for number, (name, _digest) in sorted(self.offered.items())]
@@ -327,7 +373,7 @@ class InlineEditing:
         body += f'<p>{e(tr("Prüfe die neue Version. Mit „Änderung speichern“ gelten deine Eingaben für sie."))}</p>'
         editor = self.editor(current)
         body += editor.render(self.site.auth.csrf_token(session.id), zone,
-                              Values(values.title, values.day, values.clock), opened=True)
+                              Values(values.title, values.day, values.clock, reminder=values.reminder), opened=True)
         return Response.html(409, layout(tr("Vorschlag inzwischen geändert"), body + back))
 
 

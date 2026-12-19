@@ -109,6 +109,12 @@ From 9.12.1 Mailhelp also recognises an event in the calendar when it is named d
 
 The card names the event found and every reason, for example “similar title” and “same time”. Such a match closes nothing: before anything is created, Mailhelp asks on the web and in Telegram. **Create anyway** creates the event anew, **Already in the calendar** records it as done without creating anything.
 
+### Reminder before the event <!-- mailhelp-id:bedienung/erinnerung-vor-dem-termin -->
+
+From 9.12.2 Mailhelp suggests a reminder for every new event that suits the kind of event and names the reason on the card: three hours before travel, one hour before doctor's appointments, offices and exams, 30 minutes before school events, ten minutes before video calls. If the email calls the event important, the reminder comes twice as early, at least one hour before. The minutes of the calendar reminder set for the target are the shortest lead; if “Add calendar reminder” is switched off, Mailhelp suggests none. All-day events remind you on the evening before at 18:00 local time.
+
+In the editing area of the card you choose another lead under “Reminder”, “No reminder” or the “Suggestion by Mailhelp” again. Like every change this makes a new version that you release again; the earlier release no longer counts. If Mailhelp changes an event that is already in the calendar, its reminder stays as it is (“Reminder: stays as in the calendar”), so it does not appear twice.
+
 ## After creation <!-- mailhelp-id:bedienung/nach-dem-anlegen -->
 
 Mailhelp retrieves every written entry fresh from the provider:

@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from ..domain.proposal import Proposal, ProposalKind, ProposalStatus
 from ..external.contracts import proposal_is_writable
 from ..external.google_tasks import DUE_NOTE
-from ..external.reminders import reminder_preview_text
+from ..external.reminders import plan, plan_text
 from ..formatting import format_datetime_local
 from ..i18n import tr
 from ..i18n.formatting import clock, clock_suffix, day, day_time
@@ -197,14 +197,11 @@ def _reminder_for_card(proposal: Proposal, reminder_setting: tuple[bool, int] | 
             and proposal.explicit_duplicate_create_confirmed_version != proposal.version
         )
     )
+    if duplicate_skipped or proposal.is_cancellation:
+        return None
     enabled, minutes = (True, 5) if reminder_setting is None else reminder_setting
-    return reminder_preview_text(
-        enabled,
-        minutes,
-        all_day=proposal.all_day,
-        operation="cancel" if proposal.is_cancellation else "create",
-        duplicate_skipped=duplicate_skipped,
-    )
+    # 9.12.2: the suggestion by kind of event, the user's own choice or the entry's reminders after a change.
+    return plan_text(plan(proposal, enabled, minutes), all_day=proposal.all_day)
 
 
 def card_content(proposal: Proposal, configured_timezone: str,

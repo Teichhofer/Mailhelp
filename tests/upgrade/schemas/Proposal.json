@@ -656,6 +656,28 @@
       "title": "ProposalStatus",
       "type": "string"
     },
+    "ReminderChoice": {
+      "additionalProperties": false,
+      "description": "9.12.2: the reminder the user chose for this proposal; ``minutes`` None means no reminder at all.",
+      "properties": {
+        "minutes": {
+          "anyOf": [
+            {
+              "maximum": 40320,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minutes"
+        }
+      },
+      "title": "ReminderChoice",
+      "type": "object"
+    },
     "TemporalFact": {
       "additionalProperties": false,
       "description": "Structured date fact created at the raw-extraction trust boundary.",
@@ -1128,6 +1150,17 @@
       ],
       "default": null,
       "title": "Reject Reason"
+    },
+    "reminder": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReminderChoice"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "resolution": {
       "anyOf": [

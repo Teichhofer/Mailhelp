@@ -49,9 +49,11 @@ def test_numbered_parts():
      "📅 Termin: Aufgabe\n🕒 10.05.2026, 22:00 Uhr – 11.05.2026, 01:00 Uhr\n"
      "🔔 Erinnerung: 5 Minuten vor Beginn\n📝 Text\nBeleg: „Beleg“"),
     (proposal(kind="event", all_day=True, start="2026-05-10", end="2026-05-11", location=None),
-     "📅 Termin: Aufgabe\n🕒 10.05.2026, ganztägig\n📝 Text\nBeleg: „Beleg“"),
+     # 9.12.2: all-day events are reminded on the evening before.
+     "📅 Termin: Aufgabe\n🕒 10.05.2026, ganztägig\n🔔 Erinnerung: am Vortag um 18:00 Uhr\n📝 Text\nBeleg: „Beleg“"),
     (proposal(kind="event", all_day=True, start="2026-05-10", end="2026-05-13"),
-     "📅 Termin: Aufgabe\n🕒 10.05.2026 – 12.05.2026, ganztägig\n📝 Text\nBeleg: „Beleg“"),
+     "📅 Termin: Aufgabe\n🕒 10.05.2026 – 12.05.2026, ganztägig\n🔔 Erinnerung: am Vortag um 18:00 Uhr\n"
+     "📝 Text\nBeleg: „Beleg“"),
 ])
 def test_central_proposal_formatting_for_tasks_and_events(item, expected):
     # Compact card: empty fields, default values, target and version 1 are left out.

@@ -293,6 +293,19 @@
           "default": null,
           "title": "Meeting Mode"
         },
+        "reminder": {
+          "anyOf": [
+            {
+              "pattern": "^(?:auto|none|\\d{1,5})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reminder"
+        },
         "start": {
           "anyOf": [
             {

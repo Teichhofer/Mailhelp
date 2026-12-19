@@ -266,7 +266,7 @@ class CalDavCalendar(DavResource, ProviderWriter, CalendarOperations):
             return None
         start, end = fields["start"], fields["end"]
         all_day = "date" in start
-        reminder = None if all_day else fields.get("reminder")
+        reminder = fields.get("reminder")
         facts = event_facts(fields["summary"], fields["description"], None, None, all_day,
                             fields["location"], self.target, reminder=reminder)
         uid = master(calendar, "VEVENT").text("UID")

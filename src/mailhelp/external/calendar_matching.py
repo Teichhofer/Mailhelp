@@ -20,7 +20,7 @@ from .contracts import (
     IntegrationModel,
     validation_path,
 )
-from .reminders import google_reminders_payload
+from .reminders import for_new_entry, plan_payload
 from .transport import HttpTransport
 
 
@@ -229,11 +229,10 @@ class CalendarMatchingMixin(HttpTransport):
                 "extendedProperties": {"private": {"mailhelp_key": key}}}
         if validated.location is not None:
             body["location"] = validated.location
-        reminders = google_reminders_payload(
-            self.calendar_reminder_enabled, self.calendar_reminder_minutes, all_day=validated.all_day
-        )
-        if reminders is not None:
-            body["reminders"] = reminders
+        # 9.12.2: the user's choice or the suggestion by kind of event; all-day events too. The body always makes
+        # a new entry, also for a confirmed change whose entry is gone (explicit_create_fallback_confirmed).
+        body["reminders"] = plan_payload(for_new_entry(validated, self.calendar_reminder_enabled,
+                                                       self.calendar_reminder_minutes))
         return body
 
 

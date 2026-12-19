@@ -1380,6 +1380,18 @@
   "title": "Ähnliche Termine im Kalender"
  },
  {
+  "id": "bedienung/erinnerung-vor-dem-termin",
+  "path": [
+   "Alltagsbedienung",
+   "Vorschlagsabgleich",
+   "Erinnerung vor dem Termin"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.12.2 schlägt Mailhelp für jeden neuen Termin eine Erinnerung passend zur Art des Termins vor und nennt auf\nder Karte den Grund: drei Stunden vor Reisen, eine Stunde vor Arztterminen, Ämtern und Prüfungen, 30 Minuten vor\nSchulterminen, zehn Minuten vor Videoterminen. Nennt die Mail den Termin wichtig, kommt die Erinnerung doppelt so\nfrüh, mindestens eine Stunde vorher. Die für das Ziel eingestellten Minuten der Kalendererinnerung gelten als\nkürzester Vorlauf; ist „Kalendererinnerung hinzufügen“ ausgeschaltet, schlägt Mailhelp keine vor. Ganztägige Termine\nerinnern am Vortag um 18:00 Uhr Ortszeit.\n\nIm Bearbeitungsbereich der Karte wählst du unter „Erinnerung“ einen anderen Vorlauf, „Keine Erinnerung“ oder\nwieder den „Vorschlag von Mailhelp“. Wie jede Änderung entsteht dabei eine neue Fassung, die du erneut freigibst;\ndie frühere Freigabe gilt nicht mehr. Ändert Mailhelp einen Termin, der schon im Kalender steht, bleibt dessen\nErinnerung, wie sie ist („Erinnerung: bleibt wie im Kalender“), damit sie nicht doppelt erscheint.",
+  "title": "Erinnerung vor dem Termin"
+ },
+ {
   "id": "bedienung/nach-dem-anlegen",
   "path": [
    "Alltagsbedienung",

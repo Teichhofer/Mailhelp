@@ -59,7 +59,8 @@ def _event_proposal(**overrides) -> Proposal:
         status="confirmed",
         confirmed_web_actor=None,
         kind="event",
-        title="Elternabend",
+        # 9.12.2: an ordinary event, so the configured reminder applies (a school event would get 30 minutes).
+        title="Vereinstreffen",
         target="primary",
         start=datetime(2026, 7, 2, 19, 0, tzinfo=BERLIN),
         end=datetime(2026, 7, 2, 21, 0, tzinfo=BERLIN),
@@ -240,14 +241,14 @@ def test_google_calendar_payload_update_duplicate_and_verification(tmp_path):
     writer_off.create(_event_proposal(id="p3"), "key-off")
     assert sent[-1][1]["reminders"] == {"useDefault": False, "overrides": []}
 
-    # 4. All-day event sends no reminders
+    # 4. 9.12.2: an all-day event is reminded on the evening before (18:00, six hours before midnight)
     writer.create(
         _event_proposal(id="p4", all_day=True, start=date(2026, 7, 2), end=date(2026, 7, 3)),
         "key-allday",
     )
-    assert "reminders" not in sent[-1][1]
+    assert sent[-1][1]["reminders"] == {"useDefault": False, "overrides": [{"method": "popup", "minutes": 360}]}
 
-    # 5. Confirmed timed update carries reminder
+    # 5. 9.12.2: a confirmed change keeps the entry's own reminders
     update_prop = _event_proposal(
         id="p5",
         target_event_id="ev-1",
@@ -255,7 +256,7 @@ def test_google_calendar_payload_update_duplicate_and_verification(tmp_path):
     )
     writer_off.create(update_prop, "key-upd")
     assert sent[-1][0] == "PATCH"
-    assert sent[-1][1]["reminders"] == {"useDefault": False, "overrides": []}
+    assert "reminders" not in sent[-1][1]
 
 
 def test_outlook_calendar_payload_and_verification(tmp_path):
@@ -339,7 +340,8 @@ def test_outlook_calendar_payload_and_verification(tmp_path):
         "key-ms-allday",
     )
     assert sent[-1][1]["isAllDay"] is True
-    assert sent[-1][1]["isReminderOn"] is False
+    # 9.12.2: the evening before, 18:00 local time.
+    assert sent[-1][1]["isReminderOn"] is True and sent[-1][1]["reminderMinutesBeforeStart"] == 360
 
 
 def test_caldav_valarm_creation_update_preservation_and_verification(tmp_path):
@@ -471,7 +473,8 @@ def test_web_telegram_previews_and_settings_controls():
 
         card_off = card_content(timed_event, "Europe/Berlin", reminder_setting=(False, 5))
         assert card_off.reminder == "Erinnerung: keine"
-        assert card_content(all_day_event, "Europe/Berlin", reminder_setting=(True, 5)).reminder is None
+        assert card_content(all_day_event, "Europe/Berlin", reminder_setting=(True, 5)).reminder == (
+            "Erinnerung: am Vortag um 18:00 Uhr")
         assert card_content(cancel_event, "Europe/Berlin", reminder_setting=(True, 5)).reminder is None
         assert card_content(dup_event, "Europe/Berlin", reminder_setting=(True, 5)).reminder is None
         assert card_content(video_only, "Europe/Berlin", reminder_setting=(True, 5)).reminder is None
