@@ -104,6 +104,10 @@ def filter_links(page: str, allowed: Callable[[str], bool]) -> str:
 
 # Open decisions of the current request, set once by the session guard (5.0.1).
 OPEN_DECISIONS: ContextVar[int] = ContextVar("open_decisions", default=0)
+# 9.10.5: the state revision the current page was rendered at ("<process>.<n>"), set by the session guard.
+PAGE_REVISION: ContextVar[str] = ContextVar("page_revision", default="")
+# 9.10.5: pages with one of these refresh signals update their results in place instead of reloading.
+LIVE_STATES = frozenset({"/api/stand", "/api/stand?seite=mails", "/api/stand?seite=zugaenge"})
 ASSET_URLS: ContextVar[Mapping[str, str]] = ContextVar("asset_urls", default=MappingProxyType({}))
 # 7.0.12: the page scripts by area; deferred, so they run in this order after parsing.
 PAGE_SCRIPTS = ("app.js", "open-list.js", "dialogs.js", "push.js", "settings.js", "help.js")
@@ -196,6 +200,9 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
 
     9.9.6: a page of a signed-in request names the digest of its notices; a page without its own refresh
     signal asks ``/api/stand?seite=hinweise`` for them, so it also reloads when a notice appears or disappears.
+
+    9.10.5: a signed-in page names its state revision (``data-revision``); a page whose *state_url* is one of
+    ``LIVE_STATES`` (open decisions, mails, connections) is marked ``data-live`` and updated in place.
     """
     navigation = tab_bar = ""
     if signed_in:
@@ -212,6 +219,9 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
         # Pages with their own refresh signal (e.g. the status page).
         data += f' data-state-url="{e(state_url)}"'
     data += f' data-notices="{digest(shown)}"' if shown is not None else ""
+    data += ' data-live="yes"' if signed_in and state_url in LIVE_STATES else ""
+    revision = PAGE_REVISION.get() if signed_in else ""
+    data += f' data-revision="{e(revision)}"' if revision else ""
     window = HELP_WINDOW.get()
     widget = window() if signed_in and window is not None else ""
     banners = render_banners(shown or ())

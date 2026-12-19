@@ -1,5 +1,14 @@
 # Änderungen
 
+## 9.10.5 – Ergebnisse ohne Neuladen aktualisieren (AP 16)
+
+- **Offen**, **Mails** und **Einstellungen → Verbindungen** übernehmen neue Ergebnisse an Ort und Stelle,
+  auch Entscheidungen aus einem zweiten Fenster. Fokus, Scrollposition, Häkchen, Auswahlen und angefangene
+  Texte bleiben erhalten.
+- Antworten, die älter als der angezeigte Stand sind, werden verworfen; bei Verbindungsverlust erscheint
+  **Erneut abrufen**.
+- Nach Ablauf der Sitzung zeigt die Seite keine Daten mehr und fragt nichts mehr ab.
+
 ## 9.10.4 – Ersteinrichtung mit Fortschritt führen (AP 20)
 
 - Der Einrichtungsassistent zeigt den erledigten Anteil in Prozent und jeden Schritt als „erledigt“,

@@ -80,14 +80,7 @@ def test_overview_refreshes_itself_but_never_discards_typed_text(page, mailhelp)
         page.wait_for_timeout(100)
     assert page.errors and set(page.errors) == {"Failed to load resource: net::ERR_FAILED"}
     page.errors.clear()
-    page.route("**/api/stand", lambda route: route.fulfill(status=401, body="{}"))
-    with page.expect_response("**/api/stand"):
-        refresh(page)
-    expect(badge).to_have_text("● Verbunden")
-    page.unroute("**/api/stand")
-    assert page.errors == [
-        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
-    page.errors.clear()
+    # 9.10.5: a refused state request ends the session view (ui_tests/test_ui_live_results.py).
     # In the background nothing is checked.
     page.evaluate("Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true})")
     refresh(page)
@@ -119,16 +112,11 @@ def test_overview_refreshes_itself_but_never_discards_typed_text(page, mailhelp)
 
     page.route(f"{mailhelp.url}/", hold)
     refresh(page)
-    if page.device == "desktop":
-        # The split view loads the new item in place instead of reloading.
-        expect(page.locator(".master-pane").get_by_text("Anmeldung Ferienbetreuung abgeben")).to_be_visible()
-        expect(page.get_by_label("Notiz")).to_have_count(0)
-        page.wait_for_timeout(300)
-        assert reloads == []
-    else:
-        expect(page.get_by_label("Notiz")).to_have_count(1)
-        page.wait_for_timeout(300)
-        assert reloads == [f"{mailhelp.url}/"]
+    # 9.10.5: every device loads the new item in place instead of reloading.
+    expect(page.locator(".master-pane").get_by_text("Anmeldung Ferienbetreuung abgeben")).to_be_visible()
+    expect(page.get_by_label("Notiz")).to_have_count(0)
+    page.wait_for_timeout(300)
+    assert reloads == []
     page.unroute(f"{mailhelp.url}/")
     page.reload()
     expect(page.get_by_text("Anmeldung Ferienbetreuung abgeben")).to_be_visible()

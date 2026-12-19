@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import astuple, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import parse_qs
@@ -46,6 +47,7 @@ from .pages import (
     HELP_BUTTON,
     HELP_WINDOW,
     OPEN_DECISIONS,
+    PAGE_REVISION,
     error_page,
     shows_help_button,
 )
@@ -95,6 +97,8 @@ class MailhelpSite:
         self.offered: Callable[[str], bool] | None = None
         # The web interface starts together with Mailhelp.
         self.started_at = opt.clock()
+        # 9.10.5: revisions of different processes are never compared; a restart starts a new epoch.
+        self.epoch = secrets.token_hex(4)
         self.configured_timezone, self.logger = configured_timezone, logger
         self.local_hosts = {f"127.0.0.1:{settings.port}", f"localhost:{settings.port}"}
         self.login_pages = LoginSite(self)
@@ -292,6 +296,7 @@ class MailhelpSite:
         """
         overview = self.overview()
         token = OPEN_DECISIONS.set(len(overview.open) + len(overview.relevance))
+        revision = PAGE_REVISION.set(self.revision())
         # 8.8.5: no help chat where the instance does not offer it (the demo)
         helps = shows_help_button(request.path) and (self.offered is None or self.offered("/hilfe"))
         button = HELP_BUTTON.set(helps)
@@ -311,6 +316,7 @@ class MailhelpSite:
             CUSTOMER_VIEW.reset(customer)
             PAGE_BANNERS.reset(banners)
             OPEN_DECISIONS.reset(token)
+            PAGE_REVISION.reset(revision)
 
     # --- pairing ------------------------------------------------------------------
 
@@ -395,19 +401,47 @@ class MailhelpSite:
         if report_id:
             return self.activity.state(report_id[0])
         page = parse_qs(request.query, max_num_fields=5).get("seite")
+        # 9.10.5: read before the state, so an answer is never newer than the revision it names.
+        revision = self.revision()
         notices = self.problem_digest(session)
         if page == ["hinweise"]:
-            return Response.json(200, {"notices": notices})
-        if page == ["verbindungen"]:
-            # 7.9.2: the mail list reloads only when a notice appears or disappears (9.8.9: every problem).
-            return Response.json(200, {"fingerprint": notices, "notices": notices})
+            return Response.json(200, {"notices": notices, "revision": revision})
+        if page in (["mails"], ["verbindungen"]):
+            # 9.10.5: the mail list follows its mails; "verbindungen" is the name pages before 9.10.5 ask for.
+            return Response.json(200, {"fingerprint": self.mails_fingerprint(session), "notices": notices,
+                                       "revision": revision})
+        if page == ["zugaenge"]:
+            return Response.json(200, {"fingerprint": self.connections_fingerprint(session), "notices": notices,
+                                       "revision": revision})
         overview = self.overview()
         if page == ["status"]:
             metrics = self.archive.metrics
             return Response.json(200, {"fingerprint": self._status_fingerprint(
                 overview, self.views.system(self.clock()),
-                metrics.runtime() if metrics is not None else None, self.status_accounts()), "notices": notices})
-        return Response.json(200, {"fingerprint": f"{overview.fingerprint}-{notices}", "notices": notices})
+                metrics.runtime() if metrics is not None else None, self.status_accounts()), "notices": notices,
+                "revision": revision})
+        return Response.json(200, {"fingerprint": f"{overview.fingerprint}-{notices}", "notices": notices,
+                                   "revision": revision})
+
+    def revision(self) -> str:
+        """9.10.5: the state revision of this process; it only grows, so an older answer can be recognised."""
+        return f"{self.epoch}.{self.views.store.revision}"
+
+    def mails_fingerprint(self, session: WebSession) -> str:
+        """9.10.5: changes when a mail, its analysis, history or proposal changes, or a notice changes."""
+        return f"{self.epoch}.{self.views.store.archive_revision}-{self.problem_digest(session)}"
+
+    def connections_fingerprint(self, session: WebSession) -> str:
+        """9.10.5: changes when the state, last check or availability of a shown connection changes."""
+        accounts = self.status_accounts()
+        if not self.auth.is_operator(session):
+            accounts = tuple(account for account in accounts if account.key != "telegram")
+        states = self.connection_states(accounts)
+        shown = [(account.key, account.enabled, *astuple(states.account(account.key))) for account in accounts]
+        runtime = getattr(self.setup_page, "runtime", None)
+        version = runtime.diagnostics.state().version if runtime is not None else None
+        parts = [shown, version, self.problem_digest(session)]
+        return hashlib.sha256(json.dumps(parts, default=str).encode("utf-8")).hexdigest()[:16]
 
     def problem_digest(self, session: WebSession) -> str:
         """9.8.9: changes when a notice of this session appears, changes its kind or disappears."""

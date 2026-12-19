@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.5 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.5 aktualisiert offene Entscheidungen, Mails und Verbindungen ohne Neuladen: Fokus,
+Scrollposition, Auswahl und angefangene Texte bleiben erhalten, veraltete Antworten werden verworfen, bei
+Verbindungsverlust gibt es **Erneut abrufen**, und nach Sitzungsablauf werden keine Daten mehr gezeigt.
 
 Version 9.10.4 führt durch die Ersteinrichtung mit Fortschrittsanzeige: Jeder Schritt zeigt, ob er erledigt,
 nur gespeichert oder offen ist, und 100 % erscheinen erst nach allen Prüfungen. Ohne Aufgabenliste lässt sich

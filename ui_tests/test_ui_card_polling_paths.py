@@ -169,12 +169,15 @@ def test_a_dirty_detail_pane_keeps_the_list_during_a_background_refresh(page, ma
     page.evaluate("document.querySelector('.master-pane').dataset.old = 'yes'")
     mailhelp.store.touch()  # A change the overview shows (4.4.1: unrelated saves no longer count).
     mailhelp.site.refresh_overview()
-    with page.expect_response(lambda response: response.url == f"{mailhelp.url}/"
-                              and response.request.resource_type == "fetch"):
+    loaded = []
+    page.on("request", lambda request: loaded.append(request.url)
+            if request.url == f"{mailhelp.url}/" and request.resource_type == "fetch" else None)
+    # 9.10.5: the list waits without loading the overview at all.
+    with page.expect_response("**/api/stand"):
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     page.wait_for_timeout(200)
     expect(page.locator(".master-pane[data-old]")).to_have_count(1)
-    assert page.errors == []
+    assert loaded == [] and page.errors == []
 
 
 def test_an_action_on_the_detail_page_returns_to_its_card_on_the_overview(page, mailhelp, monkeypatch):

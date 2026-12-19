@@ -133,6 +133,22 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Ergebnisse ohne Neuladen (9.10.5, Planung 9.10 AP 16).** Jede angemeldete Seite trägt
+  `data-revision="<Prozess>.<n>"` (`MailhelpSite.revision`: zufällige Prozesskennung je Start und
+  `store.revision`), jede Antwort von `/api/stand` nennt `revision`. Seiten mit einer Statusadresse aus
+  `pages.LIVE_STATES` (`/api/stand` für Offen, `?seite=mails` für Mails, `?seite=zugaenge` für die
+  Verbindungsseite) tragen `data-live="yes"`. `?seite=mails` liefert `mails_fingerprint` (Prozess,
+  `store.archive_revision`, Hinweise; `?seite=verbindungen` bleibt als Name für ältere offene Seiten),
+  `?seite=zugaenge` `connections_fingerprint` (Zustand, Zeitpunkt und Verfügbarkeit jeder gezeigten
+  Verbindung, Version der Prüfungen, Hinweise). `app.js` lädt auf Live-Seiten bei geändertem Stand die Seite
+  per `fetch` und ersetzt `main` sowie die Zähler der Navigation; Felder werden über Kennung oder Ort, Formular,
+  Name und Wert wiedergefunden, geänderte Werte übernommen, Fokus und Scrollposition wiederhergestellt. Hat ein
+  geänderter Wert keinen eindeutigen Platz mehr, bleibt die Seite stehen („Neue Daten – bitte neu laden“).
+  Antworten mit älterer Revision desselben Prozesses und überholte Abrufe werden verworfen. Netzwerkfehler
+  zeigen **Erneut abrufen**; eine Antwort 401 oder die Weiterleitung zu `/anmelden` beendet die Abfrage und
+  ersetzt `main` durch den Hinweis auf die abgelaufene Sitzung. `open-list.js` setzt nach
+  `mailhelp:updated` Teilansicht, Listenposition und den Zustand von „Suchen und sortieren“ wieder ein; bei
+  ungespeicherter Eingabe in der Detailansicht wartet sie wie bisher. Andere Seiten laden wie seit 9.9.6 neu.
 - **Ersteinrichtung mit Fortschritt (9.10.4, Planung 9.10 AP 20).** `initial_pages._navigation` zeigt über
   jedem Schritt `<nav class="setup-progress">` mit „{n} % erledigt“, `<progress>` und einer Liste der für
   die Rolle sichtbaren Schritte (Kunden: vier, ohne KI-Anbieter) mit `data-status` `done`, `unchecked` oder

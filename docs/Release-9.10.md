@@ -243,4 +243,47 @@ entsprechen.
 **Rückkehr.** Auf 9.10.3 zurück: `task_provider: none` vorher auf einen Aufgabendienst umstellen, sonst
 lehnt 9.10.3 die Konfiguration ab; `initial-checks.json` wird ignoriert.
 
-**Commit.** Wird mit 9.10.5 nachgetragen.
+**Commit.** `d8d80db0` – Mailhelp 9.10.4 – AP 20 – Ersteinrichtung mit Fortschritt führen.
+
+## AP 16 – Ergebnisse ohne Neuladen aktualisieren (9.10.5)
+
+**Ausgangslage.** Seit 9.9.6 fragten alle Seiten ihren Stand ab, luden aber bei einer Änderung vollständig
+neu (Ausnahme: die Teilansicht von Offen auf dem Desktop). Die Mailliste folgte nur ihren Hinweisen, nicht
+ihren Mails; die Verbindungsseite hatte keinen eigenen Stand. Antworten trugen keine Revision, eine
+abgelaufene Sitzung ließ die Daten stehen, und bei Verbindungsverlust gab es keinen manuellen Abruf.
+
+**Umsetzung.** Server: `MailhelpSite.revision`, `mails_fingerprint`, `connections_fingerprint`,
+`/api/stand` mit `revision` sowie `?seite=mails` und `?seite=zugaenge`; `pages.PAGE_REVISION` und
+`LIVE_STATES` setzen `data-revision` und `data-live`. Browser: `app.js` ersetzt den Inhalt live markierter
+Seiten an Ort und Stelle, übernimmt geänderte Felder, Fokus und Scrollposition, öffnet zugeklappte Bereiche
+mit übernommenen Eingaben, verwirft ältere und überholte Antworten, bietet **Erneut abrufen** an und beendet
+nach Sitzungsablauf Anzeige und Abfrage. `open-list.js` nutzt denselben Austausch statt eines eigenen und
+setzt Teilansicht, Listenposition und Werkzeugleiste wieder ein.
+
+**Tests.** `tests/web/test_live_results_910.py` (8 Tests: wachsende Revision, getrennte Prozesse,
+Live-Seiten und neu ladende Seiten, Mailliste folgt nur Mails und Hinweisen, Verbindungsseite folgt
+Zugriffsproblemen und beendeten Prüfungen, Kunden, Sitzungspflicht). Browser:
+`ui_tests/test_ui_live_results.py` (zwei Fenster zeigen dieselbe erledigte Entscheidung mit erhaltenem
+Fokus, Scroll, Auswahl und Entwurf; ältere Antworten und Seiten verworfen; Verbindungsverlust,
+Serverfehler und Wiederaufnahme; Sitzungsablauf über Stand und über Seitenabruf; Verbindungsseite).
+Angepasst: `ui_tests/test_ui_review.py`, `ui_tests/test_ui_demo.py`, `ui_tests/test_ui_status_refresh.py`,
+`tests/web/test_connection_warnings_web.py`, `tests/web/test_status_refresh_99.py`,
+`tests/web/test_web_pages.py`; die eingefrorenen Seiten normalisieren `data-revision`.
+
+**Ergebnis.** Python: 7.728 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf
+Lasttests bestanden. Im ersten Gesamtlauf scheiterte der Hilfeindex: Der längere Abschnitt „Hinweise auf
+Probleme“ wurde nur im Deutschen geteilt; der neue Text steht jetzt in beiden Sprachen unter „Ergebnisse ohne
+Neuladen“. Browser: Die ersten Läufe zeigten zwei ältere Teilansicht-Tests mit dem bisherigen Verhalten
+(Laden trotz ungespeicherter Detailansicht, Neuladen nach Ladefehler; angepasst in
+`ui_tests/test_ui_card_polling_paths.py` und `ui_tests/test_ui_comfort.py`), einmal `ERR_NO_BUFFER_SPACE`
+unter Windows und drei nicht abgedeckte Stellen in `app.js` (Entwurf und Neuladen auf nicht live
+aktualisierten Seiten, `<noscript>`), jetzt durch eigene Fälle geprüft. Der vollständige Lauf ergab 1.099
+bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Auf dem Desktop wartet Offen, solange die Detailansicht ungespeicherte Eingaben hat. Ein
+angefangener Text ohne eindeutigen Platz im neuen Stand verhindert den Austausch, bis neu geladen wird.
+Andere Seiten laden wie bisher neu. Eine Textmarkierung innerhalb ersetzter Inhalte bleibt nicht erhalten.
+
+**Rückkehr.** Auf 9.10.4 zurück ohne Datenänderung; geöffnete Seiten laden danach wieder vollständig neu.
+
+**Commit.** Wird mit 9.10.6 nachgetragen.

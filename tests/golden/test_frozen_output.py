@@ -35,6 +35,8 @@ VOLATILE = [
     (re.compile(r'(data-scope=")[0-9a-f]+'), r"\1<scope>"),
     (re.compile(r'(data-(?:session-)?expires=")[0-9.]+'), r"\1<expires>"),
     (re.compile(r"(decision:)[0-9a-f]{16,}"), r"\1<token>"),
+    # 9.10.5: the process epoch is random and the state revision counts every save.
+    (re.compile(r'(data-revision=")[0-9a-f]+\.[0-9]+'), r"\1<revision>"),
 ]
 
 

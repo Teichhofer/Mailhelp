@@ -50,15 +50,17 @@ def test_open_pages_notice_a_new_problem_and_its_repair(web):
         return json.loads(web.browser.request("GET", "/api/stand" + query, accept="application/json").body)[
             "fingerprint"]
 
-    before, mails = fingerprint(), fingerprint("?seite=verbindungen")
+    before, mails = fingerprint(), fingerprint("?seite=mails")
     page = web.browser.request("GET", "/mails").body.decode()
-    assert 'data-state-url="/api/stand?seite=verbindungen"' in page and f'data-fingerprint="{mails}"' in page
+    # 9.10.5: the mail list asks for its own state; pages loaded before 9.10.5 still ask for "verbindungen".
+    assert 'data-state-url="/api/stand?seite=mails"' in page and f'data-fingerprint="{mails}"' in page
+    assert fingerprint("?seite=verbindungen") == mails
     save(web, problem("imap:a1", "imap", "login_rejected", 2))
-    changed = fingerprint("?seite=verbindungen")
+    changed = fingerprint("?seite=mails")
     assert fingerprint() != before and changed != mails
     assert f'data-fingerprint="{changed}"' in web.browser.request("GET", "/mails").body.decode()
     save(web)
-    assert fingerprint() == before and fingerprint("?seite=verbindungen") == mails
+    assert fingerprint() == before and fingerprint("?seite=mails") == mails
 
 
 def test_warnings_need_the_web_sign_in(web):

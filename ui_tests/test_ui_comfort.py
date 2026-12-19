@@ -580,15 +580,15 @@ def test_split_selection_survives_background_refresh_and_missing_item(page, mail
     assert mailhelp.writer.created == [] and page.errors == []
 
 
-def test_background_refresh_during_card_processing_falls_back_to_a_reload_on_error(page, mailhelp):
+def test_background_refresh_during_card_processing_offers_a_retry_on_error(page, mailhelp):
     if page.device != "desktop":
         return
     sign_in(page, mailhelp)
     item(page, f"#v-{mail_id(1)}-elternabend")
     refresh_in_background(page, mailhelp, 1)
     expect(selected(page)).to_have_attribute("id", f"v-{mail_id(1)}-elternabend")
-    # A refresh that cannot be loaded (e.g. a server error) becomes a normal reload.
-    # That reload is answered with 204, so the document and its script coverage stay.
+    # 9.10.5: a refresh that cannot be loaded (e.g. a server error) keeps the page and offers to ask again;
+    # it no longer reloads. A reload would be answered with 204, so the document and its coverage stay.
     reloads = []
 
     def hold(route):
@@ -600,18 +600,14 @@ def test_background_refresh_during_card_processing_falls_back_to_a_reload_on_err
 
     page.route(f"{mailhelp.url}/", hold)
     background_change(page, mailhelp, 2)
-    for _ in range(50):
-        if reloads:
-            break
-        page.wait_for_timeout(100)
-    assert reloads == [f"{mailhelp.url}/"]
-    # Preserve the failed fetch and reload counters before the next navigation.
-    page.collect()
+    expect(page.get_by_role("button", name="Erneut abrufen")).to_be_visible()
+    expect(selected(page)).to_have_attribute("id", f"v-{mail_id(1)}-elternabend")
+    assert reloads == []
     page.unroute(f"{mailhelp.url}/")
-    # Without the detail pane (narrow window) new data reloads the page as before.
+    # Without the detail pane (narrow window) new data is also loaded in place.
     page.set_viewport_size({"width": 900, "height": 900})
-    with page.expect_event("framenavigated", predicate=lambda frame: frame == page.main_frame):
-        background_change(page, mailhelp, 3)
+    refresh_in_background(page, mailhelp, 3)
+    assert reloads == []
     without_load_errors(page, "503")
     assert mailhelp.writer.created == [] and page.errors == []
 

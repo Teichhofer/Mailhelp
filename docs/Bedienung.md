@@ -509,6 +509,18 @@ Netzwerkfehler gelten nicht als Problem. Mailhelp prüft verbundene Dienste beim
 15 Minuten rein lesend und schreibt dabei nichts. Mailhelp schreibt nicht „abgelaufen“, wenn der Dienst
 nur eine Ablehnung meldet.
 
+### Ergebnisse ohne Neuladen
+
+Ab 9.10.5 übernehmen **Offen**, **Mails** und **Einstellungen → Verbindungen** neue
+Ergebnisse an Ort und Stelle, auch eine Entscheidung aus einem anderen Fenster oder Gerät. Fokus,
+Scrollposition, gesetzte Häkchen und Auswahlen sowie ein angefangener Text bleiben dabei erhalten; ein
+aufgeklappter Bereich mit deinem Text bleibt offen. Passt ein angefangener Text nicht mehr zum neuen Stand
+(etwa weil der Vorgang inzwischen erledigt ist), bleibt die Seite stehen und zeigt „Neue Daten – bitte neu
+laden“. Auf dem Desktop wartet die Liste, solange in der Detailansicht noch ungespeicherte Eingaben stehen.
+Antworten, die älter als der angezeigte Stand sind, werden verworfen. Ist der PC nicht erreichbar, erscheint
+neben „PC nicht erreichbar“ der Knopf **Erneut abrufen**. Ist die Anmeldung abgelaufen, entfernt die Seite
+alle angezeigten Daten, zeigt „Sitzung abgelaufen. Bitte erneut anmelden.“ und fragt nichts mehr ab.
+
 ### Google über Inboxstride verbinden
 
 In einer gehosteten Inboxstride-Instanz verbindest du den Google Kalender ohne eigene Client-Daten

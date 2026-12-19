@@ -138,27 +138,26 @@
     if (desktop.matches) restoreSelection();
   }
 
-  // New data replaces the open items without reloading the page. A running
-  // undo countdown or unsaved input in the pane waits for the next check.
+  // New data replaces the open items without reloading the page (since 9.10.5 through app.js, which also
+  // keeps focus, scroll position and typed text). A running swipe or unsaved input in the pane waits for the
+  // next check; the pane stays visible until the selected item is loaded again, the list keeps its position.
+  var previous = null, listScroll = 0, toolsOpen = false;
   document.addEventListener("mailhelp:stale", function (event) {
-    if (swipe || document.querySelector(".swipe-flying")) { event.preventDefault(); return; }
-    if (!pane || !desktop.matches) return;
-    event.preventDefault();
-    fetch(location.href, {credentials: "same-origin", cache: "no-store"})
-      .then(function (response) {
-        if (!response.ok || response.redirected) throw new Error("not loaded");
-        return response.text();
-      })
-      .then(function (html) {
-        if (pane.dataset.dirty === "yes") return;
-        var page = parse(html), scroll = items.scrollTop;
-        main.replaceChildren.apply(main, Array.from(page.querySelector("main").childNodes));
-        document.body.dataset.fingerprint = page.body.dataset.fingerprint;
-        document.body.dataset.notices = page.body.dataset.notices;
-        enhance(pane);
-        if (items) items.scrollTop = scroll;
-      })
-      .catch(function () { location.reload(); });
+    if (swipe || document.querySelector(".swipe-flying") || (pane && pane.dataset.dirty === "yes")) {
+      event.preventDefault();
+      return;
+    }
+    previous = desktop.matches ? pane : null;
+    listScroll = items ? items.scrollTop : 0;
+    toolsOpen = (main.querySelector("details[data-open-more]") || {}).open;
+  });
+  document.addEventListener("mailhelp:updated", function () {
+    enhance(previous);
+    previous = null;
+    if (items) items.scrollTop = listScroll;
+    // Search and sort stay as open or folded as they were.
+    var tools = main.querySelector("details[data-open-more]");
+    if (tools) tools.open = toolsOpen;
   });
 
   desktop.addEventListener("change", function () {

@@ -59,10 +59,10 @@ class MailArchiveSite:
                                   query.gruppe) + batch_links(items, query.gruppe)
         page = mail_list_page(query, items, total, queries.damaged, topics, self.site.configured_timezone,
                               queries.mailboxes, self.site.auth.csrf_token(session.id), result=result)
-        # 9.8.9: problems are page-wide notices; the mail list reloads only when one appears or disappears.
+        # 9.10.5: the list follows its mails and the page-wide notices, and updates itself in place.
         return Response.html(200, layout(heading("Mails"), page, active="/mails",
-                                         fingerprint=self.site.problem_digest(session),
-                                         state_url="/api/stand?seite=verbindungen"))
+                                         fingerprint=self.site.mails_fingerprint(session),
+                                         state_url="/api/stand?seite=mails"))
 
     def _result(self, entry_id: str, session: WebSession) -> str:
         """7.3: the result of this browser's action from the failure list (?ergebnis=<id>)."""

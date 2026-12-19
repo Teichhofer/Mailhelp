@@ -623,6 +623,7 @@ CATALOG: dict[str, str] = {
     '● Verbunden': '● Connected',
     'PC nicht erreichbar': 'Computer unreachable',
     'Neue Daten – bitte neu laden': 'New data – please reload',
+    'Erneut abrufen': 'Fetch again',
     'Status gerade nicht verfügbar.': 'Status currently unavailable.',
     'Verbindung unterbrochen. Die Aktion wird nicht erneut gesendet; der Status wird weiter geprüft.':
         'Connection interrupted. The action will not be sent again; its status is still being checked.',

@@ -1502,6 +1502,18 @@
   "title": "Problem notices"
  },
  {
+  "id": "bedienung/ergebnisse-ohne-neuladen",
+  "path": [
+   "Everyday operation",
+   "Problem notices",
+   "Results without reloading"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.10.5 **Open**, **Mails** and **Settings → Connections** take over new results in place, including a decision made in another window or on another device. Focus, scroll position, ticked boxes and choices as well as text you have started stay; an expanded section with your text stays open. If started text no longer fits the new state (for example because the item has been completed meanwhile), the page stays as it is and shows “New data – please reload”. On the desktop the list waits as long as the detail view still holds unsaved input. Answers older than the state shown are discarded. If the PC cannot be reached, the button **Fetch again** appears next to “Computer unreachable”. If your sign-in has expired, the page removes all data shown, says “Session expired. Please sign in again.” and asks for nothing more.",
+  "title": "Results without reloading"
+ },
+ {
   "id": "bedienung/google-ueber-inboxstride-verbinden",
   "path": [
    "Everyday operation",

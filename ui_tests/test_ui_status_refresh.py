@@ -32,7 +32,8 @@ def test_a_page_without_own_state_follows_its_notices_but_keeps_changed_choices(
     assert body.get_attribute("data-state-url") == "/api/stand?seite=hinweise"
     with page.expect_response(NOTICES) as unchanged:
         refresh(page)
-    assert unchanged.value.json() == {"notices": body.get_attribute("data-notices")}
+    assert unchanged.value.json() == {"notices": body.get_attribute("data-notices"),
+                                      "revision": unchanged.value.json()["revision"]}  # 9.10.5
     expect(banner).to_have_count(0)
     metrics = mailhelp.site.archive.metrics
     metrics.observe("access_check_failed", MISSING)

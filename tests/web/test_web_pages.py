@@ -177,7 +177,7 @@ def test_refresh_state_needs_a_session_and_changes_with_the_data(site, browser):
     # 7.9.2: the open decisions and the notices (9.8.9: every problem; none here) together;
     # 9.9.6: the notices also on their own, as every state answer names them.
     assert state == {"fingerprint": ReviewViews(site.auth.store, "UTC").overview().fingerprint + "-"
-                     + digest(()), "notices": digest(())}
+                     + digest(()), "notices": digest(()), "revision": site.site.revision()}
     stranger = Browser(site)
     assert stranger.request("GET", "/api/stand", accept="application/json").status == 401
     save_mail(site.auth.store, 9, "Neu <neu@x.test>", "Neu", [proposal(9, "neu", title="Neu")])

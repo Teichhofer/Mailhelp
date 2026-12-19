@@ -379,7 +379,8 @@ def overview_page(overview: Overview, *, actions: Actions | None = None,
                 f'{e(view.card.title)}</a></span>'
                 f'<span class="badge {_STATE_BADGE[view.status]}">{e(view.state)}</span></li>')
         parts.append(f'<h2>{tr("Zuletzt erledigt")}</h2><ul class="recent">{"".join(items)}</ul>')
-    return layout(tr("Offen"), "\n".join(parts) + after, active="/", fingerprint=overview.fingerprint)
+    return layout(tr("Offen"), "\n".join(parts) + after, active="/", fingerprint=overview.fingerprint,
+                  state_url="/api/stand")
 
 
 def _first_is_relevance(overview: Overview, sections: list[Section] | None) -> bool:

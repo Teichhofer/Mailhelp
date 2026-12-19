@@ -160,7 +160,10 @@ class ConnectionsSite:
         runtime = getattr(self.site.setup_page, "runtime", None)
         if runtime is not None:
             body += own_checks.section(runtime, self.site.auth.csrf_token(session.id), PATH, states)
-        return Response.html(200, layout(tr("Verbindungen"), body, active="/einstellungen"))
+        # 9.10.5: a finished check or a changed state appears without reloading the page.
+        return Response.html(200, layout(tr("Verbindungen"), body, active="/einstellungen",
+                                         fingerprint=self.site.connections_fingerprint(session),
+                                         state_url="/api/stand?seite=zugaenge"))
 
     def _checks(self) -> tuple[set[str], int]:
         runtime = getattr(self.site.setup_page, "runtime", None)

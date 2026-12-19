@@ -152,6 +152,8 @@ a { color: var(--accent); }
 }
 
 .connection[data-state="online"] { background: var(--ok-soft); color: var(--ok); }
+/* 9.10.5: without a connection the page offers to ask again by hand; a 44 px touch target. */
+.connection-retry { min-height: 44px; padding: 4px 12px; font-size: var(--text-s); }
 
 .nav {
   display: flex;
@@ -378,6 +380,7 @@ code { font-size: .9em; background: var(--surface-2); padding: 1px 6px; border-r
   .nav { width: 100%; order: 3; }
   .nav a { flex: none; }
   .connection { order: 2; margin-left: 12px; }
+  .connection-retry { order: 2; margin-left: 8px; }
   .brand { margin-right: auto; }
   main { padding-top: 24px; }
   h1 { font-size: var(--text-3xl); }
@@ -865,6 +868,7 @@ form fieldset legend { font-weight: 600; padding: 0 6px; }
   .app-shell :is(.nav-toggle, .shortcut-hint):hover { background: var(--sidebar-hover); }
   .app-shell .shortcut-hint > span[aria-hidden] { font-weight: 700; }
   .app-shell .connection { order: 3; margin: 18px 10px 0; align-self: flex-start; font-size: var(--text-s); }
+  .app-shell .connection-retry { order: 3; margin: 8px 10px 0; align-self: flex-start; }
   .app-shell main { padding: 32px 32px 56px; }
 }
 

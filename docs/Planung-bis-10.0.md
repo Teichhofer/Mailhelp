@@ -55,7 +55,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [15](Planung-9.10.md#ap-15) | 9.10.2 | Aus jedem Banner zur passenden Lösung führen | Umgesetzt |
 | [12](Planung-9.10.md#ap-12) | 9.10.3 | Häufige Einstellungen zuerst zeigen | Umgesetzt |
 | [20](Planung-9.10.md#ap-20) | 9.10.4 | Ersteinrichtung mit Fortschritt führen | Umgesetzt |
-| [16](Planung-9.10.md#ap-16) | 9.10.5 | Ergebnisse ohne Neuladen aktualisieren | Offen |
+| [16](Planung-9.10.md#ap-16) | 9.10.5 | Ergebnisse ohne Neuladen aktualisieren | Umgesetzt |
 | [11](Planung-9.10.md#ap-11) | 9.10.6 | Persönliche Tagesübersicht auf der Startseite anzeigen | Offen |
 | [17](Planung-9.10.md#ap-17) | 9.10.7 | Mails gezielt per Checkbox auswählen | Offen |
 | [19](Planung-9.10.md#ap-19) | 9.10.8 | Globale Suche über vier Bereiche anbieten | Offen |

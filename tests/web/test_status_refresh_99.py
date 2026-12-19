@@ -169,7 +169,7 @@ def test_two_open_windows_lose_the_notice_with_their_next_state_request(web, tmp
         assert BANNER in text and state(browser, url)["notices"] == notices
         shown.append((browser, path, url, notices))
     assert [item[2] for item in shown] == ["/api/stand?seite=status", "/api/stand?seite=hinweise",
-                                           "/api/stand?seite=verbindungen", "/api/stand"]
+                                           "/api/stand?seite=mails", "/api/stand"]
     metrics.observe(*binding("binding_activated", "g2"))
     for browser, path, url, notices in shown:
         assert state(browser, url)["notices"] != notices  # the page reloads

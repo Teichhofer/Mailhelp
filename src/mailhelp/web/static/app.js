@@ -53,10 +53,11 @@ function mailhelpText(text) {
   }
 
   // 9.9.6: a page that reloads only for its notices also keeps a changed switch or choice.
-  function hasChangedChoice() {
-    var switches = document.querySelectorAll("input[type='checkbox'], input[type='radio']");
+  // 9.10.5: also for one select (*only*), whose options are compared with their initial choice.
+  function hasChangedChoice(only) {
+    var switches = only ? [] : document.querySelectorAll("input[type='checkbox'], input[type='radio']");
     return Array.prototype.some.call(switches, function (field) { return field.checked !== field.defaultChecked; }) ||
-      Array.prototype.some.call(document.querySelectorAll("select"), function (select) {
+      Array.prototype.some.call(only ? [only] : document.querySelectorAll("select"), function (select) {
         var initial = select.multiple || select.querySelector("option[selected]") ? -1 : 0;
         return Array.prototype.some.call(select.options, function (option) {
           return option.selected !== (option.defaultSelected || option.index === initial);
@@ -64,28 +65,163 @@ function mailhelpText(text) {
       });
   }
 
-  function checkState() {
+  // 9.10.5: a revision "<process>.<n>" only grows within one process; an older answer is discarded.
+  function older(revision) {
+    var shown = String(document.body.dataset.revision).split("."), other = String(revision).split(".");
+    return shown.length === 2 && other.length === 2 && shown[0] === other[0] && Number(other[1]) < Number(shown[1]);
+  }
+
+  // 9.10.5: an element is found again in new content by its id, or by its place, form, name and value.
+  var FIELDS = "input, textarea, select", FOCUSABLE = "a[href], button, input, textarea, select, summary";
+  function identity(node) {
+    if (node.id) return "#" + node.id;
+    var name = node.name || node.getAttribute("href");
+    if (!name) return "";
+    var form = node.form ? node.form.getAttribute("action") : "";
+    var value = /^(checkbox|radio|submit)$/.test(node.type) ? "=" + node.value : "";
+    return [node.parentElement.closest("[id]").id, node.tagName, form, name + value].join("|");
+  }
+  // Each identity once; one that occurs twice (false) is not found again.
+  function byIdentity(root, selector) {
+    var found = {};
+    root.querySelectorAll(selector).forEach(function (node) {
+      var key = identity(node);
+      found[key] = found[key] === undefined && node;
+    });
+    return found;
+  }
+  function changed(field) {
+    if (field.tagName === "SELECT") return hasChangedChoice(field);
+    if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
+    return field.value !== field.defaultValue;
+  }
+  function carry(from, to) {
+    if (from.tagName === "SELECT") {
+      Array.prototype.forEach.call(to.options, function (option) {
+        option.selected = Array.prototype.some.call(from.selectedOptions, function (old) { return old.value === option.value; });
+      });
+    } else if (from.type === "checkbox" || from.type === "radio") to.checked = from.checked;
+    else to.value = from.value;
+  }
+
+  // New results replace the content in place. Focus, scroll position, selections and typed drafts stay;
+  // if a changed field has no unique place in the new content, nothing is replaced.
+  function apply(fresh) {
+    var main = document.getElementById("inhalt"), next = fresh.getElementById("inhalt");
+    var mine = byIdentity(main, FIELDS), theirs = byIdentity(next, FIELDS), kept = [];
+    var lost = Array.prototype.some.call(main.querySelectorAll(FIELDS), function (field) {
+      if (!changed(field)) return false;
+      var key = identity(field);
+      kept.push([key, field]);
+      return !key || !mine[key] || !theirs[key];
+    });
+    if (lost) return false;
+    var active = document.activeElement, x = window.scrollX, y = window.scrollY;
+    var focused = main.contains(active) ? identity(active) : "";
+    main.replaceChildren.apply(main, Array.from(next.childNodes));
+    var now = byIdentity(main, FIELDS);
+    kept.forEach(function (pair) {
+      var field = now[pair[0]];
+      carry(pair[1], field);
+      // A folded section with a kept draft or choice stays open.
+      for (var fold = field.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+    });
+    var links = fresh.querySelectorAll(NAV_LINKS);
+    document.querySelectorAll(NAV_LINKS).forEach(function (link, index) { link.replaceWith(links[index]); });
+    var count = document.getElementById("offen-zahl"), fresher = fresh.getElementById("offen-zahl");
+    if (count) count.remove();
+    if (fresher) document.querySelector("header .nav").before(fresher);
+    ["fingerprint", "notices", "revision", "stateUrl"].forEach(function (name) {
+      document.body.dataset[name] = fresh.body.dataset[name];
+    });
+    main.querySelectorAll("form[method='post']").forEach(function (form) { form.addEventListener("submit", lockForm); });
+    // Other scripts set up the new content first (the split view puts its detail pane back).
+    document.dispatchEvent(new CustomEvent("mailhelp:updated"));
+    var target = focused ? byIdentity(main, FOCUSABLE)[focused] : null;
+    if (target) target.focus({preventScroll: true});
+    window.scrollTo(x, y);
+    return true;
+  }
+  var NAV_LINKS = '.nav a[href="/"], .tab-bar a[href="/"]';
+
+  var latest = 0, expired = false, stateTimer = 0, retry = null;
+  function update() {
+    var ticket = ++latest;
+    return fetch(location.href, { cache: "no-store", credentials: "same-origin" })
+      .then(function (response) {
+        if (response.status === 401 || new URL(response.url).pathname === "/anmelden") return expire();
+        if (!response.ok) throw new Error("not loaded");
+        return response.text();
+      })
+      .then(function (html) {
+        // Only the latest request counts, and never content older than the page shows.
+        if (expired || ticket !== latest) return;
+        var fresh = new DOMParser().parseFromString(html, "text/html");
+        fresh.querySelectorAll("noscript").forEach(function (node) { node.remove(); });
+        if (older(fresh.body.dataset.revision)) return;
+        setConnection(apply(fresh) ? "online" : "update");
+      })
+      .catch(offline);
+  }
+
+  // 9.10.5: after the session ends, the page shows no more data and asks for nothing more.
+  function expire() {
+    expired = true;
+    window.clearInterval(stateTimer);
+    document.removeEventListener("visibilitychange", whenVisible);
+    document.querySelectorAll(".nav-count, #offen-zahl, .connection-retry").forEach(function (node) { node.remove(); });
+    var title = document.createElement("h1"), note = document.createElement("p"), login = document.createElement("a");
+    title.textContent = mailhelpText("Sitzung abgelaufen.");
+    note.className = "notice notice-warn";
+    note.setAttribute("role", "alert");
+    note.textContent = mailhelpText("Sitzung abgelaufen. Bitte erneut anmelden.");
+    login.className = "button";
+    login.href = "/anmelden";
+    login.textContent = mailhelpText("Anmelden");
+    document.getElementById("inhalt").replaceChildren(title, note, login);
+  }
+
+  // 9.10.5: without a connection the page offers to ask again by hand.
+  function offline() {
+    setConnection("offline");
+    if (!retry) {
+      retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "button connection-retry";
+      retry.textContent = mailhelpText("Erneut abrufen");
+      retry.addEventListener("click", function () { checkHealth(); checkState(true); });
+      document.getElementById("verbindung").after(retry);
+    }
+    retry.hidden = false;
+  }
+
+  function checkState(force) {
     var page = document.body.dataset;
     return fetch(page.stateUrl || "/api/stand", {
       cache: "no-store", credentials: "same-origin", headers: { Accept: "application/json" }
     })
-      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (response) {
+        if (response.status === 401) return expire();
+        if (retry) retry.hidden = true;
+        return response.ok ? response.json() : null;
+      })
       .then(function (state) {
+        if (!state || older(state.revision)) return;
         // The page's own state, and since 9.9.6 its notices wherever the answer names them.
-        var own = page.fingerprint !== undefined && state && state.fingerprint !== page.fingerprint;
-        if (!own && !(state && state.notices !== undefined && state.notices !== page.notices)) {
-          return;
-        }
-        if (hasTypedText() || (page.fingerprint === undefined && hasChangedChoice())) {
+        var own = page.fingerprint !== undefined && state.fingerprint !== page.fingerprint;
+        var notices = state.notices !== undefined && state.notices !== page.notices;
+        if (!own && !notices && force !== true) return;
+        var live = page.live === "yes";
+        if (!live && (hasTypedText() || (page.fingerprint === undefined && hasChangedChoice()))) {
           setConnection("update");
           return;
         }
-        // The split view updates itself in place; every other page is reloaded.
+        // The split view updates itself; since 9.10.5 the other live pages too, every other page reloads.
         if (document.dispatchEvent(new CustomEvent("mailhelp:stale", { cancelable: true }))) {
-          window.location.reload();
+          if (live) update(); else window.location.reload();
         }
       })
-      .catch(function () { setConnection("offline"); });
+      .catch(offline);
   }
 
   function whenVisible() {
@@ -157,7 +293,7 @@ function mailhelpText(text) {
     }
     if (document.body.dataset.fingerprint || document.body.dataset.notices) {
       document.addEventListener("visibilitychange", whenVisible);
-      window.setInterval(checkState, REFRESH_INTERVAL);
+      stateTimer = window.setInterval(checkState, REFRESH_INTERVAL);
     }
   }
 

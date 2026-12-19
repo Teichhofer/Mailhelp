@@ -1502,6 +1502,18 @@
   "title": "Hinweise auf Probleme"
  },
  {
+  "id": "bedienung/ergebnisse-ohne-neuladen",
+  "path": [
+   "Alltagsbedienung",
+   "Hinweise auf Probleme",
+   "Ergebnisse ohne Neuladen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.10.5 übernehmen **Offen**, **Mails** und **Einstellungen → Verbindungen** neue\nErgebnisse an Ort und Stelle, auch eine Entscheidung aus einem anderen Fenster oder Gerät. Fokus,\nScrollposition, gesetzte Häkchen und Auswahlen sowie ein angefangener Text bleiben dabei erhalten; ein\naufgeklappter Bereich mit deinem Text bleibt offen. Passt ein angefangener Text nicht mehr zum neuen Stand\n(etwa weil der Vorgang inzwischen erledigt ist), bleibt die Seite stehen und zeigt „Neue Daten – bitte neu\nladen“. Auf dem Desktop wartet die Liste, solange in der Detailansicht noch ungespeicherte Eingaben stehen.\nAntworten, die älter als der angezeigte Stand sind, werden verworfen. Ist der PC nicht erreichbar, erscheint\nneben „PC nicht erreichbar“ der Knopf **Erneut abrufen**. Ist die Anmeldung abgelaufen, entfernt die Seite\nalle angezeigten Daten, zeigt „Sitzung abgelaufen. Bitte erneut anmelden.“ und fragt nichts mehr ab.",
+  "title": "Ergebnisse ohne Neuladen"
+ },
+ {
   "id": "bedienung/google-ueber-inboxstride-verbinden",
   "path": [
    "Alltagsbedienung",

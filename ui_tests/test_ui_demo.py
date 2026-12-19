@@ -90,7 +90,8 @@ def created(page, instance, title):
 def confirm_first(page):
     card = open_card(page, page.locator("button", has_text=CONFIRM))
     title = card.locator("h2, h3").first.inner_text()
-    with page.expect_navigation():
+    # 9.10.5: the card is decided in place; the page no longer reloads afterwards.
+    with page.expect_response(lambda response: response.url.endswith("/aktion") and response.request.method == "POST"):
         card.get_by_role("button", name=CONFIRM).click()
     return title
 
@@ -220,7 +221,7 @@ def test78_native_entry_decision_language_switch_and_confirmed_reset(page, insta
     runtime = next(iter(instance.runtimes.runtimes.values()))
     subject = runtime.store.peek("mail-" + mail_id)["mail"]["headers"]["subject"]
     before = page.locator(f"{MASTER} article.card").count()
-    with page.expect_navigation():
+    with page.expect_response(lambda response: response.url.endswith("/aktion") and response.request.method == "POST"):
         card.get_by_role("button", name=confirm, exact=True).click()
     assert created(page, instance, subject)
     page.goto(instance.url + "/")
