@@ -63,7 +63,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [24](Planung-9.11.md#ap-24) | 9.11.0 | Zusammengehörige Mailverläufe erkennen | Umgesetzt |
 | [28](Planung-9.11.md#ap-28) | 9.11.1 | Terminverschiebungen dem bestehenden Termin zuordnen | Umgesetzt |
 | [29](Planung-9.11.md#ap-29) | 9.11.2 | Absagen als Löschvorschlag erkennen | Umgesetzt |
-| [31](Planung-9.11.md#ap-31) | 9.11.3 | Persönliche KI-Anweisungen verwalten | Offen |
+| [31](Planung-9.11.md#ap-31) | 9.11.3 | Persönliche KI-Anweisungen verwalten | Umgesetzt |
 | [32](Planung-9.11.md#ap-32) | 9.11.4 | Aus Nutzerentscheidungen bessere Regeln ableiten | Offen |
 | [33](Planung-9.11.md#ap-33) | 9.11.5 | Fragen zum eigenen Mailarchiv beantworten | Offen |
 | [36](Planung-9.12.md#ap-36) | 9.12.0 | Kalendertag vor der Übernahme anzeigen | Offen |

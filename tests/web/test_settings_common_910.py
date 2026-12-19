@@ -22,6 +22,8 @@ FORMER_TILES = {
     "/einstellungen?bereich=zugangsdaten", "/diagnose", "/themen", "/einstellungen/absender", "/einrichtung",
     "/einstellungen/neustarten", "/dienst/neu-laden", "/einstellungen/beenden",
     *(f"/einstellungen?bereich={key}" for key in AREA_KEYS - {"zugangsdaten"}),
+    # 9.11.3: personal instructions to the AI, next to the sender rules.
+    "/einstellungen/ki-anweisungen",
 }
 
 
@@ -52,7 +54,7 @@ def test_every_former_tile_stays_once_and_the_rest_is_ordered_by_task(profiled):
                       "System"]
     tasks = dict(sections(page))
     assert tasks["Auswertung und Antworten"] == ["/einstellungen?bereich=ki", "/einstellungen?bereich=antworten",
-                                                 "/einstellungen/absender"]
+                                                 "/einstellungen/absender", "/einstellungen/ki-anweisungen"]
 
 
 @pytest.mark.parametrize("address", [
@@ -91,4 +93,5 @@ def test_acceptance_the_customer_sees_the_same_four_areas_first(customer):
         assert customer_may("GET", href) and browser.request("GET", href).status not in {403, 404}, href
     assert "<h2>Kalender, Antworten und Regeln</h2>" in page and "<h2>Konto und Verbrauch</h2>" in page
     every = re.findall(r'<h3><a href="([^"]+)">', page)
-    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 11
+    # 9.11.3 adds "KI-Anweisungen" as the twelfth area.
+    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 12

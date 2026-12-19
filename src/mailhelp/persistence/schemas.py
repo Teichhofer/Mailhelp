@@ -10,6 +10,7 @@ from __future__ import annotations
 from ..activity.models import ActivityReport, ReportMail
 from ..app.reload import ReloadState
 from ..domain.duplicate import DuplicateIndex
+from ..domain.instructions import InstructionSet
 from ..domain.mail import MailState
 from ..domain.processing import (
     ProposalClarificationState,
@@ -45,6 +46,7 @@ __all__ = [
     "ImapCheckpoint",
     "IncomingRecord",
     "InitialDraft",
+    "InstructionSet",
     "LearningJob",
     "IrrelevantSenders",
     "MailRunState",

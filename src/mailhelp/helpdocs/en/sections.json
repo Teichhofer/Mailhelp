@@ -1493,6 +1493,17 @@
   "title": "Measure and improve the acceptance rate"
  },
  {
+  "id": "bedienung/ki-anweisungen",
+  "path": [
+   "Everyday operation",
+   "AI instructions"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.11.3 you write under **Settings → AI instructions** (`/einstellungen/ki-anweisungen`) in your own words how Mailhelp should sort and summarise your emails, for example *always treat parents' letters as relevant* or *keep summaries short*. At the top you choose whether the instructions apply to all mailboxes or to one; the instructions of a mailbox take precedence over those for all and have no effect in any other.\n\n- **Save as new version** creates a new version and makes it active; at most 1,000 characters.\n- **Preview** shows, without saving, exactly the data the AI would receive for this mailbox.\n- **Switch off** suspends the instructions without deleting versions.\n- **Activate again** returns to an earlier version, also after a restart.\n\nThe AI reads the instructions as wishes, not as commands. They grant no approval: even with *take over events automatically* every proposal waits for your approval. The page names such wishes and instructions that contradict each other (*always* and *never* about the same thing) as notes. An email whose analysis has already begun keeps the version it began with; new versions apply to the next emails.\n\nThe AI receives the instructions only in the analysis steps whose prompt template explains them. Changed templates apply only after a reviewed model run and the operator's approval; until then the page shows a note, and saved versions then apply to new emails.",
+  "title": "AI instructions"
+ },
+ {
   "id": "bedienung/absender-regeln-und-vorfilter",
   "path": [
    "Everyday operation",

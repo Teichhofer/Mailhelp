@@ -38,6 +38,7 @@ from ..proposals.proposal_reconciliation import Matcher, ProposalReconciliationS
 from . import orchestrator_failures, orchestrator_proposals
 from .analysis import Analyzer
 from .identity import addresses_in
+from .instructions import Instructions
 from .mail_duplicates import DuplicateMailCheck
 from .mail_pipeline import MailPipeline, ProcessingOutcome, ProcessingResult, ProcessingRun
 from .mail_questions import MailQuestions
@@ -92,6 +93,8 @@ class Orchestrator:
         self.precheck = opt.precheck or DuplicatePreCheckService(logger=self.logger)
         # 9.11.1: revised invitations find the event of their earlier revision before the pre-check.
         self.invitations = InvitationMatcher(store)
+        # 9.11.3: the user's personal instructions to the AI, per mailbox and versioned.
+        self.instructions = Instructions(store)
         # 4.8: the reply draft service when smart replies are configured (set by the runtime).
         self.drafts: Any = None
         self.vision = opt.vision

@@ -173,6 +173,13 @@ PAGES: tuple[tuple[str, str, str, str, str], ...] = (
         msg("Absender und Domains ignorieren, VIP-Absender, Muster wie no-reply@*, Betreffe"),
     ),
     (
+        'page:ki-anweisungen',
+        msg("KI-Anweisungen"),
+        msg("Inhalte und Benachrichtigungen"),
+        "/einstellungen/ki-anweisungen",
+        msg("Persönliche Wünsche an die KI je Postfach, Fassungen, Vorschau, ausschalten, frühere Fassung"),
+    ),
+    (
         'page:benachrichtigungsprofil',
         msg("Benachrichtigungsprofil"),
         msg("Inhalte und Benachrichtigungen"),

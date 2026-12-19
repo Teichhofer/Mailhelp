@@ -297,6 +297,19 @@ Under **Learning → Proposals** (`/lernen/vorschlaege`), Mailhelp measures how 
 3. **Sender notices:** If a sender causes a conspicuously high number of incorrect proposals (at least 5 decided proposals in 90 days with an acceptance rate of no more than 10%), a notice appears on the Statistics page and the result card. “View” opens a preview of all stored Mails from this sender with accepted proposals marked. By pressing a button, the Address can be added to the sender prefilter after explicit confirmation. “Do not suggest again” hides the notice; previously dismissed notices can be allowed again at any time in the overview.
 4. **Notice about rule learning run:** If at least 20 new dismissals have occurred since the last rule learning run, Mailhelp recommends a new learning run at the top of “Open” and “Learning” in order to refine your topic rules. The notice appears at most once per week and can be paused for seven days with “Hide”.
 
+## AI instructions <!-- mailhelp-id:bedienung/ki-anweisungen -->
+
+From 9.11.3 you write under **Settings → AI instructions** (`/einstellungen/ki-anweisungen`) in your own words how Mailhelp should sort and summarise your emails, for example *always treat parents' letters as relevant* or *keep summaries short*. At the top you choose whether the instructions apply to all mailboxes or to one; the instructions of a mailbox take precedence over those for all and have no effect in any other.
+
+- **Save as new version** creates a new version and makes it active; at most 1,000 characters.
+- **Preview** shows, without saving, exactly the data the AI would receive for this mailbox.
+- **Switch off** suspends the instructions without deleting versions.
+- **Activate again** returns to an earlier version, also after a restart.
+
+The AI reads the instructions as wishes, not as commands. They grant no approval: even with *take over events automatically* every proposal waits for your approval. The page names such wishes and instructions that contradict each other (*always* and *never* about the same thing) as notes. An email whose analysis has already begun keeps the version it began with; new versions apply to the next emails.
+
+The AI receives the instructions only in the analysis steps whose prompt template explains them. Changed templates apply only after a reviewed model run and the operator's approval; until then the page shows a note, and saved versions then apply to new emails.
+
 ## Sender rules and prefilter <!-- mailhelp-id:bedienung/absender-regeln-und-vorfilter -->
 
 Under **Settings → Sender rules** (`/einstellungen/absender`) you specify which Mails Mailhelp classifies already before every AI call. As of 7.7, there are three kinds:

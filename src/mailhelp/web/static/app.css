@@ -793,6 +793,10 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .change-compare { width: 100%; border-collapse: collapse; margin: 0; }
 .change-compare caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
 .change-compare :is(th, td) { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+/* 9.11.3: personal instructions to the AI */
+.instructions-form textarea { width: 100%; box-sizing: border-box; }
+.instructions-versions { width: 100%; border-collapse: collapse; }
+.instructions-versions :is(th, td) { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; white-space: pre-wrap; }
 .conflict-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .conflict-table :is(th, td) { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .count { font-size: var(--text-s); line-height: 1.8; padding: 0 10px; vertical-align: middle; letter-spacing: 0; }

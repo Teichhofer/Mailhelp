@@ -895,6 +895,40 @@
       "title": "ForwardedHeaders",
       "type": "object"
     },
+    "InstructionPin": {
+      "additionalProperties": false,
+      "description": "The versions an analysis started with; ``None`` where no instruction was active.",
+      "properties": {
+        "all": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "All"
+        },
+        "mailbox": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mailbox"
+        }
+      },
+      "title": "InstructionPin",
+      "type": "object"
+    },
     "InvitationIdentity": {
       "additionalProperties": false,
       "description": "9.11.1: the iCalendar identity of an invitation: its UID, its revision and the series instance it changes.\n\nA higher SEQUENCE is a newer revision of the same invitation; RECURRENCE-ID names the original start of the\none instance of a series the invitation changes (RFC 5545).",
@@ -2599,6 +2633,17 @@
     },
     "imap": {
       "$ref": "#/$defs/MailImapIdentity"
+    },
+    "instructions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InstructionPin"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "is_forwarding": {
       "default": false,

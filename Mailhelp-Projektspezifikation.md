@@ -147,6 +147,24 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Persönliche KI-Anweisungen (9.11.3, Planung 9.11 AP 31).** `processing/instructions.py` hält je Bereich
+  (`ai-instructions-0` für alle Postfächer, `ai-instructions-<n>` je Postfachnummer) unveränderliche Fassungen
+  (`InstructionSet`, höchstens 50, Text bis 1.000 Zeichen ohne Steuerzeichen außer Zeilenumbruch), die aktive
+  Fassung oder keine, eine Revision und die letzten 20 Einmalschlüssel. Speichern legt eine neue aktive Fassung
+  an (die älteste inaktive weicht bei 50), Ausschalten und Wiederaktivieren ändern nur die aktive Fassung; jede
+  Änderung prüft die Revision der Seite, ein wiederholter Schlüssel ändert nichts. Die Seite
+  `/einstellungen/ki-anweisungen` (Betreiber und Kunde) zeigt Bereiche, Stand, Hinweise, eine Vorschau der an die
+  KI gehenden Daten ohne Speichern und alle Fassungen; jede Änderung ist ein angemeldeter POST mit CSRF-Token,
+  Revision und Einmalschlüssel, die Sitzung wird unmittelbar vor dem Speichern erneut geprüft. Zu Beginn der
+  Relevanzstufe speichert die Mail die aktiven Fassungsnummern (`MailState.instructions`, fehlt im gespeicherten
+  Zustand, solange leer); auch eine nach Fehler oder Neustart fortgesetzte Analyse nutzt diese Fassungen.
+  Relevanz, Zusammenfassung, Handlungsrouter, Aufgaben- und Terminextraktion erhalten im Mailobjekt
+  `user_instructions` (`all_mailboxes`, `this_mailbox`), aber nur, wenn ihre aktive Promptvorlage das Feld
+  erklärt (`explains_instructions`); ohne aktive Fassung oder ohne Erklärung bleibt die Modelleingabe
+  unverändert. Geänderte Vorlagen brauchen nach `devtools/prompt_guard.py` eine geprüfte, freigegebene
+  Modellbewertung; bis dahin zeigt die Seite, dass die KI die Anweisungen noch nicht erhält. Hinweise auf der Seite: Wünsche nach Eintragen, Löschen
+  oder Verzicht auf Rückfrage (Freigabe bleibt Pflicht) und Zeilen mit „immer“ und „nie/nicht“ zum selben
+  Gegenstand.
 - **Absagen als Löschvorschlag (9.11.2, Planung 9.11 AP 29).** Die Einordnung „Absage“ der KI ist nicht
   vertrauenswürdig. `proposals/cancellation_screen.py` prüft vor der Zielsuche den Beleg jeder Terminabsage ohne
   Kalenderanhang gegen die Mail: steht er nur im zitierten Teil (`text/quotes.py`, „>“-Zeilen und „Am … schrieb

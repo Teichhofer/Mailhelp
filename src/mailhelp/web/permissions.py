@@ -46,6 +46,8 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         # Own mailboxes and targets, with their connection flows (no generic credential editor)
         ("GET POST", r"/einstellungen/postfaecher(?:/.*)?"),
         ("GET POST", r"/einstellungen/zielprofile(?:/.*)?"),
+        # 9.11.3: personal instructions to the AI.
+        ("GET POST", r"/einstellungen/ki-anweisungen(?:/.*)?"),
         # 8.8.4: read-only pass over the own mailboxes and targets (cooldown, time limits, no model call)
         ("POST", r"/einstellungen/verbindungen/pruefen"),
         # 9.10.1: the own connections on one page (state, target, scope and the flows that repair them)

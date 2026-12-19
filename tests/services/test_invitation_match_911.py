@@ -16,12 +16,12 @@ import pytest
 from mailhelp import state_names
 from mailhelp.config import TargetSettings, Topic
 from mailhelp.domain.extraction import EventExtraction
+from mailhelp.domain.mail import Summary
 from mailhelp.domain.proposal import InvitationIdentity, PreviousInterval, Proposal, ProposalStatus
+from mailhelp.domain.relevance import Relevance
 from mailhelp.i18n import Locale, use_locale
 from mailhelp.mailbox.imap import FetchedMail
 from mailhelp.persistence.storage import JsonStore
-from mailhelp.domain.mail import Summary
-from mailhelp.domain.relevance import Relevance
 from mailhelp.processing.analysis import ActionRoute, Analyzer
 from mailhelp.processing.orchestrator import Orchestrator, ProcessingOutcome
 from mailhelp.proposals.calendar_target import AMBIGUOUS, NOT_FOUND, CalendarTargetFinder, _same_moment

@@ -255,7 +255,10 @@ def _overview(raw: dict[str, Any] | None, active: dict[str, Any] | None,
         + _tile("/diagnose", msg("Verbindungen prüfen"), msg("Lesend prüfen: einzelne Dienste oder alles auf einmal")),
     )
     # 6.2.9: profile and delivery history are part of "Benachrichtigungen"; devices are in the main navigation.
-    senders = _tile("/einstellungen/absender", msg("Absender-Regeln"), msg("Ignorieren, VIP-Absender und Ausnahmen"))
+    senders = (_tile("/einstellungen/absender", msg("Absender-Regeln"), msg("Ignorieren, VIP-Absender und Ausnahmen"))
+               # 9.11.3: personal instructions to the AI.
+               + _tile("/einstellungen/ki-anweisungen", msg("KI-Anweisungen"),
+                       msg("Wünsche an die KI je Postfach, mit Fassungen und Vorschau")))
     for index, (title, keys) in enumerate(_TASKS):
         body += _tiles(title, "".join(areas[key] for key in keys) + (senders if index == 0 else ""))
     body += _tiles(

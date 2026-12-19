@@ -1,5 +1,18 @@
 # Änderungen
 
+## 9.11.3 – Persönliche KI-Anweisungen verwalten (AP 31)
+
+- Neue Seite **Einstellungen → KI-Anweisungen**: eigene Wünsche an die KI für alle Postfächer oder ein
+  einzelnes, als Fassungen gespeichert, mit Vorschau der an die KI gehenden Daten, Ausschalten und Rückkehr zu
+  einer früheren Fassung – auch nach einem Neustart.
+- Die Anweisungen eines Postfachs wirken nur dort. Sie erteilen keine Freigabe; Wünsche wie „Termine sofort
+  eintragen“ und widersprüchliche Anweisungen nennt die Seite als Hinweis.
+- Eine laufende Analyse behält die Fassung, mit der sie begonnen hat.
+- Die KI erhält die Anweisungen erst, wenn die Promptvorlagen sie erklären. Diese Vorlagenänderung braucht
+  einen geprüften Modelllauf und die Freigabe durch den Betreiber und ist noch offen; die Seite weist darauf hin.
+- Codeprüfung: ruff und mypy über das ganze Repository wieder ohne Befund (lange Zeilen aus 9.10, Typfehler
+  aus 9.11.1 beim Ausschluss von Kalenderfeldern).
+
 ## 9.11.2 – Absagen als Löschvorschlag erkennen (AP 29)
 
 - Nur eine ausdrückliche Absage des Termins selbst wird zum Vorschlag, ihn abzusagen. Eine zitierte alte Absage

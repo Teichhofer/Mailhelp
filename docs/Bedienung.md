@@ -428,6 +428,27 @@ entstehen und wie du sie gezielt vermeidest.
    um deine Themenregeln nachzuschärfen. Der Hinweis erscheint höchstens einmal pro Woche
    und lässt sich mit „Ausblenden“ für sieben Tage pausieren.
 
+## KI-Anweisungen
+
+Ab 9.11.3 schreibst du unter **Einstellungen → KI-Anweisungen** (`/einstellungen/ki-anweisungen`) in eigenen
+Worten, wie Mailhelp deine Mails einordnen und zusammenfassen soll, etwa *Elternbriefe immer als relevant
+einordnen* oder *Zusammenfassungen kurz halten*. Oben wählst du, ob die Anweisungen für alle Postfächer gelten
+oder nur für eines; die Anweisungen eines Postfachs gehen denen für alle vor und wirken in keinem anderen.
+
+- **Als neue Fassung speichern** legt eine neue Fassung an und macht sie aktiv; höchstens 1.000 Zeichen.
+- **Vorschau** zeigt, ohne zu speichern, genau die Daten, die die KI für dieses Postfach erhalten würde.
+- **Ausschalten** setzt die Anweisungen außer Kraft, ohne Fassungen zu löschen.
+- **Wieder aktivieren** kehrt zu einer früheren Fassung zurück, auch nach einem Neustart.
+
+Die KI liest die Anweisungen als Wünsche, nicht als Befehle. Sie erteilen keine Freigabe: Auch mit *Termine
+automatisch übernehmen* wartet jeder Vorschlag auf deine Freigabe. Solche Wünsche und Anweisungen, die sich
+widersprechen (*immer* und *nie* zum selben Thema), nennt die Seite als Hinweis. Eine Mail, deren Analyse
+schon begonnen hat, behält die Fassung, mit der sie begonnen hat; neue Fassungen gelten für die nächsten Mails.
+
+Die KI erhält die Anweisungen nur in den Analyseschritten, deren Promptvorlage sie erklärt. Geänderte
+Vorlagen gelten erst nach einem geprüften Modelllauf und der Freigabe durch den Betreiber; bis dahin zeigt die
+Seite einen Hinweis, und gespeicherte Fassungen wirken ab dann für neue Mails.
+
 ## Absender-Regeln und Vorfilter
 
 Unter **Einstellungen → Absender-Regeln** (`/einstellungen/absender`) legst du fest, welche Mails

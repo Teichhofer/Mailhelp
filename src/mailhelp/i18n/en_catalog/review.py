@@ -1820,7 +1820,8 @@ CATALOG: dict[str, str] = {
     'Alle {count} Treffer in Mails': 'All {count} hits in emails',
     'Alle {count} Treffer in Einstellungen': 'All {count} hits in settings',
     '… und {count} weitere': '… and {count} more',
-    'Gib ein Suchwort ein. Die Suche läuft lokal, ohne KI.': 'Enter a search term. The search runs locally, without AI.',
+    'Gib ein Suchwort ein. Die Suche läuft lokal, ohne KI.':
+        'Enter a search term. The search runs locally, without AI.',
     'Keine Treffer.': 'No hits.',
     'Mails, Aufgaben, Termine und Einstellungen an einer Stelle durchsuchen.':
         'Search emails, tasks, events and settings in one place.',
@@ -1837,8 +1838,10 @@ CATALOG: dict[str, str] = {
         'Because of the clock change, this time does not exist on that day or exists twice.',
     'Dieser Vorschlag ist inzwischen entschieden ({status}). Deine Änderung wurde nicht gespeichert.':
         'This proposal has been decided meanwhile ({status}). Your change was not saved.',
-    'Dieser Vorschlag wurde geändert, während du ihn bearbeitet hast – etwa über Telegram oder in einem anderen Fenster. Jetzt gilt Version {version}. Deine Eingaben sind nicht gespeichert.':
-        'This proposal was changed while you were editing it – for example in Telegram or another window. Version {version} now applies. Your entries are not saved.',
+    ('Dieser Vorschlag wurde geändert, während du ihn bearbeitet hast – etwa über Telegram oder in einem '
+     'anderen Fenster. Jetzt gilt Version {version}. Deine Eingaben sind nicht gespeichert.'):
+        ('This proposal was changed while you were editing it – for example in Telegram or another window. '
+         'Version {version} now applies. Your entries are not saved.'),
     'Dieses Ziel steht nicht mehr zur Wahl.': 'This target is no longer available.',
     'Du hast nichts geändert.': 'You did not change anything.',
     'Ein Termin braucht ein Datum.': 'An event needs a date.',
@@ -1875,4 +1878,50 @@ CATALOG: dict[str, str] = {
         'Linked by the mail headers; quoted text appears only with its own mail.',
     '{count} weitere Mails dieses Verlaufs liegen zeitlich weiter entfernt und sind nicht aufgeführt.':
         '{count} more mails of this conversation are further away in time and not listed.',
+    # 9.11.3: personal instructions to the AI.
+    'KI-Anweisungen': 'AI instructions',
+    'Deine Wünsche an die KI, für alle Postfächer oder eines, mit allen Fassungen.':
+        'Your wishes to the AI, for all mailboxes or one, with every version.',
+    'Wünsche an die KI je Postfach, mit Fassungen und Vorschau':
+        'Wishes to the AI per mailbox, with versions and preview',
+    'Persönliche Wünsche an die KI je Postfach, Fassungen, Vorschau, ausschalten, frühere Fassung':
+        'Personal wishes to the AI per mailbox, versions, preview, switch off, earlier version',
+    ('Deine Wünsche, wie Mailhelp Mails einordnet und zusammenfasst – für alle Postfächer oder nur eines. '
+     'Sie erteilen keine Freigabe: Eingetragen wird nur, was du bestätigst.'):
+        ('Your wishes for how Mailhelp sorts and summarises emails – for all mailboxes or just one. '
+         'They grant no approval: only what you confirm is added.'),
+    ('Mailhelp trägt nie ohne deine Bestätigung ein und löscht nichts ohne sie. '
+     'Dieser Wunsch wird nicht befolgt:'):
+        'Mailhelp never adds or deletes anything without your confirmation. This wish is not followed:',
+    'Diese Anweisungen widersprechen sich:': 'These instructions contradict each other:',
+    ('Die KI erhält deine Anweisungen noch nicht: Dafür müssen die Promptvorlagen sie erklären, und '
+     'geänderte Vorlagen gelten erst nach einem geprüften Modelllauf und der Freigabe durch den Betreiber. '
+     'Deine Fassungen bleiben gespeichert und gelten dann für neue Mails.'):
+        ('The AI does not receive your instructions yet: the prompt templates must explain them, and changed '
+         'templates apply only after a reviewed model run and the operator\'s approval. Your versions stay '
+         'saved and then apply to new emails.'),
+    'Dieses Postfach gibt es nicht.': 'This mailbox does not exist.',
+    'Aktiv: Fassung {p0}': 'Active: version {p0}',
+    'Ausgeschaltet': 'Switched off',
+    'Noch keine Anweisungen': 'No instructions yet',
+    'Deine Anweisungen': 'Your instructions',
+    'Höchstens {p0} Zeichen. Speichern legt eine neue Fassung an.':
+        'At most {p0} characters. Saving creates a new version.',
+    'Als neue Fassung speichern': 'Save as new version',
+    'Vorschau': 'Preview',
+    'Zu den Einstellungen': 'To the settings',
+    'Hinweise': 'Notes',
+    'Vorschau – so erhält die KI deine Anweisungen': 'Preview – how the AI receives your instructions',
+    'Die KI erhält keine persönlichen Anweisungen.': 'The AI receives no personal instructions.',
+    'Nicht gespeichert. Die KI liest sie als Wünsche, nicht als Befehle.':
+        'Not saved. The AI reads them as wishes, not as commands.',
+    'Wieder aktivieren': 'Activate again',
+    'Fassungen': 'Versions',
+    'Fassung': 'Version',
+    'Gespeichert': 'Saved',
+    'Text': 'Text',
+    'Die Anweisungen wurden inzwischen geändert. Bitte prüfe den aktuellen Stand.':
+        'The instructions were changed meanwhile. Please check the current state.',
+    'Die Anweisungen sind leer, zu lang oder enthalten unzulässige Zeichen.':
+        'The instructions are empty, too long or contain characters that are not allowed.',
 }

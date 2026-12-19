@@ -4,11 +4,12 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from ._base import StrictModel
 from .duplicate import DuplicateDecision, MailImapIdentity
 from .extraction import ActionRoute, EventExtraction, ExtractionCountConflict, Summary, TaskExtraction
+from .instructions import InstructionPin
 from .prepared import PreparedMail
 from .processing import ProcessingError, ProcessingSteps, ProposalNotification, ValidationIssue, WriteAttemptReference
 from .proposal import Proposal
@@ -77,6 +78,9 @@ class MailState(StrictModel):
     processing_filed: bool = False
     processing_operation: str | None = None
     duplicate: DuplicateDecision | None = None
+    # 9.11.3: the personal instruction versions this analysis started with; left out of the stored form while
+    # empty, so states without them keep their form and earlier releases can still read them.
+    instructions: InstructionPin | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -89,6 +93,13 @@ class MailState(StrictModel):
         if isinstance(data, dict) and "updated_at" not in data:
             data = {**data, "updated_at": data.get("created_at") or datetime.now(UTC)}
             data.setdefault("created_at", data["updated_at"])
+        return data
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_instructions(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("instructions") is None:
+            data.pop("instructions", None)
         return data
 
     @property

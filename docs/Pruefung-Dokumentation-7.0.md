@@ -170,6 +170,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/einstellungen/zugangsdaten` | Zugangsdaten und OAuth | [Ziele einrichten](Ziele-einrichten.md) |
 | `/einstellungen/benachrichtigungen` | Benachrichtigungsregeln | Web-Einstellungen (notifications) |
 | `/einstellungen/absender` | Absender-Regeln (seit 7.7.3) | Web-Einstellungen |
+| `/einstellungen/ki-anweisungen` | Persönliche KI-Anweisungen je Postfach (seit 9.11.3) | [Bedienung](Bedienung.md) |
 | `/einstellungen/ignorierte-absender` | Weiterleitung auf die Absender-Regeln (seit 7.7.3) | Web-Einstellungen |
 | `/einstellungen/web-passwort` | Web-Passwort | Web-Einstellungen |
 | `/einstellungen/neustarten` | Neustart | [Betrieb](Betrieb.md) |

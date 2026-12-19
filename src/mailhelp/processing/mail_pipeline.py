@@ -19,6 +19,7 @@ from ..mailbox.mime import extract_display_headers, extract_list_signals, prepar
 from ..mailbox.sender_filter import header_match, prefilter, record_hit
 from ..notifications.briefing_identity import is_own_briefing
 from . import pipeline_failures, pipeline_proposals
+from .instructions import explains_instructions
 from .perspective import Perspective, read_perspective
 from .stage_timing import StageClock, part
 
@@ -212,10 +213,32 @@ class MailPipeline:
         self.o.logger.event("WARNING", "orchestrator", "attachment_manual_review", mail_id=state.id,
                           proposal_id=proposal.id)
 
+    def model_mail(self, state: MailState, mail: dict[str, Any], step: str) -> dict[str, Any]:
+        """9.11.3: the mail for a model step plus the pinned personal instructions, if there are any.
+
+        Only a step whose prompt template explains ``user_instructions`` receives them: without that
+        explanation the model would read them as part of the untrusted mail. Changed templates need a
+        reviewed model evaluation (devtools/prompt_guard.py), so the instructions reach the model only
+        once such templates are active.
+        """
+        instructions = self.o.instructions.effective(state.instructions,
+                                                     self.o.mailbox_number(state.imap.account_id))
+        if not instructions or not explains_instructions(self.o.analyzer.prompts, step):
+            return mail
+        return {**mail, "user_instructions": instructions}
+
+    def analysis_mail(self, state: MailState, step: str) -> dict[str, Any]:
+        """The mail with who wrote it (4.5) and the pinned instructions, for summary, routing and extraction."""
+        return self.model_mail(state, _with_perspective(state), step)
+
     def _relevance(self, run: ProcessingRun) -> None:
         run.stage = ProcessingStage.RELEVANCE
         state = run.state
         if state.steps.relevance == "pending":
+            if state.instructions is None:
+                # 9.11.3: the analysis keeps the instruction versions it starts with, also across a restart.
+                pin = self.o.instructions.pin(self.o.mailbox_number(state.imap.account_id))
+                state.instructions = pin if pin.all is not None or pin.mailbox is not None else None
             headers = _prepared(state).headers
             # 7.7.2: VIP and IServ before every ignore rule, the rules and header filters before any model.
             match = prefilter(headers.sender, headers.subject, state.list_signals, self.o.blocked_senders(),
@@ -256,7 +279,8 @@ class MailPipeline:
                     call, state.relevance = None, own
                     self.o.analyzer.last_relevance_source = "self_mail"
                 else:
-                    call, state.relevance = self.o.analyzer.relevance(_content(state), topics)
+                    mail = self.model_mail(state, _content(state), "relevance")
+                    call, state.relevance = self.o.analyzer.relevance(mail, topics)
                     state.llm_call_ids.append(call)
             state.steps.relevance = "completed"
             self.o.save(run.name, state)
@@ -298,7 +322,7 @@ class MailPipeline:
         run.stage = ProcessingStage.SUMMARY
         if state.steps.summary == "pending":
             # 4.5.9: the summary also learns who wrote the mail (own registration, own note).
-            call, summary = self.o.analyzer.summary(_with_perspective(state))
+            call, summary = self.o.analyzer.summary(self.analysis_mail(state, "summary"))
             state.summary = summary
             state.llm_call_ids.append(call)
             state.steps.summary = "completed"

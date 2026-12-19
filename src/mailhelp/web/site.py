@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 from .. import __version__
 from ..config import Settings, WebSettings, read_yaml
 from ..i18n import current, msg, tr
+from ..processing.instructions import Instructions
 from ..review.inbox import CommandInbox
 from ..review.views import Overview, ReviewViews, SystemStatus
 from ..runtime import update_check, watchdog
@@ -39,6 +40,7 @@ from .experience import ExperienceSite
 from .global_search import GlobalSearch
 from .http import Request, Response
 from .inline_edit import InlineEditing
+from .instructions_site import InstructionsSite
 from .invitation_site import InvitationSite
 from .iserv_site import IServSite
 from .learning_overview import LearningOverviewSite
@@ -125,6 +127,8 @@ class MailhelpSite:
         self.global_search = GlobalSearch(self)
         self.inline_editing = InlineEditing(self)
         self.mail_threads = MailThreads(self)
+        # 9.11.3: personal instructions to the AI, versioned per mailbox
+        self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)
         self.iserv_page = IServSite(self)
         self.secrets_page = SecretsSite(self)

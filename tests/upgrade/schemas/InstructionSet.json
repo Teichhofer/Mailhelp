@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "InstructionVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "title": "Number",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x09\\x0b-\\x1f\\x7f]*$",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "number",
+        "text",
+        "created_at"
+      ],
+      "title": "InstructionVersion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The versions of one scope: ``mailbox`` 0 means all mailboxes.",
+  "properties": {
+    "active": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active"
+    },
+    "keys": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Keys",
+      "type": "array"
+    },
+    "mailbox": {
+      "maximum": 99,
+      "minimum": 0,
+      "title": "Mailbox",
+      "type": "integer"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "versions": {
+      "items": {
+        "$ref": "#/$defs/InstructionVersion"
+      },
+      "maxItems": 50,
+      "title": "Versions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mailbox"
+  ],
+  "title": "InstructionSet",
+  "type": "object"
+}

@@ -30,7 +30,7 @@ def _detect_actions(pipeline: MailPipeline, run: ProcessingRun) -> None:
         return
     if state.steps.action_router in {"pending", "failed"}:
         run.stage = ProcessingStage.ACTION_ROUTER
-        call, route = pipeline.o.analyzer.action_route(mail_pipeline_module._with_perspective(state))
+        call, route = pipeline.o.analyzer.action_route(pipeline.analysis_mail(state, "action_router"))
         state.action_route = route
         state.action_router_call_id = call
         state.llm_call_ids.append(call)
@@ -75,7 +75,7 @@ def _extract(pipeline: MailPipeline, run: ProcessingRun, route: ActionRoute, wan
     if wants_tasks and state.steps.task_extraction in {"pending", "failed"}:
         run.stage = ProcessingStage.TASK_EXTRACTION
         call, extraction = pipeline.o.analyzer.extract_tasks(
-            mail_pipeline_module._with_perspective(state), expected_count=route.task_count)
+            pipeline.analysis_mail(state, "task_extraction"), expected_count=route.task_count)
         state.task_extraction = extraction
         state.llm_call_ids.append(call)
         state.steps.task_extraction = "completed"
@@ -89,7 +89,7 @@ def _extract(pipeline: MailPipeline, run: ProcessingRun, route: ActionRoute, wan
     if wants_llm_events and state.steps.event_extraction in {"pending", "failed"}:
         run.stage = ProcessingStage.EVENT_EXTRACTION
         call, events = pipeline.o.analyzer.extract_events(
-            mail_pipeline_module._with_perspective(state), expected_count=route.event_count)
+            pipeline.analysis_mail(state, "event_extraction"), expected_count=route.event_count)
         state.event_extraction = events
         state.llm_call_ids.append(call)
         state.steps.event_extraction = "completed"

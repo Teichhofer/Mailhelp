@@ -117,7 +117,7 @@ class CalendarMatchingMixin(HttpTransport):
             assert isinstance(proposal.start, datetime) and isinstance(proposal.end, datetime)
             time_min, time_max = proposal.start.isoformat(), proposal.end.isoformat()
         for item in self._calendar_candidates(time_min, time_max):
-            safe = item.model_dump(mode="json", exclude=MATCHER_EXCLUDED)
+            safe = item.model_dump(mode="json", exclude=set(MATCHER_EXCLUDED))
             _call_id, decision = self.calendar_matcher(proposal, safe)
             if decision.same_event:
                 return item, decision

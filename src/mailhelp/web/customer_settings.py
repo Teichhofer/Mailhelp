@@ -40,6 +40,8 @@ GROUPS = (
          msg("Kalender und Aufgabenlisten, in die bestätigte Vorschläge eingetragen werden.")),
         ("/einstellungen/absender", msg("Absender-Regeln"),
          msg("Absender und Domains immer zulassen oder ignorieren.")),
+        ("/einstellungen/ki-anweisungen", msg("KI-Anweisungen"),
+         msg("Deine Wünsche an die KI, für alle Postfächer oder eines, mit allen Fassungen.")),
         ("/lernen", msg("Lernen"), msg("Themen und Regeln aus Postfach und Entscheidungen vorschlagen lassen.")),
     )),
     (msg("Konto und Verbrauch"), (

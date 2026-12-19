@@ -174,7 +174,8 @@ class FailureBatchSite:
         if blocked:
             body += (f'<h2>{e(tr("Nicht ausführbar"))}</h2><ul class="blocked">'
                      + "".join(f"<li>{e(line)}</li>" for line in blocked) + "</ul>")
-        body += tr('<p><a href="{p0}">Zurück zur Fehlerliste</a></p>', p0=e(_back(values, chosen) if marked else _group_link(group)))
+        back = _back(values, chosen) if marked else _group_link(group)
+        body += tr('<p><a href="{p0}">Zurück zur Fehlerliste</a></p>', p0=e(back))
         return Response.html(200, layout(tr(label), f"<h1>{e(tr(label))}</h1>{body}", active="/mails"))
 
     def _question(self, action: str, label: str, question: str, targets: list[dict[str, Any]],

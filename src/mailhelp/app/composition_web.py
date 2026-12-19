@@ -13,6 +13,7 @@ from ..helpdocs.chat import ChatSessions, HelpChat, redactor, secret_values
 from ..llm.ollama import LocalLlm
 from ..notifications.notification_runtime import NotificationRuntime
 from ..persistence.storage import JsonStore
+from ..processing.instructions import active_steps
 from ..rule_learning.service import DecisionRuleLearning
 from ..runtime import experience
 from ..runtime.diagnostics import DiagnosticResult, error_code
@@ -126,6 +127,8 @@ def _attach_views(application: Application, components: Any, configuration: Conf
         labels = {source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
         components.site.views.mailboxes = components.site.archive.queries.mailboxes = labels
     components.site.archive.metrics = logger.metrics
+    # 9.11.3: the steps whose prompt templates explain personal instructions; the analyzer may be reloaded.
+    components.site.instructions_page.steps = lambda: active_steps(application.analyzer.prompts)
     # _attach_metrics always gives the recorder its sign-in status (7.9.2).
     assert logger.metrics is not None and logger.metrics.health is not None
     # 7.9.2: a removed or deactivated connection leaves no warning behind.
