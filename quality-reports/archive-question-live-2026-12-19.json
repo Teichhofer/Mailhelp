@@ -1,0 +1,47 @@
+{
+  "created_at": "2026-12-19T11:21:01.760444+00:00",
+  "step": "archive_question",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "results": [
+    {
+      "question": "Welche Schultermine gibt es nächsten Monat?",
+      "answer": {
+        "answer": "Im Januar 2027 gibt es folgende Schultermine: Der Theaterbesuch findet am 28.01. statt (verschoben vom 26.01.). Der Sporttag ist am 20.01. um 9 Uhr, allerdings ist die Erkennung als unsicher markiert. Der Elternabend 4b am 21.01. entfällt, da er abgesagt wurde.",
+        "source_ids": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "uncertain": [
+          "Elternabend 4b: Status als abgesagt belegt, aber als offen/unsicher markiert.",
+          "Sporttag: Termin als gültig belegt, aber als mehrdeutig/unsicher markiert."
+        ]
+      }
+    },
+    {
+      "question": "Wann ist der Theaterbesuch?",
+      "answer": {
+        "answer": "Der Theaterbesuch ist am Donnerstag, 28.01.2027, um 10:00 Uhr. Er wurde vom 26.01.2027 auf diesen Termin verschoben.",
+        "source_ids": [
+          "q2"
+        ],
+        "uncertain": []
+      }
+    },
+    {
+      "question": "Which school events are there next month?",
+      "answer": {
+        "answer": "In January 2027, the evidence shows these school events: Theaterbesuch on 2027-01-28 (moved from 2027-01-26), and Sporttag on 2027-01-20 at 09:00. Elternabend 4b on 2027-01-21 is cancelled, so it does not take place.",
+        "source_ids": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "uncertain": [
+          "Elternabend 4b is marked cancelled but also flagged as 'open'.",
+          "Sporttag is marked valid but flagged as 'ambiguous'."
+        ]
+      }
+    }
+  ]
+}

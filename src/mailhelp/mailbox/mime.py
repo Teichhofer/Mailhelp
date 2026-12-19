@@ -145,6 +145,16 @@ class _TextHTML(HTMLParser):
             self.parts.append(data)
 
 
+# 9.11.7: recipients tell the model whose roster entry or request is the user's own; a long
+# distribution list must not crowd out the mail text.
+RECIPIENT_HEADER_CHARACTERS = 1_000
+
+
+def _recipients(value: str) -> str:
+    value = _clean(value)
+    return value if len(value) <= RECIPIENT_HEADER_CHARACTERS else value[:RECIPIENT_HEADER_CHARACTERS] + " …"
+
+
 def _clean(value: str) -> str:
     value = unicodedata.normalize("NFKC", value.replace("\r\n", "\n").replace("\r", "\n"))
     value = "".join(char for char in value if char in "\n\t" or unicodedata.category(char) not in {"Cc", "Cf", "Cs"})
@@ -337,7 +347,9 @@ def prepare(raw: bytes, limits: int | MimeLimits | object,
     result: dict[str, object] = {
         "headers": {name: _clean(str(message.get(source, ""))) for name, source in (
             ("from", "From"), ("subject", "Subject"), ("date", "Date"), ("message_id", "Message-ID"),
-            ("reply_to", "Reply-To"), ("references", "References"), ("in_reply_to", "In-Reply-To"))},
+            ("reply_to", "Reply-To"), ("references", "References"), ("in_reply_to", "In-Reply-To"))}
+        # 9.11.7: the prompts compare roster names and addressed persons with headers.to.
+        | {name: _recipients(str(message.get(source, ""))) for name, source in (("to", "To"), ("cc", "Cc"))},
         "text": text,
         "metadata": {"attachments_omitted": attachments, "text_shortened": shortened},
         "extracted_attachments": extracted_attachments,

@@ -182,3 +182,18 @@ def test_display_header_injection_controls_cannot_create_telegram_lines():
     displayed = extract_display_headers(raw, limits())
     assert displayed == {"from": "safe@example.test", "subject": "helloworld continued"}
     assert all("\n" not in value and "\r" not in value for value in displayed.values())
+
+
+def test_recipients_reach_the_model_input_and_long_lists_are_bounded():
+    """9.11.7 regression: the prompts match roster names with headers.to, which prepare() never supplied."""
+    message = EmailMessage()
+    message["From"] = "Schulleitung <leitung@example.test>"
+    message["To"] = "Alex Muster <alex.muster@example.test>"
+    message["Cc"] = ", ".join(f"person{index}@example.test" for index in range(100))
+    message["Subject"] = "Aufsicht"
+    message.set_content("16:30-18:00 Uhr: Hr. Muster, Foyer")
+    headers = prepare(message.as_bytes(), limits())["headers"]
+    assert headers["to"] == "Alex Muster <alex.muster@example.test>"
+    assert headers["cc"].startswith("person0@example.test, person1@example.test")
+    assert len(headers["cc"]) == 1_002 and headers["cc"].endswith(" …")
+    assert prepare(mail_bytes(), limits())["headers"]["cc"] == ""

@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "active": "quality-reports/prompt-baseline-8.9.json",
+  "active": "quality-reports/prompt-baseline-9.11.json",
   "history": [
     "quality-reports/prompt-baseline.json",
-    "quality-reports/prompt-baseline-8.9.json"
+    "quality-reports/prompt-baseline-8.9.json",
+    "quality-reports/prompt-baseline-9.11.json"
   ]
 }

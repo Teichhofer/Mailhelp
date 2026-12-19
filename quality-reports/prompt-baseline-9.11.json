@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "kind": "model_approved_baseline",
+  "contract_version": 5,
+  "created": "2026-12-19",
+  "model_quality_proven": true,
+  "fingerprints": {
+    "prompts.yaml": "dc6bc981d237f52e440b041f66b4831278877553cf0f2ef03e771ea9165d9c86",
+    "topics.yaml": "dcd2e16437ee9aaec2a55ea6cbe0959fe1d96c2ec05bcf04e8247223ec38dfda",
+    "decisions_prompts.yaml": "75934f0b5874a4f89e944d37e92067c82928c13c847e4f479736b28db1306a44",
+    "tests/fixtures/mail_corpus_v3/corpus.json": "aa35b176ca3f8648e5338f9b92c88c3e4ff0bfd11c3db94442baefe436831252",
+    "tests/fixtures/mail_corpus_v5/corpus.json": "eb386c63c79f21251f207d4b63a75ce0c1bbd2905daa72fec70882200daab515"
+  },
+  "quality_baseline": "quality-reports/baseline-8.9.json",
+  "evaluation": {
+    "before": "quality-reports/v5-before-metrics-2026-12-19.json",
+    "after": "quality-reports/v5-after-recipients-final-metrics-2026-12-19.json",
+    "after_run": "quality-reports/v5-after-recipients-final-2026-12-19.json",
+    "before_run": "quality-reports/v5-before-2026-12-19.json",
+    "failed_after_runs": [
+      "quality-reports/v5-after-metrics-2026-12-19.json",
+      "quality-reports/v5-after-final-metrics-2026-12-19.json",
+      "quality-reports/v5-after-run3a-metrics-2026-12-19.json",
+      "quality-reports/v5-after-run3b-metrics-2026-12-19.json",
+      "quality-reports/v5-after-recipients-metrics-2026-12-19.json"
+    ]
+  },
+  "approved": {
+    "by": "Betreiber",
+    "date": "2026-12-19",
+    "basis": "Freigabe der Vorlagen für persönliche KI-Anweisungen (AP 31) und Archivfragen (AP 33) im Chat am 19.12.2026 (\"hiermit ist es erlaubt, gib sie frei und deploye\"), Freigabe der Korrektur \"An- und Cc-Zeile an das Modell\" (\"löse es wie du empfiehlst\"); Qualitätsgate nach Bewertungsvertrag 5 offline bestanden. Vier frühere Nachher-Läufe ohne Empfängerangaben scheiterten (K11-Datumsformulierung; Tokengrenze in Fall 20 und zweimal in K06, Ursache: fehlende headers.to), der erste Lauf mit Empfängerangaben an Formulierungen (Fall 21 Aufgabentitel, Fall 23 Belegzitat); alle stehen unter failed_after_runs."
+  },
+  "predecessor": "quality-reports/prompt-baseline-8.9.json"
+}

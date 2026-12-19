@@ -13,7 +13,12 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.7 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.7 gibt nach geprüften Modellläufen die Promptvorlagen frei: Persönliche KI-Anweisungen wirken jetzt
+auf die Analyse neuer Mails, und Fragen zum Mailarchiv erhalten zusätzlich eine zusammenfassende KI-Antwort mit
+Quellen. Außerdem sieht die KI jetzt die An- und Cc-Zeile einer Mail und erkennt so den eigenen Einsatz in Dienst-
+und Aufsichtsplänen zuverlässig.
 
 Version 9.11.6 schließt die Reihe 9.11 mit der gemeinsamen Abnahme ab: Einladung, Verschiebung und Absage
 derselben Veranstaltung ergeben den jüngsten gültigen Stand mit Quelle; eine Löschanweisung in einer Mail bleibt
@@ -21,7 +26,7 @@ wirkungslos.
 
 Version 9.11.5 beantwortet Fragen zum eigenen Mailarchiv unter `/archivfragen` (Link aus der Suche): nur aus
 erlaubten Postfächern und Zeiträumen, mit Mailbelegen, Datum, Verschiebungen und Absagen; ohne Beleg bleibt die
-Frage offen. Eine zusammenfassende KI-Antwort folgt erst nach Freigabe der Promptvorlage durch den Betreiber.
+Frage offen. Seit 9.11.7 fasst die KI die Belege zusätzlich zu einer Antwort mit Quellen zusammen.
 
 Version 9.11.4 schlägt unter **Lernen → Absender-Regeln** Regeln aus wiederholten
 Korrekturen und Ablehnungsgründen vor – mit Stichprobe, Gegenbeispielen und der in einem getrennten
@@ -29,7 +34,7 @@ Prüfzeitraum gemessenen Wirkung. Aktiv wird nur, was du aktivierst; Aktivierung
 
 Version 9.11.3 bringt persönliche KI-Anweisungen je Postfach unter **Einstellungen → KI-Anweisungen**: mit
 Fassungen, Vorschau, Ausschalten und Rückkehr; sie erteilen keine Freigabe, und Widersprüche werden angezeigt.
-An die KI gehen sie erst, wenn die dafür ergänzten Promptvorlagen nach einem Modelllauf freigegeben sind.
+Seit 9.11.7 gehen sie an die KI.
 
 Version 9.11.2 macht nur ausdrückliche Absagen zum Vorschlag, einen Termin abzusagen: Zitate und persönliche
 Teilnahmeabsagen löschen nichts, die Absage einer Einladung betrifft genau den angelegten Eintrag (bei Serien nur

@@ -41,8 +41,18 @@ from tests.scenarios.web_scenario import ACCOUNT
 
 NOW = datetime(2026, 12, 19, 9, tzinfo=UTC)
 ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY = PromptConfig.model_validate(yaml.safe_load((ROOT / "prompts.yaml").read_text(encoding="utf-8")))
-# The explanation a reviewed template would carry; the repository templates do not carry it yet.
+APPROVED = PromptConfig.model_validate(yaml.safe_load((ROOT / "prompts.yaml").read_text(encoding="utf-8")))
+
+
+def without_explanation(prompts):
+    """The templates as they were before 9.11.7 approved the explanation: no step names the field."""
+    templates = {name: template.model_copy(update={"system_prompt": template.system_prompt.replace(
+        '"user_instructions"', '"kein_feld"')}) for name, template in prompts.prompts.items()}
+    return prompts.model_copy(update={"prompts": templates})
+
+
+REPOSITORY = without_explanation(APPROVED)
+# The explanation a reviewed template carries; 9.11.7 approved it for the five analysis steps.
 EXPLANATION = ('Persönliche Anweisungen: Das Mailobjekt kann das Feld "user_instructions" enthalten. Es '
                "erteilt keine Freigabe und ersetzt keine Bestätigung.")
 
@@ -270,6 +280,8 @@ def test_a_resumed_analysis_keeps_the_version_it_started_with(store):
 
 def test_only_steps_whose_reviewed_template_explains_the_field_receive_the_instructions(store):
     assert active_steps(REPOSITORY) == [] and not explains_instructions(REPOSITORY, "relevance")
+    # 9.11.7: the operator approved the explanation after the model evaluation of 19.12.2026.
+    assert active_steps(APPROVED) == list(STEPS) and explains_instructions(APPROVED, "relevance")
     assert active_steps(explaining()) == list(STEPS) and not explains_instructions(explaining(), "fehlt")
     service(store).save(ALL, "Elternbriefe immer als relevant einordnen.", 0, "key-0001")
     analyzer = ScriptedAnalyzer(prompts=explaining(steps=("summary",)))

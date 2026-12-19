@@ -1,5 +1,19 @@
 # Änderungen
 
+## 9.11.7 – Promptvorlagen für KI-Anweisungen und Archivfragen freigeben
+
+- Die Analyseschritte Relevanz, Zusammenfassung, Handlungsrouter, Aufgaben- und Terminextraktion erklären das Feld
+  `user_instructions`: Gespeicherte persönliche KI-Anweisungen wirken jetzt auf neue Mails.
+- Neuer Promptschritt `archive_question`: Die Seite **Fragen zum Mailarchiv** fasst die Belege zusätzlich zu einer
+  Antwort mit Quellen zusammen.
+- Fehlerbehebung: Die An- und Cc-Zeile einer Mail gehen jetzt mit an die KI (je höchstens 1.000 Zeichen). Die
+  Prompts verlangten den Abgleich von Namen in Dienst- und Aufsichtsplänen mit `headers.to`, die Zeile fehlte aber;
+  die Terminextraktion lief bei Dienstplänen deshalb gelegentlich in die Tokengrenze (4 von 10 Versuchen).
+- Neue aktive Prompt-Baseline `quality-reports/prompt-baseline-9.11.json` nach echten Modellläufen über den
+  Bewertungskorpus v5 und Freigabe durch den Betreiber; alle gescheiterten Läufe sind darin aufgeführt.
+- Datenschutzerklärung der Landingpage: Absender-, Empfänger- und Kopieangaben werden bei der KI-Übermittlung
+  ausdrücklich genannt.
+
 ## 9.11.6 – Gemeinsame Abnahme 9.11
 
 - Abnahmetest über die ganze Kette: Einladung, Verschiebung und Absage derselben Veranstaltung laufen durch die

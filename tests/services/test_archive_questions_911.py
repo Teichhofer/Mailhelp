@@ -238,9 +238,10 @@ def test_the_answer_must_cite_offered_evidence_and_not_loop():
 def test_the_step_is_optional_and_changes_no_analysis_fingerprint():
     from mailhelp.llm.fingerprints import analysis_prompts
     repository = PromptConfig.model_validate(yaml.safe_load(Path("prompts.yaml").read_text(encoding="utf-8")))
-    assert "archive_question" not in repository.prompts
+    # 9.11.7: the operator approved the step after the model evaluation of 19.12.2026.
+    assert repository.prompts["archive_question"].model_route == "action_router"
     data = repository.model_dump()
-    data["prompts"]["archive_question"] = {"system_prompt": "Archiv", "model_route": "action_router"}
+    del data["prompts"]["archive_question"]
     assert analysis_prompts(PromptConfig.model_validate(data)) == analysis_prompts(repository)
 
 

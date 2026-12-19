@@ -1645,6 +1645,14 @@ auch Textteile mit Dateinamen gelten unabhängig von einer fehlenden oder als
 geladen. Unicode wird normalisiert und problematische Steuerzeichen werden
 entfernt, Zeilenumbrüche bleiben erhalten.
 
+Die vorbereiteten Kopfzeilen (`mail.headers`) enthalten Absender, Betreff, Datum,
+Message-ID, Reply-To, References und In-Reply-To sowie seit 9.11.7 `to` und `cc`
+(je höchstens 1.000 Zeichen, längere enden mit „ …“). Die Analyseschritte erhalten
+sie mit der Mail; die Prompts gleichen Namen in Dienst- und Aufsichtsplänen sowie
+angesprochene Personen damit ab. Bis 9.11.6 fehlten An- und Cc-Zeile: Das Modell
+suchte vergeblich nach `headers.to` und überschritt bei Dienstplänen gelegentlich
+die Tokengrenze der Terminextraktion.
+
 Unmittelbar vor dieser vollständigen Aufbereitung wird für Telegram eine eigene,
 streng begrenzte Anzeigeextraktion ausgeführt. Sie betrachtet höchstens
 `limits.max_header_bytes` bis zur ersten Leerzeile und liest daraus ausschließlich
