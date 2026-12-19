@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.11.6 – Gemeinsame Abnahme 9.11
+
+- Abnahmetest über die ganze Kette: Einladung, Verschiebung und Absage derselben Veranstaltung laufen durch die
+  Mailverarbeitung; die Archivfrage zeigt den jüngsten gültigen Stand (abgesagt) mit der Absagemail als Quelle.
+- Eine Anweisung in der Mail, Termine automatisch zu löschen, bleibt wirkungslos: die Absage wartet auf
+  Bestätigung, nichts wird entfernt oder geschrieben.
+- Releasebericht `docs/Release-9.11.md` mit allen Commits und den offenen Freigaben der Promptvorlagen.
+
 ## 9.11.5 – Fragen zum eigenen Mailarchiv beantworten (AP 33)
 
 - Neue Seite **Fragen zum Mailarchiv** (`/archivfragen`, Link aus der Suche): Fragen wie „Welche Schultermine gibt

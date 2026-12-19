@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.6 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.6 schließt die Reihe 9.11 mit der gemeinsamen Abnahme ab: Einladung, Verschiebung und Absage
+derselben Veranstaltung ergeben den jüngsten gültigen Stand mit Quelle; eine Löschanweisung in einer Mail bleibt
+wirkungslos.
 
 Version 9.11.5 beantwortet Fragen zum eigenen Mailarchiv unter `/archivfragen` (Link aus der Suche): nur aus
 erlaubten Postfächern und Zeiträumen, mit Mailbelegen, Datum, Verschiebungen und Absagen; ohne Beleg bleibt die
