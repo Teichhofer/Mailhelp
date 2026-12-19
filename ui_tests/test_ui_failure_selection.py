@@ -10,7 +10,6 @@ from playwright.sync_api import expect
 
 from checks import audit
 from conftest import sign_in
-from mailhelp.review.inbox import CommandInbox
 from tests.fakes.failed_mails import change, failed_mail
 
 
@@ -42,7 +41,7 @@ def test_three_marked_across_pages_one_changes_two_are_queued(page, mailhelp):
     expect(page.get_by_text("2 Mails eingereiht.")).to_be_visible()
     subject = f"Fehler {int(changed, 16)}"
     expect(page.get_by_text(f"Übersprungen, weil inzwischen geändert oder verarbeitet: „{subject}“")).to_be_visible()
-    retries = [entry for entry in CommandInbox(mailhelp.store)._entries()
+    retries = [entry for entry in mailhelp.site.commands._entries()
                if entry.command.kind.value == "retry_mail"]
     assert sorted(entry.command.mail_id for entry in retries) == sorted([first.split(":")[0], third.split(":")[0]])
     assert page.errors == []

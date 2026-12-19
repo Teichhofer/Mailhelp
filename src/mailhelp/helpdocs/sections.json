@@ -1561,6 +1561,18 @@
   "title": "Mails gezielt auswählen"
  },
  {
+  "id": "bedienung/globale-suche",
+  "path": [
+   "Alltagsbedienung",
+   "Weitere Seiten",
+   "Globale Suche"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.10.8 führt der Menüpunkt **Suche** zu einer Suche über alles auf einmal: Gib ein Suchwort ein und\nwähle bei mehreren Postfächern optional eines aus. Die Treffer stehen in vier Gruppen – **Mails**,\n**Aufgaben**, **Termine** und **Einstellungen** –, jede mit Anzahl und bis zu fünf Zeilen; ein Klick öffnet\ndie Mail, den Vorschlag oder die Einstellung direkt. Gibt es mehr Treffer, führt ein Link zur vollständigen\nListe in **Mails** bzw. **Einstellungen**. Bei Mails steht dabei, wo das Wort gefunden wurde. Wird eine Mail\ngelöscht, verschwinden auch ihre Aufgaben und Termine aus der Suche, samt Vorschautext und Zahl. In einer\nKundeninstanz zeigt die Suche nur, was du dort öffnen kannst. Die Suche läuft lokal, ohne KI-Dienst;\nfindet ein Bereich nichts, steht dort „Keine Treffer.“.",
+  "title": "Globale Suche"
+ },
+ {
   "id": "bedienung/eigene-werte-in-einer-kundeninstanz",
   "path": [
    "Alltagsbedienung",

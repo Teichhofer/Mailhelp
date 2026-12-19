@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.10.7 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.10.8 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.10.8 bietet unter **Suche** einen gemeinsamen Einstieg für Mails, Aufgaben, Termine und
+Einstellungen: Treffer stehen nach Bereich gruppiert mit Direktlinks, werden vor der Anzeige nach Rolle und
+Postfach gefiltert und kommen ohne KI-Dienst aus; gelöschte Mails nehmen ihre Vorschautexte mit.
 
 Version 9.10.7 lässt in der Fehlerliste einzelne Mails oder die ganze Seite per Kästchen markieren und
 gemeinsam erneut versuchen oder ignorieren; Markierungen bleiben beim Seitenwechsel erhalten, die

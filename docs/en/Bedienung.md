@@ -387,6 +387,10 @@ Above the error list are **Try all again** and **Ignore all**. A confirmation pa
 
 From 9.10.7 every row of the error list has a **Select** box. **Mark all on this page** ticks all boxes of the page shown. With **Previous page** and **Next page** your marks stay; above the list it then says how many emails are marked on other pages. **Retry marked** and **Ignore marked** lead to a confirmation that states number and scope (“Do you want to queue the 3 marked emails …”) and lists every marked email that cannot run right now, with its reason, such as “changed meanwhile”, “retry already requested” or “can only be ignored”. The selection applies to exactly the state you saw: if an email changes before the action runs, it is skipped and the list names it afterwards. A double click queues nothing twice (“… were already queued”); if the queue is full, the list names every email that was not queued.
 
+### Global search <!-- mailhelp-id:bedienung/globale-suche -->
+
+From 9.10.8 the menu item **Search** opens one search over everything at once: enter a search term and, with several mailboxes, optionally pick one. The hits come in four groups – **Emails**, **Tasks**, **Events** and **Settings** –, each with its count and up to five rows; a click opens the email, the proposal or the setting directly. If there are more hits, a link leads to the full list in **Emails** or **Settings**. For emails it shows where the word was found. When an email is deleted, its tasks and events disappear from the search too, preview text and count included. In a customer instance the search shows only what you can open there. The search runs locally, without an AI service; an area that finds nothing says “No hits.”.
+
 ### Own values in a customer instance <!-- mailhelp-id:bedienung/eigene-werte-in-einer-kundeninstanz -->
 
 In a customer instance **Settings → General** (since 8.8.2) holds your own values: language, time zone,

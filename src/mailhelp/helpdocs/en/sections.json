@@ -1561,6 +1561,18 @@
   "title": "Selecting emails one by one"
  },
  {
+  "id": "bedienung/globale-suche",
+  "path": [
+   "Everyday operation",
+   "Failed Mails",
+   "Global search"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.10.8 the menu item **Search** opens one search over everything at once: enter a search term and, with several mailboxes, optionally pick one. The hits come in four groups – **Emails**, **Tasks**, **Events** and **Settings** –, each with its count and up to five rows; a click opens the email, the proposal or the setting directly. If there are more hits, a link leads to the full list in **Emails** or **Settings**. For emails it shows where the word was found. When an email is deleted, its tasks and events disappear from the search too, preview text and count included. In a customer instance the search shows only what you can open there. The search runs locally, without an AI service; an area that finds nothing says “No hits.”.",
+  "title": "Global search"
+ },
+ {
   "id": "bedienung/eigene-werte-in-einer-kundeninstanz",
   "path": [
    "Everyday operation",

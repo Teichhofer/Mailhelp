@@ -218,7 +218,7 @@ def _statistics_groups(groups: list[dict[str, Any]]) -> str:
     return body + "</tbody></table></div>"
 
 
-def _hit(hit: Hit | None) -> str:
+def hit_excerpt(hit: Hit | None) -> str:
     """Where the first search word was found, with the match highlighted (all text escaped)."""
     if hit is None:
         return ""
@@ -285,7 +285,7 @@ def _archive_row(item: dict[str, Any], zone: str, mailboxes: dict[str, tuple[int
                if csrf and item.get("recheck_round") is not None else "")
     return row(f'/mail/{item["id"]}', item["subject"],
                f'{sender_name(item["sender"])} · {_local_time(item["received"], zone)}', " ".join(badges),
-               summary + _hit(item.get("hit")) + recheck + _failure(item, csrf, selected))
+               summary + hit_excerpt(item.get("hit")) + recheck + _failure(item, csrf, selected))
 
 
 def _failure(item: dict[str, Any], csrf: str, selected: frozenset[str] | None = None) -> str:

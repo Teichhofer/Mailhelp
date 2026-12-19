@@ -699,6 +699,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Filter forms (Auswertung, Mails, Verlauf) */
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0 0 16px; align-items: end; }
 .filters label { display: grid; gap: 4px; }
+.global-search { grid-template-columns: minmax(0, 1fr) auto auto; }
+@media (max-width: 720px) { .global-search { grid-template-columns: 1fr; } }
 select {
   width: 100%; font: inherit; font-size: var(--text-base); color: var(--text); background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius-s); padding: 10px 12px; min-height: 44px;

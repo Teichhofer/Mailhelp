@@ -6,7 +6,7 @@ from pathlib import Path
 SCREENSHOTS = Path(".test-tmp/ui-screens")
 
 # 6.0.2/6.2.2: the core pages – every entry of the main navigation plus its busiest subpages.
-CORE_PAGES = ("/", "/mails", "/abgleich", "/verlauf", "/berichte", "/auswertung", "/auswertung/aufrufe", "/status",
+CORE_PAGES = ("/", "/mails", "/suche", "/abgleich", "/verlauf", "/berichte", "/auswertung", "/auswertung/aufrufe", "/status",
               "/einstellungen", "/themen", "/lernen", "/lernen/entscheidungen", "/geraete",
               "/verbrauch")
 

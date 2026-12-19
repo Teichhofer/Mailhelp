@@ -30,6 +30,7 @@ def e(value: object) -> str:
 NAVIGATION = (
     ("/", "Offen"),
     ("/mails", "Mails"),
+    ("/suche", msg("Suche")),
     ("/verlauf", msg("Verlauf")),
     ("/status", "Status"),
     ("/auswertung", msg("Auswertung")),
@@ -42,13 +43,14 @@ NAVIGATION = (
 )
 
 NAVIGATION_GROUPS = (
-    (msg("Arbeitsbereich"), ("/", "/mails", "/abgleich")),
+    (msg("Arbeitsbereich"), ("/", "/mails", "/suche", "/abgleich")),
     (msg("Einblicke"), ("/verlauf", "/berichte", "/auswertung", "/status", "/verbrauch")),
     (msg("Verwaltung"), ("/einstellungen", "/lernen", "/geraete")),
 )
 NAVIGATION_ICONS = {
     "/": "M4 4h16v16H4z M8 12l3 3 5-6",
     "/mails": "M3 6h18v12H3z M3 6l9 7 9-7",
+    "/suche": "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.5 15.5L21 21",
     "/abgleich": "M4 7h14l-3-3 M20 17H6l3 3 M18 7l-3 3 M6 17l3-3",
     "/verlauf": "M12 7v5l3 2 M4 4v5h5 M4 9a8 8 0 1 1 1 8",
     "/berichte": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",

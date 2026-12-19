@@ -365,4 +365,39 @@ Sitzung hinaus.
 
 **Rückkehr.** Auf 9.10.6 zurück ohne Datenänderung; die Sammelaktionen für alle oder eine Gruppe bleiben.
 
-**Commit.** Wird mit 9.10.8 nachgetragen.
+**Commit.** `690021b1` – Mailhelp 9.10.7 – AP 17 – Mails gezielt per Checkbox auswählen.
+
+## AP 19 – Globale Suche über vier Bereiche anbieten (9.10.8)
+
+**Ausgangslage.** Mails, Einstellungen und Vorschläge hatten je eine eigene Suche; wer nicht wusste, wo
+etwas steht, musste mehrere Seiten durchsuchen. Aufgaben und Termine ließen sich gar nicht nach Text finden.
+
+**Umsetzung.** `web/global_search.py`: `GET /suche` (Menüpunkt **Suche** im Arbeitsbereich) kombiniert
+`ArchiveQueries.search` für Mails (Fundstelle über das bisherige `hit_excerpt`), eine Textsuche über Titel,
+Beschreibung und Ort der gespeicherten Vorschläge (Cache je Datei über `store.scan`) und `settings_search`.
+Je Bereich Anzahl, fünf Zeilen mit Direktlink und ein Link zu allen Treffern. Gefiltert wird vor dem
+Rendern: Einträge nur zu Mails im Index, Postfach für Mails und Einträge, Kunden nur Bereiche und
+Einstellungen, die sie öffnen dürfen (ohne `/einstellungen?bereich=…`). Kundenroute `/suche` freigegeben.
+
+**Tests.** `tests/web/test_global_search_910.py` (6 Tests: Abnahme mit Treffern und Links in allen vier
+Bereichen ohne KI-Aufruf, Ort als Suchfeld, „Keine Treffer.“ je Bereich; gelöschte Mail entfernt Zeilen,
+Vorschautext und Zahlen; Kunde sieht nur erlaubte Einstellungen und keine Betreiberzahl; Postfachfilter;
+viele Treffer verlinken auf die vollständigen Listen; leere Eingabe, beschädigte Vorschläge und
+einmaliges Lesen je Datei). Browser:
+`ui_tests/test_ui_global_search.py` (Suche über das Formular, vier Bereiche, Links zu Aufgabe und Mail,
+„Keine Treffer.“; Prüfung von Überschrift und Tippflächen auf Desktop und iPhone).
+
+**Ergebnis.** Python: 7.757 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Browser: 1.111 bestanden, 234 übersprungen, Exit 0. Der erste Browserlauf scheiterte, weil `/suche`
+als neuer Menüpunkt in der Seitenliste der Browserprüfungen fehlte (`ui_tests/checks.py`, jetzt mit Layout-
+und Sprachprüfung); der zweite an einem Wettlauf im Browsertest von AP 17, der eine zweite `CommandInbox` auf
+dem laufenden Speicher öffnete und dabei eine gerade geschriebene Zulassungsdatei löschen wollte. Der Test liest
+jetzt die Warteschlange der laufenden Anwendung.
+
+**Grenzen.** Die Suche findet Wörter vollständig enthalten (wie die Mailsuche), keine unscharfen Treffer.
+Aufgaben und Termine werden nach Titel sortiert, nicht nach Relevanz. Kundinnen und Kunden erhalten keinen
+Link „Alle Treffer in Einstellungen“, weil ihre Einstellungsseite keine Suche hat.
+
+**Rückkehr.** Auf 9.10.7 zurück ohne Datenänderung; der Menüpunkt entfällt, alle anderen Suchen bleiben.
+
+**Commit.** Wird mit 9.10.9 nachgetragen.

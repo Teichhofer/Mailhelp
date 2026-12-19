@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.10.8 – Globale Suche über vier Bereiche (AP 19)
+
+- Neuer Menüpunkt **Suche** (`/suche`): Ein Suchwort durchsucht Mails, Aufgaben, Termine und Einstellungen auf
+  einmal. Die Treffer stehen nach Bereichen gruppiert mit Anzahl und Direktlink; je Bereich erscheinen die
+  ersten fünf, dazu ein Link zu allen Treffern.
+- Treffer werden vor der Anzeige nach Rolle und Postfach gefiltert: Eine Kundin oder ein Kunde sieht nur
+  Einstellungen, die sie oder er öffnen kann, und Aufgaben und Termine gelöschter Mails verschwinden samt
+  Vorschautext und Trefferzahl.
+- Die Suche läuft lokal über die vorhandenen Indizes, ohne KI-Dienst.
+
 ## 9.10.7 – Mails gezielt per Checkbox auswählen (AP 17)
 
 - Jede Zeile der Fehlerliste hat ein Kästchen; **Alle auf dieser Seite markieren** markiert die angezeigte

@@ -133,6 +133,15 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Globale Suche (9.10.8, Planung 9.10 AP 19).** `GET /suche?q=…&postfach=…` (`web/global_search.py`, Menüpunkt
+  **Suche**) durchsucht vier Bereiche lokal und ohne KI: Mails über `ArchiveQueries.search` (Fundstelle mit
+  Hervorhebung, Link „Alle n Treffer in Mails“ nach `/mails?q=`), Aufgaben und Termine aus den gespeicherten
+  Vorschlägen (Titel, Beschreibung, Ort; Cache je Datei über `store.scan`) und Einstellungen über
+  `settings_search`. Je Bereich höchstens fünf Zeilen mit Anzahl. Vor der Anzeige wird gefiltert: Aufgaben und
+  Termine nur, solange ihre Mail im Index steht (sonst weder Zeile noch Zahl), das Postfach gilt für Mails und
+  ihre Einträge, Kunden sehen nur Bereiche und Einstellungen, die `customer_may_link` erlaubt, ohne die
+  Betreiberbereiche `/einstellungen?bereich=…`. Suchwort höchstens 200 Zeichen; leere Eingabe zeigt nur den
+  Hinweis.
 - **Mails gezielt auswählen (9.10.7, Planung 9.10 AP 17).** In der Fehlerliste (`/mails?state=failed`)
   trägt jede fehlgeschlagene Zeile ein Kästchen `name="mail" value="<id>:<analysis_round>"
   form="fehlerauswahl"` (`web/failure_selection.py`). Das GET-Formular `fehlerauswahl` über der Liste enthält
