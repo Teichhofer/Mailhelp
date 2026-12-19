@@ -11,13 +11,19 @@ event proposal from an invitation is compared with the stored proposals of earli
 * The invitation changes one instance of a series Mailhelp did not create: it becomes a change whose target
   the pre-check looks for by that instance's original start, never the whole series.
 
+9.11.2: a cancelled invitation (``STATUS:CANCELLED``) of an event Mailhelp created becomes a cancellation of
+exactly that entry – but only when it comes from the sender of the invitation; otherwise it asks. An event
+that is already cancelled or removed is settled without a second cancellation.
+
 Nothing is written here; every change still needs the user's confirmation of its version.
 """
 from __future__ import annotations
 
 from datetime import date, datetime
+from email.utils import parseaddr
 
 from .. import state_names
+from ..domain.mail import MailState
 from ..domain.proposal import (
     CalendarCandidate,
     DuplicateMatchInfo,
@@ -30,11 +36,19 @@ from ..domain.proposal import (
     required_revision_questions,
 )
 from ..persistence.storage import CorruptState, JsonStore
-from .calendar_target import AMBIGUOUS
+from .calendar_target import AMBIGUOUS, TARGET_QUESTIONS
 
 STALE = "Eine neuere Fassung dieser Einladung liegt bereits vor (Fassung {newer}, diese: {older}); sie ändert nichts."
+SETTLED = "Der Termin ist bereits abgesagt oder entfernt; die Absage ändert nichts mehr."
+SENDER = ("Die Absage kommt von {sender}, die Einladung kam von {invited}. Ist der Termin wirklich abgesagt?")
 WRITTEN = {ProposalStatus.CREATED, ProposalStatus.VERIFYING}
-INVITED = {ProposalClassification.NEW, ProposalClassification.CHANGE}
+INVITED = {ProposalClassification.NEW, ProposalClassification.CHANGE, ProposalClassification.CANCELLATION}
+
+
+def same_sender(first: str, second: str) -> bool:
+    """The same address or the same mail domain; an unknown address is never the same sender."""
+    a, b = parseaddr(first)[1].casefold(), parseaddr(second)[1].casefold()
+    return bool(a) and bool(b) and (a == b or a.rpartition("@")[2] == b.rpartition("@")[2])
 
 
 def same_instance(first: date | datetime | None, second: date | datetime | None) -> bool:
@@ -71,7 +85,15 @@ class InvitationMatcher:
         self._known = entries
         return [proposal for _signature, proposal in entries.values() if proposal is not None]
 
-    def assign(self, proposal: Proposal) -> Proposal:
+    def sender_of(self, mail_id: str) -> str:
+        """The stored sender of a mail; empty if the mail or its headers are gone."""
+        try:
+            state = self.store.peek_model(state_names.mail(mail_id), MailState)
+        except CorruptState:
+            return ""
+        return state.display_headers.sender if state is not None and state.display_headers is not None else ""
+
+    def assign(self, proposal: Proposal, sender: str = "") -> Proposal:
         """The proposal, bound to the event its invitation revises where that is certain."""
         identity = proposal.invitation
         if identity is None or proposal.kind != ProposalKind.EVENT or proposal.classification not in INVITED:
@@ -82,20 +104,51 @@ class InvitationMatcher:
         if newer:
             sequence, latest = max(newer, key=lambda pair: pair[0])
             return self._stale(proposal, latest, sequence)
+        if proposal.classification == ProposalClassification.CANCELLATION:
+            return self._cancellation(proposal, [other for _theirs, other in related], sender)
         written = {other.external_id: other for _theirs, other in related
                    if other.status in WRITTEN and other.external_id}
         if len(written) == 1:
             ((event_id, _other),) = written.items()
             return self._change(proposal, {"target_event_id": event_id})
         if len(written) > 1:
-            candidates = [CalendarCandidate(event_id=event_id, title=other.title, start=other.start, end=other.end)
-                          for event_id, other in sorted(written.items())
-                          if other.start is not None and other.end is not None][:10]
-            return self._change(proposal, {"calendar_candidates": candidates}, AMBIGUOUS)
+            return self._change(proposal, {"calendar_candidates": self._candidates(written)}, AMBIGUOUS)
         if identity.recurrence_id is not None:
             moment = identity.recurrence_id
             return self._change(proposal, {"original_date": moment.date() if isinstance(moment, datetime) else moment})
         return proposal
+
+    def _cancellation(self, proposal: Proposal, related: list[Proposal], sender: str) -> Proposal:
+        """A cancelled invitation: settled, bound to the one entry Mailhelp created, offered, or asked."""
+        if any(other.status == ProposalStatus.REMOVED or (other.classification == ProposalClassification.CANCELLATION
+                                                          and other.status in WRITTEN) for other in related):
+            return self._settled(proposal)
+        written = {other.external_id: other for other in related if other.status in WRITTEN and other.external_id}
+        if len(written) > 1:
+            return self._change(proposal, {"calendar_candidates": self._candidates(written)}, AMBIGUOUS)
+        if not written:
+            return proposal
+        ((event_id, invitation),) = written.items()
+        invited = self.sender_of(invitation.source_mail_id)
+        if not same_sender(sender, invited):
+            question = SENDER.format(sender=sender or "unbekannt", invited=invited or "unbekannt")
+            return Proposal.model_validate({
+                **proposal.model_dump(mode="json"), "status": ProposalStatus.NEEDS_CLARIFICATION,
+                "open_questions": list(dict.fromkeys([question, *proposal.open_questions]))})
+        return self._change(proposal, {"target_event_id": event_id, "is_cancellation": True})
+
+    @staticmethod
+    def _candidates(written: dict[str, Proposal]) -> list[CalendarCandidate]:
+        return [CalendarCandidate(event_id=event_id, title=other.title, start=other.start, end=other.end)
+                for event_id, other in sorted(written.items())
+                if other.start is not None and other.end is not None][:10]
+
+    @staticmethod
+    def _settled(proposal: Proposal) -> Proposal:
+        return Proposal.model_validate({**proposal.model_dump(mode="json"), "status": ProposalStatus.ALREADY_EXISTS,
+                                        "open_questions": [], "duplicate_match": DuplicateMatchInfo(
+                                            source=DuplicateSource.ACTION_LEDGER, matched_title=proposal.title,
+                                            details=SETTLED).model_dump(mode="json")})
 
     @staticmethod
     def _related(other: Proposal, proposal: Proposal, identity: InvitationIdentity) -> InvitationIdentity | None:
@@ -120,12 +173,16 @@ class InvitationMatcher:
 
     @staticmethod
     def _change(proposal: Proposal, update: dict[str, object], question: str | None = None) -> Proposal:
-        changed = proposal.model_copy(update={"classification": ProposalClassification.CHANGE, **update})
-        questions = list(dict.fromkeys([*([question] if question else []), *proposal.open_questions,
+        """A change of an existing entry; a cancellation stays one. Questions for the target are asked anew."""
+        classification = (proposal.classification if proposal.classification == ProposalClassification.CANCELLATION
+                          else ProposalClassification.CHANGE)
+        changed = proposal.model_copy(update={"classification": classification, **update})
+        kept = [item for item in proposal.open_questions if item not in TARGET_QUESTIONS]
+        questions = list(dict.fromkeys([*([question] if question else []), *kept,
                                         *required_revision_questions(changed)]))
         status = ProposalStatus.NEEDS_CLARIFICATION if questions else proposal.status
         return Proposal.model_validate({**changed.model_dump(mode="json"), "open_questions": questions,
                                         "status": status})
 
 
-__all__ = ["INVITED", "STALE", "WRITTEN", "InvitationMatcher", "same_instance"]
+__all__ = ["INVITED", "SENDER", "SETTLED", "STALE", "WRITTEN", "InvitationMatcher", "same_instance", "same_sender"]

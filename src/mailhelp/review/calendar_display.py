@@ -62,4 +62,11 @@ def compared(previous: PreviousInterval, start: date | datetime | None, end: dat
     return zone, ((tr("Beginn"), shown(previous.start), shown(start)), (tr("Ende"), shown(previous.end), shown(end)))
 
 
-__all__ = ["Comparison", "candidate_label", "change_parts", "compared"]
+def affected(previous: PreviousInterval, title: str, configured_timezone: str | None) -> tuple[str, str, bool]:
+    """9.11.2: what a cancellation affects – the entry's title, its time in its own zone, one series instance."""
+    zone, rows = compared(previous, previous.start, previous.end, configured_timezone)
+    when = " – ".join(before for _label, before, _after in rows)
+    return previous.title or title, f"{when} ({zone})", previous.series_instance
+
+
+__all__ = ["Comparison", "affected", "candidate_label", "change_parts", "compared"]

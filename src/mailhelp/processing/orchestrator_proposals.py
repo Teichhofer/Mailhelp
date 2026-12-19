@@ -16,6 +16,7 @@ from ..domain.mail import MailState
 from ..domain.proposal import Proposal
 from ..mailbox.sender_filter import prefilter
 from ..proposals.action_normalization import DEADLINE_DATE_PATTERN, MailDateContext, resolve_day
+from ..proposals.cancellation_screen import screen
 from ..proposals.proposal_builder import ProposalBuilder
 from ..review.cards import mail_line
 from ..text.source_dates import date_source
@@ -37,7 +38,7 @@ def build_proposals(orchestrator: Orchestrator, state: MailState) -> list[Propos
         source_text=date_source(mail.text or "", [item.text for item in mail.extracted_attachments]),
     )
     headers = state.display_headers
-    return ProposalBuilder(
+    built = ProposalBuilder(
         state.id,
         (
             TargetSettings.model_validate(state.proposal_policy["targets"])
@@ -62,6 +63,12 @@ def build_proposals(orchestrator: Orchestrator, state: MailState) -> list[Propos
         state.extraction_count_conflicts,
         calendar_events=mail.calendar_events,
     )
+    # 9.11.2: a quoted or personal "cancellation" never becomes a proposal to cancel an event.
+    screened = screen(built, mail.text)
+    for proposal_id, reason in screened.dropped:
+        orchestrator.logger.event("INFO", "orchestrator", "cancellation_screened", mail_id=state.id,
+                                  proposal_id=proposal_id, reason=reason)
+    return screened.kept
 
 
 def record_count_conflict(orchestrator: Orchestrator, name: str, state: MailState, category: Literal["task", "event"],

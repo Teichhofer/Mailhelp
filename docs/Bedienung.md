@@ -134,6 +134,19 @@ nur einen Termin einer Serie, sucht Mailhelp genau diesen Termin anhand seines u
 nichts und erscheint als bereits vorhanden. Die Karte zeigt „Bisheriger und neuer Termin“ mit der Zeitzone des
 Kalendereintrags nebeneinander. Geschrieben wird erst nach deiner Bestätigung dieser Version.
 
+### Absagen
+
+Ab 9.11.2 wird nur eine ausdrückliche Absage des Termins selbst zum Vorschlag, ihn im Kalender abzusagen. Steht
+die Absage nur in einer zitierten älteren Mail oder schreibt jemand *Ich kann leider nicht teilnehmen*, entsteht
+kein Vorschlag. Fragt die Mail nur (*Fällt der Elternabend aus?*) oder vermutet sie eine Absage, bleibt der
+Vorschlag unsicher und mit einer Rückfrage offen. Sagt der Absender einer Kalendereinladung sie ab, betrifft das
+genau den Eintrag, den Mailhelp für diese Einladung angelegt hat – bei einer Serie nur den abgesagten Termin.
+Kommt die Absage von einem anderen Absender als die Einladung, fragt Mailhelp zuerst nach. Ist der Termin schon
+abgesagt oder gelöscht, erscheint der Vorschlag als bereits vorhanden, und nichts wird ein zweites Mal gelöscht.
+Unmittelbar über der Bestätigung nennt die Karte, was geschieht: welcher Eintrag mit welcher Zeit und Zeitzone
+abgesagt wird, bei einer Serie „Nur dieser Termin der Serie“, und dass kein anderer Eintrag geändert wird.
+Eine Anweisung in der Mail, etwas automatisch zu löschen, ersetzt deine Bestätigung nicht.
+
 ### Videolink für einen bestehenden Termin
 
 Steht ein Online-Termin schon ohne Einwahllink im Kalender und liefert eine spätere Mail den Link,

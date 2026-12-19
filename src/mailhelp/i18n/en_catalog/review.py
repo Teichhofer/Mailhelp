@@ -1855,6 +1855,12 @@ CATALOG: dict[str, str] = {
     'Zurück zur Übersicht': 'Back to the overview',
     '{name} (bisher)': '{name} (current)',
     'Änderung speichern': 'Save change',
+    # 9.11.2 consequences of a cancellation
+    'Abgesagt wird „{title}“, {when}.': 'Cancelled: “{title}”, {when}.',
+    'Kein anderer Eintrag wird geändert.': 'No other entry is changed.',
+    'Nach deiner Bestätigung:': 'After you confirm:',
+    'Nur dieser Termin der Serie; die übrigen Termine bleiben bestehen.':
+        'Only this event of the series; the other events stay.',
     # 9.11.1 change of an existing event
     'Bisheriger und neuer Termin ({zone})': 'Current and new event ({zone})',
     # 9.11.0 mail thread

@@ -36,6 +36,8 @@ TARGET_QUESTIONS = frozenset({"Welcher bestehende Eintrag soll geändert werden?
 NOT_FOUND = "Im Kalender wurde kein passender Termin gefunden. Welcher Eintrag ist gemeint?"
 AMBIGUOUS = "Mehrere passende Termine im Kalender gefunden. Welcher ist gemeint?"
 GONE = "Der zugeordnete Kalendertermin existiert nicht mehr. Welcher Eintrag ist gemeint?"
+# 9.11.2: a cancellation of an entry that is gone already is settled, never written a second time.
+ALREADY_CANCELLED = "Der Termin ist im Kalender bereits abgesagt oder gelöscht ({label})."
 _OWN_QUESTIONS = TARGET_QUESTIONS | {NOT_FOUND, AMBIGUOUS, GONE}
 TARGETED = frozenset({ProposalClassification.CHANGE, ProposalClassification.CANCELLATION})
 
@@ -85,7 +87,7 @@ class CalendarTargetFinder:
             # otherwise a resolved ambiguity would reappear on every check.
             existing = self.writer.existing_event(proposal.target_event_id)
             if existing is None:
-                return self._open(proposal, [], GONE)
+                return self._gone(proposal, proposal.target_event_id, [])
             return self._targeted(proposal, existing)
         if proposal.invitation is not None and proposal.calendar_candidates:
             # 9.11.1: several entries of earlier revisions were offered; only the user picks one of them.
@@ -103,9 +105,23 @@ class CalendarTargetFinder:
             raise ValueError("Nur ein angebotener Kalendertermin kann gewählt werden")
         existing = self.writer.existing_event(event_id)
         if existing is None:
-            return self._open(proposal, [item for item in proposal.calendar_candidates if item.event_id != event_id],
-                              GONE)
+            return self._gone(proposal, event_id,
+                              [item for item in proposal.calendar_candidates if item.event_id != event_id])
         return self._targeted(proposal, existing)
+
+    def _gone(self, proposal: Proposal, event_id: str, remaining: list[CalendarCandidate]) -> Proposal:
+        """The bound entry no longer exists: a cancellation is settled, a change asks again."""
+        if proposal.classification != ProposalClassification.CANCELLATION:
+            return self._open(proposal, remaining, GONE)
+        self.logger.event("INFO", "precheck", "cancellation_already_applied", proposal_id=proposal.id,
+                          existing_event_id=event_id)
+        return Proposal.model_validate({
+            **proposal.model_dump(mode="json"), "status": ProposalStatus.ALREADY_EXISTS, "open_questions": [],
+            "target_event_id": None, "is_cancellation": False, "calendar_candidates": [], "time_changes": [],
+            "calendar_supplement": None, "previous_interval": None,
+            "duplicate_match": DuplicateMatchInfo(
+                source=DuplicateSource.GOOGLE_CALENDAR, external_id=event_id, matched_title=proposal.title,
+                details=ALREADY_CANCELLED.format(label=self.writer.label)).model_dump(mode="json")})
 
     def _day(self, value: date | datetime) -> date:
         return value.astimezone(self.zone).date() if isinstance(value, datetime) else value
@@ -161,7 +177,8 @@ class CalendarTargetFinder:
         times = self._times(proposal, existing)
         old_start, old_end = raw_moment(existing.start), raw_moment(existing.end)
         previous = (PreviousInterval(start=old_start, end=old_end,
-                                     timezone=existing.start.get("timeZone") or self.writer.calendar_timezone or "")
+                                     timezone=existing.start.get("timeZone") or self.writer.calendar_timezone or "",
+                                     title=existing.summary, series_instance=existing.recurringEventId is not None)
                     if old_start is not None and old_end is not None else None)
         updated = proposal.model_copy(update={
             **times, **({"known_temporal_facts": None, "end_origin": "calendar"} if times else {}),
@@ -225,5 +242,5 @@ class CalendarTargetFinder:
         return CalendarCandidate(event_id=item.id, title=item.summary[:500], start=start, end=end)
 
 
-__all__ = ["AMBIGUOUS", "GONE", "NOT_FOUND", "TARGETED", "TARGET_QUESTIONS", "CalendarTargetFinder",
-           "keep_calendar_end", "raw_moment"]
+__all__ = ["ALREADY_CANCELLED", "AMBIGUOUS", "GONE", "NOT_FOUND", "TARGETED", "TARGET_QUESTIONS",
+           "CalendarTargetFinder", "keep_calendar_end", "raw_moment"]

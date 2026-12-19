@@ -1321,6 +1321,18 @@
   "title": "Changed invitations"
  },
  {
+  "id": "bedienung/absagen",
+  "path": [
+   "Everyday operation",
+   "Follow-up questions and contradictions",
+   "Cancellations"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.11.2 only an explicit cancellation of the event itself becomes a proposal to cancel it in the calendar. If the cancellation appears only in a quoted earlier email or someone writes *I can't attend*, no proposal is created. If the email only asks (*Is the parents' evening cancelled?*) or supposes a cancellation, the proposal stays uncertain and open with a question. If the sender of a calendar invitation cancels it, this affects exactly the entry Mailhelp created for that invitation – for a series only the cancelled event. If the cancellation comes from a different sender than the invitation, Mailhelp asks first. If the event is already cancelled or deleted, the proposal appears as already existing and nothing is deleted a second time. Right above the confirmation the card says what happens: which entry is cancelled with which time and time zone, for a series “Only this event of the series”, and that no other entry is changed. An instruction in the email to delete something automatically does not replace your confirmation.",
+  "title": "Cancellations"
+ },
+ {
   "id": "bedienung/videolink-fuer-einen-bestehenden-termin",
   "path": [
    "Everyday operation",

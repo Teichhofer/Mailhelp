@@ -147,6 +147,19 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Absagen als Löschvorschlag (9.11.2, Planung 9.11 AP 29).** Die Einordnung „Absage“ der KI ist nicht
+  vertrauenswürdig. `proposals/cancellation_screen.py` prüft vor der Zielsuche den Beleg jeder Terminabsage ohne
+  Kalenderanhang gegen die Mail: steht er nur im zitierten Teil (`text/quotes.py`, „>“-Zeilen und „Am … schrieb
+  …:“-Blöcke) → kein Vorschlag; sagt er nur, dass jemand nicht teilnimmt, ohne dass der Termin entfällt → kein
+  Vorschlag; sagt er keine Absage aus oder fragt bzw. vermutet nur → `uncertain`, `needs_clarification`, Rückfrage
+  zuerst. Ausgelassene Absagen protokolliert `cancellation_screened` (Mail, Vorschlag, Grund). Eine Einladung mit
+  `STATUS:CANCELLED` ordnet `invitation_match` dem angelegten Eintrag derselben UID und Serieninstanz zu, aber nur
+  bei gleicher Absenderadresse oder -domain wie die Einladung; sonst Rückfrage. Ist der Eintrag entfernt
+  (`removed`) oder schon abgesagt → `already_exists`. `CalendarTargetFinder` schließt eine Absage, deren Ziel im
+  Kalender fehlt, als `already_exists` mit Kalendertreffer ab (`cancellation_already_applied`) statt erneut zu
+  fragen; eine Änderung fragt weiter. `previous_interval` trägt zusätzlich Titel und `series_instance`; die Karte
+  nennt über der Bestätigung „Nach deiner Bestätigung:“ Titel, Zeit mit Zone, den Serienumfang und „Kein anderer
+  Eintrag wird geändert.“ Geschrieben wird weiterhin nur die bestätigte Version.
 - **Mailverläufe (9.11.0, Planung 9.11 AP 24).** `review/threads.py` verbindet gespeicherte Mails desselben
   Postfachs über Message-ID, In-Reply-To und References (je Mail höchstens 50 normalisierte Kennungen; eine
   mehrfach verwendete Message-ID gilt für ihre älteste Mail). Betreff ohne Antwortpräfix, Absenderadresse oder

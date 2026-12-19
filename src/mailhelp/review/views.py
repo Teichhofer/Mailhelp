@@ -41,7 +41,7 @@ from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
-from .calendar_display import candidate_label, compared
+from .calendar_display import affected, candidate_label, compared
 from .cards import answer_example, card_content, display_question, sender_name, yes_no_question
 from .commands import CommandKind
 from .service import proposal_creation_time
@@ -450,6 +450,8 @@ class ReviewViews:
             time_changes=proposal.time_changes,
             comparison=(compared(proposal.previous_interval, proposal.start, proposal.end, self.configured_timezone)
                         if proposal.previous_interval is not None and not proposal.is_cancellation else None),
+            cancellation=(affected(proposal.previous_interval, proposal.title, self.configured_timezone)
+                          if proposal.previous_interval is not None and proposal.is_cancellation else None),
             is_cancellation=proposal.is_cancellation,
             calendar_supplement=None if proposal.is_cancellation else proposal.calendar_supplement,
             series_key=proposal.series_key, base_title=proposal.base_title,

@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 from email.utils import parseaddr
 from typing import Literal
 
+from ..text.quotes import own_text
 from .search import fold
 
 MAX_REFERENCES = 50
@@ -33,11 +34,6 @@ Reason = Literal["reply", "reference", "subject"]
 _ID = re.compile(r"<[^<>@\s]+@[^<>@\s]+>")
 _PREFIX = re.compile(r"^\s*(?:(?:re|aw|antw|sv|vs|wg|fw|fwd)\s*(?:\[\d+\]|\(\d+\))?\s*:\s*)+", re.IGNORECASE)
 _REPLY = re.compile(r"^\s*(?:re|aw|antw|sv|vs)\s*(?:\[\d+\]|\(\d+\))?\s*:", re.IGNORECASE)
-# The line that introduces a quoted message: everything from it on is quoted.
-_ATTRIBUTION = re.compile(
-    r"^(?:(?:am|on) .{3,200}(?:schrieb|wrote)[^:\n]{0,100}:"
-    r"|-{2,}\s*(?:original message|ursprüngliche nachricht|weitergeleitete nachricht|forwarded message)\s*-{2,})\s*$",
-    re.IGNORECASE)
 
 
 def message_ids(raw: str | Iterable[str], limit: int = MAX_REFERENCES) -> tuple[str, ...]:
@@ -222,18 +218,6 @@ def _window(component: list[ThreadMail], mail: ThreadMail, links: Mapping[str, L
     ids = tuple(item.mail_id for item in chosen)
     kept = {key: link for key, link in links.items() if key in ids and link.target in ids}
     return Thread(ids, kept, len(component) - len(chosen), cyclic)
-
-
-def own_text(text: str) -> str:
-    """The part of a mail text its sender wrote: without ``>`` quotes and without a quoted message below it."""
-    lines: list[str] = []
-    for line in text.splitlines():
-        stripped = line.strip()
-        if _ATTRIBUTION.match(stripped):
-            break
-        if not stripped.startswith(">"):
-            lines.append(line)
-    return "\n".join(lines).strip()
 
 
 def statements(thread: Thread, texts: Mapping[str, str | None]) -> list[Statement]:

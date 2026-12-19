@@ -476,7 +476,7 @@
     },
     "PreviousInterval": {
       "additionalProperties": false,
-      "description": "9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.",
+      "description": "9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.\n\n9.11.2: also the entry's title and whether it is one instance of a series, so a cancellation can say\nexactly what it affects before it is confirmed.",
       "properties": {
         "end": {
           "anyOf": [
@@ -490,6 +490,11 @@
             }
           ],
           "title": "End"
+        },
+        "series_instance": {
+          "default": false,
+          "title": "Series Instance",
+          "type": "boolean"
         },
         "start": {
           "anyOf": [
@@ -508,6 +513,12 @@
           "default": "",
           "maxLength": 100,
           "title": "Timezone",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Title",
           "type": "string"
         }
       },

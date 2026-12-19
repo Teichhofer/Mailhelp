@@ -110,3 +110,51 @@ einer früheren Fassung wird nicht automatisch ersetzt; beide erscheinen wie bis
 **Rückkehr.** Auf 9.11.0 zurück ohne Migration. Vorschläge, die 9.11.1 mit `invitation` oder
 `previous_interval` gespeichert hat, und Mails mit `recurrence_id` im Kalenderanhang liest 9.11.0 nicht; sie vor
 der Rückkehr abschließen oder verwerfen.
+
+**Commit.** `babd3be2` – Mailhelp 9.11.1 – AP 28 – Terminverschiebungen dem bestehenden Termin zuordnen.
+
+## AP 29 – Absagen als Löschvorschlag erkennen (9.11.2)
+
+**Ausgangslage.** Ordnete die KI eine Textstelle als Absage ein, wurde daraus ohne weitere Prüfung ein Vorschlag,
+einen Kalendereintrag abzusagen. Ob die Stelle nur in einer zitierten älteren Mail stand, nur eine persönliche
+Teilnahmeabsage war („Ich kann nicht teilnehmen“) oder nur fragte, wurde nicht unterschieden. Die Absage einer
+Kalendereinladung (`STATUS:CANCELLED`) suchte ihr Ziel über den Titel, ohne Absender oder UID zu vergleichen. War
+das Ziel schon entfernt, fragte die Karte erneut nach dem Eintrag. Vor der Bestätigung stand nur „Absage“ ohne
+Angabe, welcher Eintrag mit welcher Zeit und ob nur eine Serieninstanz betroffen ist.
+
+**Umsetzung.** `proposals/cancellation_screen.py` prüft nach dem Aufbau der Vorschläge jede Terminabsage ohne
+Kalenderanhang: Ihr Beleg wird gegen den eigenen Text der Mail (ohne Zitate, `text/quotes.py`, aus
+`review/threads.py` herausgelöst) und gegen den Gesamttext verglichen. Nur zitiert → kein Vorschlag; persönliche
+Nichtteilnahme ohne Ausfall des Termins → kein Vorschlag; keine Absageformulierung, Frage oder Vermutung →
+unsicher mit Rückfrage „Ist der Termin wirklich abgesagt?“, also nicht bestätigbar, bis sie beantwortet ist.
+Ausgelassene Absagen protokolliert `cancellation_screened` mit Grund. `invitation_match` behandelt Absagen von
+Einladungen: Ziel ist der angelegte Eintrag derselben UID und Serieninstanz, aber nur bei gleicher Adresse oder
+Domain des Absenders wie bei der Einladung; sonst Rückfrage mit beiden Absendern. Wurde der Eintrag schon
+entfernt oder abgesagt, endet der Vorschlag als bereits vorhanden; mehrere Einträge werden zur Auswahl
+angeboten. `CalendarTargetFinder` schließt eine Absage, deren Ziel im Kalender fehlt, als bereits vorhanden ab,
+statt erneut zu fragen; der Schreibweg kennt `already_cancelled` schon und schreibt kein zweites Mal.
+`previous_interval` trägt nun Titel und Serienumfang. Die Karte nennt über der Bestätigung „Nach deiner
+Bestätigung:“, „Abgesagt wird „Titel“, Zeit (Zone).“, bei einer Instanz „Nur dieser Termin der Serie; die übrigen
+Termine bleiben bestehen.“ und „Kein anderer Eintrag wird geändert.“ Geschrieben wird nur die bestätigte Version.
+
+**Tests.** `tests/services/test_cancellations_911.py` (24 Tests), darunter
+`test_acceptance_a_quoted_old_cancellation_and_a_personal_absence_cancel_nothing`,
+`test_acceptance_a_documented_single_cancellation_affects_only_the_chosen_instance` (simulierter Google-Kalender
+mit drei Serieninstanzen: vor der Bestätigung kein Schreibzugriff, danach genau ein PATCH mit `status:
+cancelled` auf die Instanz vom 14.01., die übrigen unverändert; dieselbe Absage danach erneut geprüft endet als
+bereits vorhanden ohne weiteren Schreibzugriff), Lesarten von zwölf Belegstellen (auch Datum mit Punkten,
+Englisch, „Am … schrieb …:“), Orchestrator-Lauf mit persönlicher Absage (kein Vorschlag, Protokolleintrag),
+gleicher und fremder Absender, schon abgesagter oder entfernter Eintrag, mehrere Einträge, neuere Fassung,
+fehlendes Ziel bei Absage und Änderung sowie die Karte auf Deutsch und Englisch.
+
+**Ergebnis.** Python: 7.834 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Browser: 1.135 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Die Unterscheidung beruht auf deutschen und englischen Formulierungen; eine ungewöhnlich formulierte
+Absage bleibt unsicher und wird erfragt, statt gelöscht zu werden. Der Absendervergleich nutzt die
+Anzeigekopfzeile (Adresse, sonst Domain) und kann gefälschte Absender nicht erkennen; er verhindert nur, dass
+eine fremde Mail ohne Rückfrage einen angelegten Termin trifft. Outlook und CalDAV melden keinen Serienbezug;
+dort fehlt der Hinweis „Nur dieser Termin der Serie“.
+
+**Rückkehr.** Auf 9.11.1 zurück ohne Migration. Vorschläge, deren `previous_interval` Titel oder Serienumfang
+trägt, liest 9.11.1 nicht; sie vor der Rückkehr abschließen oder verwerfen.

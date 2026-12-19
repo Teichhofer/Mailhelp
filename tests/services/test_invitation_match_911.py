@@ -207,9 +207,8 @@ def test_unrelated_proposals_and_plain_events_stay_as_they_are(store):
     fresh = proposal(sequence=1)
     assert matcher.assign(fresh) == fresh
     assert matcher.assign(proposal(uid=None)) == proposal(uid=None)
-    cancellation = proposal("b" * 24, classification="cancellation", status="needs_clarification",
-                            open_questions=["Welcher bestehende Eintrag soll storniert werden?"])
-    assert matcher.assign(cancellation) == cancellation
+    task = proposal("b" * 24, uid=None, kind="task", start=None, end=None, due=date(2027, 1, 14))
+    assert matcher.assign(task) == task
     # The stored proposals are read once and only again after they changed.
     reads = []
     original = store.peek_model
@@ -250,7 +249,8 @@ def test_acceptance_a_moved_series_instance_changes_only_that_instance_after_con
     assert checked.target_event_id == "serie_20270114T180000Z" and checked.status == ProposalStatus.PENDING_CONFIRMATION
     assert checked.previous_interval == PreviousInterval(start=datetime(2027, 1, 14, 19, tzinfo=BERLIN),
                                                          end=datetime(2027, 1, 14, 20, tzinfo=BERLIN),
-                                                         timezone="Europe/Berlin")
+                                                         timezone="Europe/Berlin", title="Elternabend 4b",
+                                                         series_instance=True)
     assert calendar.patches == []  # finding the entry and proposing the change write nothing
     confirmed = Proposal.model_validate({**checked.model_dump(mode="json"), "version": 2, "status": "confirmed",
                                          "confirmed_web_actor": None})

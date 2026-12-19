@@ -164,7 +164,7 @@ def _diff_box(view: ProposalView) -> str:
     """Old values struck through, new ones bold; a cancellation as a red notice (4.6)."""
     if view.is_cancellation:
         return notice(tr("Termin im Kalender stornieren: Der bestehende Eintrag wird nach deiner "
-                         "Bestätigung abgesagt."), "error")
+                         "Bestätigung abgesagt."), "error") + _consequences(view)
     candidates = ""
     if view.calendar_candidates:
         items = "".join(f"<li>{e(label)}</li>" for label in view.calendar_candidates)
@@ -178,6 +178,20 @@ def _diff_box(view: ProposalView) -> str:
     heading = tr("Terminänderung gegenüber dem Kalender:")
     return (candidates + f'<div class="diff-box"><p>🔄 <strong>{heading}</strong></p>'
             f"<ul>{lines}</ul></div>" + supplement)
+
+
+def _consequences(view: ProposalView) -> str:
+    """9.11.2: exactly what the confirmation of a cancellation does, right before it is confirmed."""
+    if view.cancellation is None:
+        return ""
+    title, when, series = view.cancellation
+    items = [tr("Abgesagt wird „{title}“, {when}.", title=title, when=when)]
+    if series:
+        items.append(tr("Nur dieser Termin der Serie; die übrigen Termine bleiben bestehen."))
+    items.append(tr("Kein anderer Eintrag wird geändert."))
+    lines = "".join(f"<li>{e(item)}</li>" for item in items)
+    return (f'<div class="diff-box"><p><strong>{e(tr("Nach deiner Bestätigung:"))}</strong></p>'
+            f'<ul class="consequences">{lines}</ul></div>')
 
 
 def _comparison(view: ProposalView) -> str:

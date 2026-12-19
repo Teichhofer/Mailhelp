@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.11.2 – Absagen als Löschvorschlag erkennen (AP 29)
+
+- Nur eine ausdrückliche Absage des Termins selbst wird zum Vorschlag, ihn abzusagen. Eine zitierte alte Absage
+  und „Ich kann nicht teilnehmen“ ergeben keinen Vorschlag; eine bloße Frage oder Vermutung bleibt unsicher mit
+  Rückfrage.
+- Die Absage einer Kalendereinladung betrifft genau den von Mailhelp angelegten Eintrag, bei einer Serie nur den
+  abgesagten Termin. Ein anderer Absender als bei der Einladung führt zu einer Rückfrage.
+- Ein schon abgesagter oder gelöschter Termin wird abgeglichen und nicht zweimal gelöscht.
+- Die Karte nennt vor der Bestätigung Eintrag, Zeit mit Zeitzone und Serienumfang; kein anderer Eintrag wird
+  geändert.
+
 ## 9.11.1 – Terminverschiebungen dem bestehenden Termin zuordnen (AP 28)
 
 - Eine neue Fassung einer Kalendereinladung (gleiche UID, höhere SEQUENCE) ändert den Termin, den Mailhelp für

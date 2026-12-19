@@ -105,11 +105,17 @@ class InvitationIdentity(StrictModel):
 
 
 class PreviousInterval(StrictModel):
-    """9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses."""
+    """9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.
+
+    9.11.2: also the entry's title and whether it is one instance of a series, so a cancellation can say
+    exactly what it affects before it is confirmed.
+    """
 
     start: date | datetime
     end: date | datetime
     timezone: str = Field(default="", max_length=100)
+    title: str = Field(default="", max_length=500)
+    series_instance: bool = False
 
 
 class CalendarSupplement(StrictModel):
