@@ -1392,6 +1392,18 @@
   "title": "Reminder before the event"
  },
  {
+  "id": "bedienung/teilschritte-einer-aufgabe",
+  "path": [
+   "Everyday operation",
+   "Proposal review",
+   "Steps of a task"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.12.3 a complex task can be divided into steps. In the editing area of a task, “Edit steps” leads to a page of its own: there you change the main task and each step with the passage of the email it comes from (“Source in the email”). An empty text removes a step, “New step” adds one. If the description of the task lists several points, Mailhelp suggests them as steps; only saving takes them over. Like every change this makes a new version that you release again – a changed list makes the earlier release invalid.\n\nGoogle Tasks and Todoist create the steps as subtasks below the main task, one after the other. Microsoft To Do, CalDAV lists and Notion have no subtasks; there the steps appear as a list in the text of the task. The page shows under “Preview at the provider” how the task will look there.\n\nIf the connection or Mailhelp breaks off in the middle, Mailhelp first checks on the next pass which steps are already at the provider and creates only the missing ones – as long as your release still holds. A step whose request may have reached the provider is only looked up and never sent a second time. Telegram reports how many steps were created.",
+  "title": "Steps of a task"
+ },
+ {
   "id": "bedienung/nach-dem-anlegen",
   "path": [
    "Everyday operation",

@@ -1392,6 +1392,18 @@
   "title": "Erinnerung vor dem Termin"
  },
  {
+  "id": "bedienung/teilschritte-einer-aufgabe",
+  "path": [
+   "Alltagsbedienung",
+   "Vorschlagsabgleich",
+   "Teilschritte einer Aufgabe"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.12.3 lässt sich eine umfangreiche Aufgabe in Teilschritte gliedern. Im Bearbeitungsbereich einer Aufgabe\nführt „Teilschritte bearbeiten“ zu einer eigenen Seite: Dort änderst du die Hauptaufgabe und jeden Teilschritt\nmit der Stelle der Mail, aus der er stammt („Quelle in der Mail“). Ein leerer Text entfernt einen Teilschritt,\n„Neuer Teilschritt“ fügt einen hinzu. Zählt die Beschreibung der Aufgabe mehrere Punkte auf, schlägt Mailhelp sie\nals Teilschritte vor; erst Speichern übernimmt sie. Wie jede Änderung entsteht eine neue Fassung, die du erneut\nfreigibst – eine geänderte Liste macht die frühere Freigabe ungültig.\n\nGoogle Tasks und Todoist legen die Teilschritte als Unteraufgaben unter der Hauptaufgabe an, einen nach dem\nanderen. Microsoft To Do, CalDAV-Listen und Notion kennen keine Unteraufgaben; dort stehen die Teilschritte als\nListe im Text der Aufgabe. Die Seite zeigt dafür unter „Vorschau beim Anbieter“, wie die Aufgabe dort aussieht.\n\nBricht die Verbindung oder Mailhelp mittendrin ab, prüft Mailhelp beim nächsten Durchlauf zuerst, welche\nTeilschritte schon beim Anbieter stehen, und legt nur die fehlenden an – solange deine Freigabe noch gilt. Ein\nTeilschritt, dessen Anfrage den Anbieter vielleicht erreicht hat, wird nur gesucht und nie ein zweites Mal\ngesendet. Telegram meldet, wie viele Teilschritte angelegt sind.",
+  "title": "Teilschritte einer Aufgabe"
+ },
+ {
   "id": "bedienung/nach-dem-anlegen",
   "path": [
    "Alltagsbedienung",

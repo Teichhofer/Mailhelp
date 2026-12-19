@@ -35,6 +35,7 @@ from .contracts import (
     validation_path,
 )
 from .provider import ProviderWriter
+from .subtasks import flat_text
 from .verification import EntryRead, task_facts
 
 API = "https://api.notion.com/v1"
@@ -242,7 +243,7 @@ class NotionTasks(ProviderWriter):
         fields = self.fields
         values: dict[str, Any] = {
             fields.title: {"title": _chunks(proposal.title)},
-            fields.description: {"rich_text": _chunks(proposal.description)},
+            fields.description: {"rich_text": _chunks(flat_text(proposal))},
             fields.operation_key: {"rich_text": _chunks(key)},
             fields.due: {"date": None if proposal.due is None else {"start": proposal.due.isoformat()}},
             fields.source: {"url": proposal.mail_link if proposal.mail_link and
@@ -271,7 +272,7 @@ class NotionTasks(ProviderWriter):
     def expected_facts(self, proposal: Proposal, key: str) -> dict[str, Any] | None:
         if proposal.kind != ProposalKind.TASK:
             return None
-        return task_facts(proposal.title, proposal.description, proposal.due, self.target)
+        return task_facts(proposal.title, flat_text(proposal), proposal.due, self.target)
 
     # -- reading ---------------------------------------------------------------------------------
     def _value(self, page: NotionPage, property_id: str) -> dict[str, Any]:

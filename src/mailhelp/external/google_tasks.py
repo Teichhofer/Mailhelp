@@ -86,6 +86,8 @@ class GoogleTasks(ProviderWriter):
 
     service, label, role = "google_tasks", "Google Tasks", "tasks"
     supports_remove = False
+    # 9.12.3: a task can hold steps below it (``parent``), in the order given by ``previous``.
+    supports_steps = True
 
     def __init__(self, token: AccessTokenProvider, target: str, timeout: float = 30,
                  transport: httpx.BaseTransport | None = None, policy: RetryPolicy | None = None,
@@ -214,6 +216,16 @@ class GoogleTasks(ProviderWriter):
             task = self._task(self._json(uncertain_write(lambda: self._send("POST", url, body=payload, key=key))))
             return {"id": task.id, "htmlLink": _link(task.webViewLink)}
         return PreparedWrite(lambda: self._logged(proposal, key, create), expected=self.expected_facts(proposal, key))
+
+    def create_step(self, parent_id: str, title: str, key: str, previous: str | None) -> dict[str, Any]:
+        """One step below the created task; its key in the notes finds it again."""
+        params = {"parent": parent_id, **({"previous": previous} if previous else {})}
+        body = {"title": title, "notes": f"[{key}]", "status": "needsAction"}
+        self.logger.event("INFO", self.service, "step_create_started", call_id=key)
+        task = self._task(self._json(uncertain_write(
+            lambda: self._send("POST", self._tasks_url(), body=body, params=params, key=key))))
+        self._read_cache.clear()
+        return {"id": task.id}
 
     def expected_facts(self, proposal: Proposal, key: str) -> dict[str, Any] | None:
         if proposal.kind != ProposalKind.TASK:

@@ -20,6 +20,9 @@ MAIL_LINK_PATTERN = (r"^(?:message://%3C[!#-&(-;=?-~]+%3E"
 
 
 from .proposal_models import (
+    MAX_SUBTASKS as MAX_SUBTASKS,
+)
+from .proposal_models import (
     ActionLedger as ActionLedger,
 )
 from .proposal_models import (
@@ -70,10 +73,16 @@ from .proposal_models import (
 from .proposal_models import (
     ReminderChoice as ReminderChoice,
 )
+from .proposal_models import (
+    Subtask as Subtask,
+)
+from .proposal_models import (
+    SubtaskResult as SubtaskResult,
+)
 
 # 9.11.1: optional additions that older releases do not know; absent in the stored form while empty.
-# 9.12.2: so is the reminder the user chose for this proposal.
-OMITTED_WHEN_EMPTY = ("invitation", "previous_interval", "reminder")
+# 9.12.2: so is the reminder the user chose for this proposal; 9.12.3: so are the steps of a task and their results.
+OMITTED_WHEN_EMPTY = ("invitation", "previous_interval", "reminder", "subtasks", "subtask_results")
 
 
 class Proposal(StrictModel):
@@ -191,12 +200,24 @@ class Proposal(StrictModel):
     previous_interval: PreviousInterval | None = None
     # 9.12.2: None follows the suggestion by event type; a choice of the user overrides it.
     reminder: ReminderChoice | None = None
+    # 9.12.3: the steps of a task, part of the confirmed version; what happened to each after the task was created.
+    subtasks: list[Subtask] = Field(default_factory=list, max_length=MAX_SUBTASKS)
+    subtask_results: dict[str, SubtaskResult] = Field(default_factory=dict, max_length=MAX_SUBTASKS)
+
+    @model_validator(mode="after")
+    def _distinct_steps(self) -> Proposal:
+        keys = [item.key for item in self.subtasks]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Teilschritte brauchen verschiedene Schlüssel")
+        if self.subtasks and self.kind != ProposalKind.TASK:
+            raise ValueError("Nur Aufgaben haben Teilschritte")
+        return self
 
     @model_serializer(mode="wrap")
     def _omit_empty_additions(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         for key in OMITTED_WHEN_EMPTY:
-            if data.get(key) is None:
+            if data.get(key) in (None, [], {}):
                 data.pop(key, None)
         return data
 

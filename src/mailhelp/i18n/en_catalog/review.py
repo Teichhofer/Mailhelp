@@ -2080,4 +2080,31 @@ CATALOG: dict[str, str] = {
     'Keine Erinnerung': 'No reminder',
     '{minutes} Minuten vorher': '{minutes} minutes before',
     'Diese Erinnerung steht nicht zur Wahl.': 'This reminder is not available.',
+    # 9.12.3: steps of a task
+    'Teilschritte zu „{title}“: {created} von {total} angelegt.': 'Steps of “{title}”: {created} of {total} created.',
+    '{count} unklar – Mailhelp gleicht sie weiter ab und sendet sie nicht erneut.':
+        '{count} unclear – Mailhelp keeps looking them up and does not send them again.',
+    '{count} nicht angelegt, weil die Freigabe nicht mehr gilt.':
+        '{count} not created because the release no longer holds.',
+    '{count} vom Dienst abgelehnt.': '{count} refused by the service.',
+    '☑️ Teilschritte:': '☑️ Steps:',
+    'Teilschritte': 'Steps',
+    'Teilschritte bearbeiten': 'Edit steps',
+    'Nur Aufgaben haben Teilschritte.': 'Only tasks have steps.',
+    'Teilschritt {number}': 'Step {number}',
+    'Quelle in der Mail': 'Source in the email',
+    'Neuer Teilschritt': 'New step',
+    'Speichern legt nichts an: Es entsteht eine neue Fassung, die du erneut freigibst. Ein leerer Text entfernt '
+    'den Teilschritt.': 'Saving creates nothing: it makes a new version that you release again. An empty text '
+                       'removes the step.',
+    'Vorschlag aus der Beschreibung – erst Speichern übernimmt ihn.':
+        'Suggestion from the description – only saving takes it over.',
+    'Hauptaufgabe': 'Main task',
+    'Vorschau beim Anbieter': 'Preview at the provider',
+    'Dieser Dienst kennt keine Unteraufgaben. Die Teilschritte stehen als Liste im Text der Aufgabe:':
+        'This service has no subtasks. The steps appear as a list in the text of the task:',
+    'Der Vorschlag wurde inzwischen geändert. Bitte neu laden.': 'The proposal has changed in the meantime. '
+                                                                 'Please reload.',
+    'Höchstens {count} Teilschritte.': 'At most {count} steps.',
+    'Die Hauptaufgabe braucht einen Text.': 'The main task needs a text.',
 }

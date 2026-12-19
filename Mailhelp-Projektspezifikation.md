@@ -147,6 +147,20 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Teilschritte komplexer Aufgaben (9.12.3, Planung 9.12 AP 42).** `Proposal.subtasks` (höchstens 20
+  `Subtask` mit stabilem Schlüssel `s<n>`, Text und Quelle) gehört zur bestätigten Version; `subtask_results`
+  hält je Schlüssel das Ergebnis (`writing`, `created` mit externer ID, `uncertain`, `blocked`, `failed`,
+  `in_text`). Beide fehlen in der gespeicherten Form, solange sie leer sind. `/vorschlag/<mail>/<vorschlag>/teilschritte`
+  (angemeldet, GET/POST mit CSRF, Version in der Adresse, Einmalschlüssel) bearbeitet Hauptaufgabe, Teilschritte und
+  Quellen über den versionsgebundenen EDIT-Befehl; ohne Teilschritte bietet die Seite die Listenpunkte der
+  Beschreibung an. Nach der Anlage und Prüfung der Hauptaufgabe schreibt `external/subtasks.complete` für Google
+  Tasks (`parent`, `previous`) und Todoist (`parent_id`) jeden fehlenden Teilschritt mit dem Schlüssel
+  `mailhelp:<mail>:<vorschlag>:v<version>:<schritt>`: vorher die erneut geprüfte Freigabe (sonst `blocked` für alle
+  offenen), dann Abgleich über den Schlüssel, Vermerk `writing`, Anfrage, Vermerk `created`. `writing` und
+  `uncertain` werden nur abgeglichen, nie erneut gesendet. Microsoft To Do, CalDAV und Notion erhalten die
+  Teilschritte als Liste im Aufgabentext (`subtasks.flat_text`), auch in den erwarteten Fakten der Nachleseprüfung.
+  `ConfirmedWriteExecutor.resume` nimmt angelegte Aufgaben mit offenen Teilschritten wieder auf; Telegram meldet
+  jede Änderung der Zählung.
 - **Erinnerungen nach Terminart (9.12.2, Planung 9.12 AP 39).** `external/reminders.plan`
   bestimmt die Erinnerung eines neuen Termins: eigene Wahl (`Proposal.reminder`, `ReminderChoice.minutes`
   `0`–`40320` oder `None` = keine) vor allem anderen; sonst bei `calendar_reminder_enabled = false` keine; ganztägig

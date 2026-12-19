@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.12.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.12.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.12.3 gliedert Aufgaben in Teilschritte: Google Tasks und Todoist erhalten Unteraufgaben, andere Dienste
+eine Liste im Aufgabentext; nach einem Abbruch folgen nur die fehlenden Schritte.
 
 Version 9.12.2 schlägt Erinnerungen nach Terminart vor – ganztägige Termine am Vortag um 18:00 Uhr – und lässt
 sie im Bearbeitungsbereich ändern oder entfernen.

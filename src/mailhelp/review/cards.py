@@ -182,6 +182,8 @@ class CardContent:
     target: str | None = None
     target_hint: str | None = None
     reminder: str | None = None
+    # 9.12.3: the steps of a task, in order.
+    steps: tuple[str, ...] = ()
 
 
 def _reminder_for_card(proposal: Proposal, reminder_setting: tuple[bool, int] | None) -> str | None:
@@ -234,6 +236,7 @@ def card_content(proposal: Proposal, configured_timezone: str,
         evidence_full=proposal.evidence,
         target_hint=DUE_NOTE if not event and proposal.target_provider == "google_tasks" else None,
         reminder=_reminder_for_card(proposal, reminder_setting),
+        steps=tuple(item.title for item in proposal.subtasks),
     )
 
 

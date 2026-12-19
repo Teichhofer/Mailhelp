@@ -41,6 +41,7 @@ from .icalendar_data import (
     updated_event,
 )
 from .provider import ProviderWriter
+from .subtasks import flat_text
 from .verification import EntryRead, event_facts, task_facts
 
 DAV, CALDAV = "DAV:", "urn:ietf:params:xml:ns:caldav"
@@ -297,14 +298,14 @@ class CalDavTasks(DavResource, ProviderWriter):
         if proposal.kind != ProposalKind.TASK:
             raise ValueError(f"{self.label} akzeptiert nur Aufgaben")
         content = todo_resource(resource_uid(key), proposal.title,
-                                f"{proposal.description}\n\n[{key}]".strip(), proposal.due, key)
+                                f"{flat_text(proposal)}\n\n[{key}]".strip(), proposal.due, key)
         return PreparedWrite(lambda: self._logged(proposal, key, lambda: self._put_new(key, content)),
                              expected=self.expected_facts(proposal, key))
 
     def expected_facts(self, proposal: Proposal, key: str) -> dict[str, Any] | None:
         if proposal.kind != ProposalKind.TASK:
             return None
-        return {**task_facts(proposal.title, f"{proposal.description}\n\n[{key}]".strip(), proposal.due,
+        return {**task_facts(proposal.title, f"{flat_text(proposal)}\n\n[{key}]".strip(), proposal.due,
                              self.target), "uid": resource_uid(key)}
 
     def read_entry(self, external_id: str) -> EntryRead | None:

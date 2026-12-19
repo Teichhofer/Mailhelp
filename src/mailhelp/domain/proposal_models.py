@@ -114,6 +114,29 @@ class ReminderChoice(StrictModel):
     minutes: int | None = Field(default=None, ge=0, le=MAX_REMINDER_MINUTES)
 
 
+MAX_SUBTASKS = 20
+
+
+class Subtask(StrictModel):
+    """9.12.3: one step of a task with a key that stays the same across versions and the mail text it comes from."""
+
+    key: str = Field(pattern=r"^s[0-9]{1,3}$")
+    title: str = Field(min_length=1, max_length=500)
+    source: str = Field(default="", max_length=500)
+
+
+class SubtaskResult(StrictModel):
+    """9.12.3: what happened to one step of a created task.
+
+    ``writing`` is recorded before the request, ``created`` with the entry's id after it; ``uncertain`` may have
+    reached the service and is only looked up again; ``blocked`` was not written because the confirmation no longer
+    held; ``failed`` was refused; ``in_text`` went into the task's text for a service without steps.
+    """
+
+    state: Literal["writing", "created", "uncertain", "blocked", "failed", "in_text"]
+    external_id: str | None = Field(default=None, max_length=500)
+
+
 class PreviousInterval(StrictModel):
     """9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.
 

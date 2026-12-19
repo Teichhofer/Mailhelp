@@ -115,6 +115,14 @@ From 9.12.2 Mailhelp suggests a reminder for every new event that suits the kind
 
 In the editing area of the card you choose another lead under “Reminder”, “No reminder” or the “Suggestion by Mailhelp” again. Like every change this makes a new version that you release again; the earlier release no longer counts. If Mailhelp changes an event that is already in the calendar, its reminder stays as it is (“Reminder: stays as in the calendar”), so it does not appear twice.
 
+### Steps of a task <!-- mailhelp-id:bedienung/teilschritte-einer-aufgabe -->
+
+From 9.12.3 a complex task can be divided into steps. In the editing area of a task, “Edit steps” leads to a page of its own: there you change the main task and each step with the passage of the email it comes from (“Source in the email”). An empty text removes a step, “New step” adds one. If the description of the task lists several points, Mailhelp suggests them as steps; only saving takes them over. Like every change this makes a new version that you release again – a changed list makes the earlier release invalid.
+
+Google Tasks and Todoist create the steps as subtasks below the main task, one after the other. Microsoft To Do, CalDAV lists and Notion have no subtasks; there the steps appear as a list in the text of the task. The page shows under “Preview at the provider” how the task will look there.
+
+If the connection or Mailhelp breaks off in the middle, Mailhelp first checks on the next pass which steps are already at the provider and creates only the missing ones – as long as your release still holds. A step whose request may have reached the provider is only looked up and never sent a second time. Telegram reports how many steps were created.
+
 ## After creation <!-- mailhelp-id:bedienung/nach-dem-anlegen -->
 
 Mailhelp retrieves every written entry fresh from the provider:

@@ -119,7 +119,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | --- | --- | --- |
 | `/` | Offen: zu entscheidende Vorschläge und Fragen | [Bedienung](Bedienung.md) |
 | `/offen` | Offene Vorschläge (Kurzform) | [Bedienung](Bedienung.md) |
-| `/vorschlag/…` | Vorschlag mit Beleg, Prüfstand, Bearbeiten, Versionen, Kalendertag (seit 9.12.0) | [Bedienung](Bedienung.md) |
+| `/vorschlag/…` | Vorschlag mit Beleg, Prüfstand, Bearbeiten, Versionen, Kalendertag (seit 9.12.0), Teilschritte (seit 9.12.3) | [Bedienung](Bedienung.md) |
 | `/serie/…` | Termine einer Serie gemeinsam bestätigen | [Bedienung](Bedienung.md) |
 | `/aktion/…` | Fortschritt einer Aktion | [Bedienung](Bedienung.md) |
 | `/mails` | Mailarchiv | [Bedienung](Bedienung.md) |

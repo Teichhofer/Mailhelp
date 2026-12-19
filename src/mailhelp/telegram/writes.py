@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from .. import state_names
 from ..domain.proposal import UNVERIFIED_LEGACY_ACTOR, Proposal, ProposalKind, ProposalStatus
 from ..domain.verification import VerificationState, WriteVerification
+from ..external import subtasks
 from ..external.confirmed import execute_confirmed
 from ..external.contracts import ExternalWriter, proposal_is_writable
 from ..external.roles import writer_for
@@ -30,8 +31,24 @@ _WRITE_STATES = {ProposalStatus.CONFIRMED, ProposalStatus.WRITING, ProposalStatu
                  ProposalStatus.SIMULATED, ProposalStatus.VERIFYING}
 
 
-def _status(proposal: Proposal) -> ProposalStatus:
-    return proposal.status
+def _due(proposal: Proposal) -> bool:
+    """A write still to do or to look up: the proposal itself or, 9.12.3, steps below a created task."""
+    return proposal.status in _WRITE_STATES or subtasks.pending(proposal)
+
+
+def steps_text(proposal: Proposal, counts: dict[str, int]) -> str:
+    """9.12.3: how many steps below the task exist now and what happened to the others."""
+    total = len(proposal.subtasks)
+    parts = [de("Teilschritte zu „{title}“: {created} von {total} angelegt.", title=proposal.title,
+                created=counts.get("created", 0), total=total)]
+    if counts.get("uncertain"):
+        parts.append(de("{count} unklar – Mailhelp gleicht sie weiter ab und sendet sie nicht erneut.",
+                        count=counts["uncertain"]))
+    if counts.get("blocked"):
+        parts.append(de("{count} nicht angelegt, weil die Freigabe nicht mehr gilt.", count=counts["blocked"]))
+    if counts.get("failed"):
+        parts.append(de("{count} vom Dienst abgelehnt.", count=counts["failed"]))
+    return " ".join(parts)
 
 
 class ProposalPersistence(Protocol):
@@ -87,6 +104,25 @@ class ConfirmedWriteExecutor:
         return writer_for(self.writers, proposal)
 
     def execute(self, proposal: Proposal) -> Proposal:
+        changed = proposal if subtasks.pending(proposal) else self._execute(proposal)
+        if not subtasks.pending(changed):
+            return changed
+        writer = self.writer_for(changed)
+        return changed if writer is None else self._steps(changed, writer)
+
+    def _steps(self, proposal: Proposal, writer: ExternalWriter) -> Proposal:
+        """9.12.3: the steps below a created task, each only while the confirmation still holds."""
+        before = subtasks.counts(proposal)
+        try:
+            done = subtasks.complete(proposal, writer, self.persistence.persist, self._authorized)
+        except Exception as exc:
+            return self._write_failed(proposal, exc)
+        after = subtasks.counts(done)
+        if after != before and set(after) != {"in_text"}:
+            self.telegram.send(self.chat_id, steps_text(done, after))
+        return done
+
+    def _execute(self, proposal: Proposal) -> Proposal:
         if not proposal_is_writable(proposal):
             return proposal
         if proposal.status == ProposalStatus.SIMULATED and proposal.simulation_notified:
@@ -340,7 +376,7 @@ class ConfirmedWriteExecutor:
         for name, signature in self.store.scan(state_names.PROPOSAL_PREFIX).items():
             if state_names.is_proposal_snapshot(name):
                 continue
-            if not repair and self.store.cached(name, Proposal, _status, signature) not in _WRITE_STATES:
+            if not repair and not self.store.cached(name, Proposal, _due, signature):
                 continue
             proposal = self.store.load_model(name, Proposal)
             assert isinstance(proposal, Proposal)
@@ -348,6 +384,6 @@ class ConfirmedWriteExecutor:
             # Also repairs a crash after the authoritative proposal file was
             # replaced but before its embedding MailState was replaced.
             self.persistence.persist(proposal)
-            if proposal.status in _WRITE_STATES:
+            if _due(proposal):
                 self.execute(proposal)
         self._repaired = True

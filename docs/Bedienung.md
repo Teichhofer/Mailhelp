@@ -220,6 +220,24 @@ wieder den „Vorschlag von Mailhelp“. Wie jede Änderung entsteht dabei eine 
 die frühere Freigabe gilt nicht mehr. Ändert Mailhelp einen Termin, der schon im Kalender steht, bleibt dessen
 Erinnerung, wie sie ist („Erinnerung: bleibt wie im Kalender“), damit sie nicht doppelt erscheint.
 
+### Teilschritte einer Aufgabe
+
+Ab 9.12.3 lässt sich eine umfangreiche Aufgabe in Teilschritte gliedern. Im Bearbeitungsbereich einer Aufgabe
+führt „Teilschritte bearbeiten“ zu einer eigenen Seite: Dort änderst du die Hauptaufgabe und jeden Teilschritt
+mit der Stelle der Mail, aus der er stammt („Quelle in der Mail“). Ein leerer Text entfernt einen Teilschritt,
+„Neuer Teilschritt“ fügt einen hinzu. Zählt die Beschreibung der Aufgabe mehrere Punkte auf, schlägt Mailhelp sie
+als Teilschritte vor; erst Speichern übernimmt sie. Wie jede Änderung entsteht eine neue Fassung, die du erneut
+freigibst – eine geänderte Liste macht die frühere Freigabe ungültig.
+
+Google Tasks und Todoist legen die Teilschritte als Unteraufgaben unter der Hauptaufgabe an, einen nach dem
+anderen. Microsoft To Do, CalDAV-Listen und Notion kennen keine Unteraufgaben; dort stehen die Teilschritte als
+Liste im Text der Aufgabe. Die Seite zeigt dafür unter „Vorschau beim Anbieter“, wie die Aufgabe dort aussieht.
+
+Bricht die Verbindung oder Mailhelp mittendrin ab, prüft Mailhelp beim nächsten Durchlauf zuerst, welche
+Teilschritte schon beim Anbieter stehen, und legt nur die fehlenden an – solange deine Freigabe noch gilt. Ein
+Teilschritt, dessen Anfrage den Anbieter vielleicht erreicht hat, wird nur gesucht und nie ein zweites Mal
+gesendet. Telegram meldet, wie viele Teilschritte angelegt sind.
+
 ## Nach dem Anlegen
 
 Mailhelp ruft jeden geschriebenen Eintrag frisch beim Anbieter ab:

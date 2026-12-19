@@ -103,6 +103,25 @@ class HttpWriter(CalendarOperations, TodoistOperations, HttpTransport, TargetWri
     def create(self, proposal: Proposal, key: str) -> dict[str, Any]:
         return self.prepare(proposal, key).operation()
 
+    @property
+    def supports_steps(self) -> bool:
+        """9.12.3: Todoist keeps steps below a task (``parent_id``); a calendar has none."""
+        return self.service == "todoist"
+
+    def create_step(self, parent_id: str, title: str, key: str, previous: str | None) -> dict[str, Any]:
+        """One Todoist step below the created task; Todoist keeps the order of creation."""
+        if self.service != "todoist":
+            raise ValueError("Google Kalender kennt keine Teilschritte")
+        body = {"content": title, "description": f"[{key}]", "project_id": self.target, "parent_id": parent_id}
+        self.logger.event("INFO", self.service, "step_create_started", call_id=key)
+        response = uncertain_write(lambda: self._post("/tasks", body, key))
+        try:
+            result = TodoistTaskResponse.model_validate(response.json())
+        except (ValueError, ValidationError) as exc:
+            raise ValueError(f"todoist: ungültige Antwort am Schlüsselpfad {validation_path(exc)}") from exc
+        self._read_cache.clear()
+        return {"id": str(result.id)}
+
     # 5.2: the read contract (``EntryReader``); every call is a fresh request, never the cache.
     def account_binding(self) -> str:
         return self._todoist_account() if self.service == "todoist" else self._calendar_account()

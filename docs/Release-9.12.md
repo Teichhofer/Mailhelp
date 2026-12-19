@@ -209,3 +209,70 @@ nicht aus; das bräuchte eine Prompt-Änderung mit Modelllauf und Freigabe.
   bestanden.
 - Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
 - `ruff` und `mypy` ohne Befund.
+
+**Commit.** `e683563b` – Mailhelp 9.12.2 – AP 39 – Erinnerungen nach Terminart vorschlagen.
+
+## AP 42 – Komplexe Aufgaben in Unteraufgaben gliedern (9.12.3)
+
+**Ausgangslage.** Eine Aufgabe war ein einzelner Eintrag. Mehrere Schritte („Formular ausfüllen,
+unterschreiben lassen, abgeben“) standen höchstens in der Beschreibung. Keine Schreiboperation kannte Teilergebnisse.
+
+**Umsetzung.**
+
+- *Modell.* `Proposal.subtasks` enthält bis zu 20 Teilschritte mit stabilem Schlüssel (`s1`, `s2`, …), Text und
+  Quelle. Sie gehören zur bestätigten Version. `Proposal.subtask_results` hält je Schlüssel das Ergebnis. Beide
+  fehlen in der gespeicherten Form, solange sie leer sind; ältere Dateien und Versionshashes bleiben unverändert
+  (Schema-Schnappschüsse neu geschrieben).
+- *Bearbeiten.* `/vorschlag/<mail>/<vorschlag>/teilschritte` (Link „Teilschritte bearbeiten“ im
+  Bearbeitungsbereich jeder offenen Aufgabe) ändert Hauptaufgabe, Teilschritte und Quellen einzeln. Ein leerer Text
+  entfernt einen Schritt; ein neuer erhält den nächsten freien Schlüssel, die anderen behalten ihren. Ohne
+  Teilschritte bietet die Seite die Listenpunkte der Beschreibung an (deterministisch, ohne KI-Aufruf). Speichern
+  geht über den versionsgebundenen EDIT-Befehl mit Sitzung, CSRF, Version in der Adresse und Einmalschlüssel. Es
+  entsteht eine neue Version; eine Freigabe der älteren Version wird abgelehnt.
+- *Dienste mit Hierarchie.* Google Tasks (`parent`, Reihenfolge über `previous`) und Todoist (`parent_id`).
+- *Dienste ohne Hierarchie.* Microsoft To Do, CalDAV-Listen und Notion erhalten die Teilschritte mit der Aufgabe
+  als Liste im Text (`subtasks.flat_text`), in einer einzigen Operation; die Nachleseprüfung erwartet denselben
+  Text. Die Seite zeigt diese flache Darstellung als „Vorschau beim Anbieter“.
+- *Schreiben.* Erst nach der Anlage (und Prüfung) der Hauptaufgabe schreibt `external/subtasks.complete` die
+  Teilschritte, jeder mit dem Schlüssel `mailhelp:<mail>:<vorschlag>:v<version>:<schritt>`. Für einen Schritt
+  ohne Ergebnis folgen nacheinander:
+  1. erneute Prüfung der Freigabe (Websitzung und unveränderte Version; sonst `blocked` für alle offenen),
+  2. Abgleich über den Schlüssel,
+  3. Vermerk `writing`,
+  4. Anfrage,
+  5. Vermerk `created` mit externer ID.
+
+  Ein Schritt mit `writing` oder `uncertain` wird nur abgeglichen und nie erneut gesendet.
+  `ConfirmedWriteExecutor.resume` nimmt angelegte Aufgaben mit offenen Teilschritten bei jedem Durchlauf wieder
+  auf. Telegram meldet jede Änderung der Zählung, etwa „Teilschritte zu „…“: 3 von 3 angelegt.“
+
+**Offener Punkt.** Die KI schlägt keine Teilschritte vor; das bräuchte eine Prompt-Änderung mit Modelllauf und
+Freigabe. Vorgeschlagen werden nur Aufzählungen der Beschreibung.
+
+**Tests.**
+
+- `tests/web/test_task_steps_912.py` (14 Tests), darunter:
+  - `test_acceptance_editing_steps_makes_a_new_version_and_the_older_confirmation_is_refused`
+  - `test_acceptance_after_an_abort_after_two_of_three_steps_only_the_missing_step_follows`: Abbruch während der
+    Antwort auf Schritt 2; beim Neustart wird Schritt 2 über seinen Schlüssel gefunden, nur Schritt 3 gesendet, drei
+    Unteraufgaben insgesamt.
+  - `test_acceptance_a_step_is_written_only_while_the_confirmation_still_holds`
+  - `test_a_step_whose_request_may_have_arrived_is_not_sent_again`
+- `tests/external/test_step_writing_912.py` (14 Tests) gegen simulierte Google-Tasks- und Todoist-APIs:
+  Reihenfolge und Elternaufgabe, Abgleich nach Abbruch, verlorene Antwort, abgelehnter Schritt, flache
+  Darstellung, Kartentexte.
+
+**Nebenbefund (behoben).** Formulare sind auf 20 Felder begrenzt; die Teilschritt-Seite braucht bei 20 Schritten
+45. Für `/teilschritte` gelten 60 Felder; `test_wrong_input_is_shown_again_and_saves_nothing` prüft 20 Schritte
+plus einen neuen.
+
+**Ergebnis.**
+- `devtools.check full`: 8.024 Tests bestanden, 1 übersprungen; 100 % Zeilen- und Branch-Abdeckung.
+- Lasttests: 4 bestanden. `test_load_result_latency.py` überschritt die Grenze einmal (Median 531 ms bei 500 ms).
+  Die Grenze bleibt unverändert. Ein A/B-Vergleich mit 9.12.2 (`e683563b`), abwechselnd je 10 Einzelläufe:
+  - 9.12.3: 10 von 10 bestanden, Mediane 441–498 ms.
+  - 9.12.2: 9 von 10 bestanden, Mediane 417–511 ms.
+
+  Das ist kein Rückschritt, sondern der bekannte knappe Abstand unter Windows (siehe Release 9.8).
+- Browsersuite: 1.144 bestanden, 234 übersprungen, Exit-Code 0.
+- `ruff` und `mypy` ohne Befund.

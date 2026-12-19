@@ -75,6 +75,7 @@ from .site_registry import WebSiteOptions, register_core_routes
 from .status_accounts import AccountInfo, account_rows, configured_accounts
 from .status_details import StatusDetails
 from .status_pages import ServiceInfo, status_page
+from .task_steps_site import TaskStepsSite
 from .usage_site import UsageSite
 
 FORM_TYPE = "application/x-www-form-urlencoded"
@@ -132,6 +133,7 @@ class MailhelpSite:
         self.archive_questions = ArchiveQuestionsSite(self)
         self.inline_editing = InlineEditing(self)
         self.calendar_day = CalendarDaySite(self)
+        self.task_steps = TaskStepsSite(self)
         self.mail_threads = MailThreads(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
@@ -188,6 +190,8 @@ class MailhelpSite:
             return request.form(max_num_fields=200 if request.path in {"/themen/lernen", "/lernen/entscheidungen"} else
                                 120 if request.path.startswith("/serie/")
                                 or request.path in {"/einstellungen/speichern", "/einstellungen/allgemein"}
+                                # 9.12.3: text and source of up to 20 steps, the new one and the main task.
+                                else 60 if request.path.endswith("/teilschritte")
                                 else 20)
         except (UnicodeDecodeError, ValueError):
             return Response.text(400, msg("Ungültige Formulardaten."))

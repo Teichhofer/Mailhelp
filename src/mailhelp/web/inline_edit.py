@@ -261,6 +261,9 @@ class Editor:
         day_link = (f'<p><a href="/vorschlag/{e(proposal.source_mail_id)}/{e(proposal.id)}/kalendertag'
                     f'?version={self.version}">{e(tr("Kalendertag ansehen"))}</a></p>'
                     if event and proposal.start is not None else "")
+        # 9.12.3: the steps of a task and their sources, each edited on its own page.
+        day_link += (f'<p><a href="/vorschlag/{e(proposal.source_mail_id)}/{e(proposal.id)}/teilschritte">'
+                     f'{e(tr("Teilschritte bearbeiten"))}</a></p>' if not event else "")
         return (f'<details class="inline-edit" id="{self.ident}"{" open" if opened else ""}>'
                 f'<summary>{e(tr("Bearbeiten"))}</summary>'
                 f'<form method="post" action="{e(action)}" class="inline-edit-form">'

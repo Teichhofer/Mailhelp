@@ -1942,6 +1942,22 @@
           "$ref": "#/$defs/ProposalStatus",
           "default": "pending_confirmation"
         },
+        "subtask_results": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SubtaskResult"
+          },
+          "maxProperties": 20,
+          "title": "Subtask Results",
+          "type": "object"
+        },
+        "subtasks": {
+          "items": {
+            "$ref": "#/$defs/Subtask"
+          },
+          "maxItems": 20,
+          "title": "Subtasks",
+          "type": "array"
+        },
         "target": {
           "maxLength": 500,
           "minLength": 1,
@@ -2321,6 +2337,71 @@
         }
       },
       "title": "ReminderChoice",
+      "type": "object"
+    },
+    "Subtask": {
+      "additionalProperties": false,
+      "description": "9.12.3: one step of a task with a key that stays the same across versions and the mail text it comes from.",
+      "properties": {
+        "key": {
+          "pattern": "^s[0-9]{1,3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "source": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Source",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title"
+      ],
+      "title": "Subtask",
+      "type": "object"
+    },
+    "SubtaskResult": {
+      "additionalProperties": false,
+      "description": "9.12.3: what happened to one step of a created task.\n\n``writing`` is recorded before the request, ``created`` with the entry's id after it; ``uncertain`` may have\nreached the service and is only looked up again; ``blocked`` was not written because the confirmation no longer\nheld; ``failed`` was refused; ``in_text`` went into the task's text for a service without steps.",
+      "properties": {
+        "external_id": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Id"
+        },
+        "state": {
+          "enum": [
+            "writing",
+            "created",
+            "uncertain",
+            "blocked",
+            "failed",
+            "in_text"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "SubtaskResult",
       "type": "object"
     },
     "Summary": {

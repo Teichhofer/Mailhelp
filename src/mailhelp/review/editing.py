@@ -8,10 +8,12 @@ from zoneinfo import ZoneInfo
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 
 from ..domain.proposal import (
+    MAX_SUBTASKS,
     Proposal,
     ProposalKind,
     ProposalStatus,
     ReminderChoice,
+    Subtask,
     required_revision_questions,
     settled_conflict_questions,
     time_question,
@@ -32,6 +34,8 @@ class ProposalEditPatch(BaseModel):
     meeting_mode: Literal["video", "in_person", "hybrid", "unknown"] | None = None
     # 9.12.2: "auto" follows the suggestion, "none" means no reminder, a number the minutes before the start.
     reminder: str | None = Field(default=None, pattern=r"^(?:auto|none|\d{1,5})$")
+    # 9.12.3: the whole list of steps of a task; a step keeps its key while it is edited.
+    subtasks: list[Subtask] | None = Field(default=None, max_length=MAX_SUBTASKS)
 
 
 def reminder_choice(value: str) -> ReminderChoice | None:
@@ -70,8 +74,10 @@ def edit_proposal(previous: Proposal, patch: ProposalEditPatch, zone: str, targe
     calendar_fields = {"start", "end", "all_day", "location", "video_link", "meeting_mode", "reminder"}
     if previous.kind == ProposalKind.TASK and set(changes) & calendar_fields:
         raise ValueError("Aufgaben haben keine Kalenderfelder")
-    if previous.kind == ProposalKind.EVENT and "due" in changes:
-        raise ValueError("Termine haben keine Aufgabenfrist")
+    if previous.kind == ProposalKind.EVENT and {"due", "subtasks"} & changes.keys():
+        raise ValueError("Termine haben keine Aufgabenfrist und keine Teilschritte")
+    if "subtasks" in changes:
+        changes["subtasks"] = [Subtask.model_validate(item) for item in changes["subtasks"] or []]
     for field in {"due", "start", "end"} & changes.keys():
         changes[field] = local_time(changes[field], zone, bool(changes.get("all_day", previous.all_day)))
     if changes.get("video_link") and not changes["video_link"].startswith("https://"):

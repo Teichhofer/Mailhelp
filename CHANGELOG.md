@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.12.3 – Komplexe Aufgaben in Unteraufgaben gliedern (AP 42)
+
+- Neue Seite **Teilschritte bearbeiten** für jede offene Aufgabe: Hauptaufgabe, Teilschritte und deren Quelle in
+  der Mail einzeln ändern; Aufzählungen der Beschreibung werden als Teilschritte vorgeschlagen. Speichern erzeugt
+  eine neue Version, die erneut bestätigt werden muss.
+- Google Tasks und Todoist erhalten die Teilschritte als Unteraufgaben; Microsoft To Do, CalDAV und Notion als
+  Liste im Aufgabentext, mit Vorschau auf der Seite.
+- Jeder Teilschritt ist an Version und eigenen Schlüssel gebunden und wird nach der Anlage einzeln vermerkt. Nach
+  einem Abbruch gleicht Mailhelp zuerst ab und legt nur fehlende, weiterhin freigegebene Teilschritte an; ein
+  unklarer Teilschritt wird nie erneut gesendet.
+
 ## 9.12.2 – Erinnerungen nach Terminart vorschlagen (AP 39)
 
 - Neue Termine erhalten eine Erinnerung passend zur Art: Reisen 3 Stunden, Arzt, Amt und Prüfung 1 Stunde,

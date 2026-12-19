@@ -17,6 +17,7 @@ from .contracts import (
     validation_path,
 )
 from .provider import ProviderWriter
+from .subtasks import flat_text
 from .verification import EntryRead, task_facts
 
 GRAPH = "https://graph.microsoft.com/v1.0"
@@ -85,7 +86,7 @@ class MicrosoftTodo(GraphResource, ProviderWriter):
             raise ValueError(f"{self.label} akzeptiert nur Aufgaben")
         payload: dict[str, Any] = {
             "title": proposal.title,
-            "body": {"contentType": "text", "content": f"{proposal.description}\n\n[{key}]".strip()},
+            "body": {"contentType": "text", "content": f"{flat_text(proposal)}\n\n[{key}]".strip()},
             "linkedResources": [{"applicationName": "Mailhelp", "displayName": "Mailhelp", "externalId": key}]}
         if isinstance(proposal.due, datetime):
             payload["dueDateTime"] = {"dateTime": proposal.due.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
@@ -100,7 +101,7 @@ class MicrosoftTodo(GraphResource, ProviderWriter):
     def expected_facts(self, proposal: Proposal, key: str) -> dict[str, Any] | None:
         if proposal.kind != ProposalKind.TASK:
             return None
-        return task_facts(proposal.title, f"{proposal.description}\n\n[{key}]".strip(), _todo_day(proposal.due),
+        return task_facts(proposal.title, f"{flat_text(proposal)}\n\n[{key}]".strip(), _todo_day(proposal.due),
                           self.target)
 
     def read_entry(self, external_id: str) -> EntryRead | None:
