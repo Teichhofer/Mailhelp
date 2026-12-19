@@ -1309,6 +1309,18 @@
   "title": "Follow-up questions and contradictions"
  },
  {
+  "id": "bedienung/geaenderte-einladungen",
+  "path": [
+   "Everyday operation",
+   "Follow-up questions and contradictions",
+   "Changed invitations"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 9.11.1 Mailhelp recognises a new revision of a calendar invitation by its identifier (UID) and revision number (SEQUENCE). If Mailhelp created the event of an earlier revision, the new revision becomes a change of exactly that entry; if there are several such entries, you choose the right one. If the invitation changes only one event of a series, Mailhelp looks for exactly that event by its original start – the other events of the series stay unchanged. An older revision that arrives after a newer one changes nothing and appears as already existing. The card shows “Current and new event” side by side in the time zone of the calendar entry. Nothing is written until you confirm this version.",
+  "title": "Changed invitations"
+ },
+ {
   "id": "bedienung/videolink-fuer-einen-bestehenden-termin",
   "path": [
    "Everyday operation",

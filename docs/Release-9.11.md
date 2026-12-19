@@ -57,3 +57,56 @@ Verlauf, auch wenn Antworten auf sie verweisen. Die Analyse der KI nutzt den Ver
 
 **Rückkehr.** Auf 9.10.11 zurück ohne Datenänderung; die Karte entfällt, der zusätzliche Indexeintrag wird nur
 im Speicher gehalten.
+
+**Commit.** `f3e539e8` – Mailhelp 9.11.0 – AP 24 – Zusammengehörige Mailverläufe erkennen.
+
+## AP 28 – Terminverschiebungen dem bestehenden Termin zuordnen (9.11.1)
+
+**Ausgangslage.** Seit 4.6 findet `CalendarTargetFinder` den Zieltermin einer Änderung über einen verwandten
+Titel im Fenster um das frühere Datum. Eine Kalendereinladung wurde dagegen stets als neuer Termin gelesen: Die
+Vorprüfung suchte nur im Fenster ±1 Tag um den neuen Beginn. Eine um eine Woche verschobene Einladung (gleiche
+UID, höhere SEQUENCE) ergab deshalb einen zweiten Termin, und der alte blieb stehen. RECURRENCE-ID wurde nicht
+gelesen, sodass bei einer verschobenen Serieninstanz jede Instanz mit passendem Titel als Ziel infrage kam. Eine
+ältere Fassung, die nach einer neueren eintraf, wurde wie eine neue Einladung behandelt. Die Karte nannte
+Änderungen nur als Textzeilen („Beginn … → …“) ohne Zeitzone.
+
+**Umsetzung.** Der iCalendar-Parser liest `RECURRENCE-ID`; der vorbereitete Mailinhalt enthält den Schlüssel nur,
+wenn er vorhanden ist, sodass die Analyseeingabe aller anderen Einladungen unverändert bleibt. Vorschläge aus
+Einladungen mit UID tragen `invitation` (UID, SEQUENCE, RECURRENCE-ID). `proposals/invitation_match.py` ordnet
+vor der Vorprüfung zu: Liegt bei einer anderen Mail eine höhere SEQUENCE derselben UID und Serieninstanz im
+selben Zielprofil vor, endet der Vorschlag als „bereits vorhanden“ mit Hinweis auf die neuere Fassung und läuft
+nicht durch die Vorprüfung. Hat Mailhelp den Termin einer früheren Fassung angelegt, wird der Vorschlag zur
+Änderung genau dieses Eintrags (`target_event_id`); bei mehreren Einträgen werden sie zur Auswahl angeboten, und
+die Vorprüfung behält diese Auswahl. Eine Instanz einer fremden Serie wird zur Änderung mit `original_date`;
+`CalendarTargetFinder` lässt dann nur den Eintrag zu, dessen ursprünglicher Beginn (`originalStartTime`, sonst
+Beginn) der RECURRENCE-ID entspricht – die Serie selbst listet Google mit `singleEvents` nicht, und der
+Schreibzugriff ändert nur die Instanz. Beim Treffer speichert der Vorschlag `previous_interval` (Beginn, Ende,
+Zeitzone des Eintrags); Karte und Detailansicht zeigen „Bisheriger und neuer Termin (Zone)“ als Tabelle. Die
+neuen Felder fehlen in der gespeicherten Form, solange sie leer sind; vorhandene Vorschläge behalten Format und
+Versionshash. `CalendarOverlapEvent` liest `recurringEventId` und `originalStartTime`; der Dublettenprüfer erhält
+sie nicht. Geschrieben wird nur die bestätigte Version (versionsgebunden wie bisher).
+
+**Tests.** `tests/services/test_invitation_match_911.py` (16 Tests), darunter
+`test_acceptance_a_moved_series_instance_changes_only_that_instance_after_confirmation` (simulierter
+Google-Kalender mit drei Serieninstanzen und einem ähnlich benannten Termin: Ziel ist genau die Instanz, vor der
+Bestätigung kein Schreibzugriff, danach genau ein PATCH auf diese Instanz, alle anderen Einträge unverändert),
+`test_acceptance_an_older_invitation_does_not_override_a_newer_change`,
+`test_several_entries_of_earlier_revisions_are_offered_for_selection`,
+`test_offered_entries_stay_offered_until_the_user_picks_one`, nicht gefundene Instanz, Vergleichstabelle in der
+Zeitzone des Eintrags (auch ganztägig, unbekannte Zone, Englisch), Karte ohne Tabelle bei einer Absage sowie
+`test_the_pipeline_settles_an_older_revision_before_the_pre_check` (zwei Mails durch den Orchestrator). Browser:
+`ui_tests/test_ui_event_change.py` (Tabelle mit Zone, Layout- und Barrierefreiheitsprüfung auf Desktop,
+schmalem Telefon und iPhone). Die Schema-Schnappschüsse von `Proposal` und den Modellen, die Vorschläge
+enthalten, wurden neu geschrieben; alte Dateien bleiben ohne Migration gültig.
+
+**Ergebnis.** Python: 7.810 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung, fünf Lasttests
+bestanden. Browser: 1.135 bestanden, 234 übersprungen, Exit 0.
+
+**Grenzen.** Ohne UID (Einladung ohne Kalenderanhang) bleibt es bei der bisherigen Titelsuche. Outlook und
+CalDAV liefern keinen ursprünglichen Beginn; dort zählt der aktuelle Beginn der Instanz, sodass eine schon von
+Hand verschobene Instanz als nicht gefunden gilt und erfragt wird. Ein offener (noch nicht angelegter) Vorschlag
+einer früheren Fassung wird nicht automatisch ersetzt; beide erscheinen wie bisher im Vorschlagsabgleich.
+
+**Rückkehr.** Auf 9.11.0 zurück ohne Migration. Vorschläge, die 9.11.1 mit `invitation` oder
+`previous_interval` gespeichert hat, und Mails mit `recurrence_id` im Kalenderanhang liest 9.11.0 nicht; sie vor
+der Rückkehr abschließen oder verwerfen.

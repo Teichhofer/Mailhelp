@@ -32,6 +32,7 @@ from ..mailbox.imap import FetchedMail
 from ..mailbox.mailbox_settings import effective_settings, effective_topics, mailbox_fingerprint, mailbox_topic_policy
 from ..persistence.archive import record_analysis
 from ..persistence.storage import JsonStore
+from ..proposals.invitation_match import InvitationMatcher
 from ..proposals.precheck import DuplicatePreCheckService
 from ..proposals.proposal_reconciliation import Matcher, ProposalReconciliationService
 from . import orchestrator_failures, orchestrator_proposals
@@ -89,6 +90,8 @@ class Orchestrator:
         # test and production mode.
         self.sender_store = opt.sender_store or store
         self.precheck = opt.precheck or DuplicatePreCheckService(logger=self.logger)
+        # 9.11.1: revised invitations find the event of their earlier revision before the pre-check.
+        self.invitations = InvitationMatcher(store)
         # 4.8: the reply draft service when smart replies are configured (set by the runtime).
         self.drafts: Any = None
         self.vision = opt.vision

@@ -92,6 +92,26 @@ class CalendarCandidate(StrictModel):
     end: date | datetime
 
 
+class InvitationIdentity(StrictModel):
+    """9.11.1: the iCalendar identity of an invitation: its UID, its revision and the series instance it changes.
+
+    A higher SEQUENCE is a newer revision of the same invitation; RECURRENCE-ID names the original start of the
+    one instance of a series the invitation changes (RFC 5545).
+    """
+
+    uid: str = Field(min_length=1, max_length=500)
+    sequence: int = Field(default=0, ge=0)
+    recurrence_id: date | datetime | None = None
+
+
+class PreviousInterval(StrictModel):
+    """9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses."""
+
+    start: date | datetime
+    end: date | datetime
+    timezone: str = Field(default="", max_length=100)
+
+
 class CalendarSupplement(StrictModel):
     """7.9: a confirmed field change of an existing calendar entry, bound to its target.
 

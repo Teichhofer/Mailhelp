@@ -71,6 +71,10 @@ If the email names a weekday that does not match the date (such as Tuesday, 19.1
 Mailhelp first asks “Weekday and calendar date contradict each other.” The question stays open until you name
 the right day; an end time alone does not answer it. Weekdays in quoted older emails do not count.
 
+### Changed invitations <!-- mailhelp-id:bedienung/geaenderte-einladungen -->
+
+From 9.11.1 Mailhelp recognises a new revision of a calendar invitation by its identifier (UID) and revision number (SEQUENCE). If Mailhelp created the event of an earlier revision, the new revision becomes a change of exactly that entry; if there are several such entries, you choose the right one. If the invitation changes only one event of a series, Mailhelp looks for exactly that event by its original start – the other events of the series stay unchanged. An older revision that arrives after a newer one changes nothing and appears as already existing. The card shows “Current and new event” side by side in the time zone of the calendar entry. Nothing is written until you confirm this version.
+
 ### Video link for an existing event <!-- mailhelp-id:bedienung/videolink-fuer-einen-bestehenden-termin -->
 
 If an online event is already in the calendar without a dial-in link and a later email provides the link, Mailhelp does not create a second event. The card shows “Update existing event: add video link” with the link; only **Update existing event** writes it into the description of the existing event. Title, times, attendees and your notes stay unchanged.

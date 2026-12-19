@@ -171,12 +171,26 @@ def _diff_box(view: ProposalView) -> str:
         candidates = (f'<div class="diff-box"><p>📅 <strong>{tr("Passende Kalendertermine:")}</strong></p>'
                       f"<ol>{items}</ol></div>")
     supplement = _supplement_box(view.calendar_supplement)
+    candidates += _comparison(view)
     if not view.time_changes:
         return candidates + supplement
     lines = "".join(_change_line(str(change)) for change in view.time_changes)
     heading = tr("Terminänderung gegenüber dem Kalender:")
     return (candidates + f'<div class="diff-box"><p>🔄 <strong>{heading}</strong></p>'
             f"<ul>{lines}</ul></div>" + supplement)
+
+
+def _comparison(view: ProposalView) -> str:
+    """9.11.1: the existing entry and the change side by side, in the entry's own time zone."""
+    if view.comparison is None:
+        return ""
+    zone, rows = view.comparison
+    body = "".join(f'<tr><th scope="row">{e(label)}</th><td>{e(before)}</td><td><strong>{e(after)}</strong></td></tr>'
+                   for label, before, after in rows)
+    return (f'<div class="diff-box"><table class="change-compare">'
+            f'<caption>{e(tr("Bisheriger und neuer Termin ({zone})", zone=zone))}</caption>'
+            f'<thead><tr><th scope="col">{e(tr("Angabe"))}</th><th scope="col">{e(tr("Bisher"))}</th>'
+            f'<th scope="col">{e(tr("Neu"))}</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def _supplement_box(supplement: CalendarSupplement | None) -> str:

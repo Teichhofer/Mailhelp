@@ -39,11 +39,11 @@ from .experience import ExperienceSite
 from .global_search import GlobalSearch
 from .http import Request, Response
 from .inline_edit import InlineEditing
-from .mail_threads import MailThreads
 from .invitation_site import InvitationSite
 from .iserv_site import IServSite
 from .learning_overview import LearningOverviewSite
 from .login_site import PAIR_COOKIE, SESSION_COOKIE, LoginSite
+from .mail_threads import MailThreads
 from .mailbox_add_site import MailboxAddSite
 from .mailbox_site import MailboxSite
 from .pages import (

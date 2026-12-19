@@ -1855,6 +1855,8 @@ CATALOG: dict[str, str] = {
     'Zurück zur Übersicht': 'Back to the overview',
     '{name} (bisher)': '{name} (current)',
     'Änderung speichern': 'Save change',
+    # 9.11.1 change of an existing event
+    'Bisheriger und neuer Termin ({zone})': 'Current and new event ({zone})',
     # 9.11.0 mail thread
     'Antwort auf': 'Reply to',
     'Die Verweise der Mails widersprechen sich; die Reihenfolge folgt dem Eingang.':

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.11.1 – Terminverschiebungen dem bestehenden Termin zuordnen (AP 28)
+
+- Eine neue Fassung einer Kalendereinladung (gleiche UID, höhere SEQUENCE) ändert den Termin, den Mailhelp für
+  eine frühere Fassung angelegt hat, statt einen zweiten anzulegen; passen mehrere, wählst du.
+- Ändert die Einladung nur einen Termin einer Serie (RECURRENCE-ID), wird genau dieser Termin geändert, die
+  Serie bleibt unverändert.
+- Eine ältere Fassung, die nach einer neueren eintrifft, ändert nichts und erscheint als bereits vorhanden.
+- Karte und Detailansicht zeigen „Bisheriger und neuer Termin“ mit der Zeitzone des Kalendereintrags.
+  Geschrieben wird weiterhin erst nach Bestätigung der Version.
+
 ## 9.11.0 – Zusammengehörige Mailverläufe erkennen (AP 24)
 
 - Die Mailseite zeigt die Karte **Mailverlauf**, wenn eine Mail zu einem Gespräch gehört: alle gespeicherten

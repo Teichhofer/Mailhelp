@@ -17,6 +17,7 @@ from ..domain.proposal import (
     CalendarCandidate,
     DuplicateMatchInfo,
     DuplicateSource,
+    PreviousInterval,
     Proposal,
     ProposalClassification,
     ProposalStatus,
@@ -60,6 +61,13 @@ def keep_calendar_end(proposal: Proposal, existing: CalendarOverlapEvent) -> Pro
                                        "default_duration_minutes": None})
 
 
+def _same_moment(value: date | datetime | None, wanted: date | datetime) -> bool:
+    """The same day, or the same instant in any zone; a day never equals an instant."""
+    if value is None or isinstance(value, datetime) != isinstance(wanted, datetime):
+        return False
+    return value == wanted
+
+
 def _midnight(day: date) -> datetime:
     return datetime.combine(day, datetime.min.time(), UTC)
 
@@ -79,6 +87,9 @@ class CalendarTargetFinder:
             if existing is None:
                 return self._open(proposal, [], GONE)
             return self._targeted(proposal, existing)
+        if proposal.invitation is not None and proposal.calendar_candidates:
+            # 9.11.1: several entries of earlier revisions were offered; only the user picks one of them.
+            return proposal
         matches = self._matches(proposal)
         if matches is None:
             return proposal
@@ -114,7 +125,12 @@ class CalendarTargetFinder:
         else:
             return None
         title = proposal.base_title or proposal.title
-        return self.writer.search_events(title, _midnight(reference - radius), _midnight(reference + radius + NEAR))
+        found = self.writer.search_events(title, _midnight(reference - radius), _midnight(reference + radius + NEAR))
+        instance = proposal.invitation.recurrence_id if proposal.invitation is not None else None
+        if instance is None:
+            return found
+        # 9.11.1: one instance of a series is meant; only the entry that started then qualifies, never the series.
+        return [item for item in found if _same_moment(raw_moment(item.originalStartTime or item.start), instance)]
 
     def _times(self, proposal: Proposal, existing: CalendarOverlapEvent) -> dict[str, Any]:
         """Times the confirmed write uses; missing ones are taken from the calendar entry."""
@@ -143,9 +159,13 @@ class CalendarTargetFinder:
     def _targeted(self, proposal: Proposal, existing: CalendarOverlapEvent) -> Proposal:
         proposal = keep_calendar_end(proposal, existing)
         times = self._times(proposal, existing)
+        old_start, old_end = raw_moment(existing.start), raw_moment(existing.end)
+        previous = (PreviousInterval(start=old_start, end=old_end,
+                                     timezone=existing.start.get("timeZone") or self.writer.calendar_timezone or "")
+                    if old_start is not None and old_end is not None else None)
         updated = proposal.model_copy(update={
             **times, **({"known_temporal_facts": None, "end_origin": "calendar"} if times else {}),
-            "target_event_id": existing.id, "calendar_candidates": [],
+            "target_event_id": existing.id, "calendar_candidates": [], "previous_interval": previous,
             "is_cancellation": proposal.classification == ProposalClassification.CANCELLATION})
         changes: list[str] = []
         if updated.start is not None and updated.end is not None:
@@ -164,6 +184,7 @@ class CalendarTargetFinder:
             return proposal.model_copy(update={
                 "status": ProposalStatus.ALREADY_EXISTS, "open_questions": [], "target_event_id": None,
                 "calendar_candidates": [], "is_cancellation": False, "time_changes": [], "calendar_supplement": None,
+                "previous_interval": None,
                 "duplicate_match": DuplicateMatchInfo(
                     source=DuplicateSource.GOOGLE_CALENDAR, external_id=existing.id,
                     external_link=existing.htmlLink, matched_title=existing.summary or proposal.title,
@@ -190,7 +211,7 @@ class CalendarTargetFinder:
             if candidate is not None]
         cleared = proposal.model_copy(update={"target_event_id": None, "is_cancellation": False,
                                               "time_changes": [], "calendar_candidates": candidates,
-                                              "calendar_supplement": None})
+                                              "calendar_supplement": None, "previous_interval": None})
         kept = [item for item in proposal.open_questions if item not in _OWN_QUESTIONS]
         questions = list(dict.fromkeys([question, *kept, *(item for item in required_revision_questions(cleared)
                                                             if item not in TARGET_QUESTIONS)]))

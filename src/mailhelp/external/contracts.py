@@ -101,6 +101,10 @@ class CalendarListResponse(IntegrationModel):
     items: list[CalendarEventResponse]
 
 
+# What the duplicate matcher never sees of a calendar entry: its link and (9.11.1) the series fields.
+MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime"})
+
+
 class CalendarOverlapEvent(IntegrationModel):
     id: str = Field(min_length=1)
     summary: str = Field(default="", max_length=500)
@@ -112,6 +116,9 @@ class CalendarOverlapEvent(IntegrationModel):
     # 7.9: conference links from the provider's own fields (Google hangoutLink/conferenceData,
     # Outlook onlineMeeting); compared like links in the description, never fetched.
     conference_links: list[str] = Field(default_factory=list, max_length=10)
+    # 9.11.1: an instance of a series names its series and its original start (Google ``singleEvents``).
+    recurringEventId: str | None = Field(default=None, max_length=500)
+    originalStartTime: dict[str, str] | None = None
 
     @model_validator(mode="before")
     @classmethod

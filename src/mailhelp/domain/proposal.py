@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
-from pydantic import AnyHttpUrl, Field, model_validator
+from pydantic import AnyHttpUrl, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from ._base import CalendarDate, StrictModel
 from .event_series import series_key
@@ -44,7 +44,13 @@ from .proposal_models import (
     FieldConflict as FieldConflict,
 )
 from .proposal_models import (
+    InvitationIdentity as InvitationIdentity,
+)
+from .proposal_models import (
     KnownTemporalFacts as KnownTemporalFacts,
+)
+from .proposal_models import (
+    PreviousInterval as PreviousInterval,
 )
 from .proposal_models import (
     ProposalCertainty as ProposalCertainty,
@@ -61,6 +67,9 @@ from .proposal_models import (
 from .proposal_models import (
     ProposalStatus as ProposalStatus,
 )
+
+# 9.11.1: optional additions that older releases do not know; absent in the stored form while empty.
+OMITTED_WHEN_EMPTY = ("invitation", "previous_interval")
 
 
 class Proposal(StrictModel):
@@ -172,6 +181,18 @@ class Proposal(StrictModel):
     separated_from: list[ProposalReference] = Field(default_factory=list, max_length=50)
     # 5.9.2: competing values of merged sources, each tied to one open question.
     field_conflicts: list[FieldConflict] = Field(default_factory=list, max_length=10)
+    # 9.11.1: the invitation this event comes from and the entry's times before a change. Both are left out
+    # of the stored form while empty, so proposals without them keep their form and their version hash.
+    invitation: InvitationIdentity | None = None
+    previous_interval: PreviousInterval | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_additions(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for key in OMITTED_WHEN_EMPTY:
+            if data.get(key) is None:
+                data.pop(key, None)
+        return data
 
     @property
     def is_creatable(self) -> bool:

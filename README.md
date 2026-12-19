@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.11.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.11.1 ordnet eine geänderte Kalendereinladung dem bestehenden Termin zu (UID, Fassung, Serieninstanz),
+lässt eine ältere Fassung nichts überschreiben und zeigt bisherigen und neuen Termin mit Zeitzone nebeneinander.
 
 Version 9.11.0 erkennt zusammengehörige Mails über ihre Kopfzeilen und zeigt auf der Mailseite die Karte
 **Mailverlauf**: jede Mail des Gesprächs mit Link, Grund der Zuordnung und ihrem eigenen Text, ohne Zitate

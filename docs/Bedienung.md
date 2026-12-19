@@ -124,6 +124,16 @@ Donnerstag), fragt Mailhelp zuerst „Wochentag und Kalenderdatum widersprechen 
 offen, bis du den richtigen Tag nennst; eine Endzeit allein beantwortet sie nicht. Wochentage in zitierten
 älteren Mails zählen dabei nicht.
 
+### Geänderte Einladungen
+
+Ab 9.11.1 erkennt Mailhelp eine neue Fassung einer Kalendereinladung an ihrer Kennung (UID) und ihrer
+Fassungsnummer (SEQUENCE). Hat Mailhelp den Termin einer früheren Fassung angelegt, wird die neue Fassung zur
+Änderung genau dieses Eintrags; gibt es mehrere solche Einträge, wählst du den richtigen. Ändert die Einladung
+nur einen Termin einer Serie, sucht Mailhelp genau diesen Termin anhand seines ursprünglichen Beginns – die
+übrigen Termine der Serie bleiben unverändert. Eine ältere Fassung, die nach einer neueren eintrifft, ändert
+nichts und erscheint als bereits vorhanden. Die Karte zeigt „Bisheriger und neuer Termin“ mit der Zeitzone des
+Kalendereintrags nebeneinander. Geschrieben wird erst nach deiner Bestätigung dieser Version.
+
 ### Videolink für einen bestehenden Termin
 
 Steht ein Online-Termin schon ohne Einwahllink im Kalender und liefert eine spätere Mail den Link,

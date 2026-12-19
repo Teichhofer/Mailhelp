@@ -729,6 +729,46 @@
       "title": "FieldConflict",
       "type": "object"
     },
+    "InvitationIdentity": {
+      "additionalProperties": false,
+      "description": "9.11.1: the iCalendar identity of an invitation: its UID, its revision and the series instance it changes.\n\nA higher SEQUENCE is a newer revision of the same invitation; RECURRENCE-ID names the original start of the\none instance of a series the invitation changes (RFC 5545).",
+      "properties": {
+        "recurrence_id": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recurrence Id"
+        },
+        "sequence": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "uid": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Uid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid"
+      ],
+      "title": "InvitationIdentity",
+      "type": "object"
+    },
     "KnownTemporalFacts": {
       "additionalProperties": false,
       "description": "Valid temporal facts retained while an event interval is incomplete.",
@@ -820,6 +860,50 @@
         "uid"
       ],
       "title": "MailImapIdentity",
+      "type": "object"
+    },
+    "PreviousInterval": {
+      "additionalProperties": false,
+      "description": "9.11.1: start and end of the calendar entry before a change, with the time zone the entry uses.",
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "format": "date-time",
+              "type": "string"
+            }
+          ],
+          "title": "End"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "format": "date-time",
+              "type": "string"
+            }
+          ],
+          "title": "Start"
+        },
+        "timezone": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "PreviousInterval",
       "type": "object"
     },
     "Proposal": {
@@ -1077,6 +1161,17 @@
           "title": "Id",
           "type": "string"
         },
+        "invitation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InvitationIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "is_cancellation": {
           "default": false,
           "title": "Is Cancellation",
@@ -1174,6 +1269,17 @@
           "maxItems": 50,
           "title": "Pending Sources",
           "type": "array"
+        },
+        "previous_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreviousInterval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "protected_fields": {
           "items": {

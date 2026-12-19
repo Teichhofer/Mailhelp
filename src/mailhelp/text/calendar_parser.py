@@ -199,6 +199,10 @@ def _build_event(
         status: Any = status_raw if status_raw in {"CONFIRMED", "TENTATIVE", "CANCELLED"} else "CONFIRMED"
 
         video_link = _extract_video_link(location_val or "", desc_val, raw_props)
+        recurrence_id = None
+        if "RECURRENCE-ID" in props:
+            recurrence_val, recurrence_params = props["RECURRENCE-ID"]
+            recurrence_id, _ = _parse_ical_datetime(recurrence_val, recurrence_params, default_timezone)
 
         return ParsedCalendarEvent(
             uid=uid_val,
@@ -211,6 +215,7 @@ def _build_event(
             location=location_val[:1000] if location_val else None,
             video_link=video_link,
             status=status,
+            recurrence_id=recurrence_id,
         )
     except Exception:
         return None

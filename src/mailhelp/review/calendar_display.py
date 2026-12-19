@@ -4,10 +4,15 @@ Shared by the web cards and Telegram so both channels name the same before/after
 """
 from __future__ import annotations
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import date, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from ..domain.proposal import CalendarCandidate
+from ..domain.proposal import CalendarCandidate, PreviousInterval
+from ..formatting import format_datetime_local
+from ..i18n import tr
+from ..i18n.formatting import day
+
+Comparison = tuple[str, tuple[tuple[str, str, str], ...]]
 
 ARROW = " → "
 
@@ -29,4 +34,32 @@ def change_parts(change: str) -> tuple[str, str, str] | None:
     return label, old, new
 
 
-__all__ = ["candidate_label", "change_parts"]
+def _zone(name: str, fallback: str) -> str:
+    """The entry's own zone if it is a known one (a provider value is untrusted), else *fallback*."""
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return fallback
+    return name
+
+
+def compared(previous: PreviousInterval, start: date | datetime | None, end: date | datetime | None,
+             configured_timezone: str | None) -> Comparison:
+    """9.11.1: the zone and the rows (label, before, after) of a change, in the entry's own time zone.
+
+    An all-day entry is compared by its day; a timed one by start and end.
+    """
+    fallback = configured_timezone or "UTC"
+    zone = _zone(previous.timezone, fallback) if previous.timezone else fallback
+
+    def shown(value: date | datetime | None) -> str:
+        if isinstance(value, datetime):
+            return format_datetime_local(value, zone)
+        return day(value) if value is not None else "—"
+
+    if not isinstance(previous.start, datetime) or not isinstance(start, datetime):
+        return zone, ((tr("Tag"), shown(previous.start), shown(start)),)
+    return zone, ((tr("Beginn"), shown(previous.start), shown(start)), (tr("Ende"), shown(previous.end), shown(end)))
+
+
+__all__ = ["Comparison", "candidate_label", "change_parts", "compared"]

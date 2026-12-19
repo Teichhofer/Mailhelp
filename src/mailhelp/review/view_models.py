@@ -108,6 +108,8 @@ class ProposalView:
     duplicate_match: Any | None = None
     target_event_id: str | None = None
     time_changes: list[str] | None = None
+    # 9.11.1: the entry's zone and (label, before, after) rows of a change; None without a known previous state.
+    comparison: tuple[str, tuple[tuple[str, str, str], ...]] | None = None
     is_cancellation: bool = False
     calendar_supplement: CalendarSupplement | None = None
     series_key: str | None = None

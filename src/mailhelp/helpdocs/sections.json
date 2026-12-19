@@ -1309,6 +1309,18 @@
   "title": "Rückfragen und Widersprüche"
  },
  {
+  "id": "bedienung/geaenderte-einladungen",
+  "path": [
+   "Alltagsbedienung",
+   "Rückfragen und Widersprüche",
+   "Geänderte Einladungen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.11.1 erkennt Mailhelp eine neue Fassung einer Kalendereinladung an ihrer Kennung (UID) und ihrer\nFassungsnummer (SEQUENCE). Hat Mailhelp den Termin einer früheren Fassung angelegt, wird die neue Fassung zur\nÄnderung genau dieses Eintrags; gibt es mehrere solche Einträge, wählst du den richtigen. Ändert die Einladung\nnur einen Termin einer Serie, sucht Mailhelp genau diesen Termin anhand seines ursprünglichen Beginns – die\nübrigen Termine der Serie bleiben unverändert. Eine ältere Fassung, die nach einer neueren eintrifft, ändert\nnichts und erscheint als bereits vorhanden. Die Karte zeigt „Bisheriger und neuer Termin“ mit der Zeitzone des\nKalendereintrags nebeneinander. Geschrieben wird erst nach deiner Bestätigung dieser Version.",
+  "title": "Geänderte Einladungen"
+ },
+ {
   "id": "bedienung/videolink-fuer-einen-bestehenden-termin",
   "path": [
    "Alltagsbedienung",

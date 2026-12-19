@@ -258,3 +258,5 @@ class ParsedCalendarEvent(StrictModel):
     location: str | None = Field(default=None, max_length=1000)
     video_link: AnyHttpUrl | None = None
     status: Literal["CONFIRMED", "TENTATIVE", "CANCELLED"] = "CONFIRMED"
+    # 9.11.1: the original start of the one series instance this invitation changes (RECURRENCE-ID).
+    recurrence_id: datetime | date | None = None

@@ -118,9 +118,12 @@ def _build(pipeline: MailPipeline, run: ProcessingRun, wanted: bool) -> None:
     pipeline.o.questions.resolve(name, state)
     run.stage = ProcessingStage.DUPLICATE_PRECHECK
     if state.steps.duplicate_precheck in {"pending", "failed"}:
+        assigned = [pipeline.o.invitations.assign(p) for p in state.proposals]
+        # An invitation older than a known revision is settled already; the pre-check must not revive it.
         state.proposals = [
-            pipeline.o.precheck.check_proposal(p, mail_context=state.mail)
-            for p in state.proposals
+            p if p.status == ProposalStatus.ALREADY_EXISTS
+            else pipeline.o.precheck.check_proposal(p, mail_context=state.mail)
+            for p in assigned
         ]
         state.steps.duplicate_precheck = "completed"
         pipeline.o.save(name, state)

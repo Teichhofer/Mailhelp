@@ -133,6 +133,20 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   `ConnectionLogger`, also mit der Version, mit der er gebaut wurde. Regression: Bis 9.9.5 lud die
   Statusseite nach der Zielwahl nicht neu, und eine Prüfung des alten Kalenders, die erst nach der
   Zielwahl endete, zeigte „Ziel nicht gefunden“ erneut an.
+- **Terminverschiebungen zuordnen (9.11.1, Planung 9.11 AP 28).** `ParsedCalendarEvent` liest zusätzlich
+  `RECURRENCE-ID` (im vorbereiteten Mailinhalt nur, wenn vorhanden); `ProposalBuilder` setzt bei Einladungen mit
+  UID `Proposal.invitation` (UID, SEQUENCE, RECURRENCE-ID). Vor der Vorprüfung vergleicht
+  `proposals/invitation_match.py` mit gespeicherten Vorschlägen anderer Mails desselben Zielprofils und derselben
+  Serieninstanz: höhere SEQUENCE vorhanden → `already_exists` mit Hinweis auf die neuere Fassung, keine
+  Vorprüfung; genau ein angelegter Eintrag (`created`/`verifying` mit `external_id`) → `classification=change` mit
+  `target_event_id`; mehrere → `calendar_candidates` zur Auswahl; nur RECURRENCE-ID → Änderung mit
+  `original_date`. `CalendarTargetFinder` filtert bei RECURRENCE-ID auf den Eintrag, dessen `originalStartTime`
+  (sonst Beginn) gleich ist, nie die Serie, behält angebotene Kandidaten bis zur Auswahl und speichert
+  `previous_interval` (Beginn, Ende, Zeitzone des Eintrags). Karte und Detailansicht zeigen „Bisheriger und neuer
+  Termin (Zone)“. `invitation` und `previous_interval` fehlen in der gespeicherten Form, solange sie leer sind,
+  damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
+  `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
+  die bestätigte Version.
 - **Mailverläufe (9.11.0, Planung 9.11 AP 24).** `review/threads.py` verbindet gespeicherte Mails desselben
   Postfachs über Message-ID, In-Reply-To und References (je Mail höchstens 50 normalisierte Kennungen; eine
   mehrfach verwendete Message-ID gilt für ihre älteste Mail). Betreff ohne Antwortpräfix, Absenderadresse oder

@@ -270,7 +270,10 @@ def _collect_and_extract_attachments(
             try:
                 events = parse_icalendar(payload, default_timezone=user_timezone)
                 for ev in events:
-                    calendar_events.append(ev.model_dump(mode="json"))
+                    # 9.11.1: the instance key only when present, so the analysis input of every other
+                    # invitation stays exactly as before.
+                    calendar_events.append(ev.model_dump(
+                        mode="json", exclude={"recurrence_id"} if ev.recurrence_id is None else set()))
                 extracted_attachments.append({
                     "filename": filename[:500],
                     "content_type": content_type[:200],

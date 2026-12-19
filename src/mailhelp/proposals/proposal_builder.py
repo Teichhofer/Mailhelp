@@ -11,6 +11,7 @@ from ..config import EventDefaultsSettings, TargetSettings
 from ..domain.event_series import dated_title
 from ..domain.extraction import ExtractedEvent, ExtractedTask, ExtractionCountConflict, ParsedCalendarEvent
 from ..domain.proposal import (
+    InvitationIdentity,
     KnownTemporalFacts,
     Proposal,
     ProposalCertainty,
@@ -191,6 +192,9 @@ class ProposalBuilder:
                 end=cal.end,
                 all_day=cal.all_day,
                 end_origin="calendar", target_provider=self.targets.calendar_binding,
+                # 9.11.1: the invitation's identity lets a later revision find this event again.
+                invitation=(InvitationIdentity(uid=cal.uid, sequence=cal.sequence, recurrence_id=cal.recurrence_id)
+                            if cal.uid else None),
             ))
         return proposals, ics_summaries
 

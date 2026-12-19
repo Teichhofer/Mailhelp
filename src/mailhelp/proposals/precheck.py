@@ -13,7 +13,7 @@ from ..domain.proposal import (
     ProposalStatus,
 )
 from ..external.calendar import CalendarOperations
-from ..external.contracts import ExternalWriter, TargetWriter
+from ..external.contracts import MATCHER_EXCLUDED, ExternalWriter, TargetWriter
 from ..external.roles import CALENDAR_SLOT, TASK_SLOT, profile_slot, provider_key, slot
 from ..logging import EventLogger, NullLogger
 from ..persistence.ledger import ActionLedgerPort
@@ -147,7 +147,7 @@ class DuplicatePreCheckService:
         for item in events:
             is_match = False
             if writer.calendar_matcher is not None:
-                safe = item.model_dump(mode="json", exclude={"htmlLink"})
+                safe = item.model_dump(mode="json", exclude=MATCHER_EXCLUDED)
                 matching = proposal.model_copy(update={"title": proposal.base_title or proposal.title})
                 _call_id, decision = writer.calendar_matcher(matching, safe)
                 is_match = decision.same_event
