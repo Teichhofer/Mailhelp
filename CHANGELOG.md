@@ -1,5 +1,13 @@
 # Änderungen
 
+## 9.10.10 – Gemeinsame Abnahme für 9.10
+
+- Browserabnahme auf Desktop, schmalem Telefon und iPhone: vom ersten Login über Einstellungen und
+  Verbindungen, Suche und Bearbeiten bis zur neuen Vorschlagsversion; zwei Sitzungen, deren Aktualisierungen
+  keine Eingaben überschreiben und deren parallele Änderung als Konflikt erscheint; eine Kundin oder ein Kunde
+  sieht nur eigene Seiten und Einstellungen.
+- Ergebnisse mit Testfällen und Commit-IDs im Releasebericht 9.10. Kein geänderter Anwendungscode.
+
 ## 9.10.9 – Vorschläge direkt in der Liste bearbeiten (AP 21)
 
 - Jede offene Vorschlagskarte hat **Bearbeiten**: Titel, Datum, Uhrzeit und – bei mehreren

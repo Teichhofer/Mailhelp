@@ -446,4 +446,55 @@ gespeichert oder verworfen ist.
 **Rückkehr.** Auf 9.10.8 zurück ohne Datenänderung; die neuen Versionen sind gewöhnliche Vorschlagsversionen.
 Ein noch eingereihter `EDIT`-Befehl mit Zielprofil würde von 9.10.8 abgewiesen und müsste neu gesendet werden.
 
-**Commit.** Wird nach der gemeinsamen Abnahme nachgetragen.
+**Commit.** `e5db1c19` – Mailhelp 9.10.9 – AP 21 – Vorschläge direkt in der Liste bearbeiten.
+
+## Gemeinsame Abnahme für 9.10 (9.10.10)
+
+**Ablauf.** `ui_tests/test_ui_acceptance_910.py` läuft auf Desktop, schmalem Telefon (320 px) und iPhone, mit
+simulierten Diensten und synthetischen Daten:
+
+- `test_acceptance_from_the_first_sign_in_through_the_connections_to_a_changed_proposal`: Erster Login mit dem
+  per Telegram gesendeten Code, Startseite mit Tagesübersicht (AP 11), Einstellungen, **Verbindungen** mit
+  Zustand je Zugang und **Jetzt prüfen** (AP 12, 13, 14), Suche nach „Elternabend“ (AP 19) und Sprung zum
+  Vorschlag, dort **Bearbeiten** der Uhrzeit (AP 21). Ergebnis: Version 2, Beginn 18:30 Uhr, weiterhin zur
+  Bestätigung offen, kein Schreibzugriff.
+- `test_acceptance_two_sessions_keep_typed_input_and_show_a_parallel_change`: Zwei getrennt angemeldete
+  Sitzungen. B tippt einen Titel, A legt einen anderen Vorschlag an. Auf dem Telefon übernimmt B den neuen
+  Stand und behält den Entwurf (AP 16); auf dem Desktop wartet die Liste, solange die Detailansicht ungespeicherte
+  Eingaben hat. Danach ändert A den Vorschlag, den B bearbeitet; B speichert und sieht **Vorschlag
+  inzwischen geändert** mit dem Titel von A. Gespeichert bleibt der Stand von A, angelegt ist nur der
+  ausdrücklich bestätigte Termin.
+- `test_acceptance_a_customer_sees_only_its_own_pages_and_settings`: In der Kundenrolle fehlen Status,
+  Auswertung und Abgleich in der Navigation, `/status` antwortet 403, und die Suche nach „Zeitzone“ nennt
+  Einstellungen, aber keinen Betreiberbereich.
+
+Jede Station prüft zusätzlich genau eine Überschrift, Tippflächen und Kontraste (`audit`). Die
+Paket-Abnahmen der Arbeitspakete (siehe oben) bleiben Teil der Gesamtprüfung.
+
+**Prüfung des Abnahmestands.** Python: 7.776 bestanden, 1 übersprungen, 100 % Zeilen- und Branch-Abdeckung,
+die fünf Lasttests bestanden. Der erste Gesamtlauf scheiterte, weil der Hilfeindex nach dem Versionswechsel
+nicht neu erzeugt war („Hilfebestand gehört zu einer anderen Version“); nach `python -m devtools.help_index`
+bestand er. Browser: 1.129 bestanden (davon neun Abnahmefälle), 234 übersprungen, Exit 0 mit vollständiger
+Skriptabdeckung. Beim Entwurf der Abnahme zeigte sich, dass die Desktop-Liste bei ungespeicherten Eingaben in
+der Detailansicht nicht aktualisiert (Verhalten aus 9.10.5); der Abnahmefall prüft das ausdrücklich.
+9.10.10 ändert keinen Anwendungscode.
+
+## Commits der Reihe 9.10
+
+| Version | Paket | Commit |
+| --- | --- | --- |
+| 9.9.10 | Ausgangsstand | `dcb52851` |
+| 9.10.0 | AP 14 – Verbindungsstatus einheitlich darstellen | `ac8f27e6` |
+| 9.10.1 | AP 13 – Verbindungen zentral verwalten | `33877d18` |
+| 9.10.2 | AP 15 – Aus jedem Banner zur passenden Lösung führen | `7e0cb8d8` |
+| 9.10.3 | AP 12 – Häufige Einstellungen zuerst zeigen | `2cf4d295` |
+| 9.10.4 | AP 20 – Ersteinrichtung mit Fortschritt führen | `d8d80db0` |
+| 9.10.5 | AP 16 – Ergebnisse ohne Neuladen aktualisieren | `233fd323` |
+| 9.10.6 | AP 11 – Persönliche Tagesübersicht auf der Startseite anzeigen | `44e4b3cd` |
+| 9.10.7 | AP 17 – Mails gezielt per Checkbox auswählen | `690021b1` |
+| 9.10.8 | AP 19 – Globale Suche über vier Bereiche anbieten | `83823c13` |
+| 9.10.9 | AP 21 – Vorschläge direkt in der Liste bearbeiten | `e5db1c19` |
+| 9.10.10 | Gemeinsame Abnahme | dieser Commit (Hash in `git log`) |
+
+Alle Commits liegen lokal auf `main`. Es gab keinen Push und kein Deployment; Git-Sicherung auf dem Server,
+Veröffentlichung und Server-Update sind damit noch offen.
