@@ -211,11 +211,16 @@ class Editor:
                                 f'{_invalid(ident, "zielprofil", errors.get("zielprofil"))}>{items}</select>',
                                 errors.get("zielprofil")))
         action = f"/vorschlag/{proposal.source_mail_id}/{proposal.id}{SUFFIX}?version={self.version}"
+        # 9.12.0: the target calendar's day, read before anything is saved or confirmed.
+        day_link = (f'<p><a href="/vorschlag/{e(proposal.source_mail_id)}/{e(proposal.id)}/kalendertag'
+                    f'?version={self.version}">{e(tr("Kalendertag ansehen"))}</a></p>'
+                    if event and proposal.start is not None else "")
         return (f'<details class="inline-edit" id="{self.ident}"{" open" if opened else ""}>'
                 f'<summary>{e(tr("Bearbeiten"))}</summary>'
                 f'<form method="post" action="{e(action)}" class="inline-edit-form">'
                 f'<input type="hidden" name="csrf" value="{e(csrf)}">'
                 f'<input type="hidden" name="key" value="{secrets.token_hex(16)}">{"".join(parts)}'
+                + day_link +
                 f'<p class="meta">{e(tr("Speichern legt eine neue Version an. In Kalender oder Aufgabenliste kommt "
                                         "sie erst nach deiner Bestätigung."))}</p>'
                 f'<button class="button primary" type="submit">{e(tr("Änderung speichern"))}</button>'

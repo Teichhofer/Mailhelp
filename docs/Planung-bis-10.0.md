@@ -66,7 +66,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [31](Planung-9.11.md#ap-31) | 9.11.3 | Persönliche KI-Anweisungen verwalten | Umgesetzt |
 | [32](Planung-9.11.md#ap-32) | 9.11.4 | Aus Nutzerentscheidungen bessere Regeln ableiten | Umgesetzt |
 | [33](Planung-9.11.md#ap-33) | 9.11.5 | Fragen zum eigenen Mailarchiv beantworten | Umgesetzt |
-| [36](Planung-9.12.md#ap-36) | 9.12.0 | Kalendertag vor der Übernahme anzeigen | Offen |
+| [36](Planung-9.12.md#ap-36) | 9.12.0 | Kalendertag vor der Übernahme anzeigen | Umgesetzt |
 | [44](Planung-9.12.md#ap-44) | 9.12.1 | Duplikate trotz anderer Formulierungen erkennen | Offen |
 | [39](Planung-9.12.md#ap-39) | 9.12.2 | Erinnerungen nach Terminart vorschlagen | Offen |
 | [42](Planung-9.12.md#ap-42) | 9.12.3 | Komplexe Aufgaben in Unteraufgaben gliedern | Offen |

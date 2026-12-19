@@ -2000,4 +2000,39 @@ CATALOG: dict[str, str] = {
         'The sources were changed meanwhile. Please check the current state.',
     'Die Angaben zu den Quellen sind ungültig.': 'The source settings are invalid.',
     'Eine Frage zu deinen Mails stellen': 'Ask a question about your emails',
+    # 9.12.0 (AP 36): the calendar day before confirmation
+    'Für dieses Ziel ist kein Kalender verbunden. Der Tag lässt sich nicht anzeigen.':
+        'No calendar is connected for this target. The day cannot be shown.',
+    'Der Kalender konnte nicht gelesen werden. Der Tag wird deshalb nicht angezeigt – das heißt nicht, dass er frei '
+    'ist. Bitte später erneut versuchen.':
+        'The calendar could not be read. The day is therefore not shown – that does not mean it is free. '
+        'Please try again later.',
+    'ab Vortag': 'from the day before',
+    'bis Folgetag': 'until the next day',
+    'Belegt': 'Busy',
+    'ohne Titel': 'untitled',
+    'Dieser Vorschlag': 'This proposal',
+    'Überschneidet sich mit dem Vorschlag': 'Overlaps with the proposal',
+    'Überschneidet sich mit anderen Terminen': 'Overlaps with other events',
+    'An diesem Tag wird die Uhr umgestellt ({before} → {after}).':
+        'The clocks change on this day ({before} → {after}).',
+    'Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht. Bitte eine andere Uhrzeit wählen.':
+        'This time does not exist on this day because of the clock change. Please choose another time.',
+    'Im Kalender steht an diesem Tag noch nichts.': 'The calendar has nothing on this day yet.',
+    '{count} Termin(e) überschneiden sich mit dem Vorschlag.': '{count} event(s) overlap with the proposal.',
+    'Nur Termine mit Datum haben einen Kalendertag.': 'Only events with a date have a calendar day.',
+    'Kalendertag': 'Calendar day',
+    'Kalendertag ansehen': 'View calendar day',
+    'Das Datum ist ungültig.': 'The date is invalid.',
+    'Die Uhrzeit ist ungültig.': 'The time is invalid.',
+    'Dieses Ziel steht nicht zur Wahl.': 'This target is not available.',
+    'Vorschau aktualisieren': 'Update preview',
+    'Vortag': 'Previous day',
+    'Folgetag': 'Next day',
+    'Nur lesend: Mailhelp trägt hier nichts ein.': 'Read only: Mailhelp adds nothing here.',
+    'Der Vorschlag wurde inzwischen geändert. Angezeigt wird Version {version}.':
+        'The proposal has changed meanwhile. Version {version} is shown.',
+    'Diese Angaben übernehmen': 'Use these details',
+    'Dieser Vorschlag ist bereits entschieden und lässt sich nicht mehr ändern.':
+        'This proposal has already been decided and can no longer be changed.',
 }

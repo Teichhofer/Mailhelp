@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.11.8 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.12.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.12.0 zeigt vor der Übernahme eines Termins den Kalendertag des Ziels: vorhandene Einträge,
+Überschneidungen und Zeitumstellung, fremde private Termine nur als belegt. Datum, Uhrzeit und Ziel lassen sich
+vorab ausprobieren, ohne dass etwas eingetragen wird.
 
 Version 9.11.8 dokumentiert die Auslieferung von 9.11.7 auf Produktion, Demo und `kunde` am 19.12.2026.
 

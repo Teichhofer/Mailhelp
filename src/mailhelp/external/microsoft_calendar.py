@@ -32,7 +32,7 @@ SCOPES = "offline_access Calendars.ReadWrite Tasks.ReadWrite"
 # Named MAPI property that carries the idempotency key on every Outlook event.
 KEY_PROPERTY = "String {6b1c9a0e-4f43-4c9a-9d55-6d61696c6865} Name mailhelpKey"
 _EVENT_FIELDS = ("id,subject,body,location,start,end,isAllDay,isCancelled,webLink,onlineMeeting,"
-                 "isReminderOn,reminderMinutesBeforeStart")
+                 "isReminderOn,reminderMinutesBeforeStart,sensitivity,isOrganizer")
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
 
@@ -164,7 +164,10 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
                 "start": _neutral_time(event.start, event.isAllDay),
                 "end": _neutral_time(event.end, event.isAllDay),
                 "conference_links": [join] if isinstance(join := (event.onlineMeeting or {}).get("joinUrl"), str)
-                else []})
+                else [],
+                # 9.12.0: Outlook's "personal" is not hidden; "normal" is the default.
+                "visibility": {"normal": "default"}.get(event.sensitivity or "", event.sensitivity),
+                "own": event.isOrganizer})
         except (ValidationError, ValueError, KeyError) as exc:
             raise ValueError(f"{self.label}: ungültige Antwort am Schlüsselpfad {exc}") from None
 

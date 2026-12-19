@@ -44,6 +44,8 @@ class GraphEvent(IntegrationModel):
     onlineMeeting: dict[str, Any] | None = None
     isReminderOn: bool | None = None
     reminderMinutesBeforeStart: int | None = None
+    sensitivity: str | None = None
+    isOrganizer: bool | None = None
 
 
 class GraphTask(IntegrationModel):

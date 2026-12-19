@@ -496,6 +496,18 @@ h3 { margin: 16px 0 8px; }
 }
 
 .archive-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+/* 9.12.0: the target calendar's day before a confirmation; clashes are named in words, not only by colour. */
+.calendar-day-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
+.calendar-day-form .field { margin: 0; }
+.calendar-day-list { list-style: none; padding: 0; margin: 0 0 16px; }
+.calendar-day-entry { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.calendar-day-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; min-width: 9rem; }
+.calendar-day-title { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.calendar-day-entry.is-proposal { background: var(--accent-soft); border-left: 4px solid var(--accent); font-weight: 600; }
+.calendar-day-entry.is-clash .calendar-day-clash { color: var(--warn); }
+.calendar-day-clash { flex: 1 0 100%; }
+.calendar-day-nav { display: flex; gap: 16px; }
+.calendar-day-nav a { min-height: 44px; display: inline-flex; align-items: center; }
 .stack input[type="text"] { max-width: 100%; width: 100%; font-size: var(--text-base); min-height: 44px; }
 
 .nav { flex-wrap: nowrap; overflow-x: auto; }

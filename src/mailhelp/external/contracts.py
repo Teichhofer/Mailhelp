@@ -102,7 +102,9 @@ class CalendarListResponse(IntegrationModel):
 
 
 # What the duplicate matcher never sees of a calendar entry: its link and (9.11.1) the series fields.
-MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime"})
+# 9.12.0: visibility and ownership only decide what the day preview shows; the matcher never sees them.
+MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime", "visibility", "own"})
+VISIBILITIES = frozenset({"default", "public", "private", "confidential"})
 
 
 class CalendarOverlapEvent(IntegrationModel):
@@ -119,6 +121,22 @@ class CalendarOverlapEvent(IntegrationModel):
     # 9.11.1: an instance of a series names its series and its original start (Google ``singleEvents``).
     recurringEventId: str | None = Field(default=None, max_length=500)
     originalStartTime: dict[str, str] | None = None
+    # 9.12.0: "private"/"confidential" entries of someone else appear in the day preview only as busy;
+    # ``own`` is true for an entry the account organizes (Google ``organizer.self``, Outlook ``isOrganizer``).
+    visibility: str | None = None
+    own: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def provider_visibility(cls, value: object) -> object:
+        """Google's ``visibility`` and ``organizer.self``; an unknown value counts as no statement."""
+        if not isinstance(value, dict):
+            return value
+        seen = value.get("visibility")
+        organizer = value.get("organizer")
+        own = value.get("own", organizer.get("self") if isinstance(organizer, dict) else None)
+        return {**value, "visibility": seen if seen in VISIBILITIES else None,
+                "own": own if isinstance(own, bool) else None}
 
     @model_validator(mode="before")
     @classmethod

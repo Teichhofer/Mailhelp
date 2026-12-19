@@ -1,5 +1,16 @@
 # Änderungen
 
+## 9.12.0 – Kalendertag vor der Übernahme anzeigen (AP 36)
+
+- Neuer Link **Kalendertag ansehen** im Bearbeitungsbereich jedes Terminvorschlags mit Datum: Die Seite liest
+  den Tag aus dem Kalender des gewählten Ziels und ordnet den Vorschlag ein – ganztägige Einträge zuerst,
+  Überschneidungen als Text, Termine über Mitternacht gekennzeichnet, Zeitumstellung benannt.
+- Private Termine anderer Personen erscheinen nur als „Belegt“. Google, Outlook und CalDAV liefern dafür
+  Sichtbarkeit und eigene Organisation des Eintrags.
+- Datum, Uhrzeit und Ziel lassen sich vorab ausprobieren; die Seite liest nur. Gespeichert wird erst mit
+  „Änderung speichern“ als neue Version, die weiter eine eigene Bestätigung braucht.
+- Ein Lesefehler wird ausdrücklich gemeldet und nie als freier Tag gezeigt.
+
 ## 9.11.8 – Deployment von 9.11.7 dokumentieren
 
 - Produktion, Demo und `kunde` laufen seit 19.12.2026, 16:52 UTC, auf 9.11.7; der Anmeldedienst bleibt auf

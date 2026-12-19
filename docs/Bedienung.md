@@ -63,6 +63,23 @@ deinen Eingaben; gespeichert wird erst, wenn du für die neue Version noch einma
 wählst. Alle Felder (Beschreibung, Ort, Videolink) bearbeitest du weiterhin über **Felder bearbeiten** in
 der Detailansicht.
 
+### Kalendertag vor der Übernahme
+
+Ab 9.12.0 steht bei jedem Terminvorschlag mit Datum im Bereich **Bearbeiten** der Link **Kalendertag ansehen**.
+Die Seite liest den Tag aus dem Kalender des gewählten Ziels und ordnet den Vorschlag ein: ganztägige Einträge
+zuerst, dann alle übrigen nach Uhrzeit, der Vorschlag selbst als **Dieser Vorschlag**. Überschneidet sich ein
+Termin mit dem Vorschlag, steht das als Text daneben; ganztägige Termine überschneiden sich nie. Termine, die
+über Mitternacht reichen, tragen „ab Vortag“ oder „bis Folgetag“. Private Termine anderer Personen erscheinen nur
+als **Belegt**, ohne Titel und Ort. An den Tagen der Zeitumstellung nennt die Seite die Umstellung; eine Uhrzeit,
+die es an diesem Tag nicht gibt, wird nicht stillschweigend verschoben, sondern als Hinweis genannt.
+
+Mit **Datum**, **Uhrzeit** und – bei mehreren Zielprofilen – **Ziel** probierst du einen anderen Tag oder ein
+anderes Ziel aus; **Vorschau aktualisieren** zeigt den neuen Tag, **Vortag** und **Folgetag** blättern. Die Seite
+liest nur: Beim Öffnen und bei jeder Vorschau landet nichts im Kalender und nichts wird gespeichert. Unter
+**Diese Angaben übernehmen** speichert **Änderung speichern** die gezeigten Werte als neue Version, die wie jede
+Änderung noch deine Freigabe braucht. Konnte der Kalender nicht gelesen werden, sagt die Seite das
+ausdrücklich – ein nicht gelesener Tag sieht nie wie ein freier Tag aus.
+
 ### Wischen auf dem Telefon
 
 Beim Loslassen zählt die endgültige Fingerposition. Nach rechts bzw. links über die

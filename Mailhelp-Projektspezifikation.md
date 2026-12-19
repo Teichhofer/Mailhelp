@@ -147,6 +147,22 @@ Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
   damit Vorschläge ohne sie ihr Format und ihren Versionshash behalten. `CalendarOverlapEvent` liest
   `recurringEventId` und `originalStartTime`, die der Dublettenprüfer nicht erhält. Geschrieben wird weiterhin nur
   die bestätigte Version.
+- **Kalendertag vor der Übernahme (9.12.0, Planung 9.12 AP 36).** `/vorschlag/<mail>/<vorschlag>/kalendertag`
+  (Betreiber und Kunde, angemeldet, nur GET) liest für einen Terminvorschlag mit Datum den Tag aus dem Kalender des
+  gewählten Zielprofils über `fetch_events_in_window(..., strict=True)` – nur lesend, kein Eintrag, kein Befehl.
+  `review/calendar_day.py` begrenzt den Tag auf lokale Mitternacht bis Mitternacht der konfigurierten Zeitzone
+  (23 oder 25 Stunden an Umstellungstagen, beide Versätze werden genannt), sortiert ganztägige Einträge zuerst
+  und benennt Überschneidungen mit dem Vorschlag und untereinander; ganztägige Einträge überschneiden sich nie,
+  angrenzende Termine nicht. Ein Eintrag mit `visibility` privat oder vertraulich, den nicht der Nutzer selbst
+  organisiert (`own`), erscheint nur als „Belegt“ ohne Titel, Ort und Link. `CalendarOverlapEvent` trägt dafür
+  `visibility` (Google `visibility`, Outlook `sensitivity` mit `normal` → `default`, iCalendar `CLASS`) und `own`
+  (Google `organizer.self`, Outlook `isOrganizer`); beide sind vom Dublettenabgleich ausgeschlossen. Ein
+  Lesefehler oder ein fehlender Kalender wird ausdrücklich gemeldet und nie als freier Tag gezeigt. Datum,
+  Uhrzeit und Ziel kommen aus der Adresse (`tag`, `uhrzeit`, `zielprofil`, dazu `version`); die Vorschau behält
+  die Dauer des Vorschlags, eine wegen der Zeitumstellung fehlende Uhrzeit wird genannt statt verschoben,
+  ungültige Werte ergeben 422 mit den Werten des Vorschlags. Unter der Vorschau steht der Bearbeitungsbereich aus
+  9.10.9 mit den gezeigten Werten; „Änderung speichern“ legt wie dort eine neue Version an, die eine eigene
+  Bestätigung braucht. Eine neuere Version oder ein entschiedener Vorschlag wird genannt.
 - **Fragen zum Mailarchiv (9.11.5, Planung 9.11 AP 33).** `/archivfragen` (Betreiber und Kunde; Link aus der
   Suche) beantwortet Fragen nur aus erlaubten Quellen: `ArchiveSources` (`archive-question-sources`) nennt
   Postfächer (alle oder ausgewählte) und Monate zurück und voraus; Änderungen mit CSRF, Revision und

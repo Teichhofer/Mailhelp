@@ -215,7 +215,9 @@ def event_summary(calendar: Component, zone: str) -> dict[str, Any] | None:
         return None
     return {"summary": event.text("SUMMARY")[:500], "description": event.text("DESCRIPTION")[:4000],
             "location": event.text("LOCATION")[:1000] or None, "start": start, "end": end,
-            "cancelled": event.text("STATUS").upper() == "CANCELLED", "reminder": _alarm_fact(event)}
+            "cancelled": event.text("STATUS").upper() == "CANCELLED", "reminder": _alarm_fact(event),
+            # 9.12.0: CLASS:PRIVATE/CONFIDENTIAL; CalDAV names no organizer reliably, so the entry counts as foreign.
+            "visibility": event.text("CLASS").lower() or None}
 
 
 def open_todo(calendar: Component) -> dict[str, str] | None:

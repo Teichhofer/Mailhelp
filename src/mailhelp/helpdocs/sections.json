@@ -1286,6 +1286,18 @@
   "title": "Vorschläge direkt bearbeiten"
  },
  {
+  "id": "bedienung/kalendertag-vor-der-uebernahme",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Kalendertag vor der Übernahme"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 9.12.0 steht bei jedem Terminvorschlag mit Datum im Bereich **Bearbeiten** der Link **Kalendertag ansehen**.\nDie Seite liest den Tag aus dem Kalender des gewählten Ziels und ordnet den Vorschlag ein: ganztägige Einträge\nzuerst, dann alle übrigen nach Uhrzeit, der Vorschlag selbst als **Dieser Vorschlag**. Überschneidet sich ein\nTermin mit dem Vorschlag, steht das als Text daneben; ganztägige Termine überschneiden sich nie. Termine, die\nüber Mitternacht reichen, tragen „ab Vortag“ oder „bis Folgetag“. Private Termine anderer Personen erscheinen nur\nals **Belegt**, ohne Titel und Ort. An den Tagen der Zeitumstellung nennt die Seite die Umstellung; eine Uhrzeit,\ndie es an diesem Tag nicht gibt, wird nicht stillschweigend verschoben, sondern als Hinweis genannt.\n\nMit **Datum**, **Uhrzeit** und – bei mehreren Zielprofilen – **Ziel** probierst du einen anderen Tag oder ein\nanderes Ziel aus; **Vorschau aktualisieren** zeigt den neuen Tag, **Vortag** und **Folgetag** blättern. Die Seite\nliest nur: Beim Öffnen und bei jeder Vorschau landet nichts im Kalender und nichts wird gespeichert. Unter\n**Diese Angaben übernehmen** speichert **Änderung speichern** die gezeigten Werte als neue Version, die wie jede\nÄnderung noch deine Freigabe braucht. Konnte der Kalender nicht gelesen werden, sagt die Seite das\nausdrücklich – ein nicht gelesener Tag sieht nie wie ein freier Tag aus.",
+  "title": "Kalendertag vor der Übernahme"
+ },
+ {
   "id": "bedienung/wischen-auf-dem-telefon",
   "path": [
    "Alltagsbedienung",

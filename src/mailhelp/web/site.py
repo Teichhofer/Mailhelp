@@ -33,6 +33,7 @@ from .archive_questions_site import ArchiveQuestionsSite
 from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
+from .calendar_day_site import CalendarDaySite
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
@@ -130,6 +131,7 @@ class MailhelpSite:
         # 9.11.5: questions about the own archive, separate from the product help
         self.archive_questions = ArchiveQuestionsSite(self)
         self.inline_editing = InlineEditing(self)
+        self.calendar_day = CalendarDaySite(self)
         self.mail_threads = MailThreads(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))

@@ -23,6 +23,7 @@ from ..runtime.learning_worker import LearningWorker
 from ..runtime.lifecycle import Lifecycle
 from ..runtime.reanalysis_worker import ReanalysisWorker, mailbox_readers
 from ..support.connection_health import used_connections
+from ..web.calendar_day_site import bound_reader
 from ..web.factory import create_web
 from ..web.learning_site import LearningSite
 from ..web.reanalysis_site import ReanalysisSite
@@ -131,6 +132,8 @@ def _attach_views(application: Application, components: Any, configuration: Conf
     components.site.instructions_page.steps = lambda: active_steps(application.analyzer.prompts)
     # 9.11.5: archive questions use the active analyzer only if its prompts carry the released step.
     components.site.archive_questions.analyzer = lambda: application.analyzer
+    # 9.12.0: the day preview reads the calendar bound to a target profile (the writers may be reloaded).
+    components.site.calendar_day.reader = bound_reader(lambda: dialog.writers)
     # _attach_metrics always gives the recorder its sign-in status (7.9.2).
     assert logger.metrics is not None and logger.metrics.health is not None
     # 7.9.2: a removed or deactivated connection leaves no warning behind.
