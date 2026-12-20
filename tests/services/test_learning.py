@@ -335,7 +335,8 @@ def test_learning_records_sender_of_rejected_individual_topic(tmp_path):
         assert mode.run(1) == 0
         assert store.load("irrelevant-senders") == {
             "schema_version": 3, "mailboxes": {}, "rules": [],
-            "headers": {"automated": "off", "lists": "off", "trial_since": {}, "list_exceptions": []},
+            "headers": {"automated": "off", "lists": "off", "newsletter": "off",
+                        "trial_since": {}, "list_exceptions": []},
             "addresses": ["existing@example.test", "offer@example.test"],
             "domains": ["blocked.test"],
         }
@@ -349,7 +350,8 @@ def test_learning_records_sender_of_rejected_individual_topic(tmp_path):
         assert unchanged.run(1) == 0
         assert store.load("irrelevant-senders") == {
             "schema_version": 3, "mailboxes": {}, "rules": [],
-            "headers": {"automated": "off", "lists": "off", "trial_since": {}, "list_exceptions": []},
+            "headers": {"automated": "off", "lists": "off", "newsletter": "off",
+                        "trial_since": {}, "list_exceptions": []},
             "addresses": ["existing@example.test", "offer@example.test"],
             "domains": ["blocked.test"],
         }

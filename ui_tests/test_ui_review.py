@@ -41,7 +41,9 @@ def test_detail_and_status_pages(page, mailhelp):
     if page.mobile:  # 6.2.8: on phones the status page is under "Mehr"
         page.locator("nav.tab-bar").get_by_text("Mehr", exact=True).click()
     page.get_by_role("link", name="Status").click()
-    expect(page.locator(".stat").filter(has_text="Warten auf dich")).to_contain_text("4")
+    # The per-mailbox card and the aggregate in the details agree for this single mailbox.
+    expect(page.locator("section.card .stat").filter(has_text="Warten auf dich")).to_contain_text("4")
+    expect(page.locator("details.status-details .stat").filter(has_text="Warten auf dich")).to_contain_text("4")
     assert audit(page, f"status-{page.device}", page.mobile) == []
     page.goto(f"{mailhelp.url}/vorschlag/{mail_id(5)}/turnen")
     expect(page.get_by_role("link", name="Im Kalender öffnen")).to_be_visible()

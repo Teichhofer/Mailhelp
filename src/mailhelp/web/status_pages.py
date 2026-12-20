@@ -223,7 +223,7 @@ def _progress(run: RunStatus, info: ServiceInfo, zone: ZoneInfo) -> list[str]:
             (counts["completed"], tr("Verarbeitet")),
             (counts["processing"], tr("In Bearbeitung")),
             (queued, tr("In Warteschlange")),
-            (counts["waiting_for_user"], tr("Zurückgestellt bis zur Entscheidung")),
+            (counts["waiting_for_user"], tr("Warten auf dich")),
             (counts["skipped"], tr("Übersprungen")),
             (counts["failed"], tr("Fehlgeschlagen")),
         ]) + "</section>")

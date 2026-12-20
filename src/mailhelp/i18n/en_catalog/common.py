@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
-    'Zurückgestellt bis zur Entscheidung': 'Deferred pending a decision',
     'Verarbeitet': 'Processed',
     'Im Lauf gefunden': 'Found in this run',
     'Postfach Nr. {n}': 'Mailbox no. {n}',

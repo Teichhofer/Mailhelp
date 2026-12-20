@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.13.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.13.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.13.4 prüft Vorfilter, Wiederverwendung und Abrechnung mit einem synthetischen Monatsbestand. Die Messwerte, Grenzen und Rückkehrschritte stehen im [Releasebericht](docs/Release-9.13.md).
 
 Version 9.13.3 zeigt unter Status den letzten gespeicherten Abruf je Postfach mit Laufkennung, Stand und absoluten Zählern. Offene Verarbeitung, Warten auf Entscheidungen und Fehler bleiben getrennt.
 

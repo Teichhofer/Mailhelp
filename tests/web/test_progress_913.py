@@ -34,4 +34,5 @@ def test_status_counts_once_per_run_after_restart(web):
     save("bbb", "failed")
     save("ccc", "completed")
     page = web.browser.request("GET", "/status").body.decode()
+    assert "<strong>1</strong><span>Warten auf dich</span>" in page
     assert "Mit Fehlern beendet" in page and "Wartet auf deine Entscheidung" in page and "Abruf beendet" in page

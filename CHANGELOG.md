@@ -1,5 +1,11 @@
 # Änderungen
 
+## 9.13.4 – Gemeinsame Abnahme für 9.13
+
+- AP 53 verkürzt die Beschriftung für ausstehende Entscheidungen auf „Warten auf dich“, damit das Wort auf breiten Bildschirmen lesbar bleibt.
+
+- Mailhelp prüft Vorfilter, Wiederverwendung und Abrechnung mit einem synthetischen Monatsbestand. Die Messwerte, Grenzen und Rückkehrschritte stehen im [Releasebericht](docs/Release-9.13.md).
+
 ## 9.13.3 – Fortschritt beim Mailabruf anzeigen
 
 - Mailhelp zeigt unter Status den letzten gespeicherten Abruf je Postfach mit Laufkennung, Stand und absoluten Zählern. Offene Verarbeitung, Warten auf Entscheidungen und Fehler bleiben getrennt.

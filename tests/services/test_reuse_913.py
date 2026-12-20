@@ -4,9 +4,9 @@ from mailhelp.mailbox.imap import FetchedMail
 from mailhelp.persistence.storage import CorruptState, JsonStore
 from mailhelp.processing.analysis import Analyzer
 from mailhelp.processing.orchestrator import Orchestrator
+from tests.fakes.prefilter import TOPICS, raw, rule, rules
 from tests.fakes.shared_core import prompt_config
 from tests.fakes.shared_services import FakeCompleter, Notify
-from tests.services.test_prefilter_pipeline import TOPICS, raw, rule, rules
 
 
 def test_reuse_identity_retention_and_permissions(tmp_path, monkeypatch):

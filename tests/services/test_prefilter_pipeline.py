@@ -1,8 +1,6 @@
 """7.7.2: VIP senders, ignore rules and header filters decide before any model call (Planung 7.7, 3.1, 5)."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from mailhelp.config import Topic
 from mailhelp.domain.mail import MailState
 from mailhelp.domain.relevance import HeaderPrefilter, IrrelevantSenders, PrefilterHits, SenderRule
@@ -11,11 +9,8 @@ from mailhelp.mailbox.sender_filter import LISTS
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.processing.orchestrator import Orchestrator, ProcessingOutcome
 from mailhelp.review.explanation import explain
+from tests.fakes.prefilter import NOW, TOPICS, raw, rule, rules
 from tests.fakes.shared_services import AnalyzerStub, Notify
-
-NOW = datetime(2026, 11, 17, 12, tzinfo=UTC)
-TOPICS = [Topic(id="schule", name="Schule", enabled=True, description="Schule"),
-          Topic(id="aus", name="Aus", enabled=False, description="Aus")]
 
 
 class Counting(AnalyzerStub):
@@ -28,23 +23,9 @@ class Counting(AnalyzerStub):
         return super().relevance(mail, topics)
 
 
-def rule(kind, value, action="ignore", **fields):
-    return SenderRule(id=SenderRule.identity(kind, value, None), kind=kind, value=value, action=action,
-                      created_at=NOW, **fields)
-
-
-def raw(sender, subject="Hallo", extra=b"", uid=1):
-    return (f"From: {sender}\nSubject: {subject}\nMessage-ID: <m{uid}@example.test>\n".encode()
-            + extra + b"\nBitte bis Freitag das Formular abgeben.")
-
-
 def process(store, analyzer, message, uid=1):
     orchestrator = Orchestrator(analyzer, store, Notify(), 1, TOPICS, 1000)
     return orchestrator.process(FetchedMail("INBOX", 1, uid, message))
-
-
-def rules(store, *items, **fields):
-    store.save("irrelevant-senders", IrrelevantSenders(rules=list(items), **fields).model_dump(mode="json"))
 
 
 def hits(store):

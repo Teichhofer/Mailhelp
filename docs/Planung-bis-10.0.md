@@ -2,7 +2,7 @@
 
 **Planungsstand 18. Dezember 2026** · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-Die Auswahl umfasst **34 Funktionen in 34 eigenen Arbeitspaketen**. Drei weitere Pakete bereiten die Freigabe von 10.0 vor. Damit sind **37 getrennte Commits** vorgesehen. Alle Pakete sind offen. Die Pläne beschreiben künftige Arbeit.
+Die Auswahl umfasst **34 Funktionen in 34 eigenen Arbeitspaketen**. Drei weitere Pakete bereiten die Freigabe von 10.0 vor. Damit sind **37 getrennte Commits** vorgesehen. Der Umsetzungsstand je Paket steht in der Tabelle unten.
 
 Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte Zeile „Persönliche KI-Anweisungen“ ist AP 31. Lücken entsprechen bewusst ausgelassenen Vorschlägen. Die Reihenfolge innerhalb einer Version berücksichtigt fachliche Abhängigkeiten.
 

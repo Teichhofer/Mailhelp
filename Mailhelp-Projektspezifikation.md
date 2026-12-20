@@ -5771,3 +5771,7 @@ Mailhelp zeigt unter Verbrauch den bisherigen Wert plus Tagesmittel, Minimum und
 ## 9.13.3 – Fortschritt beim Mailabruf anzeigen
 
 Mailhelp zeigt unter Status den letzten gespeicherten Abruf je Postfach mit Laufkennung, Stand und absoluten Zählern. Offene Verarbeitung, Warten auf Entscheidungen und Fehler bleiben getrennt.
+
+## 9.13.4 – Gemeinsame Abnahme für 9.13
+
+Mailhelp prüft Vorfilter, Wiederverwendung und Abrechnung mit einem synthetischen Monatsbestand. Die Messwerte, Grenzen und Rückkehrschritte stehen im [Releasebericht](docs/Release-9.13.md).
