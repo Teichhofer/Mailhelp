@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.13.1 – Validierte Analysen wiederverwenden
+
+- Mailhelp verwendet bis zu 4096 Verweise je Worker auf unveränderte Analyseschritte im selben Postfach. Löschung, geänderte Eingaben und bewusste Neuanalysen verhindern Treffer. Ein Neustart leert den Index. Freigaben bleiben getrennt.
+
 ## 9.13.0 – Newsletter vorfiltern
 
 - Mailhelp prüft unter Kopfzeilen-Vorfilter die Kombination aus List-Id, List-Unsubscribe und Precedence bulk zuerst im Probelauf. Erst nach Aktivierung werden KI-Aufrufe eingespart. VIP und Ausnahmen bleiben vorrangig. Über aus lässt sich die Regel zurücknehmen.

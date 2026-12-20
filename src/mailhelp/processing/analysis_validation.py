@@ -21,6 +21,7 @@ from ..domain.proposal import (
 from ..domain.revision_errors import ContradictoryRevision, TechnicalRevisionError
 from ..llm.adapter import RetryableError
 from ..llm.openrouter import InvalidJson, ProviderResponseInvalid
+from .analysis_reuse import reuse
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -178,6 +179,9 @@ class ClassifiedRun:
         self.correlation_id = str(uuid.uuid4())
 
     def run(self) -> tuple[str, Any]:
+        return reuse(self)
+
+    def execute(self) -> tuple[str, Any]:
         while True:
             route: LlmRoute = self.routes[self.route_index]
             retry_type = self.repair or "initial"

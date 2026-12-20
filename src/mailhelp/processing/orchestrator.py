@@ -35,7 +35,7 @@ from ..persistence.storage import JsonStore
 from ..proposals.invitation_match import InvitationMatcher
 from ..proposals.precheck import DuplicatePreCheckService
 from ..proposals.proposal_reconciliation import Matcher, ProposalReconciliationService
-from . import orchestrator_failures, orchestrator_proposals
+from . import analysis_reuse, orchestrator_failures, orchestrator_proposals
 from .analysis import Analyzer
 from .identity import addresses_in
 from .instructions import Instructions
@@ -103,6 +103,7 @@ class Orchestrator:
         self.proposal_matcher = opt.proposal_matcher
         self.reconciliation = ProposalReconciliationService(
             store, opt.proposal_matcher, self.reconciliation_settings.max_semantic_candidates)
+        self.analysis_index: analysis_reuse.Index = {}
         self.pipeline = MailPipeline(self)
         self.duplicates = DuplicateMailCheck(self)
         self.questions = MailQuestions(self)
@@ -255,7 +256,8 @@ class Orchestrator:
             return run
         self._time(run)
         try:
-            early = self.pipeline.advance(run, fetched)
+            with analysis_reuse.scope(self, run, fetched):
+                early = self.pipeline.advance(run, fetched)
             if early is not None:
                 self._stop(run, early.outcome)
                 return early
