@@ -45,6 +45,22 @@ Vor der Korrektur zeigten zwei Regressionstests, dass die Mailkennung allein alt
 sichtbar hielt und dass verbliebene Diagnosedaten zur Wiederverwendung einer entfernten Analyse
 ausreichten. Die Prüfung umfasst beide Fehler getrennt.
 
+### Prüfergebnisse zu AP 60
+
+Der Funktionscommit `e260d1d5` (9.14.0) enthält Dashboard, beide Korrekturen und die Regressionstests.
+9.14.1 ergänzt diesen Nachweis und den nach der Git-Aufnahme geprüften Link im Dokumentationsindex. Die Vorbereitungen R1 und R2 für 10.0 sind offen.
+
+| Prüfung auf dem Funktionsstand | Ergebnis |
+| --- | --- |
+| `python -m devtools.check full --workers 12` | Paketbau, 8.035 Tests bestanden, 1 übersprungen, 22 Warnungen. Alle 52.203 Anweisungen und 14.434 Zweige abgedeckt. Anschließend 5 Lasttests bestanden. |
+| `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | Nach Abschluss der Python-Prüfung 1.147 bestanden, 234 übersprungen, JavaScript-Blockabdeckung 100 %. |
+| `python -m ruff check` und `python -m mypy` | Beide ohne Befund. |
+
+Der erste Gesamtlauf zeigte eine fehlende Seitenreferenz, den damals noch ausstehenden Bericht und
+eine veraltete Zahl der Einstellungsbereiche. Nach Ergänzung bestanden die Prüfungen.
+Eine Abweichung bei einer lokalen Testgrafik der Landingpage trat weder bei der isolierten Wiederholung
+noch im zweiten Gesamtlauf wieder auf. Die Landingpage blieb unverändert. Kein Push oder Deployment.
+
 ### Rückkehr
 
 Der Stand führt kein neues persistentes Datenformat ein. Für die Rückkehr den Dienst beenden,

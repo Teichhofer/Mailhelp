@@ -12,8 +12,8 @@ Die sechs vorherigen Versionen als zusammenhängende Anwendung prüfen und eine 
 
 | Arbeitspaket | Version | Ergebnis | Setzt voraus |
 | --- | --- | --- | --- |
-| [AP R1](#ap-r1) | 9.14.1 | Upgrade und Rückkehr proben | [AP 60](Planung-9.14.md#ap-60) |
-| [AP R2](#ap-r2) | 9.14.2 | Durchgängige Bedienwege und Störungen abnehmen | [AP R1](Planung-10.0.md#ap-r1) |
+| [AP R1](#ap-r1) | 9.14.2 | Upgrade und Rückkehr proben | [AP 60](Planung-9.14.md#ap-60) |
+| [AP R2](#ap-r2) | 9.14.3 | Durchgängige Bedienwege und Störungen abnehmen | [AP R1](Planung-10.0.md#ap-r1) |
 | [AP R3](#ap-r3) | 10.0.0 | Release dokumentieren und freigeben | [AP R2](Planung-10.0.md#ap-r2) |
 
 ## AP R1
@@ -26,7 +26,7 @@ Mit Kopien synthetischer Zustände von 9.8.13 und 9.14 den direkten sowie den sc
 
 Unterbrechung an jedem Migrationsschritt ist wiederanlaufbar. Bei inkompatiblem Format gelingt die Rückkehr aus einer geprüften Sicherung. Externe Ergebnisse werden vor Wiederholung abgeglichen.
 
-**Geplanter Commit** `Mailhelp 9.14.1 – AP R1 – Upgrade und Rückkehr proben`
+**Geplanter Commit** `Mailhelp 9.14.2 – AP R1 – Upgrade und Rückkehr proben`
 
 ## AP R2
 
@@ -38,7 +38,7 @@ Windows 11 und Linux-Docker, deutsche und englische Oberfläche, Desktop und Mob
 
 Die Szenarien aller sechs Versionspläne bestehen. Zusätzlich scheitern ein veralteter Telegram-Klick, ein Webauftrag nach Sitzungsentzug und ein manipulierter Mailinhalt ohne externen Schreibzugriff.
 
-**Geplanter Commit** `Mailhelp 9.14.2 – AP R2 – Durchgängige Bedienwege und Störungen abnehmen`
+**Geplanter Commit** `Mailhelp 9.14.3 – AP R2 – Durchgängige Bedienwege und Störungen abnehmen`
 
 ## AP R3
 

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.14.1 – AP 60 – Abnahme dokumentieren
+
+- Mailhelp dokumentiert die Prüfung des Datenschutz-Dashboards und beider Löschgrenzen im [Releasebericht](docs/Release-9.14.md).
+
 ## 9.14.0 – AP 60 – Datenschutz und Löschfristen
 
 - Mailhelp zeigt unter Einstellungen → Daten und Datenschutz → Gespeicherte Daten und Löschfristen den Bestand je Postfach, fällige Löschungen und geschützte Vorgänge. Kunden öffnen die Ansicht unter Konto und Verbrauch. Die Seite /datenschutz ist nur lesend. Archivantworten und wiederverwendete Analysen werden gegen die erhaltenen Quellen geprüft.

@@ -28,6 +28,8 @@ Jede Kategorie ist mit der wirksamen Aufbewahrungseinstellung und dem tatsächli
 
 ## Gemeinsame Abnahme für 9.14
 
+Der Prüfbericht zu AP 60 belegt 9.14.1. R1 und R2 folgen als 9.14.2 und 9.14.3 im Plan für 10.0.
+
 Einen künstlichen Datenbestand über die Löschgrenze führen. Eine spätere Prüfung darf gelöschte Informationen weder in Suche und Chat noch über wiederverwendete Analyseergebnisse finden.
 
 Die Ergebnisse mit Testfällen und Commit-IDs im Releasebericht für 9.14 festhalten. Die [gemeinsamen Prüfregeln](Planung-bis-10.0.md#prüfregeln) gelten für jedes Arbeitspaket.
