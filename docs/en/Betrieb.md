@@ -1,6 +1,19 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 9.11.7 and sign-in service 9.10.10 on 19 Dec 2026.
+Reviewed for Mailhelp 9.12.4 and sign-in service 9.10.10 on 20 Dec 2026.
+
+## Version 9.12.4 with new production prompts and host update (20 Dec 2026) <!-- mailhelp-id:betrieb/version-9124-mit-neuen-produktionsprompts-und-host-update-20122026 -->
+
+At about 09:36 UTC production, demo and `kunde` switched to `mailhelp-production:9.12.4` (commit `da6ad3cf`,
+pushed with the whole 9.12 series); the sign-in service stayed on `inboxstride-auth:9.10.10-2649cab`.
+Before the switch the candidate read copies of all stored states of the three instances; all were
+readable, and the production configuration passed `--check` with the new prompt file. No host packages were
+pending and no reboot is needed. Production's `runtime/prompts.yaml` was replaced with the current version, so
+the prompt templates approved in 9.11.7 now apply there too; the previous file is kept as
+`prompts.yaml.before-9.12.4`, and `decisions_prompts.yaml` is unchanged. All ten HTTPS checks passed, no
+container restarted, and production's self-test passed all five checks. The landing page was already up to
+date. To roll back use the verified backups ending in 9.12.4-20261220T093628Z; 9.11.7 cannot read proposals
+that already store reminders or subtasks. The [German record](../Betrieb.md) has the details.
 
 ## Version 9.11.7 with host update and landing page (19 Dec 2026) <!-- mailhelp-id:betrieb/version-9117-mit-host-update-und-landingpage-19122026 -->
 

@@ -13,7 +13,10 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.13.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.13.5 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.13.5 dokumentiert die Auslieferung von 9.12.4 auf Produktion, Demo und `kunde` am 20.12.2026 samt
+aktueller Produktions-`prompts.yaml`.
 
 Version 9.13.4 prüft Vorfilter, Wiederverwendung und Abrechnung mit einem synthetischen Monatsbestand. Die Messwerte, Grenzen und Rückkehrschritte stehen im [Releasebericht](docs/Release-9.13.md).
 

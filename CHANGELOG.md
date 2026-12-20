@@ -1,5 +1,15 @@
 # Änderungen
 
+## 9.13.5 – Deployment von 9.12.4 dokumentieren
+
+- Produktion, Demo und `kunde` laufen seit 20.12.2026, etwa 09:36 UTC, auf 9.12.4; der Anmeldedienst bleibt auf
+  9.10.10. Host ohne ausstehende Pakete, kein Neustart nötig; Landingpage unverändert aktuell.
+- Die Produktion liest jetzt die aktuelle `prompts.yaml` (Stand `da6ad3cf`); die in 9.11.7 freigegebenen
+  Promptvorlagen wirken damit auch dort. `decisions_prompts.yaml` bleibt auf dem Stand vom 11.10.2026.
+- Betriebsnachweis (Deutsch und Englisch), Serverhandbuch, Serverkonfigurationsvorlagen und Releasebericht 9.12
+  auf diesen Stand; Rückkehrhinweis zu den neuen Vorschlagsfeldern von 9.12.
+- Dokumentenübersicht verweist auf den Releasebericht 9.13 (fehlte seit 9.13.4; Dokumentenlinktest schlug fehl).
+
 ## 9.13.4 – Gemeinsame Abnahme für 9.13
 
 - AP 53 verkürzt die Beschriftung für ausstehende Entscheidungen auf „Warten auf dich“, damit das Wort auf breiten Bildschirmen lesbar bleibt.

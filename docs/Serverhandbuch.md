@@ -1,8 +1,8 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 9.11.7 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
+Geprüft für Mailhelp 9.12.4 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
 
-Stand: 19. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 20. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
@@ -21,18 +21,19 @@ Den Entwurf nur bei nachweislich unabhängigen Änderungen wie im
 [Betriebsnachweis](Betrieb.md) vom 17.12.2026 aktualisieren. Bei Überschneidungen
 die Unterschiede vor einer Übernahme mit dem Nutzer klären.
 
-Seit 19.12.2026, 16:52 UTC, laufen Produktion, Demo und `kunde` mit
-`mailhelp-production:9.11.7` aus `/opt/mailhelp/releases/9.11.7` (Commit `d1ae72ca`).
-Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-9117.json`.
+Seit 20.12.2026, etwa 09:36 UTC, laufen Produktion, Demo und `kunde` mit
+`mailhelp-production:9.12.4` aus `/opt/mailhelp/releases/9.12.4` (Commit `da6ad3cf`).
+Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-9124.json`.
 Auth läuft unverändert auf `inboxstride-auth:9.10.10-2649cab` (Tag in `/opt/inboxstride-auth/.env`), die
-Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 9.10.10 und Sicherungen vom 19.12.
-(`…-9.11.7-20261219T165059Z`)
+Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 9.11.7 und Sicherungen vom 20.12.
+(`…-9.12.4-20261220T093628Z`)
 siehe [Betriebsnachweis](Betrieb.md). Seit 9.9.8 prüft jede neue Version beim ersten Start ihre
 Zustände, Hilfe und Statusseite (`update-check.json`); nicht lesbare Zustände halten den Start mit
-Ursache an. Vor einem Update daher wie für 9.11.7 die Zustände mit dem Kandidaten an einer Kopie
-prüfen (`stage9117/states_probe.py`). Die Produktion liest weiterhin ihre eigene `runtime/prompts.yaml`
-(Repository-Stand `8e512ec2` vom November) und `runtime/decisions_prompts.yaml`; neue Promptvorlagen wirken
-dort erst nach bewusstem Ersetzen, `kunde` und Demo nutzen die Vorlagen des Images. Seit 9.9.7 startet ein Wächter einen stehenden Mailhelp-Prozess
+Ursache an. Vor einem Update daher wie für 9.12.4 die Zustände mit dem Kandidaten an einer Kopie
+prüfen (`stage9124/states_probe.py`; das Stage-Verzeichnis braucht Rechte 755, damit der Container es lesen kann).
+Die Produktion liest ihre eigene `runtime/prompts.yaml` (seit 20.12.2026 Repository-Stand `da6ad3cf`, Vorgänger
+als `prompts.yaml.before-9.12.4`) und `runtime/decisions_prompts.yaml` (Stand `d5e74d6c` vom 11.10.2026); neue
+Promptvorlagen wirken dort erst nach bewusstem Ersetzen, `kunde` und Demo nutzen die Vorlagen des Images. Seit 9.9.7 startet ein Wächter einen stehenden Mailhelp-Prozess
 höchstens einmal je Stunde und dreimal am Tag neu (`worker-health.json`, Ereignis `worker_stalled`). Die Kalenderwahl erfolgt direkt über
 `/google/kalender/wechseln?profile=1` für Profil 1. Andere Profile verwenden
 ihre eigene Nummer. Bei einer abgelaufenen Google-Freigabe startet „Weiter zu Google“ die erneute Anmeldung. IServ meldete am 17.12. einen DNS-Fehler.

@@ -51,7 +51,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [Gesamtplan bis 10.0](Planung-bis-10.0.md) | 34 Funktionen und drei Freigabeschritte von 9.9 bis 10.0, Commit- und Prüfregeln, Zuordnung der Arbeitspakete |
 | [Planung 10.0](Planung-10.0.md) | Upgrade und Rückkehr proben, Bedienwege und Störungen abnehmen, Release freigeben |
 | [Planung 9.14](Planung-9.14.md) | Datenschutz-Dashboard mit Löschfristen |
-| [Planung 9.13](Planung-9.13.md) | Kosten und Geschwindigkeit: Vorfilter, Wiederverwendung, Prognose, Abruffortschritt |
+| [Planung 9.13](Planung-9.13.md), [Release 9.13](Release-9.13.md) | Kosten und Geschwindigkeit: Vorfilter, Wiederverwendung, Prognose, Abruffortschritt |
 | [Planung 9.12](Planung-9.12.md), [Release 9.12](Release-9.12.md) | Kalender und Aufgaben: Tagesansicht, Duplikate, Erinnerungen, Unteraufgaben |
 | [Planung 9.11](Planung-9.11.md), [Release 9.11](Release-9.11.md) | KI und Mailzusammenhänge: Verläufe, Verschiebungen, Absagen, eigene Anweisungen |
 | [Planung 9.10](Planung-9.10.md), [Release 9.10](Release-9.10.md) | Bedienung und Navigation: Verbindungsstatus, Einstellungen, Ersteinrichtung, Suche |

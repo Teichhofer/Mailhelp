@@ -2,7 +2,9 @@
 
 Lokale Umsetzung der [Planung 9.12](Planung-9.12.md) ab 19. Dezember 2026 auf Basis von 9.11.8
 (`292b90be`, deployt ist 9.11.7). Jedes Arbeitspaket erhält einen eigenen Commit. Alle Prüfungen laufen lokal
-unter Windows 11 (12 Threads, Python 3.12.10). Push und Deployment der Reihe 9.12 sind noch nicht freigegeben.
+unter Windows 11 (12 Threads, Python 3.12.10). Push und Deployment der Reihe 9.12 hat der Betreiber am 20.12.2026 freigegeben; seit 20.12.2026, etwa
+09:36 UTC, laufen Produktion, Demo und `kunde` auf 9.12.4 (Betriebsnachweis in [Betrieb](Betrieb.md),
+dokumentiert mit 9.13.5).
 Der Commit-Hash eines Pakets wird mit dem folgenden Paket nachgetragen.
 
 Prüfbefehle je Paket: `python -m devtools.check full --workers 12` (Paketbau, alle Python-Tests mit
@@ -317,10 +319,10 @@ doppelten Einträge.
 | 9.12.1 | AP 44 – Duplikate trotz anderer Formulierungen erkennen | `2ccaece4` |
 | 9.12.2 | AP 39 – Erinnerungen nach Terminart vorschlagen | `e683563b` |
 | 9.12.3 | AP 42 – Komplexe Aufgaben in Unteraufgaben gliedern | `a59be3ef` |
-| 9.12.4 | Gemeinsame Abnahme 9.12 | dieser Commit |
+| 9.12.4 | Gemeinsame Abnahme 9.12 | `da6ad3cf` |
 
 **Offene Punkte.**
 
 - KI-Anweisungen für Erinnerungen (AP 39) und KI-Vorschläge für Teilschritte (AP 42) brauchen eine Prompt-Änderung
   mit Modelllauf und Freigabe; beide sind nicht umgesetzt.
-- Push und Deployment der Reihe 9.12 sind nicht freigegeben und nicht erfolgt.
+- Push und Deployment der Reihe 9.12 sind am 20.12.2026 erfolgt (siehe oben).
