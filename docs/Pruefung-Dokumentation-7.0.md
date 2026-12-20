@@ -157,6 +157,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/push/kanaele` | Bestätigte Übernahme der Web-Push-Kanäle | [Release 6.8](archiv/Release-6.8.md) |
 | `/benachrichtigungen` | Benachrichtigungen dieses Geräts | Web-Einstellungen (notifications) |
 | `/geraete` | Gekoppelte Geräte | Web-Einstellungen (web) |
+| `/datenschutz` | Datenbestand und Löschfristen je Postfach | [Release 9.14](Release-9.14.md) |
 | `/verbrauch` | KI-Verbrauch in Punkten | [Release 8.7](Release-8.7.md) |
 | `/einrichtung` | Ersteinrichtung | [Ersteinrichtung](Ersteinrichtung.md) |
 | `/onboarding` | Geführtes Self-Service-Onboarding (seit 8.2) | [Ersteinrichtung](Ersteinrichtung.md) |

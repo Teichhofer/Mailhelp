@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel
 
 from ..domain.mail import MailState
+from ..persistence.archive import AnalysisSnapshot
 from ..persistence.storage import CorruptState, JsonStore
 
 if TYPE_CHECKING:
@@ -53,10 +54,12 @@ class Scope:
             return None
         name, call, checksum = ref
         try:
-            source = self.store.peek_model(name, MailState)
+            with self.store.locked():
+                source = self.store.peek_model(name, MailState)
+                snapshot = self.store.peek_model("analysis-" + name.removeprefix("mail-"), AnalysisSnapshot)
         except CorruptState:
             return None
-        if (source is None or source.mail is None or source.analysis_round != 1
+        if (snapshot is None or snapshot.removed or source is None or source.mail is None or source.analysis_round != 1
                 or call not in source.llm_call_ids):
             return None
         result = getattr(source, field)

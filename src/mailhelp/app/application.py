@@ -80,6 +80,7 @@ class Application:
     usage_meter: Any = None
     # Monotonic time of the last maintenance run; it blocks the main thread and runs at an interval.
     _maintained_at: float | None = None
+    last_cleanup: datetime | None = None
     # Settings and topics saved by a web command, taken over by the mail loop at its next cycle (3.6.4).
     _pending_settings: Settings | None = None
     _pending_topics: list[Topic] | None = None
@@ -271,6 +272,7 @@ class Application:
                 )
 
             RetentionService(self.store, self.settings.retention, self.logger, full_mail_period=period).run()
+            self.last_cleanup = datetime.now(UTC)
             metrics = getattr(self.logger, "metrics", None)
             if metrics is not None:
                 metrics.maintain()

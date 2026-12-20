@@ -62,6 +62,7 @@ from .pages import (
 )
 from .pdf_report_site import PdfReportSite
 from .permissions import customer_may
+from .privacy_site import PrivacySite
 from .problem_banners import ProblemFacts, digest, problem_banners
 from .proposal_evaluation_site import ProposalEvaluationSite
 from .reconciliation_site import ReconciliationSite
@@ -147,6 +148,7 @@ class MailhelpSite:
         self.proposal_evaluation = ProposalEvaluationSite(self)
         self.status_details = StatusDetails(self)
         self.usage = UsageSite(self)
+        self.privacy = PrivacySite(self)
         # 8.7.4: the operator's price assumption for learning runs in points (operator.yaml).
         self.learning_price: Decimal | None = None
         self.notification_runtime: NotificationRuntime | None = None

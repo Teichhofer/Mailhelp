@@ -11,6 +11,7 @@ sources is no longer allowed or the session has ended.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
@@ -87,6 +88,7 @@ class ArchiveQuestionsSite:
                 if not self.site.auth.active(session_id):
                     raise PermissionError("session ended")
             result = answers.with_model(result, model, before_call)
+        result = replace(result, source_digest=self.cache.digest(result, mails))
         self.cache.add(session_id, result)
         return result
 
@@ -94,7 +96,7 @@ class ArchiveQuestionsSite:
         sources = archive_sources.load(self.site.views.store)
         mails = self.allowed(sources)
         self.cache.forget(self.site.auth.active)
-        shown = self.cache.visible(session.id, mails.__contains__)
+        shown = self.cache.visible(session.id, mails.__contains__, mails)
         hidden = (f'<input type="hidden" name="csrf" value="{e(self.site.auth.csrf_token(session.id))}">'
                   f'<input type="hidden" name="key" value="{new_key()}">')
         head = page_head(tr("Fragen zum Mailarchiv"), tr("Arbeitsbereich"),

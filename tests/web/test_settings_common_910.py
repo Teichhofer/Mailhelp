@@ -93,5 +93,6 @@ def test_acceptance_the_customer_sees_the_same_four_areas_first(customer):
         assert customer_may("GET", href) and browser.request("GET", href).status not in {403, 404}, href
     assert "<h2>Kalender, Antworten und Regeln</h2>" in page and "<h2>Konto und Verbrauch</h2>" in page
     every = re.findall(r'<h3><a href="([^"]+)">', page)
-    # 9.11.3 adds "KI-Anweisungen" as the twelfth area.
-    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 12
+    # 9.14.0 adds the read-only privacy inventory.
+    assert "/datenschutz" in every
+    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 13

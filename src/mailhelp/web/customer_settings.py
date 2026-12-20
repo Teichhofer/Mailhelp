@@ -45,6 +45,7 @@ GROUPS = (
         ("/lernen", msg("Lernen"), msg("Themen und Regeln aus Postfach und Entscheidungen vorschlagen lassen.")),
     )),
     (msg("Konto und Verbrauch"), (
+        ("/datenschutz", msg("Datenschutz"), msg("Gespeicherte Daten und Löschfristen")),
         ("/verbrauch", msg("Verbrauch"), msg("Verbrauchte Punkte nach Tag und Schritt.")),
         ("/geraete", msg("Geräte"), msg("Angemeldete Geräte ansehen und abmelden.")),
         ("/einstellungen/web-passwort", msg("Web-Passwort"), msg("Anmeldung mit Passwort festlegen oder ändern.")),

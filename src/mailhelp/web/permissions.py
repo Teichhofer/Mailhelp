@@ -70,7 +70,7 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ("GET POST", r"/hilfe(?:/(?!google-playground$).*)?"),
         ("GET", r"/api/hilfe/(?:fenster|auftrag/[a-f0-9]{32})"),
         # Usage in points; 8.7.6: the customer's own settings overview (only customer areas)
-        ("GET", r"/verbrauch|/einstellungen"),
+        ("GET", r"/verbrauch|/einstellungen|/datenschutz"),
         # 8.8.2: own personal values (language, time zone, durations, reminder, drafts, briefings)
         ("GET POST", r"/einstellungen/allgemein"),
         # 8.8.3: the controlled restart that makes saved values active (stopping stays operator only)

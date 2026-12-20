@@ -283,7 +283,9 @@ def _area(key: str, raw: dict[str, Any] | None, active: dict[str, Any] | None, r
           models: list[tuple[str, str, str, str]], push: str) -> str:
     groups = next(groups for name, _title, _text, groups in AREAS if name == key)
     body = ""
-    if key == "benachrichtigungen":
+    if key == "daten":
+        body += '<p><a class="button" href="/datenschutz">' + tr("Gespeicherte Daten und Löschfristen") + '</a></p>'
+    elif key == "benachrichtigungen":
         body += (
             tr(
                 '<p class="settings-shortcuts"><a class="button small" '

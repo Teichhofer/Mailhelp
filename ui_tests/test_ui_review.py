@@ -123,3 +123,17 @@ def test_overview_refreshes_itself_but_never_discards_typed_text(page, mailhelp)
     page.reload()
     expect(page.get_by_text("Anmeldung Ferienbetreuung abgeben")).to_be_visible()
     assert page.errors == []
+
+
+
+def test_read_only_privacy_from_settings(page, mailhelp):
+    from tests.scenarios.web_scenario import ACCOUNT
+
+    mailhelp.site.privacy.accounts = lambda: {ACCOUNT: (1, "Schule")}
+    sign_in(page, mailhelp)
+    page.goto(f"{mailhelp.url}/einstellungen?bereich=daten")
+    page.get_by_role("link", name="Gespeicherte Daten und Löschfristen", exact=True).click()
+    expect(page.get_by_role("heading", name="Postfach Nr. 1 · Schule")).to_be_visible()
+    expect(page.get_by_text("Backupfrist unbekannt", exact=False)).to_be_visible()
+    assert audit(page, f"datenschutz-{page.device}", page.mobile) == []
+    assert page.errors == []

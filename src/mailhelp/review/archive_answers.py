@@ -11,6 +11,7 @@ template); its answer must cite them and is shown above them, never instead of t
 from __future__ import annotations
 
 import calendar
+import hashlib
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -264,6 +265,7 @@ class Answer:
     cited: tuple[str, ...] = ()
     uncertain: tuple[str, ...] = ()
     failed: bool = False
+    source_digest: bytes = b""
 
     @property
     def open(self) -> bool:
@@ -293,6 +295,9 @@ class AnswerCache:
         self._answers: dict[str, list[Answer]] = {}
         self._keys: dict[str, list[str]] = {}
 
+    def count(self, session_id: str) -> int:
+        return len(self._answers.get(session_id, []))
+
     def seen(self, session_id: str, key: str) -> bool:
         """Whether *key* was used already; a repeated form never asks (or pays) twice."""
         keys = self._keys.setdefault(session_id, [])
@@ -304,9 +309,18 @@ class AnswerCache:
     def add(self, session_id: str, answer: Answer) -> None:
         self._answers[session_id] = [answer, *self._answers.get(session_id, [])][:CACHE]
 
-    def visible(self, session_id: str, allowed: Callable[[str], bool]) -> list[Answer]:
+    @staticmethod
+    def digest(answer: Answer, mails: dict[str, dict[str, Any]]) -> bytes:
+        # Retention keeps the mail identity. Bind excerpts to the actual searchable fields as well.
+        return hashlib.sha256(repr([(key, mails[key]["meta_folded"], mails[key]["content_folded"],
+                                     mails[key]["received"], mails[key]["summary"])
+                                    for key in sorted(answer.sources)]).encode()).digest()
+
+    def visible(self, session_id: str, allowed: Callable[[str], bool],
+                mails: dict[str, dict[str, Any]] | None = None) -> list[Answer]:
         """Answers whose sources are all still allowed; any other is dropped for good."""
-        kept = [answer for answer in self._answers.get(session_id, []) if all(map(allowed, answer.sources))]
+        kept = [answer for answer in self._answers.get(session_id, []) if all(map(allowed, answer.sources))
+                and (mails is None or answer.source_digest == self.digest(answer, mails))]
         self._answers[session_id] = kept
         return kept
 

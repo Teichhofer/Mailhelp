@@ -128,6 +128,10 @@ def _attach_views(application: Application, components: Any, configuration: Conf
         labels = {source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
         components.site.views.mailboxes = components.site.archive.queries.mailboxes = labels
     components.site.archive.metrics = logger.metrics
+    components.site.privacy.accounts = lambda: {
+        source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
+    components.site.privacy.last_cleanup = lambda: application.last_cleanup
+    components.site.privacy.logger = logger
     # 9.11.3: the steps whose prompt templates explain personal instructions; the analyzer may be reloaded.
     components.site.instructions_page.steps = lambda: active_steps(application.analyzer.prompts)
     # 9.11.5: archive questions use the active analyzer only if its prompts carry the released step.

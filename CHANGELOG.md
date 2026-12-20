@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.14.0 – AP 60 – Datenschutz und Löschfristen
+
+- Mailhelp zeigt unter Einstellungen → Daten und Datenschutz → Gespeicherte Daten und Löschfristen den Bestand je Postfach, fällige Löschungen und geschützte Vorgänge. Kunden öffnen die Ansicht unter Konto und Verbrauch. Die Seite /datenschutz ist nur lesend. Archivantworten und wiederverwendete Analysen werden gegen die erhaltenen Quellen geprüft.
+
 ## 9.13.5 – Deployment von 9.12.4 dokumentieren
 
 - Produktion, Demo und `kunde` laufen seit 20.12.2026, etwa 09:36 UTC, auf 9.12.4; der Anmeldedienst bleibt auf

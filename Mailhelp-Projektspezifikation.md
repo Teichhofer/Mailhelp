@@ -5775,3 +5775,7 @@ Mailhelp zeigt unter Status den letzten gespeicherten Abruf je Postfach mit Lauf
 ## 9.13.4 – Gemeinsame Abnahme für 9.13
 
 Mailhelp prüft Vorfilter, Wiederverwendung und Abrechnung mit einem synthetischen Monatsbestand. Die Messwerte, Grenzen und Rückkehrschritte stehen im [Releasebericht](docs/Release-9.13.md).
+
+## 9.14.0 – AP 60 – Datenschutz und Löschfristen
+
+Mailhelp zeigt unter Einstellungen → Daten und Datenschutz → Gespeicherte Daten und Löschfristen den Bestand je Postfach, fällige Löschungen und geschützte Vorgänge. Kunden öffnen die Ansicht unter Konto und Verbrauch. Die Seite /datenschutz ist nur lesend. Archivantworten und wiederverwendete Analysen werden gegen die erhaltenen Quellen geprüft.

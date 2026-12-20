@@ -1,6 +1,6 @@
 # Mailhelp 9.14 – Datenschutz und Aufbewahrung
 
-**Entwurf vom 18. Dezember 2026** · [Gesamtplan und Prüfregeln](Planung-bis-10.0.md) · [Vorheriger Plan](Planung-9.13.md) · [Nächster Plan](Planung-10.0.md)
+**Lokale Umsetzung vom 20. Dezember 2026** · [Releasebericht](Release-9.14.md) · [Gesamtplan und Prüfregeln](Planung-bis-10.0.md) · [Vorheriger Plan](Planung-9.13.md) · [Nächster Plan](Planung-10.0.md)
 
 Nutzern und Betreibern zeigen, welche Daten vorliegen, woher sie stammen und wann sie gelöscht werden.
 

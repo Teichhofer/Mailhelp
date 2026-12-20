@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.13.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.14.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.14.0 zeigt unter Einstellungen → Daten und Datenschutz → Gespeicherte Daten und Löschfristen den Bestand je Postfach, fällige Löschungen und geschützte Vorgänge. Kunden öffnen die Ansicht unter Konto und Verbrauch. Die Seite /datenschutz ist nur lesend. Archivantworten und wiederverwendete Analysen werden gegen die erhaltenen Quellen geprüft.
 
 Version 9.13.5 dokumentiert die Auslieferung von 9.12.4 auf Produktion, Demo und `kunde` am 20.12.2026 samt
 aktueller Produktions-`prompts.yaml`.

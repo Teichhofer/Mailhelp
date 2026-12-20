@@ -1,0 +1,134 @@
+"""9.14.0: signed-in inventory. Only counts, policy labels and timestamps cross into the page."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import datetime
+from typing import TYPE_CHECKING
+from zoneinfo import ZoneInfo
+
+from ..config import RetentionPeriod, Settings
+from ..domain.relevance import SenderRule
+from ..formatting import format_datetime_local
+from ..helpdocs.chat import KEEP, ChatState, chat_name
+from ..i18n import Locale, tr
+from ..logging import JsonlLogger
+from ..persistence.storage import CorruptState
+from ..runtime.privacy import Box, Count, inventory, log_files
+from ..usage.ledger import Purpose
+from .auth import WebSession
+from .http import Request, Response
+from .pages import e, layout, page_head
+
+if TYPE_CHECKING:
+    from .site import MailhelpSite
+
+
+def period(value: RetentionPeriod) -> str:
+    if value == "disabled":
+        return tr("Beim nächsten Löschlauf")
+    if value == "unlimited":
+        return tr("Keine automatische Löschung")
+    return tr("{n} Tage", n=value)
+
+
+def row(name: str, purpose: str, count: Count | None, term: str) -> str:
+    amount = tr("Unbekannt") if count is None else str(count.total)
+    extra = ""
+    if count and count.due:
+        extra += '<strong class="badge">' + tr("Löschung fällig: {n}", n=count.due) + "</strong> "
+    if count and count.protected:
+        extra += tr("Geschützt trotz Fristablauf: {n}", n=count.protected)
+    return (f'<dt>{e(name)} · {amount}</dt><dd>{e(term)}<br><span class="meta">{e(purpose)}</span>'
+            f'<br>{extra}</dd>')
+
+
+def card(title: str, rows: list[str]) -> str:
+    return f'<section class="card"><h2>{e(title)}</h2><dl class="facts-table">' + "".join(rows) + "</dl></section>"
+
+
+def mailbox(box: Box, settings: Settings, rules: list[SenderRule]) -> str:
+    policy = settings.retention
+    title = tr("Postfach Nr. {n}", n=box.number) if box.number else tr("Ohne aktives Postfach")
+    learned = sum(rule.origin == "learned" and rule.mailbox in (None, box.number) for rule in rules)
+    return card((title + " · " + box.label).rstrip(" ·"), [
+        row(tr("Mailtexte"), tr("Postfach · Nachrichten lesen und erneut prüfen"), box.texts, period(box.period)),
+        row(tr("Anhänge"), tr("Postfach · erfasste Anhänge für die Analyse"), box.attachments, period(box.period)),
+        row(tr("Anhangsdateien"), tr("Lokale Dateien · Originale und Vorschauen"), box.files, period(box.period)),
+        row(tr("Analysen"), tr("Archiv · Relevanz und Zusammenfassung"), box.analyses,
+            period(policy.analysis_days or policy.debug_llm_days)),
+        row(tr("KI-Diagnosen"), tr("Mailzustand · Ergebnisse und Aufrufverweise"), box.diagnostics,
+            period(policy.debug_llm_days)),
+        row(tr("Verlauf"), tr("Archiv · Entscheidungen nachvollziehen"), box.history, period(policy.history_days)),
+        row(tr("Lernbeispiele"), tr("Lernprotokoll · manuelle Entscheidungen"), box.decisions,
+            period(policy.decision_learning_days)),
+        row(tr("Lernregeln"), tr("Einstellungen · auch übergreifende Absenderregeln"), Count(learned),
+            tr("Bis zur Entfernung der Regel")),
+    ])
+
+
+class PrivacySite:
+    def __init__(self, site: MailhelpSite) -> None:
+        self.site = site
+        self.accounts: Callable[[], dict[str, tuple[int, str]]] = lambda: site.views.mailboxes
+        self.last_cleanup: Callable[[], datetime | None] = lambda: None
+        self.logger: JsonlLogger | None = None
+        site.app.route("GET", "/datenschutz", site.signed_in(self.page))
+
+    def page(self, request: Request, session: WebSession) -> Response:
+        title = tr("Gespeicherte Daten und Löschfristen")
+        head = page_head(title, tr("Datenschutz"), tr("Nur lesend · Stand dieser Instanz"))
+        configuration = self.site.archive.configuration
+        try:
+            body = (self.report(configuration.active, configuration.blocked_senders().rules, session)
+                    if configuration is not None else tr("Aufbewahrung unbekannt"))
+        except (CorruptState, OSError, ValueError, TypeError):
+            body = tr("Der Bestand ist derzeit nicht zuverlässig lesbar.")
+        return Response.html(200, layout(title, head + body, active="/einstellungen"))
+
+    def report(self, settings: Settings, rules: list[SenderRule], session: WebSession) -> str:
+        operator = self.site.auth.is_operator(session)
+        now = self.site.clock()
+        boxes = inventory(self.site.views.store, settings, self.accounts(), now, operator)
+        last = self.last_cleanup()
+        stamp = format_datetime_local(last, ZoneInfo(self.site.configured_timezone)) if last else tr("Unbekannt")
+        parts = [
+            "<p>" + tr("Letzter erfolgreicher Mail-Löschlauf seit Dienststart: {stamp}", stamp=stamp) + "</p>",
+            "<p>" + tr("Fristen ab letzter Änderung. Offene Vorgänge bleiben geschützt.") + " "
+            + tr("Kennungen, Kopfzeilen und Aktionsergebnisse können erhalten bleiben.") + "</p>",
+            "<p>" + tr("Lernbeispiele zählen ab Entscheidung. Regeln bleiben davon unabhängig.") + "</p>",
+        ]
+        parts.extend(mailbox(box, settings, rules) for box in boxes)
+        parts.append(self.chats(session, now))
+        parts.append(self.operations(settings, now, operator))
+        return "".join(parts)
+
+    def chats(self, session: WebSession, now: datetime) -> str:
+        count = Count()
+        for locale in Locale:
+            state = self.site.views.store.peek_model(chat_name(session.id, locale), ChatState)
+            if state:
+                count.add(len(state.turns), state.updated_at < now - KEEP)
+        return card(tr("Diese Sitzung"), [
+            row(tr("Archivchat"), tr("Arbeitsspeicher · gespeicherte Antworten"),
+                Count(self.site.archive_questions.cache.count(session.id)), tr("Sitzungsende oder Quellenentzug")),
+            row(tr("Hilfschat"), tr("Sitzungsspeicher · Hilfedialoge"), count, tr("Sitzungsende oder 24 h inaktiv")),
+        ])
+
+    def operations(self, settings: Settings, now: datetime, operator: bool) -> str:
+        log = settings.logging
+        rows = []
+        for label, key, policy in [(tr("Anwendung"), "app", log.file), (tr("KI"), "llm", log.llm),
+                                   (tr("Telegram"), "telegram", log.telegram)]:
+            count = (log_files(getattr(self.logger, key), policy.retention_days, now)
+                     if operator and self.logger is not None else None)
+            mode = tr("aktiv") if policy.enabled else tr("aus")
+            rows.append(row(label, tr("Protokolldateien · Diagnose ab Dateiänderung"), count,
+                            mode + " · " + period(policy.retention_days)))
+        meter = self.site.usage.meter
+        usage = (Count(sum(operator or item.begun.purpose == Purpose.CUSTOMER for item in meter.ledger.attempts()))
+                 if meter is not None else None)
+        rows.append(row(tr("Nutzungsjournal"), tr("Abrechnung · Aufrufversuche"), usage,
+                        tr("Keine automatische Löschung")))
+        return card(tr("Protokolle"), rows) + card(tr("Sicherungen"), [
+            row(tr("Backups"), tr("Separate Sicherung · Wiederherstellung"), None, tr("Backupfrist unbekannt")),
+        ]) + "<p>" + tr("Für Protokolle, Chats und Sicherungen ist der letzte Löschlauf unbekannt.") + "</p>"
