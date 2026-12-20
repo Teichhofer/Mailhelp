@@ -118,6 +118,10 @@ def header_match(signals: ListSignals | None, headers: HeaderPrefilter,
     if headers.automated in modes and (signals.auto_submitted not in {"", "no"}
                                        or signals.precedence in {"bulk", "junk", "list"}):
         return PrefilterMatch("ignore", AUTOMATED, "Vorfilter: automatische Systemmail")
+    if (headers.newsletter in modes and signals.list_id and signals.list_unsubscribe
+            and signals.precedence == "bulk" and signals.auto_submitted in {"", "no"}
+            and signals.list_id not in headers.list_exceptions):
+        return PrefilterMatch("ignore", "header-newsletter", "Vorfilter: eindeutiger Newsletter")
     listed = signals.list_unsubscribe or signals.list_id != ""
     if headers.lists in modes and listed and signals.list_id not in headers.list_exceptions:
         return PrefilterMatch("ignore", LISTS, "Vorfilter: Newsletter oder Verteiler")
@@ -125,7 +129,7 @@ def header_match(signals: ListSignals | None, headers: HeaderPrefilter,
 
 
 def prefilter(sender: object, subject: str, signals: ListSignals | None, blocked: IrrelevantSenders,
-              mailbox: int = 1) -> PrefilterMatch | None:
+              mailbox: int = 1, *, modes: frozenset[HeaderMode] = frozenset({"on"})) -> PrefilterMatch | None:
     """The first deciding rule: VIP before every ignore rule, an exception lifts every ignore rule."""
     addresses = sender_addresses(sender)
     rules = active_rules(blocked, mailbox)
@@ -143,7 +147,7 @@ def prefilter(sender: object, subject: str, signals: ListSignals | None, blocked
         if (key and rule.value in key) if rule.kind == "subject" else any(
                 _matches(rule, address) for address in remaining):
             return PrefilterMatch("ignore", rule.id, f"Vorfilter: {_label(rule)}")
-    return header_match(signals, blocked.headers)
+    return header_match(signals, blocked.headers, modes)
 
 
 HITS = "prefilter-hits"
@@ -197,13 +201,15 @@ def new_rule(kind: RuleKind, text: str, action: RuleAction, at: datetime, *, mai
                       created_at=at, origin=origin)
 
 
-HeaderFilter = Literal["automated", "lists"]
+HeaderFilter = Literal["automated", "lists", "newsletter"]
 
 
 def set_header_mode(blocked: IrrelevantSenders, header: HeaderFilter, mode: HeaderMode,
                     at: datetime) -> IrrelevantSenders:
     """7.7.4: switch one header filter; a trial starts counting when it is switched on."""
     headers = blocked.headers
+    if header == "newsletter" and mode == "on" and headers.newsletter == "off":
+        mode = "trial"
     trial_since = {key: value for key, value in headers.trial_since.items() if key != header}
     if mode == "trial":
         trial_since[header] = headers.trial_since.get(header, at) if getattr(headers, header) == "trial" else at

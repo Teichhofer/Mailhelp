@@ -144,3 +144,30 @@ def test_a_header_trial_only_counts_and_an_exception_is_never_counted(tmp_path):
                                              list_exceptions=["<eltern.schule.test>"]))
         process(store, analyzer, raw("a@schule.test", extra=newsletter, uid=2), uid=2)
         assert analyzer.relevance_calls == 2 and hits(store).trial[LISTS].count == 1
+
+
+def test_strict_newsletter_trial_activation_and_exceptions(tmp_path):
+    from mailhelp.persistence.sender_filter import prefilter, set_header_mode
+    from mailhelp.web.sender_pages import header_section
+
+    extra = b"List-Id: News <news.test>\nList-Unsubscribe: <mailto:off@example.test>\nPrecedence: bulk\n"
+    sender = "letter@example.test"
+    trial = set_header_mode(IrrelevantSenders(), "newsletter", "on", NOW)
+    assert trial.headers.newsletter == "trial"
+    with JsonStore(tmp_path) as store:
+        rules(store, headers=trial.headers)
+        analyzer = Counting()
+        process(store, analyzer, raw(sender, extra=extra))
+        assert "relevant oder unklar: 1" in header_section(trial.headers, hits(store), "c", "s", "UTC")
+        active = set_header_mode(trial, "newsletter", "on", NOW)
+        rules(store, headers=active.headers)
+        state = MailState.model_validate(process(store, analyzer, raw(sender, extra=extra, uid=2), 2).state)
+        assert state.prefilter_rule == "header-newsletter" and not state.llm_call_ids
+        assert analyzer.relevance_calls == 1
+        for action in ("allow_only", "vip"):
+            blocked = IrrelevantSenders(headers=active.headers, rules=[rule("address", sender, action)])
+            match = prefilter(sender, "", state.list_signals, blocked)
+            assert (match.action if match else None) == ("vip" if action == "vip" else None)
+        assert prefilter(sender, "", state.list_signals, set_header_mode(active, "newsletter", "off", NOW)) is None
+        process(store, analyzer, raw("letters@example.test", extra=b"List-Id: news.test\n", uid=3), 3)
+        assert analyzer.relevance_calls == 2

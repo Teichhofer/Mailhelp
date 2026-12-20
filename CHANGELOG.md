@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.13.0 – Newsletter vorfiltern
+
+- Mailhelp prüft unter Kopfzeilen-Vorfilter die Kombination aus List-Id, List-Unsubscribe und Precedence bulk zuerst im Probelauf. Erst nach Aktivierung werden KI-Aufrufe eingespart. VIP und Ausnahmen bleiben vorrangig. Über aus lässt sich die Regel zurücknehmen.
+
 ## 9.12.4 – Gemeinsame Abnahme 9.12
 
 - Abnahmetest über die vier Pakete mit echten Schreibadaptern gegen simulierte Google-Kalender- und

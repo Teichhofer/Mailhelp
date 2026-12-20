@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.12.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.13.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.13.0 prüft unter Kopfzeilen-Vorfilter die Kombination aus List-Id, List-Unsubscribe und Precedence bulk zuerst im Probelauf. Erst nach Aktivierung werden KI-Aufrufe eingespart. VIP und Ausnahmen bleiben vorrangig. Über aus lässt sich die Regel zurücknehmen.
 
 Version 9.12.4 schließt die Reihe 9.12 mit einer gemeinsamen Abnahme ab (Kalendertag, ähnliche Termine,
 Erinnerungen nach Terminart, Teilschritte).

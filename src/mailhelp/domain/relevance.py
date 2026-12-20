@@ -93,7 +93,8 @@ class HeaderPrefilter(StrictModel):
 
     automated: Literal["off", "trial", "on"] = "off"
     lists: Literal["off", "trial", "on"] = "off"
-    trial_since: dict[Literal["automated", "lists"], datetime] = Field(default_factory=dict)
+    newsletter: Literal["off", "trial", "on"] = "off"
+    trial_since: dict[Literal["automated", "lists", "newsletter"], datetime] = Field(default_factory=dict)
     list_exceptions: list[str] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")

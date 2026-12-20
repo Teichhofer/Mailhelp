@@ -32,6 +32,16 @@
           "title": "Lists",
           "type": "string"
         },
+        "newsletter": {
+          "default": "off",
+          "enum": [
+            "off",
+            "trial",
+            "on"
+          ],
+          "title": "Newsletter",
+          "type": "string"
+        },
         "trial_since": {
           "additionalProperties": {
             "format": "date-time",
@@ -40,7 +50,8 @@
           "propertyNames": {
             "enum": [
               "automated",
-              "lists"
+              "lists",
+              "newsletter"
             ]
           },
           "title": "Trial Since",

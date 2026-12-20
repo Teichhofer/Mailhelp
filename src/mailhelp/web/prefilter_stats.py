@@ -43,7 +43,7 @@ STALE_DAYS = 90
 def category(state: MailState) -> str | None:
     """Why a mail needed no relevance call, or ``None`` if the model decided."""
     if state.prefilter_rule is not None:
-        if state.prefilter_rule in {AUTOMATED, LISTS}:
+        if state.prefilter_rule in {AUTOMATED, LISTS, "header-newsletter"}:
             return "header"
         return "vip" if state.relevance is not None and state.relevance.decision == "relevant" else "rule"
     return REASONS.get(state.relevance.reason) if state.relevance is not None else None
@@ -86,7 +86,8 @@ def _rule_label(blocked: IrrelevantSenders, rule_id: str) -> str:
         return rule.value
     legacy = {SenderRule.identity("address", value, None): value for value in blocked.addresses}
     legacy |= {SenderRule.identity("domain", value, None): value for value in blocked.domains}
-    names = {AUTOMATED: msg("Automatische Systemmails"), LISTS: msg("Newsletter und Verteiler")}
+    names = {"header-newsletter": msg("Eindeutige Newsletter"),
+             AUTOMATED: msg("Automatische Systemmails"), LISTS: msg("Newsletter und Verteiler")}
     return legacy.get(rule_id) or names.get(rule_id) or rule_id
 
 

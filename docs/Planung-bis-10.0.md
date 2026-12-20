@@ -70,7 +70,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [44](Planung-9.12.md#ap-44) | 9.12.1 | Duplikate trotz anderer Formulierungen erkennen | Umgesetzt |
 | [39](Planung-9.12.md#ap-39) | 9.12.2 | Erinnerungen nach Terminart vorschlagen | Umgesetzt |
 | [42](Planung-9.12.md#ap-42) | 9.12.3 | Komplexe Aufgaben in Unteraufgaben gliedern | Umgesetzt |
-| [47](Planung-9.13.md#ap-47) | 9.13.0 | Irrelevante Mails vor dem KI-Aufruf erkennen | Offen |
+| [47](Planung-9.13.md#ap-47) | 9.13.0 | Irrelevante Mails vor dem KI-Aufruf erkennen | Umgesetzt |
 | [48](Planung-9.13.md#ap-48) | 9.13.1 | Gültige Analyseergebnisse wiederverwenden | Offen |
 | [50](Planung-9.13.md#ap-50) | 9.13.2 | Monatsverbrauch und Kosten prognostizieren | Offen |
 | [53](Planung-9.13.md#ap-53) | 9.13.3 | Fortschritt beim Mailabruf anzeigen | Offen |

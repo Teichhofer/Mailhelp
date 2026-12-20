@@ -195,6 +195,8 @@ def senders_page(blocked: IrrelevantSenders, hits: PrefilterHits, csrf: str, sta
 
 
 HEADERS: dict[HeaderFilter, tuple[str, str, str]] = {
+    "newsletter": ("header-newsletter", msg("Eindeutige Newsletter"),
+                   msg("List-Id, Abmeldelink und Massenversand zusammen. Zuerst im Probelauf prüfen.")),
     "automated": (
         AUTOMATED,
         msg("Automatische Systemmails"),
@@ -224,6 +226,9 @@ def header_section(headers: HeaderPrefilter, hits: PrefilterHits, csrf: str, sta
                                              "(zuletzt: {when}). Entschieden hat weiter die KI.",
                                              since=format_datetime_local(headers.trial_since[key], zone),
                                              count=counted.count, when=_when(counted, zone)) + "</p>"
+            if key == "newsletter":
+                conflicts = hits.trial.get("newsletter-conflict", RuleHits()).count
+                trial += tr("<p>Davon relevant oder unklar: {count}</p>", count=conflicts)
         rows.append(
             f'<li><span class="meta">{tr(explanation)}</span>{trial}'
             + action_form(

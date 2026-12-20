@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    '<p>Davon relevant oder unklar: {count}</p>': '<p>Relevant or unclear matches: {count}</p>',
+    'List-Id, Abmeldelink und Massenversand zusammen. Zuerst im Probelauf prüfen.':
+        'Requires List-Id, unsubscribe header and bulk delivery. Test in trial mode first.',
+    'Vorfilter: eindeutiger Newsletter': 'Prefilter: high-confidence newsletter',
+    'Eindeutige Newsletter': 'High-confidence newsletters',
     'Die ursprüngliche Mail ist im Ordner nicht mehr vorhanden.': 'The original message is no longer in the folder.',
     'Ursprüngliche Mail nicht mehr vorhanden': 'Original message no longer available',
     'Die Mail wurde gelöscht oder verschoben. Vorhandene Vorschläge bleiben erhalten; bei Bedarf manuell prüfen.':

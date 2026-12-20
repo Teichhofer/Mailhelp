@@ -5755,3 +5755,7 @@ am Gerät geprüft werden. Nach Schlüsselwechsel oder 401/403 neu aktivieren.
 Aktivierung offene Vorschläge erzeugen keinen neuen Push. Abonnements, VAPID,
 Aktivierungszeiten und Versionsherkunft im dauerhaften Datenverzeichnis sichern.
 Einzelheiten: [Release 6.8](docs/archiv/Release-6.8.md).
+
+## 9.13.0 – Newsletter vorfiltern
+
+Mailhelp prüft unter Kopfzeilen-Vorfilter die Kombination aus List-Id, List-Unsubscribe und Precedence bulk zuerst im Probelauf. Erst nach Aktivierung werden KI-Aufrufe eingespart. VIP und Ausnahmen bleiben vorrangig. Über aus lässt sich die Regel zurücknehmen.

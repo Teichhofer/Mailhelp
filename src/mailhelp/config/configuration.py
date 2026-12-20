@@ -101,7 +101,8 @@ class SenderChange(BaseModel):
         return ", ".join([*self.addresses, *self.domains])
 
 
-HEADER_NAMES = {"automated": "Automatische Systemmails", "lists": "Newsletter und Verteiler"}
+HEADER_NAMES = {"newsletter": "Eindeutige Newsletter",
+                "automated": "Automatische Systemmails", "lists": "Newsletter und Verteiler"}
 MODE_NAMES = {"off": "aus", "trial": "Probelauf", "on": "an"}
 
 
@@ -122,7 +123,7 @@ class RuleChange(BaseModel):
     rule_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{16}$")
     mail_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{24}$")
     # 7.7.4: the header filters and their list exceptions.
-    header: Literal["automated", "lists"] | None = None
+    header: Literal["automated", "lists", "newsletter"] | None = None
     mode: Literal["off", "trial", "on"] | None = None
 
     @model_validator(mode="after")
@@ -503,7 +504,7 @@ class ConfigurationService:
                 assert change.header is not None and change.mode is not None
                 updated = set_header_mode(current, change.header, change.mode, now)
                 message = de("{filter}: {mode}.", filter=de(HEADER_NAMES[change.header]),
-                             mode=de(MODE_NAMES[change.mode]))
+                             mode=de(MODE_NAMES[getattr(updated.headers, change.header)]))
             elif change.rule_action in {"list_exception_add", "list_exception_remove"}:
                 key = list_key(change.value)
                 added = change.rule_action == "list_exception_add"

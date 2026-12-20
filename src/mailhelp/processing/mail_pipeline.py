@@ -16,7 +16,7 @@ from ..domain.proposal import Proposal
 from ..domain.relevance import ListSignals, Relevance, RelevanceDialog
 from ..mailbox.imap import FetchedMail
 from ..mailbox.mime import extract_display_headers, extract_list_signals, prepare
-from ..mailbox.sender_filter import header_match, prefilter, record_hit
+from ..mailbox.sender_filter import prefilter, record_hit
 from ..notifications.briefing_identity import is_own_briefing
 from . import pipeline_failures, pipeline_proposals
 from .instructions import explains_instructions
@@ -264,9 +264,8 @@ class MailPipeline:
                 self.o.analyzer.last_relevance_source = "vip" if match.action == "vip" else "prefilter"
             else:
                 # 7.7.4: a trial only counts what it would have sorted out; the model still decides.
-                trial = header_match(state.list_signals, self.o.blocked_senders().headers, frozenset({"trial"}))
-                if trial is not None:
-                    record_hit(self.o.store, trial.rule_id, state.updated_at, trial=True)
+                trial = prefilter(headers.sender, headers.subject, state.list_signals, self.o.blocked_senders(),
+                                  self.o.mailbox_number(state.imap.account_id), modes=frozenset({"trial"}))
                 own = _perspective(state).own_relevance()
                 if self.o.mailbox_settings is not None and not any(topic.enabled for topic in topics):
                     call = None
@@ -282,6 +281,10 @@ class MailPipeline:
                     mail = self.model_mail(state, _content(state), "relevance")
                     call, state.relevance = self.o.analyzer.relevance(mail, topics)
                     state.llm_call_ids.append(call)
+                if trial is not None:
+                    record_hit(self.o.store, trial.rule_id, state.updated_at, trial=True)
+                    if trial.rule_id == "header-newsletter" and state.relevance.decision != "irrelevant":
+                        record_hit(self.o.store, "newsletter-conflict", state.updated_at, trial=True)
             state.steps.relevance = "completed"
             self.o.save(run.name, state)
             if state.prefilter_rule is not None:
