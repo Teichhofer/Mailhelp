@@ -2,6 +2,15 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Zurückgestellt bis zur Entscheidung': 'Deferred pending a decision',
+    'Verarbeitet': 'Processed',
+    'Im Lauf gefunden': 'Found in this run',
+    'Postfach Nr. {n}': 'Mailbox no. {n}',
+    'Abruf beendet': 'Retrieval finished',
+    'Mit Fehlern beendet': 'Finished with errors',
+    'Wartet auf deine Entscheidung': 'Waiting for your decision',
+    'Wartet auf den nächsten Verarbeitungsschritt': 'Waiting for the next processing step',
+    'Verarbeitung offen · Dienststatus': 'Processing incomplete · last service step',
     'Bewertung im laufenden Monat geändert.': 'Valuation changed this month.',
     'Daten unvollständig. Nur bekannte Werte berücksichtigt.': 'Partial data. Known values only.',
     'Noch kein abgeschlossener Tag mit bewertetem Verbrauch.': 'No complete day with valued usage yet.',

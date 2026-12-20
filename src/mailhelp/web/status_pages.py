@@ -198,6 +198,38 @@ def _status_links(overview: Overview, system: SystemStatus, info: ServiceInfo) -
     )
 
 
+def _progress(run: RunStatus, info: ServiceInfo, zone: ZoneInfo) -> list[str]:
+    cards = []
+    runtime = info.runtime or {}
+    stage = runtime.get("stage", "unknown")
+    for number, box in enumerate(run.mailboxes, 1):
+        counts = box.counters
+        queued = counts["queued"] + counts["discovered"]
+        if counts["processing"]:
+            step = tr("Verarbeitung offen · Dienststatus") + " · " + tr(
+                RUNTIME_STAGES.get(stage) or STAGE_LABELS.get(stage) or stage)
+        elif queued:
+            step = tr("Wartet auf den nächsten Verarbeitungsschritt")
+        elif counts["waiting_for_user"]:
+            step = tr("Wartet auf deine Entscheidung")
+        elif counts["failed"]:
+            step = tr("Mit Fehlern beendet")
+        else:
+            step = tr("Abruf beendet")
+        label = box.label or tr("Postfach Nr. {n}", n=number)
+        title = f"{label} · {box.run_id} · {_when(box.started, zone)}"
+        cards.append('<section class="card"><h2>' + e(title) + "</h2><p>" + e(step) + "</p>" + _stats([
+            (sum(counts.values()), tr("Im Lauf gefunden")),
+            (counts["completed"], tr("Verarbeitet")),
+            (counts["processing"], tr("In Bearbeitung")),
+            (queued, tr("In Warteschlange")),
+            (counts["waiting_for_user"], tr("Zurückgestellt bis zur Entscheidung")),
+            (counts["skipped"], tr("Übersprungen")),
+            (counts["failed"], tr("Fehlgeschlagen")),
+        ]) + "</section>")
+    return cards
+
+
 def _run_section(run: RunStatus, system: SystemStatus, zone: ZoneInfo) -> list[str]:
     """Progress and counters of the last mailbox run."""
     parts: list[str] = []
@@ -425,6 +457,7 @@ def status_page(run: RunStatus, overview: Overview, configured_timezone: str,
     parts.append(_verdict(overview, system, info))
     parts.extend(_error_section(system, zone))
     parts.append(_status_links(overview, system, info))
+    parts.extend(_progress(run, info, zone))
     parts.append(
         tr(
             (

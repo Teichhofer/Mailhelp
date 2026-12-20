@@ -92,6 +92,9 @@ from .view_models import (
     ErrorView as ErrorView,
 )
 from .view_models import (
+    MailboxProgress,
+)
+from .view_models import (
     MailView as MailView,
 )
 from .view_models import (
@@ -344,6 +347,7 @@ class ReviewViews:
 
     def _run(self, reader: _Reader) -> RunStatus:
         counters: dict[str, int] = {}
+        progress = []
         complete, started = True, None
         for name in reader.names(state_names.MAIL_RUN_PREFIX):
             run = reader.model(name, MailRunState)
@@ -351,9 +355,12 @@ class ReviewViews:
                 continue
             for key, value in run.counters.model_dump().items():
                 counters[key] = counters.get(key, 0) + value
+            account = name.removeprefix(state_names.MAIL_RUN_PREFIX)
+            progress.append(MailboxProgress(self.mailbox_label(account), run.run_id.hex[:8],
+                                            run.created_at, run.counters.model_dump()))
             complete = complete and run.run_complete
             started = run.created_at if started is None else max(started, run.created_at)
-        return RunStatus(counters=counters, run_complete=complete, started_at=started)
+        return RunStatus(counters=counters, run_complete=complete, started_at=started, mailboxes=tuple(progress))
 
     def _proposals(self, reader: _Reader, agenda: list[AgendaEntry]) -> list[tuple[ProposalView, tuple[int, int]]]:
         pointer = reader.model("telegram-dialog", TelegramDialogState) or TelegramDialogState()

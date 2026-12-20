@@ -255,10 +255,19 @@ ERROR_LIMIT = 5
 
 
 @dataclass(frozen=True)
+class MailboxProgress:
+    label: str
+    run_id: str
+    started: datetime
+    counters: dict[str, int]
+
+
+@dataclass(frozen=True)
 class RunStatus:
     counters: dict[str, int]
     run_complete: bool
     started_at: datetime | None
+    mailboxes: tuple[MailboxProgress, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.13.3 – Fortschritt beim Mailabruf anzeigen
+
+- Mailhelp zeigt unter Status den letzten gespeicherten Abruf je Postfach mit Laufkennung, Stand und absoluten Zählern. Offene Verarbeitung, Warten auf Entscheidungen und Fehler bleiben getrennt.
+
 ## 9.13.2 – Monatsverbrauch und Kosten prognostizieren
 
 - Mailhelp zeigt unter Verbrauch den bisherigen Wert plus Tagesmittel, Minimum und Maximum für die verbleibenden Tage. Unvollständige Daten und Bewertungswechsel sind markiert. Nur Betreiber im Kundenmodus sehen die Anbieterkosten.

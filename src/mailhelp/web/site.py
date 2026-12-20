@@ -399,7 +399,8 @@ class MailhelpSite:
     def _status_fingerprint(overview: Overview, system: SystemStatus, runtime: dict[str, Any] | None,
                             accounts: tuple[AccountInfo, ...] = ()) -> str:
         """Changes when anything the status page shows changes (contact times excluded)."""
-        parts = [overview.fingerprint, system.run_finished, system.run_total, system.mails_failed,
+        parts = [overview.fingerprint, overview.run.mailboxes, system.run_finished, system.run_total,
+                 system.mails_failed,
                  system.mails_waiting_relevance, sorted(system.analysis.items()),
                  sorted((str(key), value) for key, value in system.proposals.items()), accounts]
         if runtime is not None:
