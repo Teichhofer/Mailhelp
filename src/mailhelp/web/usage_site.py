@@ -21,6 +21,7 @@ from ..usage.points import display, total
 from .auth import WebSession
 from .http import Request, Response
 from .pages import e, layout, page_head
+from .usage_forecast import forecast
 
 if TYPE_CHECKING:
     from ..usage.valuations import UsageMeter
@@ -104,6 +105,8 @@ class UsageSite:
         started = self.meter.ledger.started_at()
         body = head + '<div class="tiles">' + "".join(self._tile(label, item, english) for label, item in tiles)
         body += "</div>"
+        body += forecast(attempts, now, zone, self.site.auth.customer_mode and self.site.auth.is_operator(session),
+                         english)
         body += self._form(start, end)
         steps: dict[str, Decimal] = {}
         for stage, value in period.by_stage.items():

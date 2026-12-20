@@ -2,6 +2,13 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Bewertung im laufenden Monat geändert.': 'Valuation changed this month.',
+    'Daten unvollständig. Nur bekannte Werte berücksichtigt.': 'Partial data. Known values only.',
+    'Noch kein abgeschlossener Tag mit bewertetem Verbrauch.': 'No complete day with valued usage yet.',
+    'Basis: Tagesmittel und Spanne bisheriger ganzer Tage.': 'Daily mean and range over completed days.',
+    'Anbieterkosten bisher und erwartet': 'Provider costs so far and projected',
+    'Verbleibende Tage nach heute: {days}': 'Days after today: {days}',
+    'Monatsprognose': 'Monthly forecast',
     '<p>Davon relevant oder unklar: {count}</p>': '<p>Relevant or unclear matches: {count}</p>',
     'List-Id, Abmeldelink und Massenversand zusammen. Zuerst im Probelauf prüfen.':
         'Requires List-Id, unsubscribe header and bulk delivery. Test in trial mode first.',

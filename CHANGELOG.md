@@ -1,5 +1,9 @@
 # Änderungen
 
+## 9.13.2 – Monatsverbrauch und Kosten prognostizieren
+
+- Mailhelp zeigt unter Verbrauch den bisherigen Wert plus Tagesmittel, Minimum und Maximum für die verbleibenden Tage. Unvollständige Daten und Bewertungswechsel sind markiert. Nur Betreiber im Kundenmodus sehen die Anbieterkosten.
+
 ## 9.13.1 – Validierte Analysen wiederverwenden
 
 - Mailhelp verwendet bis zu 4096 Verweise je Worker auf unveränderte Analyseschritte im selben Postfach. Löschung, geänderte Eingaben und bewusste Neuanalysen verhindern Treffer. Ein Neustart leert den Index. Freigaben bleiben getrennt.

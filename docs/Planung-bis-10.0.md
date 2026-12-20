@@ -72,7 +72,7 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [42](Planung-9.12.md#ap-42) | 9.12.3 | Komplexe Aufgaben in Unteraufgaben gliedern | Umgesetzt |
 | [47](Planung-9.13.md#ap-47) | 9.13.0 | Irrelevante Mails vor dem KI-Aufruf erkennen | Umgesetzt |
 | [48](Planung-9.13.md#ap-48) | 9.13.1 | Gültige Analyseergebnisse wiederverwenden | Umgesetzt |
-| [50](Planung-9.13.md#ap-50) | 9.13.2 | Monatsverbrauch und Kosten prognostizieren | Offen |
+| [50](Planung-9.13.md#ap-50) | 9.13.2 | Monatsverbrauch und Kosten prognostizieren | Umgesetzt |
 | [53](Planung-9.13.md#ap-53) | 9.13.3 | Fortschritt beim Mailabruf anzeigen | Offen |
 | [60](Planung-9.14.md#ap-60) | 9.14.0 | Datenschutz-Dashboard mit Löschfristen bereitstellen | Offen |
 | [R1](Planung-10.0.md#ap-r1) | 9.14.1 | Upgrade und Rückkehr proben | Offen |

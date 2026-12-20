@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.13.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.13.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.13.2 zeigt unter Verbrauch den bisherigen Wert plus Tagesmittel, Minimum und Maximum für die verbleibenden Tage. Unvollständige Daten und Bewertungswechsel sind markiert. Nur Betreiber im Kundenmodus sehen die Anbieterkosten.
 
 Version 9.13.1 verwendet bis zu 4096 Verweise je Worker auf unveränderte Analyseschritte im selben Postfach. Löschung, geänderte Eingaben und bewusste Neuanalysen verhindern Treffer. Ein Neustart leert den Index. Freigaben bleiben getrennt.
 

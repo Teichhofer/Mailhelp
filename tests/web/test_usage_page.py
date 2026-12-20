@@ -113,3 +113,27 @@ def test_learning_steps_form_one_row_and_named_features_keep_their_name(web, tmp
     assert "<th scope=\"row\">Hilfschat</th>" in page and "<th scope=\"row\">Zusammenfassung</th>" in page
     assert page.count("Aus dem Postfach lernen</th>") == 1
     assert "<th scope=\"row\">Tätigkeitsberichte</th><td>20,00 Punkte</td>" in page  # 8.7.7
+
+
+
+def test_forecast_december_includes_zero_days_and_only_operator_sees_costs(web, tmp_path):
+    clock = [NOW.replace(day=1)]
+    meter = UsageMeter(tmp_path / "month", lambda: clock[0])
+    web.site.usage.meter, web.site.clock = meter, lambda: clock[0]
+    web.auth.enter_customer_mode("kunde-a")
+    customer = signed_in(web)
+    meter.valuations.add(Decimal("1"), Decimal("0"), "operator-cli", clock[0])
+    meter.begin("unused", "summary")
+    meter.ledger.not_sent("unused")
+    meter.begin("first", "summary")
+    meter.settle("first", 0.02)
+    assert "Noch kein abgeschlossener Tag" in text(customer.request("GET", "/verbrauch"))
+    clock[0] = NOW.replace(day=3)
+    meter.valuations.add(Decimal("2"), Decimal("0"), "operator-cli", clock[0])
+    meter.begin("third", "summary")
+    meter.settle("third", 0.01)
+    page = text(customer.request("GET", "/verbrauch"))
+    assert "305,00 Punkte (25,00 Punkte – 585,00 Punkte)" in page
+    assert "Bewertung im laufenden Monat geändert" in page and "USD" not in page
+    operator = text(signed_in(web, "operator", "Support").request("GET", "/verbrauch"))
+    assert "0.0300 USD → 0.3100 USD" in operator
