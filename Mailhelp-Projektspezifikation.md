@@ -5787,3 +5787,7 @@ Mailhelp dokumentiert die Prüfung des Datenschutz-Dashboards und beider Löschg
 ## 9.14.2 – R1 – Upgrade und Rückkehr proben
 
 Mailhelp prüft den direkten und schrittweisen Wechsel ab 9.8.13, den Neustart bei Migrationen und die Wiederherstellung mit externem Ergebnisabgleich.
+
+## 9.14.3 – R2 – Durchgängige Bedienwege und Störungen abnehmen
+
+Mailhelp prüft die gemeinsame Versionsbindung von Telegram und Web, Sitzungsentzug und manipulierte Eingaben für beide Rollen und Sprachen.
