@@ -1,5 +1,14 @@
 # Änderungen
 
+## 10.0.1 – Serverbereinigung dokumentieren
+
+- Am 21.12.2026 alte Docker-Images (Mailhelp 9.2.1 bis 9.9.9), Build-Cache, alte Release-Verzeichnisse und
+  Landing-Releases, alte Quellarchive und Einzelsicherungen außerhalb der Aufbewahrungsregel entfernt; freier
+  Speicher von 1,9 GB auf 10 GB. Laufende Versionen, Rückkehrpunkte 9.11.7 und 9.10.10 und Update-Sicherungen
+  bleiben.
+- Systemprotokoll auf 200 MB begrenzt; neue Vorlage `ops/server/journald-mailhelp-size.example.conf`.
+- Betriebsnachweis (Deutsch und Englisch), Serverhandbuch und Vorlagenübersicht ergänzt.
+
 ## 10.0.0 – R3 – Mailhelp 10.0 freigeben
 
 - Mailhelp bündelt 34 Funktionen für stabilere Verbindungen, einfachere Bedienung, KI-Analysen, Kalender und Aufgaben, Kostenkontrolle und Datenschutz. Der [Releasebericht](docs/Release-10.0.md) enthält Abnahme, Upgradehilfe und Rückkehrverfahren.

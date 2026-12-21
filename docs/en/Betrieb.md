@@ -2,6 +2,15 @@
 
 Reviewed for Mailhelp 10.0. Last verified server versions were 9.12.4 and sign-in service 9.10.10 on 20 Dec 2026.
 
+## Server cleanup: old images, releases and single backups (21 Dec 2026) <!-- mailhelp-id:betrieb/serverbereinigung-alte-images-releases-und-einzelsicherungen-21122026 -->
+
+With the operator's approval, old Mailhelp images (9.2.1 to 9.9.9), old sign-in service images, the build cache,
+release directories other than 9.12.4, 9.11.7 and 9.10.10, old landing releases and source archives, and single
+backups outside the retention rule were removed after a dry run. Free disk space rose from 1.9 GB (90 %) to 10 GB
+(46 %). The system journal is now limited to 200 MB. Running versions, the rollback points 9.11.7 and 9.10.10,
+the three update backups per target and the daily Dropbox backup were kept; all services stayed healthy. The
+[German record](../Betrieb.md) has the details.
+
 ## Version 9.12.4 with new production prompts and host update (20 Dec 2026) <!-- mailhelp-id:betrieb/version-9124-mit-neuen-produktionsprompts-und-host-update-20122026 -->
 
 At about 09:36 UTC production, demo and `kunde` switched to `mailhelp-production:9.12.4` (commit `da6ad3cf`,

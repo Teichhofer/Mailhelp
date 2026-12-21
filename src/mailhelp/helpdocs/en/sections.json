@@ -1851,6 +1851,17 @@
   "title": "Operation and updates"
  },
  {
+  "id": "betrieb/serverbereinigung-alte-images-releases-und-einzelsicherungen-21122026",
+  "path": [
+   "Operation and updates",
+   "Server cleanup: old images, releases and single backups (21 Dec 2026)"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "With the operator's approval, old Mailhelp images (9.2.1 to 9.9.9), old sign-in service images, the build cache,\nrelease directories other than 9.12.4, 9.11.7 and 9.10.10, old landing releases and source archives, and single\nbackups outside the retention rule were removed after a dry run. Free disk space rose from 1.9 GB (90 %) to 10 GB\n(46 %). The system journal is now limited to 200 MB. Running versions, the rollback points 9.11.7 and 9.10.10,\nthe three update backups per target and the daily Dropbox backup were kept; all services stayed healthy. The\n[German record](../Betrieb.md) has the details.",
+  "title": "Server cleanup: old images, releases and single backups (21 Dec 2026)"
+ },
+ {
   "id": "betrieb/version-9124-mit-neuen-produktionsprompts-und-host-update-20122026",
   "path": [
    "Operation and updates",

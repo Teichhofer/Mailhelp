@@ -2,6 +2,43 @@
 
 Geprüft für Mailhelp 10.0. Der letzte bestätigte Serverstand war 9.12.4 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 20.12.2026.
 
+## Serverbereinigung: alte Images, Releases und Einzelsicherungen (21.12.2026)
+
+Auf Freigabe des Betreibers vom 21.12.2026 im Chat; vorher 1,9 GB frei (90 %), danach 10 GB frei (46 %).
+`stage9124/cleanup_1221.py` lief zuerst als Probelauf (Liste aller Pfade und Images), dann mit `--apply`.
+Es prüft vor dem Löschen, dass keine laufende Version, kein Rückkehrpunkt, keine Laufzeitdaten, keine aktuelle
+Doku-Kopie und keine Update-Sicherung (`upgrade-`, `kunde-upgrade-`, `auth-upgrade-`) betroffen ist, und dass alle
+laufenden Container ein behaltenes Image nutzen. Ergebnis in `/opt/mailhelp/uploads/cleanup-20261221.json`.
+
+- Entfernt: 192 Pfade (1,43 GB). Darunter alle Mailhelp-Releaseverzeichnisse außer 9.12.4, 9.11.7 und 9.10.10
+  (6.2 bis 9.9.9 sowie die entpackten Kandidaten und alte Archive) und alle Landing-Releases außer dem aktiven
+  `20261219T165512Z-d1ae72c` und den Vorgängern `20261202T082959Z-42162fe` und `20261129T193535Z-988f55b`.
+  Außerdem Landing-Sicherungen außer den drei neuesten `pre-*` und Quellarchive über 1 MB in `uploads` außer
+  9.12.4, 9.11.7 und `server-docs-5a6e9948.tar`. Ferner die Einzelsicherungen
+  `production-report-budget-9.5.3-20261203T210811Z` (194 MB), `auth-orphan-disconnect-…`, `hosted-auth-…`,
+  `kunde-ap6-…`, `mailhelp-trial.before-9.3.1`, `profile-repair-…`, `swap-…`, `topics-pre-schule-….yaml`, alle
+  `backups/server-docs-before-*`, die Doku-Vorstände `server-docs.previous-*` außer den drei neuesten und
+  `/opt/mailhelp-previous.KjThmV` vom 13.11.
+- Entfernt: 33 Images (Mailhelp 9.2.1 bis 9.9.9, Anmeldedienst 9.2.3, 9.3.1 und 9.3.8, `mailhelp-mailhelp:latest`
+  samt dem seit fünf Wochen gestoppten Container `mailhelp-mailhelp-1`, `python:3.12-slim`) und der gesamte
+  Build-Cache (2,6 GB). Das Volume `mailhelp_mailhelp-config` dieses alten Containers blieb erhalten.
+- Behalten: `mailhelp-production` 9.12.4, 9.11.7 und 9.10.10 (je mit Kandidaten-Tag), `inboxstride-auth`
+  9.10.10-2649cab und 9.9.9-0d0bf0e, `python:3.12.16-slim` (Basis der Dockerfiles), Certbot v5.10.0, die drei
+  Update-Sicherungen je Ziel, alle Laufzeitdaten und die lokale Ablage des Dropbox-Backups.
+- Systemprotokoll: neu `/etc/systemd/journald.conf.d/mailhelp-size.conf` mit `SystemMaxUse=200M`
+  (Vorlage `ops/server/journald-mailhelp-size.example.conf`); nach `systemctl restart systemd-journald`
+  164 MB statt 843 MB.
+
+Prüfungen danach: alle vier Container unverändert auf 9.12.4 bzw. 9.10.10 und gesund, Health-Seiten von
+Produktion, Demo, `kunde` und Anmeldedienst sowie `/` und `/en/` der Landingpage lieferten 200,
+`docker compose … config --quiet` der Produktion bestand, Buildpfad `/opt/mailhelp/releases/9.12.4` vorhanden.
+Weil `/opt/mailhelp/releases` als optionaler Pfad im täglichen Dropbox-Backup liegt, wird dieses kleiner.
+
+Rückkehr: Gelöschte Daten sind nicht wiederherstellbar außer aus älteren Dropbox-Ständen (14 Tage). Für die
+Rückkehrpunkte 9.11.7 und 9.10.10 sind Image, Quellverzeichnis und Update-Sicherungen vorhanden. Ältere Versionen
+lassen sich nur aus Git neu bauen. Die Begrenzung des Protokolls endet, wenn man `mailhelp-size.conf` entfernt
+und `systemd-journald` neu startet.
+
 ## Version 9.12.4 mit neuen Produktionsprompts und Host-Update (20.12.2026)
 
 Auf Freigabe des Betreibers vom 20.12.2026 im Chat (Push, Auslieferung auf alle drei Instanzen und Ersetzen der

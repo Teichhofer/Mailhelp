@@ -436,6 +436,15 @@ und Landingpage (`/opt/inboxstride/backups/pre-*`); Einzelheiten im Betriebsnach
 auch für Produktion und Demo (`/opt/mailhelp/backups/pre-*` und `upgrade-*`, gemeinsamer Satz je Update). Eine automatische Bereinigung
 durch die Deployment-Werkzeuge gibt es nicht; die Schritte werden von Hand ausgeführt.
 
+**Releases, Images und Einzelsicherungen (seit 21.12.2026).** Neben den Update-Sicherungen bleiben nur die
+laufende Version und die beiden Rückkehrpunkte als Image und Quellverzeichnis unter `/opt/mailhelp/releases/`
+(dazu der Anmeldedienst in laufender und vorheriger Fassung, das Basis-Image aus dem `Dockerfile` und Certbot),
+drei Landing-Releases und drei `server-docs.previous-*`. Ältere Bestände nach Freigabe des Betreibers mit
+Probelauf löschen, Vorbild `stage9124/cleanup_1221.py` (Betriebsnachweis vom 21.12.2026). Den Build-Cache mit
+`docker builder prune -af` leeren. Das Systemprotokoll ist mit
+[`journald-mailhelp-size.example.conf`](../ops/server/journald-mailhelp-size.example.conf) auf 200 MB begrenzt.
+Vor einem Update mindestens 2 GB freien Platz sicherstellen (`df -h /`).
+
 ## Fehlerdiagnose
 
 | Symptom | Lesende Prüfung | Begrenzte Abhilfe |

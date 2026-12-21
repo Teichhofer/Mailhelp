@@ -36,6 +36,7 @@ Neuaufbauvorlagen sind noch keine automatisch übernommenen Serveränderungen:
 | `mailhelp-cert-renew@.service`, `@.timer` | `/etc/systemd/system/`; Instanz = Zertifikatname | `systemd-analyze verify`, daemon-reload, Timer aktivieren | Timer aus, bisherigen Cron wiederherstellen |
 | `firewall.example.txt` | Geprüfter SSH-Port statt `SSH_PORT` | Zuerst `--dry-run` und zweiter SSH-Zugang | Nur geänderte Regeln zurücknehmen |
 | `permissions.example.txt` | Konkrete Pfade, UID/GID des Images | `stat`, einzelne Installationsschritte | Vorher notierte Eigentümer/Modi |
+| `journald-mailhelp-size.example.conf` | Seit 21.12.2026: `/etc/systemd/journald.conf.d/mailhelp-size.conf` (Protokoll höchstens 200 MB) | `systemctl restart systemd-journald`, `journalctl --disk-usage` | Datei entfernen, journald neu starten |
 
 TLS-Units sind eine Alternative zum vorhandenen Cron, niemals parallel aktivieren.
 Landingpage-/Formulardienstvorlagen liegen unter `landing/ops/`. Private Werte folgen
