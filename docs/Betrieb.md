@@ -1,6 +1,6 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 9.12.4 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 20.12.2026.
+Geprüft für Mailhelp 10.0. Der letzte bestätigte Serverstand war 9.12.4 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 20.12.2026.
 
 ## Version 9.12.4 mit neuen Produktionsprompts und Host-Update (20.12.2026)
 

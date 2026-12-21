@@ -1,13 +1,13 @@
 {
- "app_version": "9.14.3",
+ "app_version": "10.0.0",
  "locale": "en",
- "revision": "54eda1d72a5d883ed3a2e06cde8386e44a152faf841b68a98407e79c2ef6c411",
+ "revision": "c7e7802162435da729c2e60d215a9b227b5b9b071ace84801c795ad1ad6e43b3",
  "schema_version": 2,
  "sections": 203,
  "sources": [
   {
    "path": "docs/en/Web-Einstellungen.md",
-   "sha256": "d9be350f7ecd342ed17ad114eaf6020ddee8bb4258dd9ba625ce56b0f087814a"
+   "sha256": "b378742eefb20835b695a343ffa66f428e2eaccab84a6c973525c0df93a7ce9d"
   },
   {
    "path": "docs/en/Ersteinrichtung.md",
@@ -23,15 +23,15 @@
   },
   {
    "path": "docs/en/Bedienung.md",
-   "sha256": "b7526d99d0315c2b34b773dd087fa34475d21d5d498d439b64c71bd1a46d69b4"
+   "sha256": "60c20060e10af942a112c8d98cc50027a6d49bebcaa55458642100c52a107fef"
   },
   {
    "path": "docs/en/Fehlerbehebung.md",
-   "sha256": "540cb686039c98862a12caafbfce7248d0b868994de38016509dd1a0f121b4bf"
+   "sha256": "53bc6f8800f82f32cddc49d5480fb983318c0927a67580c08fb0dc2ec3d22893"
   },
   {
    "path": "docs/en/Betrieb.md",
-   "sha256": "cf99dea012e03c3817941a34a9e1e1c4192fa565cfbb3069e156724c5a84a0cf"
+   "sha256": "150aef721037b8842da1fc417427ebcbf80bd2a79d9249fe875b86c450e696b3"
   }
  ]
 }

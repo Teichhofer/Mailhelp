@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.14.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.0.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.0.0 bündelt 34 Funktionen für stabilere Verbindungen, einfachere Bedienung, KI-Analysen, Kalender und Aufgaben, Kostenkontrolle und Datenschutz. Der [Releasebericht](docs/Release-10.0.md) enthält Abnahme, Upgradehilfe und Rückkehrverfahren.
 
 Version 9.14.3 prüft die gemeinsame Versionsbindung von Telegram und Web, Sitzungsentzug und manipulierte Eingaben für beide Rollen und Sprachen.
 

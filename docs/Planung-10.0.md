@@ -1,6 +1,6 @@
 # Mailhelp 10.0 – Gesamtabnahme und Freigabe
 
-**Entwurf vom 18. Dezember 2026** · [Gesamtplan und Prüfregeln](Planung-bis-10.0.md) · [Vorheriger Plan](Planung-9.14.md)
+**Abnahme vom 21. Dezember 2026** · [Releasebericht](Release-10.0.md) · [Gesamtplan und Prüfregeln](Planung-bis-10.0.md) · [Vorheriger Plan](Planung-9.14.md)
 
 Die sechs vorherigen Versionen als zusammenhängende Anwendung prüfen und eine nachvollziehbare Rückkehr ermöglichen.
 

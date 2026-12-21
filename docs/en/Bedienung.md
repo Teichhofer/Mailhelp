@@ -1,6 +1,6 @@
 # Everyday operation <!-- mailhelp-id:bedienung/alltagsbedienung -->
 
-Tested for Mailhelp 7.0. What to do in everyday operation: review and decide on Proposals, read Mails,
+Tested for Mailhelp 10.0. What to do in everyday operation: review and decide on Proposals, read Mails,
 answer follow-up questions, and track the State of entries.
 
 ## Open decisions <!-- mailhelp-id:bedienung/offene-entscheidungen -->
@@ -464,6 +464,8 @@ The connection itself creates no events. When the account changes, open proposal
 Once a connection exists, the same page offers **Choose another calendar**: Inboxstride reads the calendars with write access through the existing access, without a new Google sign-in, and **Select target** applies the choice at once. **Disconnect** stops issuing tokens for this profile at once, also for an access still cached. Events already created stay, other profiles stay connected, and the grant at Google itself is not revoked; you can do that in the security settings of your Google account if needed. Afterwards **Reconnect Google** leads to a new connection.
 
 ## Failed Mails <!-- mailhelp-id:bedienung/fehlgeschlagene-mails -->
+
+**Status** shows counts per mailbox. From the error list you can retry selected messages or an entire group. Review the current proposal version before confirming. Editing a proposal invalidates its old Telegram button.
 
 The Status page shows under “Recent errors and action required” which Email is being retried or has been given up. **Failed emails** opens the error list (`/mails?state=failed`): Each row states cause, processing stage, and number of failed attempts and offers **Try again**, **Ignore**, and **Details** directly; after the action you return to the list and see the result. **Try again** starts the continuation at the next retrieval and resets the previous attempts; until then the Email appears in the list as “Retry requested”. **Ignore** (called File until 7.3) ends it as not processed and files it away; the Email remains in the archive and disappears from the error list.
 

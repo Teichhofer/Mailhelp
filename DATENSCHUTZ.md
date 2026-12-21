@@ -11,7 +11,7 @@ Hinweise für Betreibende (vor Veröffentlichung entfernen):
 
 # Datenschutzerklärung für Mailhelp
 
-Stand: 28. November 2026 · Geprüft für Mailhelp 9.0
+Stand: 28. November 2026 · Geprüft für Mailhelp 10.0
 
 ## 1. Worum es geht
 
@@ -197,6 +197,11 @@ Der Zugriff kann jederzeit unter
 widerrufen werden. Danach kann Mailhelp keine Termine mehr lesen oder anlegen.
 
 ## 7. Speicherung und Löschung
+
+Die angemeldete Datenschutzansicht zeigt die für die Instanz geltenden Fristen und Mengen.
+Mailhelp hält für die Wiederverwendung validierter Analysen Prüfsummen und Verweise im Arbeitsspeicher.
+Der Archivchat prüft vor der erneuten Anzeige, ob die zugelassenen Quellen noch vorliegen.
+Sicherungen unterliegen einer gesonderten Aufbewahrung durch den Betreiber.
 
 Mailhelp speichert Daten ausschließlich lokal auf dem Rechner oder Server der
 verantwortlichen Person, als lesbare JSON-Dateien und Protokolle.

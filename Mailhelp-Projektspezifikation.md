@@ -1,6 +1,6 @@
 # Mailhelp – Projektspezifikation
 
-Geprüft für Mailhelp 9.0.1 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
+Geprüft für Mailhelp 10.0 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
 ## Ergänzung 9.8 zu Entwürfen, Hilfschat und PDF-Berichten
@@ -5791,3 +5791,7 @@ Mailhelp prüft den direkten und schrittweisen Wechsel ab 9.8.13, den Neustart b
 ## 9.14.3 – R2 – Durchgängige Bedienwege und Störungen abnehmen
 
 Mailhelp prüft die gemeinsame Versionsbindung von Telegram und Web, Sitzungsentzug und manipulierte Eingaben für beide Rollen und Sprachen.
+
+## 10.0.0 – R3 – Mailhelp 10.0 freigeben
+
+Mailhelp bündelt 34 Funktionen für stabilere Verbindungen, einfachere Bedienung, KI-Analysen, Kalender und Aufgaben, Kostenkontrolle und Datenschutz. Der [Releasebericht](docs/Release-10.0.md) enthält Abnahme, Upgradehilfe und Rückkehrverfahren.

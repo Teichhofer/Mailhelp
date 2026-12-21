@@ -7,7 +7,7 @@ If analysis was already saved, “Original message no longer available” pauses
 while retaining proposals for manual review. Uncertain fetch failures remain protected and must
 not be skipped blindly.
 
-Reviewed for Mailhelp 8.1. Safe next steps for common problems. None of these steps creates duplicate entries: Mailhelp never repeats a write whose outcome is unclear; it reconciles it with the provider first.
+Reviewed for Mailhelp 10.0. Safe next steps for common problems. None of these steps creates duplicate entries: Mailhelp never repeats a write whose outcome is unclear; it reconciles it with the provider first.
 
 For contradictory event revisions, `answer_revision_failed` includes the content-free
 `revision_contract`: `known_clock_changed`, `known_facts_changed`, `known_facts_lost`
@@ -34,6 +34,8 @@ preflight described in [Operation](Betrieb.md).
 | Forgotten web password | – | On the host, run `mailhelp --reset-web-password --config-directory .` |
 
 ## Connecting failed: the cause on the page (from 9.4) <!-- mailhelp-id:fehlerbehebung/verbinden-fehlgeschlagen-ursache-auf-der-seite-ab-94 -->
+
+If the calendar has no target, use the banner to select a writable calendar. After the connection check succeeds, open **Status** to see which messages still need a retry.
 
 If connecting Google, Microsoft or Notion fails after the consent at the provider, the sign-in page names the cause
 and the next step. The previous setting always stays unchanged. Operators and self-operated instances also see where

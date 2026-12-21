@@ -1,6 +1,8 @@
 # Einstellungen der Weboberfläche
 
-Geprüft für Mailhelp 9.0; Inventur aller Schlüssel: [Prüfbericht 7.0](Pruefung-Dokumentation-7.0.md).
+Unter **Daten und Datenschutz** öffnet **Gespeicherte Daten und Löschfristen** eine lesende Übersicht je Postfach. In der Kundenansicht steht der Link unter **Konto und Verbrauch**. Fällige Daten und offene Vorgänge mit Schutz vor Löschung werden getrennt gezählt. Sicherungen haben eigene Fristen.
+
+Geprüft für Mailhelp 10.0; Inventur aller Schlüssel: [Prüfbericht 7.0](Pruefung-Dokumentation-7.0.md).
 
 ## Kundeneinladungen und PDF-Berichte
 

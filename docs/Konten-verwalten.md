@@ -8,7 +8,7 @@ Einrichtung durch den Betreiber. Ein geprüfter neuer Zugang ersetzt den bisheri
 Reader zwischen zwei Mailzyklen. Schlägt der Verbindungsaufbau fehl, bleibt der
 bisherige Reader erhalten; andere Postfächer werden nicht neu gestartet.
 
-Geprüft für Mailhelp 9.0. Weitere Postfächer, IServ-Konten und weitere Kalender-/Aufgabenziele in
+Geprüft für Mailhelp 10.0. Weitere Postfächer, IServ-Konten und weitere Kalender-/Aufgabenziele in
 einer bereits eingerichteten Installation hinzufügen, ändern und entfernen.
 
 **Grundsatz:** Zugangsdaten stehen nur in `.env` und werden unter **Einstellungen →

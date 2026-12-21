@@ -1,6 +1,6 @@
 # Alltagsbedienung
 
-Geprüft für Mailhelp 9.0. Was im Alltag zu tun ist: Vorschläge prüfen und entscheiden, Mails
+Geprüft für Mailhelp 10.0. Was im Alltag zu tun ist: Vorschläge prüfen und entscheiden, Mails
 nachlesen, Rückfragen beantworten und den Stand von Eintragungen verfolgen.
 
 ## Offene Entscheidungen
@@ -240,7 +240,7 @@ gesendet. Telegram meldet, wie viele Teilschritte angelegt sind.
 
 ## Nach dem Anlegen
 
-Mailhelp ruft jeden geschriebenen Eintrag frisch beim Anbieter ab:
+Mailhelp ruft jeden geschriebenen Eintrag frisch beim Anbieter ab. Was die jeweilige Anzeige für deine Eintragung bedeutet, siehst du hier.
 
 | Anzeige | Bedeutung |
 | --- | --- |
@@ -740,6 +740,8 @@ das kannst du bei Bedarf in den Sicherheitseinstellungen deines Google-Kontos tu
 **Google erneut verbinden** zu einer neuen Verbindung.
 
 ## Fehlgeschlagene Mails
+
+Unter **Status** stehen die Zähler je Postfach. Über **Fehler ansehen** lassen sich einzelne Mails oder die ganze Fehlergruppe erneut prüfen. Vor einer Bestätigung die aktuelle Vorschlagsversion kontrollieren. Nach einer Änderung verliert die alte Schaltfläche in Telegram ihre Gültigkeit.
 
 Die Statusseite zeigt unter „Letzte Fehler und Handlungsbedarf“, welche Mail erneut
 versucht wird oder aufgegeben wurde. **Mails mit Fehler** öffnet die Fehlerliste

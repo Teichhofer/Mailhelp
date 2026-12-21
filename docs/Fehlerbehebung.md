@@ -8,7 +8,7 @@ mehr vorhanden“ und stoppt automatische Wiederholungen; Vorschläge bleiben er
 manuell geprüft werden. Allgemeine Abruffehler sind davon getrennt und dürfen nicht blind
 übersprungen werden.
 
-Geprüft für Mailhelp 9.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
+Geprüft für Mailhelp 10.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
 Einträge doppelt an: Mailhelp wiederholt nie eine Anlage, deren Ergebnis unklar ist, sondern
 gleicht sie zuerst mit dem Anbieter ab.
 
@@ -37,6 +37,8 @@ gespeicherte normalisierte Antwort und schreibfreie Vorprüfung abgleichen.
 | Web-Passwort vergessen | – | am Rechner `mailhelp --reset-web-password --config-directory .` |
 
 ## Verbinden fehlgeschlagen: Ursache auf der Seite (ab 9.4)
+
+Bei einem fehlenden Kalenderziel im Hinweis **Ziel auswählen** öffnen und einen beschreibbaren Kalender übernehmen. Sobald die Prüfung erfolgreich ist, unter **Status** kontrollieren, welche Mails noch einen erneuten Versuch brauchen.
 
 Scheitert das Verbinden mit Google, Microsoft oder Notion nach der Zustimmung beim Anbieter, nennt die
 Anmeldeseite die Ursache und den nächsten Schritt. Die bisherige Einstellung bleibt in jedem Fall unverändert.
