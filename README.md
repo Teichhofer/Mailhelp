@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 9.14.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 9.14.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 9.14.2 prüft den direkten und schrittweisen Wechsel ab 9.8.13, den Neustart bei Migrationen und die Wiederherstellung mit externem Ergebnisabgleich.
 
 Version 9.14.1 dokumentiert die Prüfung des Datenschutz-Dashboards und beider Löschgrenzen im [Releasebericht](docs/Release-9.14.md).
 

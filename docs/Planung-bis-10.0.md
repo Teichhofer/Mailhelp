@@ -75,6 +75,6 @@ Die AP-Nummer entspricht der ursprünglichen Funktionsnummer. Die unnummerierte 
 | [50](Planung-9.13.md#ap-50) | 9.13.2 | Monatsverbrauch und Kosten prognostizieren | Umgesetzt |
 | [53](Planung-9.13.md#ap-53) | 9.13.3 | Fortschritt beim Mailabruf anzeigen | Umgesetzt |
 | [60](Planung-9.14.md#ap-60) | 9.14.0 | Datenschutz-Dashboard mit Löschfristen bereitstellen | Umgesetzt |
-| [R1](Planung-10.0.md#ap-r1) | 9.14.2 | Upgrade und Rückkehr proben | Offen |
+| [R1](Planung-10.0.md#ap-r1) | 9.14.2 | Upgrade und Rückkehr proben | Umgesetzt |
 | [R2](Planung-10.0.md#ap-r2) | 9.14.3 | Durchgängige Bedienwege und Störungen abnehmen | Offen |
 | [R3](Planung-10.0.md#ap-r3) | 10.0.0 | Release dokumentieren und freigeben | Offen |

@@ -5783,3 +5783,7 @@ Mailhelp zeigt unter Einstellungen → Daten und Datenschutz → Gespeicherte Da
 ## 9.14.1 – AP 60 – Abnahme dokumentieren
 
 Mailhelp dokumentiert die Prüfung des Datenschutz-Dashboards und beider Löschgrenzen im [Releasebericht](docs/Release-9.14.md).
+
+## 9.14.2 – R1 – Upgrade und Rückkehr proben
+
+Mailhelp prüft den direkten und schrittweisen Wechsel ab 9.8.13, den Neustart bei Migrationen und die Wiederherstellung mit externem Ergebnisabgleich.
