@@ -1,6 +1,20 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 10.0. Last verified server versions were 9.12.4 and sign-in service 9.10.10 on 20 Dec 2026.
+Reviewed for Mailhelp 10.0.0 and sign-in service 9.10.10 on 21 Dec 2026.
+
+## Version 10.0.0 on 21 Dec 2026 <!-- mailhelp-id:betrieb/version-1000-am-21122026 -->
+
+Production, demo and `kunde` switched from 9.12.4 to `mailhelp-production:10.0.0` at about
+06:53 UTC (commit `7d5c3b84`). Auth and the landing release stayed unchanged. After correcting
+the demo directory in the offline check, all three state copies passed. The services were stopped
+briefly for consistent backups. No host packages or reboot were pending. nginx 1.28.3 passed
+configuration and live binary checks. Ten HTTPS checks, invitation handling, PDF access control
+and all five production self-tests passed. No container restarted unexpectedly.
+See `/opt/mailhelp/uploads/deployment-1000-result.json`. All 15 retained archives passed
+checksum and readability checks. Each group retained the 10.0.0, 9.12.4 and 9.11.7 sets and
+removed the 9.10.10 set. For rollback, stop processing and preserve current state. Verify
+`10.0.0-20261221T065120Z` separately with 9.12.4 and reconcile later writes, decisions and
+access changes before restoring Compose files and resuming processing. Repeat the checks.
 
 ## Server cleanup: old images, releases and single backups (21 Dec 2026) <!-- mailhelp-id:betrieb/serverbereinigung-alte-images-releases-und-einzelsicherungen-21122026 -->
 

@@ -5795,3 +5795,7 @@ Mailhelp prüft die gemeinsame Versionsbindung von Telegram und Web, Sitzungsent
 ## 10.0.0 – R3 – Mailhelp 10.0 freigeben
 
 Mailhelp bündelt 34 Funktionen für stabilere Verbindungen, einfachere Bedienung, KI-Analysen, Kalender und Aufgaben, Kostenkontrolle und Datenschutz. Der [Releasebericht](docs/Release-10.0.md) enthält Abnahme, Upgradehilfe und Rückkehrverfahren.
+
+## 10.0.2 – Deployment von 10.0.0 dokumentieren
+
+Mailhelp dokumentiert den geprüften Wechsel auf 10.0.0 für Produktion, Demo und Kundeninstanz sowie Sicherungen und Rückkehr auf 9.12.4.

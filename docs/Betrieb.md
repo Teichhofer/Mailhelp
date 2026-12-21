@@ -1,6 +1,39 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 10.0. Der letzte bestätigte Serverstand war 9.12.4 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 20.12.2026.
+Geprüft für Mailhelp 10.0.0 und Anmeldedienst 9.10.10 am 21.12.2026.
+
+## Version 10.0.0 am 21.12.2026
+
+Produktion, Demo und `kunde` laufen seit etwa 06:53 UTC auf `mailhelp-production:10.0.0`.
+Quellstand `7d5c3b84`, Image und Paketprüfsummen im [Releasebericht](Release-10.0.md).
+Auth bleibt auf `inboxstride-auth:9.10.10-2649cab`. Die Prüfung der Landingpage mit
+`python -m devtools.landing_release compare` bestätigte den unveränderten Stand `20261219T165512Z-d1ae72c`.
+
+1. Unter `/opt/mailhelp/uploads/stage1000` mit `build_remote.py` das Git-Archiv gegen
+   `../candidate-1000.json` prüfen, Image bauen und ohne Netz die Konfiguration lesend prüfen.
+   Der erste Durchlauf von `probe_copies.py` hielt vor dem Wechsel an, da die Demo ein eigenes
+   Datenverzeichnis hat. Nach Einbeziehung von `demo` bestanden die isolierten Prüfungen
+   von 8.942, 3 und 6 JSON-Dateien sowie die synthetischen Funktionstests.
+2. `backup_remote.py` sicherte bei gestoppten Diensten die Daten und Compose-Dateien der
+   vier Container mit getrennten Auth-Geheimnissen. Nach Wiederanlauf prüfte
+   `host_update_remote.py` die Prüfsummen und führte `apt-get update` und `apt-get upgrade -y` aus.
+   Keine Pakete offen, nginx 1.28.3 aktiv, `nginx -t` bestanden, laufende Binärdatei
+   `/usr/sbin/nginx`, Certbot v5.10.0 aktuell, Kernel 7.0.0-48-generic, kein Neustart erforderlich.
+3. `rollout_remote.py` prüfte die Compose-Dateien und startete die drei Mailhelp-Dienste mit
+   `up -d --no-build --no-deps`. Zehn HTTPS-Prüfungen mit HTTP 200, Einladung und geschützter
+   PDF-Zugang geprüft. Nach 150 Sekunden keine Neustarts oder Speicherabbrüche. In Produktion
+   bestanden alle fünf Selbsttests. Die Trial-Aktualisierung meldete null geänderte Instanzen.
+   Nachweis in `/opt/mailhelp/uploads/deployment-1000-result.json`.
+4. Unter `/opt/mailhelp/backups` blieben für `upgrade-` (Produktion und Demo), `kunde-upgrade-`
+   und `auth-upgrade-` jeweils `10.0.0-20261221T065120Z`, `9.12.4-20261220T093628Z` und
+   `9.11.7-20261219T165059Z`. Nach erfolgreicher Abnahme entfernte `retention_remote.py` jeweils
+   `9.10.10-20261219T060040Z`. `verify.py` bestätigte vor und nach der Bereinigung Lesbarkeit
+   und SHA-256 aller 15 verbleibenden Archive.
+5. Zur Rückkehr Verarbeitung stoppen und neue Daten sichern. Den Satz `10.0.0-20261221T065120Z`
+   anhand von `deployment.json` prüfen und getrennt mit 9.12.4 testen. Neuere Entscheidungen,
+   Schreibresultate und Berechtigungen abgleichen, insbesondere ab 9.13 geänderte Felder prüfen.
+   Erst dann gesicherte Compose-Dateien und abgeglichenen Zustand verwenden, Compose prüfen,
+   mit dem alten Image starten und HTTPS, Selbsttests und Warteschlangen erneut prüfen.
 
 ## Serverbereinigung: alte Images, Releases und Einzelsicherungen (21.12.2026)
 

@@ -7,9 +7,9 @@ fstab geprüft, generierte systemd-Unit geladen und aktiv; Einzelheiten und
 Rückkehr im Serverhandbuch. Der hohe Anwendungsspeicherverbrauch ist damit
 nicht als behoben nachgewiesen.
 
-Stand vom 20. Dezember 2026. Produktion, Demo und `kunde` nutzen
-`mailhelp-production:9.12.4` aus `/opt/mailhelp/releases/9.12.4`.
-Beim Wechsel auf 9.12.4 standen keine Host-Pakete aus. nginx läuft mit der
+Stand vom 21. Dezember 2026. Produktion, Demo und `kunde` nutzen
+`mailhelp-production:10.0.0` aus `/opt/mailhelp/releases/10.0.0`.
+Beim Wechsel auf 10.0.0 standen keine Host-Pakete aus. nginx läuft mit der
 installierten Binärdatei. Kein Neustart erforderlich. Kernel 7.0.0-48 und
 Swap aktiv. Der zentrale Anmeldedienst verwendet
 `inboxstride-auth:9.10.10-2649cab` (`AUTH_IMAGE_TAG` in `/opt/inboxstride-auth/.env`). Ältere Vorlagen nennen ihren eigenen Prüfstand;

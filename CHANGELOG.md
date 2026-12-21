@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.0.2 – Deployment von 10.0.0 dokumentieren
+
+- Mailhelp dokumentiert den geprüften Wechsel auf 10.0.0 für Produktion, Demo und Kundeninstanz sowie Sicherungen und Rückkehr auf 9.12.4.
+
 ## 10.0.1 – Serverbereinigung dokumentieren
 
 - Am 21.12.2026 alte Docker-Images (Mailhelp 9.2.1 bis 9.9.9), Build-Cache, alte Release-Verzeichnisse und

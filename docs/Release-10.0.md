@@ -107,3 +107,17 @@ zum jeweiligen Abnahmebericht. Die Testdatei ist jeweils ein Beispiel aus dem Co
   geprüften Sicherungen in einer getrennten Umgebung mit dem vorherigen Image testen. Neuere
   Schreibresultate und Berechtigungsänderungen übernehmen, bevor die Verarbeitung wieder startet.
   Bei ungeklärtem Ergebnis keine Wiederholung auslösen.
+
+## Ausgelieferter Stand
+
+R3 ist `7d5c3b849cb6936626a05f79a05284e31df70d72`. Der vollständige Lauf für 10.0.0
+bestätigte die obigen Windows-Ergebnisse mit 100 % Zeilen-, Zweig- und JavaScript-Abdeckung.
+Alle 46 ausgewählten Linux-Docker-Tests bestanden erneut. Die Pakete entstanden mit
+`python -m hatchling build` im sauberen Arbeitsverzeichnis. SHA-256 der Artefakte:
+
+| Artefakt | SHA-256 |
+| --- | --- |
+| Wheel | `1a20042bf0a4e6e4b665969c9860aeeaadd31f0f9c4685ee714e52572f9cea89` |
+| sdist | `da3d9598be6a3e9d306fd325b313e14dd53f60c45aadc85ab2d526aeb68cd748` |
+| Server-Quellarchiv | `eb1191905a6eab3e586a33ae1ba762973004e3c42efc3116fe86c58992f975a5` |
+| Docker-Image-ID | `ab8d77be2d1ed042bba44b2e1fea810bda29be5845076d6e6c483ac59edb4ce5` |
