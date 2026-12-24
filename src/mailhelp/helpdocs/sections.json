@@ -1498,6 +1498,17 @@
   "title": "Vorgänge"
  },
  {
+  "id": "bedienung/projekte",
+  "path": [
+   "Alltagsbedienung",
+   "Projekte"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ein Projekt (ab 10.4.1) fasst mehrere Vorgänge eines Postfachs zusammen, die dieselbe Projektnummer, dasselbe\nAktenzeichen oder dieselbe Auftragsnummer tragen. Die Übersicht erreichst du über den Link **Projekte** auf der\nSeite der Vorgänge (`/projekte`).\n\n- **Vorschläge:** Steht dieselbe Nummer mit Bezeichnung (etwa *Projekt-Nr. 2026-117* oder *Az. 4 C 12/26*) in\n  Betreff oder Text von Mails aus zwei oder mehr Vorgängen, erscheint sie unter **Projektvorschläge**, mit den\n  Mails, in denen sie steht. Gleiche Absender und Themen werden als Beleg dazu genannt, ergeben allein aber keinen\n  Vorschlag; ein Vorgang desselben Absenders mit anderer Nummer bleibt getrennt.\n- **Bestätigen oder ablehnen:** Unter **Name des Projekts** vergibst du den Namen und bestätigst mit **Als\n  Projekt bestätigen**. **Nicht vorschlagen** blendet den Vorschlag aus, auch nach einem Neustart, bis ein weiterer\n  Vorgang oder eine weitere Mail mit der Nummer hinzukommt.\n- **Überblick:** Je Projekt stehen **Referenz**, **Nächste Frist** und **Nächster Termin** über alle Vorgänge (mit\n  dem Vorgang in Klammern) und **Offene Punkte** oben, darunter **Vorgänge des Projekts** und **Quellen**. Alles\n  wird aus den aktuellen Vorgängen abgeleitet: Löst du eine Mail aus ihrem Vorgang oder wird sie gelöscht,\n  verschwindet sie auch aus den Quellen und Fristen des Projekts.\n- **Korrigieren:** **Aus Projekt lösen** nimmt einen Vorgang heraus; er wird nicht erneut vorgeschlagen, solange\n  sich seine Belege nicht ändern. Unter **Weitere Vorgänge mit dieser Referenz** stehen Vorgänge ohne Projekt mit\n  derselben Nummer: **Zum Projekt hinzufügen** oder **Nicht zuordnen**. Unter **Projekt ändern** benennst du das\n  Projekt um (**Name speichern**), fügst einen beliebigen Vorgang hinzu (**Vorgang hinzufügen**) oder löst es auf\n  (**Projekt auflösen**).\n- **Grenzen:** Ein Projekt enthält nur Vorgänge eines Postfachs und zeigt nie etwas aus einem anderen. Es ändert\n  keinen Vorgang, keinen Vorschlag und keinen Termin und verschickt keine Erinnerung. Die Seite des Vorgangs nennt\n  sein Projekt.",
+  "title": "Projekte"
+ },
+ {
   "id": "bedienung/mails-nachlesen-und-verlauf",
   "path": [
    "Alltagsbedienung",

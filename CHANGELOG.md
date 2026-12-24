@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.4.1 – AP 31 – Projekte aus wiederkehrenden Zusammenhängen erkennen
+
+- Neue Seite „Projekte“ (/projekte, Link auf der Seite der Vorgänge): Vorgänge eines Postfachs, deren Mails dieselbe bezeichnete Nummer tragen (Projekt-Nr., Aktenzeichen, Auftragsnummer, Geschäftszeichen, Reference), werden mit den Fundstellen als Quellen zum Projekt vorgeschlagen; gleiche Absender und Themen sind nur zusätzliche Belege.
+- Nutzer benennen und bestätigen Vorschläge, lehnen sie ab, nehmen Vorgänge heraus oder fügen weitere hinzu. Abgelehnte Vorschläge und herausgenommene Vorgänge erscheinen auch nach einem Neustart erst mit geänderter Beleglage wieder.
+- Das Projekt zeigt nächste Frist und nächsten Termin über alle Vorgänge, offene Punkte und Quellen, jeweils aus dem aktuellen Stand: entzogene Mails und aufgelöste Vorgänge verschwinden sofort aus der Zusammenfassung. Ein Projekt enthält nie Vorgänge eines anderen Postfachs.
+- Änderungen prüfen Sitzung, CSRF, Stand und Idempotenzschlüssel; Kunden haben dieselben Rechte. Neuer Bestand state/projects.json, in der Datenschutzübersicht genannt.
+
 ## 10.4.0 – AP 19 – Offene Vorgänge mit Quellen und Fristen zusammenführen
 
 - Neue Seite „Vorgänge und Fristen“ (/vorgaenge, Link „Alle Vorgänge“ auf der Karte Heute): Ein Vorgang bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses und zeigt nächste Frist, nächsten Termin, Zuständigkeit und offene Punkte; jedes Element behält seinen eigenen Stand und seine eigenen Aktionen.

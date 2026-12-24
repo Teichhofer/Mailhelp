@@ -135,7 +135,7 @@ class CaseSite:
                            back=("/", tr("Zur Übersicht")))]
         if problem:
             parts.append(notice(problem, "warn"))
-        parts.append(f'<p class="meta">{e(tr(BOUNDS))}</p>')
+        parts.append(f'<p class="meta">{e(tr(BOUNDS))} <a href="/projekte">{e(tr("Projekte"))}</a></p>')
         views = sorted((self.view(case) for case in state.cases.values()), key=_order)
         rows = "".join(self._summary(item, zone) for item in views)
         parts.append(f'<section class="card"><h2>{e(tr("Laufende Vorgänge"))}</h2>'
@@ -182,7 +182,8 @@ class CaseSite:
                            back=(PATH, tr(TITLE)))]
         if problem:
             parts.append(notice(problem, "warn"))
-        parts.append(f'<section class="card">{facts(view, zone)}<p class="meta">{e(tr(BOUNDS))}</p></section>')
+        parts.append(f'<section class="card">{facts(view, zone)}{self.site.projects.line(case)}'
+                     f'<p class="meta">{e(tr(BOUNDS))}</p></section>')
         open_rows = "".join(f"<li>{member_line(item, zone)}</li>" for item in view.open_points)
         parts.append(f'<section class="card"><h2>{e(tr("Offene Punkte"))}</h2>'
                      + (f'<ul class="case-members">{open_rows}</ul>' if open_rows

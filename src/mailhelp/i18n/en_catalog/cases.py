@@ -81,4 +81,60 @@ CATALOG: dict[str, str] = {
     "Bis zum Auflösen; Verweise auf gelöschte Mails entfallen":
         "Until dissolved; references to deleted emails are dropped",
     "Höchstens {count}, die ältesten entfallen": "At most {count}, the oldest are dropped",
+    # 10.4.1 (AP 31)
+    "Projekte": "Projects",
+    "Laufende Projekte": "Current projects",
+    "Projektvorschläge": "Suggested projects",
+    "Vorgänge eines Postfachs mit derselben Projektnummer oder demselben Aktenzeichen.":
+        "Cases of one mailbox with the same project number or file reference.",
+    "Noch keine Projekte. Vorgänge mit derselben Projektnummer werden hier vorgeschlagen.":
+        "No projects yet. Cases with the same project number are suggested here.",
+    "Vorgänge desselben Postfachs mit derselben Referenz. Gleiche Absender und Themen allein ergeben keinen "
+    "Vorschlag.": "Cases of the same mailbox with the same reference. The same senders or topics alone make no "
+                  "suggestion.",
+    "Ein Projekt bündelt nur Vorgänge eines Postfachs. Es ändert keinen Vorgang, keinen Vorschlag und keinen Termin "
+    "und verschickt keine Erinnerung. Abgelehnte Vorschläge und gelöste Zuordnungen erscheinen erst wieder, wenn "
+    "sich ihre Belege ändern.": "A project only groups cases of one mailbox. It changes no case, no suggestion and "
+                                "no event and sends no reminder. Declined suggestions and removed assignments "
+                                "only return once their evidence changes.",
+    "Vorgänge ohne Projekt mit der Referenz dieses Projekts.": "Cases without a project that carry this project's "
+                                                              "reference.",
+    "Die Projekte wurden inzwischen geändert, etwa auf einem anderen Gerät. Bitte die Angaben prüfen und erneut "
+    "wählen.": "The projects have changed in the meantime, for example on another device. Please check and choose "
+               "again.",
+    "Zu viele Projekte; bitte nicht mehr benötigte auflösen.": "Too many projects; please dissolve those no longer "
+                                                              "needed.",
+    "Zu viele Vorgänge in diesem Projekt.": "Too many cases in this project.",
+    "Referenz": "Reference",
+    "Referenz {reference}": "Reference {reference}",
+    "Projekt {reference}": "Project {reference}",
+    "Name des Projekts": "Project name",
+    "Name speichern": "Save name",
+    "Als Projekt bestätigen": "Confirm as project",
+    "Nicht zuordnen": "Do not assign",
+    "Zum Projekt hinzufügen": "Add to project",
+    "Aus Projekt lösen": "Remove from project",
+    "Vorgang hinzufügen": "Add case",
+    "Projekt ändern": "Change project",
+    "Projekt auflösen": "Dissolve project",
+    "Gehört zum Projekt": "Belongs to the project",
+    "Vorgänge des Projekts": "Cases of the project",
+    "Weitere Vorgänge mit dieser Referenz": "More cases with this reference",
+    "Keine Vorgänge mehr.": "No cases left.",
+    "Quellen": "Sources",
+    "Gefunden in:": "Found in:",
+    "keine Quellen mehr": "no sources left",
+    "Gemeinsame Absender: {names}": "Shared senders: {names}",
+    "Gemeinsame Themen: {names}": "Shared topics: {names}",
+    "{count} Vorgänge": "{count} cases",
+    "Bitte einen Namen angeben.": "Please enter a name.",
+    "Dieses Projekt gibt es nicht (mehr).": "This project does not exist (any more).",
+    "Dieser Vorgang lässt sich diesem Projekt nicht zuordnen.": "This case cannot be assigned to this project.",
+    "Dieser Vorgang gehört schon zu einem Projekt.": "This case already belongs to a project.",
+    "Dieser Vorgang gehört nicht (mehr) zum Projekt.": "This case does not belong to the project (any more).",
+    "Projekte · Name, Referenz und Verweise auf Vorgänge": "Projects · name, reference and references to cases",
+    "Projekte · nur Kennungen und Zeitpunkte": "Projects · identifiers and times only",
+    "Abgelehnte Projektvorschläge": "Declined project suggestions",
+    "Bis zum Auflösen; Verweise auf aufgelöste Vorgänge entfallen":
+        "Until dissolved; references to dissolved cases are dropped",
 }

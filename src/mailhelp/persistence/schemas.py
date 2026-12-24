@@ -20,6 +20,7 @@ from ..domain.processing import (
     TelegramDialogState,
     TelegramOutboxState,
 )
+from ..domain.projects import ProjectState
 from ..domain.proposal import ActionLedger
 from ..domain.proposal_sources import ProposalRelation
 from ..domain.reanalysis import ReanalysisJob
@@ -47,6 +48,7 @@ __all__ = [
     "ActivityReport",
     "ArchiveSources",
     "CaseState",
+    "ProjectState",
     "ActionLedger",
     "DuplicateIndex",
     "DiagnosticsState",

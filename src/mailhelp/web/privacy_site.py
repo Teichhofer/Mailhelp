@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from ..config import RetentionPeriod, Settings
 from ..domain.cases import MAX_DISMISSED
+from ..domain.projects import MAX_PROJECT_DISMISSED
 from ..domain.relevance import SenderRule
 from ..formatting import format_datetime_local
 from ..helpdocs.chat import KEEP, ChatState, chat_name
@@ -16,7 +17,7 @@ from ..logging import JsonlLogger
 from ..mailbox import sent_messages
 from ..notifications import follow_ups
 from ..persistence.storage import CorruptState
-from ..review import cases
+from ..review import cases, projects
 from ..runtime.privacy import Box, Count, inventory, log_files
 from ..usage.ledger import Purpose
 from .auth import WebSession
@@ -121,12 +122,18 @@ class PrivacySite:
 
     def cases(self) -> str:
         """10.4.0: cases keep a title and references; declined suggestions only their key and time."""
-        state = cases.load(self.site.views.store)
+        state, found = cases.load(self.site.views.store), projects.load(self.site.views.store)
         return card(tr("Vorgänge und Fristen"), [
             row(tr("Vorgänge mit Verweisen"), tr("Vorgänge · Titel und Verweise auf Mails, Aufgaben und Termine"),
                 Count(len(state.cases)), tr("Bis zum Auflösen; Verweise auf gelöschte Mails entfallen")),
             row(tr("Abgelehnte Vorschläge"), tr("Vorgänge · nur Kennungen und Zeitpunkte"),
                 Count(len(state.dismissed)), tr("Höchstens {count}, die ältesten entfallen", count=MAX_DISMISSED)),
+            # 10.4.1: projects only name cases; references are read from the mails whenever they are shown.
+            row(tr("Projekte"), tr("Projekte · Name, Referenz und Verweise auf Vorgänge"),
+                Count(len(found.projects)), tr("Bis zum Auflösen; Verweise auf aufgelöste Vorgänge entfallen")),
+            row(tr("Abgelehnte Projektvorschläge"), tr("Projekte · nur Kennungen und Zeitpunkte"),
+                Count(len(found.dismissed) + sum(len(item.rejected) for item in found.projects.values())),
+                tr("Höchstens {count}, die ältesten entfallen", count=MAX_PROJECT_DISMISSED)),
         ])
 
     def sent(self, settings: Settings) -> str:

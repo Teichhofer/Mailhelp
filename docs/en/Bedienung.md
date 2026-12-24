@@ -204,6 +204,28 @@ of the **Today** card (`/vorgaenge`).
 - **Other devices:** If something was changed on another device in the meantime, Mailhelp refuses the action and
   shows the new state. When an email is deleted after the retention period, it leaves its case.
 
+## Projects <!-- mailhelp-id:bedienung/projekte -->
+
+A project (from 10.4.1) groups several cases of one mailbox that carry the same project number, file reference or
+order number. You reach the overview via the **Projects** link on the cases page (`/projekte`).
+
+- **Suggestions:** If the same labelled number (such as *Projekt-Nr. 2026-117* or *Az. 4 C 12/26*) appears in the
+  subject or text of emails from two or more cases, it is listed under **Suggested projects** together with the
+  emails it appears in. The same senders and topics are named as supporting evidence but make no suggestion on their
+  own; a case of the same sender with another number stays apart.
+- **Confirm or decline:** Enter the name under **Project name** and confirm with **Confirm as project**. **Do not
+  suggest** hides the suggestion, also after a restart, until another case or email with the number joins.
+- **Overview:** For each project, **Reference**, **Next deadline** and **Next event** across all cases (with the case
+  in brackets) and **Open items** come first, then **Cases of the project** and **Sources**. Everything is derived
+  from the current cases: if you take an email out of its case or it is deleted, it also leaves the project's
+  sources and deadlines.
+- **Correcting:** **Remove from project** takes a case out; it is not suggested again while its evidence stays the
+  same. **More cases with this reference** lists cases without a project that carry the same number: **Add to
+  project** or **Do not assign**. Under **Change project** you rename the project (**Save name**), add any case
+  (**Add case**) or dissolve it (**Dissolve project**).
+- **Limits:** A project holds cases of one mailbox only and never shows anything from another. It changes no case,
+  no proposal and no event and sends no reminder. The case page names its project.
+
 ## Read Mails and History <!-- mailhelp-id:bedienung/mails-nachlesen-und-verlauf -->
 
 The mail timeline shows up to 50 attempts, their duration, outcomes and reused analyses. Details can expire under the retention policy.

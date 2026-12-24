@@ -313,6 +313,30 @@ def test_cases_forget_members_of_deleted_mails_in_the_runtime(runtime):
     assert [member.mail_id for member in cases.load(web.store).cases["a" * 32].members] == [MAIL1]
 
 
+def test_projects_forget_dissolved_cases_in_the_runtime(runtime):
+    # 10.4.1 (AP 31): the same pass drops cases a project names that no longer exist.
+    from mailhelp.domain.cases import Case, CaseMember
+    from mailhelp.domain.projects import Project
+    from mailhelp.review import cases, projects
+
+    svc, web = runtime.svc, runtime.web
+    svc.tick()  # without any project nothing is read or written
+    assert projects.load(web.store).revision == 0
+    now = at("2026-10-01T10:00")
+    held = cases.load(web.store)
+    held.cases["a" * 32] = Case(id="a" * 32, title="Anbau", account="0" * 24, created_at=now, updated_at=now,
+                                members=[CaseMember(kind="mail", mail_id=MAIL1, added_at=now)])
+    cases.save(web.store, held)
+    state = projects.load(web.store)
+    state.projects["c" * 32] = Project(id="c" * 32, name="Anbau", account="0" * 24, reference="2026-1",
+                                       case_ids=["a" * 32, "b" * 32], rejected={"b" * 32: "x"},
+                                       created_at=now, updated_at=now)
+    projects.save(web.store, state)
+    svc.tick()
+    project = projects.load(web.store).projects["c" * 32]
+    assert project.case_ids == ["a" * 32] and project.rejected == {}
+
+
 # --- web -----------------------------------------------------------------------------------------
 
 
@@ -440,6 +464,7 @@ def test_customers_reach_follow_ups_and_the_privacy_page_counts_them(runtime):
     assert "Mail-Wiedervorlagen" in html and "Eigene Stufen und Erledigt-Vermerke" in html
     # 10.4.0: cases and declined suggestions are named as well.
     assert "Vorgänge mit Verweisen" in html and "Abgelehnte Vorschläge" in html and "Höchstens 500" in html
+    assert "Projekte · Name, Referenz und Verweise auf Vorgänge" in html and "Abgelehnte Projektvorschläge" in html
     assert 'href="/einrichtung/benachrichtigungen"' in page(runtime.web)
 
 

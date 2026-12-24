@@ -160,6 +160,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/wiedervorlage` | Wiedervorlagen mit Vorschau der nächsten Erinnerungen (seit 10.2.0) | [Bedienung](Bedienung.md), Web-Einstellungen (follow_ups) |
 | `/wiedervorlage/mail` | Wiedervorlage für eine einzelne Mail setzen (seit 10.2.0) | [Bedienung](Bedienung.md) |
 | `/vorgaenge` | Vorgänge mit offenen Punkten, Fristen und Vorschlägen zum Zusammenführen (seit 10.4.0) | [Bedienung](Bedienung.md) |
+| `/projekte` | Projekte aus Vorgängen mit derselben Referenz, mit Quellen, Fristen und Projektvorschlägen (seit 10.4.1) | [Bedienung](Bedienung.md) |
 | `/benachrichtigungen` | Benachrichtigungen dieses Geräts | Web-Einstellungen (notifications) |
 | `/geraete` | Gekoppelte Geräte | Web-Einstellungen (web) |
 | `/datenschutz` | Datenbestand und Löschfristen je Postfach | [Release 9.14](Release-9.14.md) |

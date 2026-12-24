@@ -5995,3 +5995,30 @@ Ein Vorgang bündelt Mails, Aufgaben, Termine und Vorschläge eines konkreten An
   Anbieter; geplante Erinnerungen bleiben unverändert.
 - **Woche:** Zeilen von Mitgliedern tragen „Vorgang: …“; der Vorgang fügt keine eigene Zeile hinzu.
 - **Aufbewahrung:** Der Benachrichtigungslauf entfernt Mitglieder gelöschter Mails und leere Vorgänge.
+
+## 10.4.1 – AP 31 – Projekte aus wiederkehrenden Zusammenhängen erkennen
+
+Ein Projekt fasst Vorgänge eines Postfachs zusammen, die dieselbe eindeutige Referenz tragen.
+
+- **Bestand:** `state/projects.json` (`ProjectState`: Revision, Projekte mit Name, Postfach, Referenz, Vorgangs-IDs
+  und abgelehnten Vorgängen mit Belegschlüssel, abgelehnte Vorschläge als Belegschlüssel mit Zeitpunkt, die letzten
+  50 Idempotenzschlüssel). Höchstens 200 Projekte, 200 Vorgänge je Projekt, 500 abgelehnte Vorschläge.
+- **Referenz:** eine bezeichnete Nummer in Betreff oder den ersten 20.000 Zeichen des Mailtexts der Mail-Mitglieder
+  eines Vorgangs (Projekt, Projektnummer, Projekt-Nr., Proj.-Nr., Aktenzeichen, Az., Geschäftszeichen, Auftrag,
+  Auftragsnummer, Vorgangsnummer, Project no., Ref., Reference, Order no., File no.). Der Wert braucht mindestens
+  drei Zeichen und eine Ziffer, wird in Großbuchstaben verglichen; höchstens zehn je Mail. Mailinhalt wird nur mit
+  diesem festen Muster durchsucht, kein Modell wird befragt.
+- **Vorschlag:** dieselbe Referenz in zwei oder mehr Vorgängen ohne Projekt im selben Postfach. Belegschlüssel =
+  Postfach, Referenz und die Paare aus Vorgang und Mail mit Fundstelle. Gemeinsame Absender und Themen (in mindestens
+  zwei Vorgängen) werden angezeigt, begründen aber keinen Vorschlag. Gibt es schon ein Projekt mit der Referenz,
+  erscheinen freie Vorgänge dort unter „Weitere Vorgänge mit dieser Referenz“.
+- **Ablehnung:** „Nicht vorschlagen“ speichert den Belegschlüssel; „Aus Projekt lösen“ und „Nicht zuordnen“
+  speichern ihn je Vorgang. Derselbe Vorschlag erscheint auch nach einem Neustart erst mit geänderter Beleglage.
+  Hinzufügen von Hand hebt die Ablehnung auf.
+- **Ansicht:** Vorgänge, Quellen, nächste Frist, nächster Termin, offene Punkte, Absender und Themen werden bei
+  jeder Anzeige aus den aktuellen Vorgängen abgeleitet; Vorgänge eines anderen Postfachs werden auch bei
+  veränderter Datei nie gezeigt.
+- **Aktionen:** POST `/projekte/aktion` mit Sitzung, CSRF, Revision und Idempotenzschlüssel: accept, dismiss, rename,
+  add (nur gleiches Postfach, nicht schon in einem Projekt), remove, decline, dissolve. Keine Aktion ändert einen
+  Vorgang, Vorschlag oder Anbieter; Kunden dürfen dieselben Routen.
+- **Aufbewahrung:** Der Benachrichtigungslauf entfernt Verweise auf aufgelöste Vorgänge und leere Projekte.

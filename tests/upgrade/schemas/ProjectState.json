@@ -1,0 +1,110 @@
+{
+  "$defs": {
+    "Project": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Account",
+          "type": "string"
+        },
+        "case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "reference": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Reference",
+          "type": "string"
+        },
+        "rejected": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 200,
+          "title": "Rejected",
+          "type": "object"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "account",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "Project",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "dismissed": {
+      "additionalProperties": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "maxProperties": 500,
+      "title": "Dismissed",
+      "type": "object"
+    },
+    "handled": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Handled",
+      "type": "array"
+    },
+    "projects": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Project"
+      },
+      "maxProperties": 200,
+      "title": "Projects",
+      "type": "object"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "ProjectState",
+  "type": "object"
+}

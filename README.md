@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.4.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.4.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.4.1 erkennt Projekte: Vorgänge eines Postfachs mit derselben Projektnummer oder demselben Aktenzeichen werden mit ihren Quellen als Projekt vorgeschlagen (`/projekte`), lassen sich benennen, bestätigen, ablehnen und korrigieren und zeigen gemeinsame Fristen, ohne Rechte auf andere Postfächer zu erweitern.
 
 Version 10.4.0 bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses als Vorgang (`/vorgaenge`) mit offenen Punkten, nächster Frist, nächstem Termin und Zuständigkeit; Mails desselben Gesprächs werden zum Zusammenführen vorgeschlagen, Zuordnungen lassen sich lösen, trennen und zusammenführen, ohne einen Eintrag zu ändern.
 

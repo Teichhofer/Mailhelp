@@ -1,9 +1,9 @@
 {
- "app_version": "10.4.0",
+ "app_version": "10.4.1",
  "locale": "en",
- "revision": "dc77ca7d33d5c61c18b60e33f7232feaaa7776bdf99f3cef9212d28a2bdcac55",
+ "revision": "be4d923049afde849a73b19d9d91537a9397cd4736af1098e6013a783820b638",
  "schema_version": 2,
- "sections": 210,
+ "sections": 211,
  "sources": [
   {
    "path": "docs/en/Web-Einstellungen.md",
@@ -23,7 +23,7 @@
   },
   {
    "path": "docs/en/Bedienung.md",
-   "sha256": "bb254fab325ba7c4896beeff03d0183db8dace878dacccb30ef92f7f2501a752"
+   "sha256": "1206f47d26df79075ba333e4b504da6aa39fd707b5986227f6693455909b9b6b"
   },
   {
    "path": "docs/en/Fehlerbehebung.md",

@@ -350,6 +350,32 @@ Karte **Heute** (`/vorgaenge`).
   und zeigt den neuen Stand. Wird eine Mail nach der Aufbewahrungsfrist gelöscht, verschwindet sie aus ihrem
   Vorgang.
 
+## Projekte
+
+Ein Projekt (ab 10.4.1) fasst mehrere Vorgänge eines Postfachs zusammen, die dieselbe Projektnummer, dasselbe
+Aktenzeichen oder dieselbe Auftragsnummer tragen. Die Übersicht erreichst du über den Link **Projekte** auf der
+Seite der Vorgänge (`/projekte`).
+
+- **Vorschläge:** Steht dieselbe Nummer mit Bezeichnung (etwa *Projekt-Nr. 2026-117* oder *Az. 4 C 12/26*) in
+  Betreff oder Text von Mails aus zwei oder mehr Vorgängen, erscheint sie unter **Projektvorschläge**, mit den
+  Mails, in denen sie steht. Gleiche Absender und Themen werden als Beleg dazu genannt, ergeben allein aber keinen
+  Vorschlag; ein Vorgang desselben Absenders mit anderer Nummer bleibt getrennt.
+- **Bestätigen oder ablehnen:** Unter **Name des Projekts** vergibst du den Namen und bestätigst mit **Als
+  Projekt bestätigen**. **Nicht vorschlagen** blendet den Vorschlag aus, auch nach einem Neustart, bis ein weiterer
+  Vorgang oder eine weitere Mail mit der Nummer hinzukommt.
+- **Überblick:** Je Projekt stehen **Referenz**, **Nächste Frist** und **Nächster Termin** über alle Vorgänge (mit
+  dem Vorgang in Klammern) und **Offene Punkte** oben, darunter **Vorgänge des Projekts** und **Quellen**. Alles
+  wird aus den aktuellen Vorgängen abgeleitet: Löst du eine Mail aus ihrem Vorgang oder wird sie gelöscht,
+  verschwindet sie auch aus den Quellen und Fristen des Projekts.
+- **Korrigieren:** **Aus Projekt lösen** nimmt einen Vorgang heraus; er wird nicht erneut vorgeschlagen, solange
+  sich seine Belege nicht ändern. Unter **Weitere Vorgänge mit dieser Referenz** stehen Vorgänge ohne Projekt mit
+  derselben Nummer: **Zum Projekt hinzufügen** oder **Nicht zuordnen**. Unter **Projekt ändern** benennst du das
+  Projekt um (**Name speichern**), fügst einen beliebigen Vorgang hinzu (**Vorgang hinzufügen**) oder löst es auf
+  (**Projekt auflösen**).
+- **Grenzen:** Ein Projekt enthält nur Vorgänge eines Postfachs und zeigt nie etwas aus einem anderen. Es ändert
+  keinen Vorgang, keinen Vorschlag und keinen Termin und verschickt keine Erinnerung. Die Seite des Vorgangs nennt
+  sein Projekt.
+
 ## Mails nachlesen und Verlauf
 
 Unter **Verarbeitung über alle Versuche** findest du die letzten 50 Versuche mit Dauer, Ergebnis und Hinweisen auf wiederverwendete Analysen. Nach Ablauf der Aufbewahrungsfrist können Details fehlen.

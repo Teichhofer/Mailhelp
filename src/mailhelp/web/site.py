@@ -68,6 +68,7 @@ from .permissions import customer_may
 from .privacy_site import PrivacySite
 from .problem_banners import ProblemFacts, digest, problem_banners
 from .problem_site import ProblemSite
+from .project_site import ProjectSite
 from .proposal_evaluation_site import ProposalEvaluationSite
 from .reconciliation_site import ReconciliationSite
 from .review_site import ReviewSite
@@ -147,6 +148,7 @@ class MailhelpSite:
         self.mail_threads = MailThreads(self)
         # 10.4.0: cases of mails, tasks, events and proposals (Planung 10.4, AP 19)
         self.cases = CaseSite(self)
+        self.projects = ProjectSite(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)

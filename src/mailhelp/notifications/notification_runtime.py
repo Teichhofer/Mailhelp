@@ -13,7 +13,7 @@ from ..config.notifications import Category, NotificationSettings, effective_pro
 from ..domain.mail import MailState
 from ..mailbox.mailbox_briefing import configure
 from ..mailbox.mailbox_settings import effective_settings
-from ..review import cases
+from ..review import cases, projects
 from ..review.commands import CommandSource, ReviewCommand
 from ..review.inbox import COMMAND_INBOX, CommandInbox, CommandInboxState
 from ..review.results import ReviewResult
@@ -92,11 +92,15 @@ class NotificationRuntime:
             self.queue.enqueue("follow_ups", reference, mailbox_id=self.mailbox_of(item.mail_id))
 
     def _cases(self) -> None:
-        """10.4.0: a case forgets members of mails that retention deleted."""
-        if cases.load(self.app.store).cases:
-            with self.app.store.locked():
-                cases.prune(self.app.store, cases.load(self.app.store),
-                            (name[5:] for name in self.app.store.names("mail-") if is_mail_state(name)))
+        """10.4.0: a case forgets members of mails that retention deleted; 10.4.1: a project forgets cases gone."""
+        store = self.app.store
+        if cases.load(store).cases:
+            with store.locked():
+                mails = (name[5:] for name in store.names("mail-") if is_mail_state(name))
+                cases.prune(store, cases.load(store), mails)
+        if projects.load(store).projects:
+            with store.locked():
+                projects.prune(store, projects.load(store), cases.load(store).cases)
 
     def settings_for_mailbox(self, number: int) -> Settings:
         return (effective_settings(self.app.settings, number) if self.app.settings.imap.mailbox(number) is not None
