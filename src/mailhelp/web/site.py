@@ -81,6 +81,7 @@ from .status_details import StatusDetails
 from .status_pages import ServiceInfo, status_page
 from .task_steps_site import TaskStepsSite
 from .usage_site import UsageSite
+from .week_overview import WeekSite
 
 FORM_TYPE = "application/x-www-form-urlencoded"
 class EventLogger(Protocol):
@@ -141,6 +142,7 @@ class MailhelpSite:
         self.task_steps = TaskStepsSite(self)
         # 10.2.0: follow-ups with lead times and escalation stages (Planung 10.2, AP 22)
         self.follow_ups = FollowUpSite(self)
+        self.week = WeekSite(self)
         self.mail_threads = MailThreads(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))

@@ -49,6 +49,18 @@ keine KI auf. Braucht ein Kalender oder eine Aufgabenliste eine Anmeldung, oder 
 erscheint das unter **Datenlücken** mit einem Link zur Verbindung. Suchst oder filterst du die Liste, wird
 die Karte ausgeblendet.
 
+### Die nächsten sieben Tage
+
+Ab 10.2.1 führt der Link **Die nächsten sieben Tage** am Ende der Karte **Heute** zur Seite `/woche`. Sie
+zeigt heute und die sechs folgenden Tage nach der eingestellten Zeitzone, auch über Monatswechsel und
+Zeitumstellung: An einem Freitag reicht sie bis Donnerstag. Je Tag stehen **Termine**, **Aufgaben**,
+**Rückmeldefristen** (Mail-Wiedervorlagen) und **Wiedervorlagen** (geplante Erinnerungen mit Stufe). Jede
+Zeile führt zu ihrem Vorschlag, ihrer Mail oder zur Wiedervorlage und ist als **Vorschlag** (noch zu
+entscheiden) oder **übernommen** gekennzeichnet. Was vor heute fällig war, steht gesondert unter
+**Überfällig**. Ein Termin über mehrere Tage erscheint an jedem Tag mit „Tag … von …“ und zählt in der
+Kopfzeile einmal. Als erledigt markierte Aufgaben und Rückmeldefristen fallen heraus. Wie die Karte liest die
+Seite nur den gespeicherten Stand; ein Kalender, der eine Anmeldung braucht, steht unter **Datenlücken**.
+
 ### Vorschläge direkt bearbeiten
 
 Ab 9.10.9 hat jede offene Vorschlagskarte den Bereich **Bearbeiten** (auf dem Desktop in der

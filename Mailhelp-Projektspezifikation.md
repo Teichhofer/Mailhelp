@@ -5852,3 +5852,19 @@ Mailhelp erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nac
   veraltete Revision ergibt 409. Die Datenschutzseite führt den Bestand; Einträge enden mit der gelöschten Mail.
   Der vollständige persönliche Export folgt mit AP 69.
 - **Abgrenzung:** Keine Aktion schreibt in Kalender- oder Aufgabendienste.
+
+## 10.2.1 – AP 16 – Eine rollierende Siebentageübersicht anbieten
+
+Mailhelp zeigt unter /woche heute und die sechs folgenden lokalen Tage mit Terminen, Aufgaben, Rückmeldefristen und Wiedervorlagen. Überfälliges steht gesondert, mehrtägige Termine zählen einmal, Datenlücken sind benannt.
+
+- **Zeitraum:** lokaler Kalendertag von `site.clock()` in der eingestellten Zeitzone und die sechs Folgetage;
+  Monatswechsel und Zeitumstellung zählen in Kalendertagen.
+- **Inhalt:** offene und übernommene Termine (jeder berührte Tag; Ende eines ganztägigen Termins und ein Ende um
+  Mitternacht exklusiv), Aufgaben mit Fälligkeit, Mail-Wiedervorlagen als Rückmeldefristen und – bei
+  eingeschalteter Wiedervorlage – geplante Auslöser ab Beginn des heutigen Tages. Lokal erledigte Aufgaben und
+  Fristen fallen heraus, Termine bleiben.
+- **Überfällig:** Aufgaben und Fristen vor heute gesondert. **Summen** zählen jeden Gegenstand einmal.
+- **Kennzeichnung:** `Vorschlag` für offene, `übernommen` für bestätigte oder geschriebene Einträge; jede Zeile
+  verlinkt `/vorschlag/<mail>/<vorschlag>`, `/mail/<mail>` oder `/wiedervorlage#<schlüssel>`.
+- **Datenlücken:** wie die Tageskarte (`DaySource.gaps`). Die Seite liest nur den gespeicherten Stand und ruft
+  weder Anbieter noch KI auf; sie ist für Kunden freigegeben.

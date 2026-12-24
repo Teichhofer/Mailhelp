@@ -1,5 +1,10 @@
 # Änderungen
 
+## 10.2.1 – AP 16 – Eine rollierende Siebentageübersicht anbieten
+
+- Mailhelp zeigt unter /woche heute und die sechs folgenden lokalen Tage mit Terminen, Aufgaben, Rückmeldefristen und Wiedervorlagen. Überfälliges steht gesondert, mehrtägige Termine zählen einmal, Datenlücken sind benannt.
+- Jede Zeile ist als Vorschlag oder übernommen gekennzeichnet und führt zu ihrer Quelle; die Karte Heute verlinkt die Seite.
+
 ## 10.2.0 – AP 22 – Persönliche Vorlaufzeiten und Eskalationen festlegen
 
 - Mailhelp erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nach eigenen Stufen je Art und Wichtigkeit. Einzelne Vorgänge erhalten eigene Stufen; Erinnerungen bleiben lokal und legen keinen Eintrag beim Anbieter an.

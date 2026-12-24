@@ -1295,6 +1295,18 @@
   "title": "Day overview"
  },
  {
+  "id": "bedienung/die-naechsten-sieben-tage",
+  "path": [
+   "Everyday operation",
+   "Open decisions",
+   "The next seven days"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.2.1 the link **The next seven days** at the end of the card **Today** leads to the page `/woche`. It shows today and the six following days in the configured time zone, also across a month change and the clock change: on a Friday it runs to Thursday. For each day it lists **Events**, **Tasks**, **Reply deadlines** (email follow-ups) and **Follow-ups** (planned reminders with their stage). Each row leads to its proposal, its email or the follow-up and is marked **Proposal** (still to decide) or **taken over**. Whatever was due before today is listed separately under **Overdue**. An event over several days appears on every day with “day … of …” and counts once in the header line. Tasks and reply deadlines marked done drop out. Like the card, the page only reads the stored state; a calendar that needs a sign-in is listed under **Data gaps**.",
+  "title": "The next seven days"
+ },
+ {
   "id": "bedienung/vorschlaege-direkt-bearbeiten",
   "path": [
    "Everyday operation",

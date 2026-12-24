@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.2.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.2.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.2.1 zeigt unter /woche heute und die sechs folgenden Tage mit Terminen, Aufgaben, Rückmeldefristen und Wiedervorlagen; Überfälliges und Datenlücken stehen gesondert.
 
 Version 10.2.0 erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nach eigenen Stufen je Art und Wichtigkeit, auch über Ruhezeiten und Neustarts hinweg ohne Doppelzustellung. Erinnerungen bleiben lokal.
 

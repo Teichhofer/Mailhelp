@@ -1295,6 +1295,18 @@
   "title": "Tagesübersicht"
  },
  {
+  "id": "bedienung/die-naechsten-sieben-tage",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Die nächsten sieben Tage"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.2.1 führt der Link **Die nächsten sieben Tage** am Ende der Karte **Heute** zur Seite `/woche`. Sie\nzeigt heute und die sechs folgenden Tage nach der eingestellten Zeitzone, auch über Monatswechsel und\nZeitumstellung: An einem Freitag reicht sie bis Donnerstag. Je Tag stehen **Termine**, **Aufgaben**,\n**Rückmeldefristen** (Mail-Wiedervorlagen) und **Wiedervorlagen** (geplante Erinnerungen mit Stufe). Jede\nZeile führt zu ihrem Vorschlag, ihrer Mail oder zur Wiedervorlage und ist als **Vorschlag** (noch zu\nentscheiden) oder **übernommen** gekennzeichnet. Was vor heute fällig war, steht gesondert unter\n**Überfällig**. Ein Termin über mehrere Tage erscheint an jedem Tag mit „Tag … von …“ und zählt in der\nKopfzeile einmal. Als erledigt markierte Aufgaben und Rückmeldefristen fallen heraus. Wie die Karte liest die\nSeite nur den gespeicherten Stand; ein Kalender, der eine Anmeldung braucht, steht unter **Datenlücken**.",
+  "title": "Die nächsten sieben Tage"
+ },
+ {
   "id": "bedienung/vorschlaege-direkt-bearbeiten",
   "path": [
    "Alltagsbedienung",
