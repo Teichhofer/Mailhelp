@@ -195,18 +195,21 @@ def save(site: MailboxSite, request: Request, session: WebSession, form: dict[st
                 raise ValueError("Unbekannte Einstellung")
             box = next(box for box in boxes if box["id"] == number)
             if form.get("action") == "reset":
-                value: Any = {"target_profile": 1, "daily_briefing": True, "mail_client": "auto"}.get(field)
+                value: Any = {"target_profile": 1, "daily_briefing": True, "mail_client": "auto",
+                              "sent_enabled": False}.get(field)
                 field = "retention" if field == "retention.full_mail_days" else field
             elif (
                 field.endswith(("minutes", "days"))
                 or field == "target_profile"
                 or field.startswith("notifications.categories.")
-                or field in {"smart_reply", "auto_draft", "daily_briefing"}
+                or field in {"smart_reply", "auto_draft", "daily_briefing", "sent_enabled"}
                 or field.endswith((".enabled", ".allow_system_errors"))
             ):
                 value = (
                     json.loads(form["value"]) if form["value"] not in {"disabled", "unlimited"} else form["value"]
                 )
+            elif field == "sent_folder":
+                value = form["value"].strip() or None
             else:
                 value = form["value"]
 

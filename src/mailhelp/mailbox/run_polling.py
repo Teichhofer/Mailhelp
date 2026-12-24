@@ -20,6 +20,8 @@ def poll(service: MailboxRunService, max_mails: int | None = None, *,
                ignore_historical_start: bool = False) -> list[ProcessingResult]:
     """Resume durable work and process new mail, returning every outcome."""
     service.record_folder_lists()
+    # 10.3.0: released sent folders first, so a reply the user just sent is part of the conversation.
+    service.sync_sent()
     budget = mailbox_run_module._MailBudget(max_mails)
     results = service.resume_pending(budget)
     # A failed mail can indicate a shared provider or credential problem.  Do

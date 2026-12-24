@@ -49,6 +49,7 @@ E-Mail: [Kontakt-E-Mail-Adresse]
 | Bestehende Termine im Zeitraum eines Terminvorschlags: Titel, Beschreibung, Ort, Beginn, Ende, Link | gewählter Kalenderdienst des Zielprofils | Erkennen von Duplikaten; optional Tagesüberblick |
 | Aufgaben in der konfigurierten Aufgabenliste | gewählter Aufgabendienst des Zielprofils | Erkennen bereits angelegter Aufgaben; optional Tagesüberblick |
 | Antwortentwürfe mit persönlichen Angaben und Signatur | Mailinhalt und eigene Vorgaben | Entwurf durch KI, lokales Prüfen und Speichern im IMAP-Entwurfsordner nach ausdrücklicher Bestätigung oder, wenn für ein Postfach ausdrücklich eingeschaltet (`auto_draft`), automatisch |
+| Eigene gesendete Nachrichten (ab 10.3): Kopfzeilen, Empfänger, Betreff, Datum, Nachrichten-IDs und eigener Text ohne Zitate | Gesendet-Ordner eines Postfachs per IMAP, nur lesend und nur nach ausdrücklicher Freigabe je Postfach (`sent_enabled`, Standard aus) | Eigene Antworten im Mailverlauf zeigen; Widerruf sperrt sie sofort |
 | Tätigkeitsberichte mit Mailbelegen und XLSX-Exporten | ausgewählte Mails des Ursprungspostfachs | ausdrücklich gestartete Berichtsauswertung |
 | Web-Push-Abonnements einschließlich Endpunkt und öffentlicher Schlüssel | freigegebener Browser | inhaltsneutrale Hinweise; Widerruf je Gerät |
 | Postfachnummern, Zielprofilbindungen, Einrichtungsentwürfe und Diagnoseberichte | lokale Konfiguration und Prüfungen | getrennte Zugänge, Vererbung von Einstellungen und sichere Betriebsprüfung |
@@ -228,6 +229,7 @@ verantwortlichen Person, als lesbare JSON-Dateien und Protokolle.
 | Benachrichtigungsqueue und Zustellhistorie | ausstehende Meldungen bis zur Verarbeitung; Historie nach `notifications.delivery.history_days`, im Beispiel 30 Tage, ohne Nachrichtenvolltext |
 | Web-Push-Abonnements | bis zum Widerruf oder zur Entfernung ungültiger Abonnements |
 | Gespräche im Hilfschat | an die Websitzung gebunden; nach Abmeldung, Widerruf des Geräts oder 24 Stunden ohne Nutzung gelöscht |
+| Eigene gesendete Nachrichten (ab 10.3) | bis zum Widerruf der Freigabe (gelöscht beim nächsten Abruf), höchstens 2000 Nachrichten der letzten 365 Tage |
 | Nachweise geschriebener Einträge | wie Vorschläge und Entscheidungen, solange für den Duplikatschutz erforderlich |
 
 Vollständige KI-Inhalte werden nur bei explizit gesetzten `logging.llm.include_requests`

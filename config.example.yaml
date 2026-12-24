@@ -273,6 +273,8 @@ learning:
 #       host: imap.example.test
 #       port: 993
 #       folders: [INBOX]
+#       sent_folder: Sent     # 10.3: Gesendet-Ordner, nur lesend; nie ein gelesener oder Entwurfsordner
+#       sent_enabled: false   # 10.3: ausdrückliche Freigabe für Verlauf und Analyse; Standard aus
 # Beide Schreibweisen gleichzeitig sind ungültig. Postfachangaben ändern keinen
 # Analyse-Fingerprint; laufende Mails werden dadurch nicht zurückgehalten.
 imap:

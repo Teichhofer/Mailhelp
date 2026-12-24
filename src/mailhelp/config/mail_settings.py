@@ -99,6 +99,9 @@ class MailboxSettings(ConfigModel):
     activity_report_folder: DraftsFolder | None = None
     retention: MailboxRetention | None = None
     event_defaults: MailboxEventDefaults | None = None
+    # 10.3.0 (AP 24): the sent folder read for the conversation – only after the explicit release, read-only.
+    sent_folder: DraftsFolder | None = None
+    sent_enabled: bool = False
 
     @model_validator(mode="before")
     @classmethod
@@ -114,6 +117,15 @@ class MailboxSettings(ConfigModel):
     @classmethod
     def valid_folders(cls, folders: list[str]) -> list[str] | None:
         return _valid_folders(folders)
+
+    @model_validator(mode="after")
+    def separate_sent_folder(self) -> MailboxSettings:
+        """Sent mail is context only: never a source folder (it would be analysed) and never the drafts."""
+        if self.sent_enabled and not self.sent_folder:
+            raise ValueError("sent_enabled benötigt sent_folder")
+        if self.sent_folder is not None and self.sent_folder in (*self.folders, self.drafts_folder):
+            raise ValueError("sent_folder darf weder Quellordner noch Entwurfsordner sein")
+        return self
 
     @model_validator(mode="after")
     def primary_is_configured(self) -> MailboxSettings:

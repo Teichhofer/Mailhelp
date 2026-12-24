@@ -22,6 +22,7 @@ from ..logging import EventLogger
 from ..persistence.storage import JsonStore
 from . import run_polling, run_resume
 from .imap import FetchedMail, ListedMailbox, MailCandidate, UIDValidityChanged
+from .sent_messages import SentSync
 
 _BLOCKED_STATE_SCAN_LIMIT = 1000
 
@@ -208,6 +209,10 @@ class MailboxRunService:
     def _restart_generation(self, source: MailboxSource, folder: str, checkpoint_name: str,
                             changed: UIDValidityChanged, ignore_historical_start: bool) -> tuple[dict[str, Any], int]:
         return run_polling._restart_generation(self, source, folder, checkpoint_name, changed, ignore_historical_start)
+
+    def sync_sent(self) -> None:
+        """10.3.0: read the released sent folders; a revoked release deletes what was read."""
+        SentSync(self).run()
 
     def record_folder_lists(self) -> None:
         """Store the folder list of every mailbox server once after each start.

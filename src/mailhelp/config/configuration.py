@@ -247,6 +247,9 @@ MAILBOX_POLICY_FIELDS = {
     "event_defaults.in_person_duration_minutes",
     # 4.7: applied without a restart; it only affects mails prepared afterwards.
     "mail_client",
+    # 10.3.0: the release of the sent folder; a revocation takes effect at once.
+    "sent_folder",
+    "sent_enabled",
     "notifications.quiet_hours.enabled",
     "notifications.quiet_hours.start",
     "notifications.quiet_hours.end",

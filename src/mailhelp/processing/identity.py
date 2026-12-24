@@ -6,29 +6,16 @@ proposal still needs an explicit, version-bound confirmation.
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
-from email.utils import getaddresses
 
-# Deliberately simple: addresses written in configuration or personal_info.
-ADDRESS = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+from ..text.mail_identity import ADDRESS, is_self_mail, sender_addresses
+
 NOTE_LIMIT = 2000
 
 
 def addresses_in(texts: Iterable[str | None]) -> frozenset[str]:
     """Every address found in *texts*, case-insensitively."""
     return frozenset(match.casefold() for text in texts if text for match in ADDRESS.findall(text))
-
-
-def sender_addresses(header: str) -> frozenset[str]:
-    """Addresses of a From header; display names never count."""
-    return frozenset(address.casefold() for _, address in getaddresses([header]) if ADDRESS.fullmatch(address))
-
-
-def is_self_mail(sender: str, own: frozenset[str]) -> bool:
-    """A single sender address that is one of the user's own addresses."""
-    found = sender_addresses(sender)
-    return len(found) == 1 and found <= own
 
 
 def user_note(text: str | None) -> str | None:

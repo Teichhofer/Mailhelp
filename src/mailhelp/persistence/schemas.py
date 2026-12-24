@@ -26,6 +26,7 @@ from ..domain.reconciliation import ProposalMatchCache, ProposalMergeJournal
 from ..domain.relevance import IrrelevantSenders, PrefilterHits, RelevanceDialog
 from ..domain.run import ImapCheckpoint, MailRunState, TelegramOffset
 from ..domain.verification import WriteVerification
+from ..mailbox.sent_messages import SentArchive
 from ..notifications.follow_ups import FollowUpState
 from ..notifications.notifications import NotificationQueue
 from ..review.incoming import IncomingRecord
@@ -69,6 +70,7 @@ __all__ = [
     "RelevanceDialog",
     "ReloadState",
     "ReportMail",
+    "SentArchive",
     "SetupState",
     "SeriesReceipt",
     "SeriesOffer",

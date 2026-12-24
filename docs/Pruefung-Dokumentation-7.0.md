@@ -187,7 +187,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **325 Einstellungen**, davon **325** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **327 Einstellungen**, davon **327** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -273,6 +273,8 @@ Erzeugt mit `python -m devtools.inventory`: **325 Einstellungen**, davon **325**
 | `imap.mailboxes[].port` | int | Pflicht | ≥ 1, ≤ 65535 | Postfachseite | ja |
 | `imap.mailboxes[].primary_folder` | str | 'INBOX' |  | Postfachseite | ja |
 | `imap.mailboxes[].retention.full_mail_days` | int oder Auswahl: disabled, unlimited | Pflicht |  | Postfachseite | ja |
+| `imap.mailboxes[].sent_enabled` | bool | False |  | Postfachseite | ja |
+| `imap.mailboxes[].sent_folder` | str (optional) | – |  | Postfachseite | ja |
 | `imap.mailboxes[].smart_reply` | bool (optional) | – |  | Postfachseite | ja |
 | `imap.mailboxes[].target_profile` | int | 1 | ≥ 1, ≤ 99 | Postfachseite | ja |
 | `imap.oauth_connection` | str (optional) | – |  | Datei | ja |

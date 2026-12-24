@@ -35,6 +35,7 @@ from ..domain.relevance import IrrelevantSenders
 from ..domain.run import ImapCheckpoint, MailRunState, TelegramOffset
 from ..domain.verification import WriteVerification
 from ..i18n import msg, tr
+from ..mailbox.sent_messages import SentArchive
 from ..notifications.follow_ups import FollowUpState
 from ..notifications.notifications import NotificationQueue
 from ..persistence.archive import AnalysisSnapshot, HistorySnapshot
@@ -60,7 +61,7 @@ _MODELS: dict[str, type[BaseModel]] = {
     "analysis-": AnalysisSnapshot, "imap-": ImapCheckpoint, "clarification-": ProposalClarificationState,
     "reconciliation-cache-": ProposalMatchCache, "reconciliation-relation-": ProposalRelation,
     "reconciliation-merge-": ProposalMergeJournal, "write-verification-": WriteVerification,
-    "activity-report-": ActivityReport,
+    "activity-report-": ActivityReport, "sent-": SentArchive,
 }
 _PREFIXES: dict[str, type[BaseModel]] = dict(sorted(_MODELS.items(), key=lambda item: -len(item[0])))
 _NAMES: dict[str, type[BaseModel]] = {

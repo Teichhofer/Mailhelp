@@ -12,6 +12,7 @@ from ..formatting import format_datetime_local
 from ..helpdocs.chat import KEEP, ChatState, chat_name
 from ..i18n import Locale, tr
 from ..logging import JsonlLogger
+from ..mailbox import sent_messages
 from ..notifications import follow_ups
 from ..persistence.storage import CorruptState
 from ..runtime.privacy import Box, Count, inventory, log_files
@@ -100,6 +101,7 @@ class PrivacySite:
         ]
         parts.extend(mailbox(box, settings, rules) for box in boxes)
         parts.append(self.follow_ups())
+        parts.append(self.sent(settings))
         parts.append(self.chats(session, now))
         parts.append(self.operations(settings, now, operator))
         return "".join(parts)
@@ -113,6 +115,20 @@ class PrivacySite:
             row(tr("Eigene Stufen und Erledigt-Vermerke"), tr("Wiedervorlage · nur Verweise und Zeitpunkte"),
                 Count(len(state.stages) + len(state.done)), tr("Mit dem zugehörigen Vorgang")),
         ])
+
+    def sent(self, settings: Settings) -> str:
+        """10.3.0: own sent messages read for the conversation, per released mailbox."""
+        rows = [row(tr("Gesendete Nachrichten · {label}", label=box.label),
+                    tr("Gesendet-Ordner · Kopfzeilen, Empfänger, Betreff und eigener Text"),
+                    Count(len(archive.messages)),
+                    tr("Bis zum Widerruf, höchstens {count} Nachrichten der letzten 365 Tage",
+                       count=sent_messages.MAX_MESSAGES))
+                for box in settings.imap.configured_mailboxes()
+                for archive in sent_messages.readable(self.site.views.store, settings)
+                if archive.mailbox_id == box.id]
+        if not rows:
+            return ""
+        return card(tr("Gesendete Nachrichten"), rows)
 
     def chats(self, session: WebSession, now: datetime) -> str:
         count = Count()

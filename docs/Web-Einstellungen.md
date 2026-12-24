@@ -683,6 +683,8 @@ die globale Einstellung. Zugangsdaten stehen als `IMAP_<n>_USERNAME`/`IMAP_<n>_P
 | `imap.mailboxes[].folders` | Gelesene Ordner, 1–100 (Pflicht); der erste ist der Posteingang. | Postfachseite |
 | `imap.mailboxes[].primary_folder` | Posteingang; Standard `INBOX`. | Postfachseite |
 | `imap.mailboxes[].drafts_folder` | Entwurfsordner, 1–500 Zeichen; Standard `Drafts`. | Postfachseite |
+| `imap.mailboxes[].sent_folder` | Gesendet-Ordner für den Verlauf (10.3), nur lesend; darf weder gelesener noch Entwurfsordner sein; leer: keiner. | Postfachseite (Verlauf) |
+| `imap.mailboxes[].sent_enabled` | Ausdrückliche Freigabe, eigene gesendete Nachrichten aus dem Gesendet-Ordner für Verlauf und Analyse zu lesen; Standard aus. Widerruf sperrt sie sofort und löscht die Kopien beim nächsten Abruf. | Postfachseite (Verlauf) |
 | `imap.mailboxes[].historical_start` | Startgrenze dieses Postfachs; leer bedeutet alle Mails. | Postfachseite |
 | `imap.mailboxes[].own_addresses` | Weitere eigene Absenderadressen (Aliase), höchstens 20; der IMAP-Benutzername zählt bereits. Mails von diesen Adressen gelten als eigene Notiz oder Weiterleitung. | Datei |
 | `imap.mailboxes[].target_profile` | Zielprofil 1–99 für neue Vorschläge dieses Postfachs; Standard 1. Bestehende Vorschläge bleiben an ihr Ziel gebunden. | Postfachseite (Ziele) |

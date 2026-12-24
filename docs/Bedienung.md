@@ -327,6 +327,18 @@ getrennt, Mails anderer Postfächer gehören nie dazu, und eine gelöschte Mail 
 dem Verlauf – auch aus Antworten, die sie zitiert haben. Ein Verlauf zeigt höchstens 50 Mails, die zeitlich
 nächsten.
 
+**Gesendete Nachrichten im Verlauf (ab 10.3.0):** Unter **Postfächer → Postfach → Verlauf** wählst du den
+**Gesendet-Ordner** und gibst ihn mit **Gesendete Nachrichten für Verlauf und Analyse freigeben** ausdrücklich
+frei; ohne Freigabe bleiben gesendete Mails draußen. Mailhelp liest den Ordner nur, beim nächsten Abruf, und
+übernimmt nur Nachrichten von deinen eigenen Adressen (IMAP-Benutzername und Aliase). Entwürfe zählen nicht,
+der Ordner darf weder ein gelesener Ordner noch der Entwurfsordner sein. Im Mailverlauf erscheint eine solche
+Nachricht als **Eigene Antwort** an ihrer Stelle; liegt dieselbe Nachricht (gleiche Message-ID) in einem
+zweiten Ordner, gibt es nur einen Eintrag. Nimmst du die Freigabe zurück, verschwinden die Nachrichten sofort
+aus dem Verlauf, und Mailhelp löscht seine Kopien beim nächsten Abruf. Gespeichert werden Kopfzeilen,
+Empfänger, Betreff und der eigene Text ohne Zitate, höchstens 2000 Nachrichten der letzten 365 Tage; die
+Datenschutzübersicht nennt das unter **Gesendete Nachrichten**. Mailhelp sendet, verschiebt oder markiert
+dabei nichts.
+
 Im **Verlauf** findest du jede Änderung und Entscheidung mit ihrer Version. Du kannst nach Begriffen,
 Status und Art filtern, unter **Mehr Filter** auch nach Ereignis und Zeitraum.
 

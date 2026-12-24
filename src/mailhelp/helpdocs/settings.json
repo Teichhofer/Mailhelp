@@ -481,6 +481,26 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "Ausdrückliche Freigabe, eigene gesendete Nachrichten aus dem Gesendet-Ordner für Verlauf und Analyse zu lesen; Standard aus. Widerruf sperrt sie sofort und löscht die Kopien beim nächsten Abruf.",
+  "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
+  "id": "setting:imap.mailboxes[].sent_enabled",
+  "key": "imap.mailboxes[].sent_enabled",
+  "label": "imap.mailboxes[].sent_enabled",
+  "path": "Postfachseite",
+  "summary": "Postfachseite: Ausdrückliche Freigabe, eigene gesendete Nachrichten aus dem Gesendet-Ordner für Verlauf und Analyse zu lesen; Standard aus."
+ },
+ {
+  "area": "Weitere Einstellungen",
+  "help": "Gesendet-Ordner für den Verlauf (10.3), nur lesend; darf weder gelesener noch Entwurfsordner sein; leer: keiner.",
+  "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
+  "id": "setting:imap.mailboxes[].sent_folder",
+  "key": "imap.mailboxes[].sent_folder",
+  "label": "imap.mailboxes[].sent_folder",
+  "path": "Postfachseite",
+  "summary": "Postfachseite: Gesendet-Ordner für den Verlauf (10.3), nur lesend; darf weder gelesener noch Entwurfsordner sein; leer: keiner."
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Antwortentwürfe für dieses Postfach; leer erbt global.",
   "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
   "id": "setting:imap.mailboxes[].smart_reply",

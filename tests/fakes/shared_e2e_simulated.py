@@ -94,6 +94,10 @@ class SettingsStub:
 
         def enabled_mailboxes(self):
             return [self]
+
+        def configured_mailboxes(self):
+            # 10.3.0: no released sent folder in these runs.
+            return []
     imap = Imap()
 
 def raw_mail():

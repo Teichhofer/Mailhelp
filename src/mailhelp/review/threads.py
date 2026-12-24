@@ -20,10 +20,10 @@ from datetime import datetime, timedelta
 from email.utils import parseaddr
 from typing import Any, Literal
 
+from ..text.mail_identity import MAX_REFERENCES, message_ids
 from ..text.quotes import own_text
 from .search import fold
 
-MAX_REFERENCES = 50
 MAX_MESSAGES = 50
 MAX_STATEMENTS = 20
 MAX_STATEMENT = 600
@@ -31,23 +31,8 @@ FALLBACK_WINDOW = timedelta(days=30)
 
 Reason = Literal["reply", "reference", "subject"]
 
-_ID = re.compile(r"<[^<>@\s]+@[^<>@\s]+>")
 _PREFIX = re.compile(r"^\s*(?:(?:re|aw|antw|sv|vs|wg|fw|fwd)\s*(?:\[\d+\]|\(\d+\))?\s*:\s*)+", re.IGNORECASE)
 _REPLY = re.compile(r"^\s*(?:re|aw|antw|sv|vs)\s*(?:\[\d+\]|\(\d+\))?\s*:", re.IGNORECASE)
-
-
-def message_ids(raw: str | Iterable[str], limit: int = MAX_REFERENCES) -> tuple[str, ...]:
-    """The well-formed, case-folded Message-IDs in *raw*, each once, at most *limit*."""
-    values = [raw] if isinstance(raw, str) else list(raw)
-    found: list[str] = []
-    for value in values:
-        for candidate in _ID.findall(re.sub(r"\s+", "", str(value))):
-            normalized = candidate.casefold()
-            if len(normalized) <= 998 and normalized not in found:
-                found.append(normalized)
-                if len(found) == limit:
-                    return tuple(found)
-    return tuple(found)
 
 
 def header_ids(mail: Mapping[str, Any] | None) -> frozenset[str]:

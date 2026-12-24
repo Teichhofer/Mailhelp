@@ -481,6 +481,26 @@
  },
  {
   "area": "Other settings",
+  "help": "Explicit release to read own sent messages from the sent folder for conversation and analysis; default off. Revocation blocks them immediately and deletes the copies at the next poll.",
+  "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
+  "id": "setting:imap.mailboxes[].sent_enabled",
+  "key": "imap.mailboxes[].sent_enabled",
+  "label": "imap.mailboxes[].sent_enabled",
+  "path": "Postfachseite",
+  "summary": "Explicit release to read own sent messages from the sent folder for conversation and analysis; default off. Revocation blocks them immediately and deletes the c"
+ },
+ {
+  "area": "Other settings",
+  "help": "Sent folder for the conversation (10.3), read-only; must be neither a read folder nor the drafts folder; empty: none.",
+  "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
+  "id": "setting:imap.mailboxes[].sent_folder",
+  "key": "imap.mailboxes[].sent_folder",
+  "label": "imap.mailboxes[].sent_folder",
+  "path": "Postfachseite",
+  "summary": "Sent folder for the conversation (10.3), read-only; must be neither a read folder nor the drafts folder; empty: none."
+ },
+ {
+  "area": "Other settings",
   "help": "Reply drafts for this mailbox; empty inherits global.",
   "href": "/hilfe/dokumentation/web-einstellungen/postfaecher-imapmailboxes",
   "id": "setting:imap.mailboxes[].smart_reply",

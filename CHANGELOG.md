@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.3.0 – AP 24 – Gesendete Nachrichten in den Verlauf einbeziehen
+
+- Je Postfach lassen sich unter Postfach → Verlauf ein Gesendet-Ordner wählen und ausdrücklich für Verlauf und Analyse freigeben (imap.mailboxes[].sent_folder, sent_enabled; Standard aus). Mailhelp liest ihn nur, beim Abruf, und übernimmt nur Nachrichten der eigenen Adressen und Aliase; Entwürfe bleiben draußen.
+- Der Mailverlauf zeigt eigene Nachrichten als „Eigene Antwort“ an ihrer Stelle; Kopien mit gleicher Message-ID erscheinen einmal.
+- Ein Widerruf sperrt die Nachrichten sofort und löscht die Kopien beim nächsten Abruf; die Datenschutzübersicht nennt Umfang und Grenzen.
+
 ## 10.2.2 – Gemeinsame Abnahme von Wiedervorlage und Siebentageübersicht
 
 - Eine gemeinsame Abnahme belegt: Eine in der Wochenansicht geöffnete Freitagsfrist, eine verschobene zweite Erinnerung und ein auf einem anderen Gerät erledigter Vorgang führen auch nach einem Neustart zu übereinstimmender Woche, Wiedervorlage und Zustellung ohne Doppelnachricht.

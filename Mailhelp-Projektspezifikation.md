@@ -5873,3 +5873,23 @@ Mailhelp zeigt unter /woche heute und die sechs folgenden lokalen Tage mit Termi
 
 Eine gemeinsame Abnahme belegt: Eine in der Wochenansicht geöffnete Freitagsfrist, eine verschobene zweite Erinnerung und ein auf einem anderen Gerät erledigter Vorgang führen auch nach einem Neustart zu übereinstimmender Woche, Wiedervorlage und Zustellung ohne Doppelnachricht. Rückkehr auf 10.1.6 erfordert die Sicherung vor 10.2 oder das Entfernen von `follow_ups`,
 `notifications.categories.follow_ups` und der Warteschlangeneinträge dieser Kategorie (siehe docs/Release-10.2.md).
+
+## 10.3.0 – AP 24 – Gesendete Nachrichten in den Verlauf einbeziehen
+
+Eigene gesendete Nachrichten gehören auf ausdrückliche Freigabe je Postfach zum Mailverlauf.
+
+- **Freigabe:** `imap.mailboxes[].sent_folder` und `sent_enabled` (Standard aus) auf der Postfachseite, Reiter
+  Verlauf; live wirksam und auch Kunden zugänglich. `sent_enabled` verlangt einen Ordner; er darf weder ein
+  gelesener Ordner noch der Entwurfsordner sein. Das alte Einzelpostfachformat kennt die Felder nicht.
+- **Lesen:** bei jedem Abruf nach der Ordnerliste, nur lesend (`BODY.PEEK`), höchstens 50 neue Nachrichten je
+  Abruf ab `historical_start` oder 90 Tagen, inkrementell nach UID und UIDVALIDITY. Übernommen werden nur
+  Nachrichten mit Message-ID, deren Absender eine eigene Adresse ist (IMAP-Benutzername, `own_addresses`,
+  Adressen in `personal_info`); Entwürfe (`X-Mozilla-Draft-Info`, `X-Unsent`) fallen heraus.
+- **Speicher:** `state/sent-<postfach>.json` (`SentArchive`) mit Kopfzeilen, Empfängern, Betreff, eigenem Text
+  ohne Zitate (bis 4000 Zeichen) und Inhaltsdigest; Schlüssel ist die Message-ID, damit erzeugt eine Kopie in
+  einem zweiten Ordner keinen zweiten Eintrag. Höchstens 2000 Nachrichten der letzten 365 Tage.
+- **Verlauf:** Die Karte Mailverlauf zeigt eigene Nachrichten als „Eigene Antwort“ ohne Link; eine gesendete
+  Nachricht, die zugleich als gespeicherte Mail vorliegt, erscheint nur einmal.
+- **Widerruf:** Ohne Freigabe oder bei anderem Ordner liefert `sent_messages.readable` nichts, der Verlauf
+  blendet die Nachrichten sofort aus; der nächste Abruf löscht den Speicher. Gesendete Nachrichten erzeugen
+  keine Vorschläge; Mailhelp sendet, verschiebt oder markiert nichts.

@@ -680,6 +680,8 @@ the global setting. Credentials are stored as `IMAP_<n>_USERNAME`/`IMAP_<n>_PASS
 | `imap.mailboxes[].folders` | Read folders, 1–100 (required); the first is the inbox. | Mailbox page |
 | `imap.mailboxes[].primary_folder` | Inbox; default `INBOX`. | Mailbox page |
 | `imap.mailboxes[].drafts_folder` | Drafts folder, 1–500 characters; default `Drafts`. | Mailbox page |
+| `imap.mailboxes[].sent_folder` | Sent folder for the conversation (10.3), read-only; must be neither a read folder nor the drafts folder; empty: none. | Mailbox page (History) |
+| `imap.mailboxes[].sent_enabled` | Explicit release to read own sent messages from the sent folder for conversation and analysis; default off. Revocation blocks them immediately and deletes the copies at the next poll. | Mailbox page (History) |
 | `imap.mailboxes[].historical_start` | Start boundary of this mailbox; empty means all Mails. | Mailbox page |
 | `imap.mailboxes[].own_addresses` | Additional own sender addresses (aliases), at most 20; the IMAP username already counts. Mails from these addresses are considered own Note or forwarding. | File |
 | `imap.mailboxes[].target_profile` | Target profile 1–99 for new Proposals of this mailbox; default 1. Existing Proposals remain bound to their target. | Mailbox page (Targets) |

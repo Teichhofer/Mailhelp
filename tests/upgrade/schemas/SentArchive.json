@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "SentMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[a-f0-9]{16}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "In Reply To",
+          "type": "array"
+        },
+        "key": {
+          "pattern": "^[a-f0-9]{24}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "message_id": {
+          "maxLength": 998,
+          "minLength": 3,
+          "title": "Message Id",
+          "type": "string"
+        },
+        "recipients": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Recipients",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "References",
+          "type": "array"
+        },
+        "sender": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Sender",
+          "type": "string"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "subject": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Subject",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 4000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "message_id",
+        "sent_at",
+        "digest"
+      ],
+      "title": "SentMessage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "account_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Account Id",
+      "type": "string"
+    },
+    "folder": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Folder",
+      "type": "string"
+    },
+    "last_uid": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Last Uid",
+      "type": "integer"
+    },
+    "mailbox_id": {
+      "maximum": 99,
+      "minimum": 1,
+      "title": "Mailbox Id",
+      "type": "integer"
+    },
+    "messages": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SentMessage"
+      },
+      "title": "Messages",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "skipped": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Skipped",
+      "type": "integer"
+    },
+    "synced_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Synced At"
+    },
+    "uidvalidity": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uidvalidity"
+    }
+  },
+  "required": [
+    "mailbox_id",
+    "account_id",
+    "folder"
+  ],
+  "title": "SentArchive",
+  "type": "object"
+}

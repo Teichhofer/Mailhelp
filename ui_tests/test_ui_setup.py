@@ -9,7 +9,7 @@ from conftest import sign_in
 
 def test_mailbox_tabs_show_inheritance_and_preserve_a_local_draft(page, setup_server):
     sign_in(page, setup_server)
-    for tab in ("targets", "filters", "topics", "replies", "notifications"):
+    for tab in ("targets", "filters", "topics", "replies", "notifications", "history"):
         page.goto(setup_server.url + "/einstellungen/postfaecher/1?tab=" + tab)
         expect(page.get_by_role("heading", name="Postfach", exact=True)).to_be_visible()
         assert audit(page, "mailbox-" + tab + "-" + page.device, page.mobile) == []
@@ -21,6 +21,26 @@ def test_mailbox_tabs_show_inheritance_and_preserve_a_local_draft(page, setup_se
     assert setup_server.site.archive.configuration.active.personal_info == ""
     page.get_by_role("button", name="Entwurf verwerfen", exact=True).click()
     expect(page.get_by_role("heading", name="Entwurf prüfen", exact=True)).to_have_count(0)
+
+
+def test_the_sent_folder_is_released_only_through_the_reviewed_draft(page, setup_server):
+    # 10.3.0 (AP 24): saving the history tab only stages the release; nothing is read before applying it.
+    sign_in(page, setup_server)
+    page.goto(setup_server.url + "/einstellungen/postfaecher/1?tab=history")
+    expect(page.get_by_role("heading", name="Gesendete Nachrichten im Verlauf", exact=True)).to_be_visible()
+    expect(page.get_by_text("Nicht freigegeben; gesendete Nachrichten werden nicht gelesen.")).to_be_visible()
+    folder = page.get_by_label("Gesendet-Ordner", exact=True)
+    folder.fill("Gesendet")
+    folder.locator("..").get_by_role("button", name="Im Entwurf speichern", exact=True).click()
+    expect(page.get_by_role("heading", name="Entwurf prüfen", exact=True)).to_be_visible()
+    active = setup_server.site.archive.configuration.active
+    assert not any(box.sent_folder for box in active.imap.configured_mailboxes())
+    page.get_by_role("button", name="Entwurf verwerfen", exact=True).click()
+    page.context.add_cookies([{"name": "mailhelp_lang", "value": "en", "url": setup_server.url}])
+    page.goto(setup_server.url + "/einstellungen/postfaecher/1?tab=history")
+    expect(page.get_by_role("heading", name="Sent messages in the conversation", exact=True)).to_be_visible()
+    assert audit(page, "mailbox-history-en-" + page.device, page.mobile, language="en") == []
+    assert page.errors == []
 
 
 def test_target_profile_controls_are_labelled_and_accessible(page, setup_server):

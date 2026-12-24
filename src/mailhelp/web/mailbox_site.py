@@ -6,11 +6,13 @@ import json
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 
+from .. import state_names
 from ..config import Settings, Topic, read_yaml
 from ..config.configuration import ConfigurationConflict
 from ..config.env_file import file_hash as connection_hash
 from ..domain.proposal import Proposal
 from ..i18n import msg, tr
+from ..mailbox import sent_messages
 from ..mailbox.mailbox_settings import effective_settings
 from . import mailbox_draft, mailbox_profiles, own_checks
 from .auth import WebSession
@@ -51,8 +53,11 @@ TABS = {
     "topics": msg("Themen"),
     "replies": msg("Antworten"),
     "notifications": msg("Benachrichtigungen"),
+    "history": msg("Verlauf"),
 }
 FIELDS = {
+    # 10.3.0 (AP 24): the release of the sent folder for the conversation.
+    "history": ("sent_folder", "sent_enabled"),
     "targets": ("target_profile", "event_defaults.video_duration_minutes", "event_defaults.in_person_duration_minutes",
                 "mail_client"),
     "replies": ("personal_info", "smart_reply", "auto_draft", "activity_report_folder", "retention.full_mail_days"),
@@ -78,6 +83,8 @@ LABELS = {
     "event_defaults.video_duration_minutes": msg("Standarddauer Videokonferenz (Minuten)"),
     "event_defaults.in_person_duration_minutes": msg("Standarddauer Präsenztermin (Minuten)"),
     "daily_briefing": msg("Dieses Postfach im Tagesüberblick zeigen"),
+    "sent_folder": msg("Gesendet-Ordner"),
+    "sent_enabled": msg("Gesendete Nachrichten für Verlauf und Analyse freigeben"),
     "mail_client": msg("Link „Original-Mail öffnen“ öffnet"),
     "notifications.quiet_hours.enabled": msg("Ruhezeit aktiv"),
     "notifications.quiet_hours.start": msg("Ruhe ab"),
@@ -272,6 +279,8 @@ class MailboxSite:
             directory = self.runtime.app.configuration.directory
             revision = connection_hash(directory / "config.yaml") + ":" + connection_hash(directory / ".env")
             body += mailbox_oauth_controls(box, csrf, version, revision)
+        if tab == "history":
+            body += self._history_intro(box)
         if tab in FIELDS:
             body += self._field_sections(cfg, box, mailbox_number, tab, csrf, version)
         elif tab == "topics":
@@ -323,6 +332,29 @@ class MailboxSite:
                 + "</section>"
             )
         return body
+
+    def _history_intro(self, box: Any) -> str:
+        """10.3.0: what the release of the sent folder allows, and which folder the server names as sent."""
+        listed = self.site.views.store.load(state_names.MAILBOX_FOLDERS)
+        folders = (listed.get("mailboxes") or {}).get(str(box.id), {}).get("folders", []) \
+            if isinstance(listed, dict) else []
+        suggested = [str(item.get("name")) for item in folders if isinstance(item, dict) and item.get("role") == "sent"]
+        archive = sent_messages.load(self.site.views.store, box.id)
+        state = (tr("Freigegeben; {count} eigene Nachrichten gelesen.", count=len(archive.messages))
+                 if sent_messages.released(box) and archive is not None else
+                 tr("Freigegeben; wird beim nächsten Abruf gelesen.") if sent_messages.released(box) else
+                 tr("Nicht freigegeben; gesendete Nachrichten werden nicht gelesen."))
+        named = tr("Der Server nennt als Gesendet-Ordner: {folders}", folders=", ".join(suggested))
+        hint = f'<p class="meta">{e(named)}</p>' if suggested else ""
+        return ('<section class="card"><h2>' + e(tr("Gesendete Nachrichten im Verlauf")) + "</h2><p>"
+                + e(tr("Mit der Freigabe liest Mailhelp den gewählten Gesendet-Ordner nur lesend mit und zeigt deine "
+                       "Antworten im Mailverlauf; die Analyse nutzt sie in dieser Version noch nicht. "
+                       "Gespeichert werden Kopfzeilen, Empfänger, Betreff und dein eigener Text ohne Zitate, "
+                       "höchstens {count} Nachrichten der letzten 365 Tage. Entwürfe und Nachrichten fremder "
+                       "Absender bleiben außen vor; nichts wird gesendet oder markiert.",
+                       count=sent_messages.MAX_MESSAGES))
+                + "</p><p>" + e(tr("Ein Widerruf sperrt die Nachrichten sofort und löscht sie beim nächsten Abruf."))
+                + f'</p><p class="meta">{e(state)}</p>{hint}</section>')
 
     def _topic_sections(self, mailbox_number: int, csrf: str, version: int) -> str:
         """Every relevant and excluded topic with its scope for this mailbox."""
