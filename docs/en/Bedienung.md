@@ -82,6 +82,26 @@ If the email names a weekday that does not match the date (such as Tuesday, 19.1
 Mailhelp first asks “Weekday and calendar date contradict each other.” The question stays open until you name
 the right day; an end time alone does not answer it. Weekdays in quoted older emails do not count.
 
+### Evidence per field <!-- mailhelp-id:bedienung/beleglage-je-angabe -->
+
+From 10.5.0 each card shows under **Evidence** how well the date, time and place of an event or the deadline of a
+task are backed by the email. In the list it is under **Description and evidence**, on the proposal page directly on
+the card.
+
+- **✓ stated explicitly:** The value appears like this in the email, such as *6.11.2026* or *17 Uhr*.
+- **≈ derived, not literally in the text:** Mailhelp inferred the value, for example from "next Friday".
+- **⚠ contradictory:** The email names another value as well, such as a second time, or merged emails disagree. The
+  closed card then carries the note *⚠ Time contradictory*. The end of the event and the times of other proposals
+  of the same email do not count as a contradiction.
+- **– not stated:** The field is missing.
+- **✎ entered by you:** You changed or chose the value, and the email does not back it alone. If a correction only
+  changes the time, the notes for the other fields stay as they were.
+- **Source no longer readable:** The email text is no longer stored, for example after the retention period.
+
+**Show passage** folds out the backing passage of the email, both passages for a contradiction. If the source is no
+longer available, for instance because the release of sent messages was revoked, the note stays but no passage is
+shown. Mailhelp shows no percentages here, only checked statements.
+
 ### Changed invitations <!-- mailhelp-id:bedienung/geaenderte-einladungen -->
 
 From 9.11.1 Mailhelp recognises a new revision of a calendar invitation by its identifier (UID) and revision number (SEQUENCE). If Mailhelp created the event of an earlier revision, the new revision becomes a change of exactly that entry; if there are several such entries, you choose the right one. If the invitation changes only one event of a series, Mailhelp looks for exactly that event by its original start – the other events of the series stay unchanged. An older revision that arrives after a newer one changes nothing and appears as already existing. The card shows “Current and new event” side by side in the time zone of the calendar entry. Nothing is written until you confirm this version.

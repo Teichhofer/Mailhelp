@@ -17,6 +17,7 @@ from ..domain.proposal import CalendarSupplement, ProposalKind, ProposalStatus
 from ..i18n import msg, stored, tr
 from ..review.calendar_display import change_parts
 from ..review.cards import sender_name
+from ..review.field_evidence import FIELD_LABELS, STATE_LABELS
 from ..review.views import MailView, Overview, ProposalView, RelevanceView
 from .actions import conflict_boxes
 from .pages import e, layout, notice, page_head
@@ -118,7 +119,27 @@ def _card_labels(view: ProposalView, *, metadata: bool = True) -> list[str]:
         labels.extend(_metadata(card))
     if view.duplicate_match is not None:
         labels.append(_duplicate_label(view.duplicate_match))
+    # 10.5.0: a contradicting field is visible on a closed card, too – in words, not only as a symbol.
+    labels.extend(f'<span class="badge warn">{e(tr("⚠ {field} widersprüchlich", field=tr(FIELD_LABELS[item.field])))}'
+                  "</span>" for item in view.field_evidence if item.state == "conflict")
     return labels
+
+
+def _field_evidence(view: ProposalView) -> str:
+    """10.5.0: per field how it is backed, and the passage on request; a source that is gone shows none."""
+    if not view.field_evidence:
+        return ""
+    rows = []
+    for item in view.field_evidence:
+        passages = "".join(f"<blockquote>{e(text)}</blockquote>" for text in item.snippets)
+        label = (tr("Textstelle zeigen") if len(item.snippets) == 1
+                 else tr("{count} Textstellen zeigen", count=len(item.snippets)))
+        shown = (f'<details class="evidence-passage"><summary>{e(label)}</summary>{passages}</details>'
+                 if passages else "")
+        rows.append(f'<li class="evidence-{item.state}"><span class="evidence-field">'
+                    f'{e(tr(FIELD_LABELS[item.field]))}:</span> {e(tr(STATE_LABELS[item.state]))}{shown}</li>')
+    return (f'<div class="field-evidence"><p class="meta"><strong>{e(tr("Beleglage"))}</strong></p>'
+            f'<ul>{"".join(rows)}</ul></div>')
 
 
 def _duplicate_label(match: Any) -> str:
@@ -274,8 +295,8 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
     # 9.10.9: in the list the quick editor folds next to "Beschreibung und Beleg", so a closed card keeps its height.
     context = (f'<div class="card-tools"><details class="card-context"><summary class="context-label">'
                f'{tr("Beschreibung und Beleg")}</summary>'
-               f'<p class="labels">{metadata}</p>{description}{evidence}</details>{editor}</div>'
-               if detail_link else description + evidence + editor)
+               f'<p class="labels">{metadata}</p>{_field_evidence(view)}{description}{evidence}</details>{editor}</div>'
+               if detail_link else _field_evidence(view) + description + evidence + editor)
     created = https_link(view.external_link)
     if view.can_remove:
         created_link = (f'<p class="card-links"><a class="button" '

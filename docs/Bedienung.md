@@ -154,6 +154,26 @@ Donnerstag), fragt Mailhelp zuerst „Wochentag und Kalenderdatum widersprechen 
 offen, bis du den richtigen Tag nennst; eine Endzeit allein beantwortet sie nicht. Wochentage in zitierten
 älteren Mails zählen dabei nicht.
 
+### Beleglage je Angabe
+
+Ab 10.5.0 zeigt jede Karte unter **Beleglage**, wie gut Datum, Uhrzeit und Ort eines Termins oder die Frist einer
+Aufgabe durch die Mail belegt sind. In der Liste steht die Beleglage unter **Beschreibung und Beleg**, auf der Seite
+des Vorschlags direkt auf der Karte.
+
+- **✓ ausdrücklich genannt:** Der Wert steht so in der Mail, etwa *6.11.2026* oder *17 Uhr*.
+- **≈ abgeleitet, nicht wörtlich im Text:** Mailhelp hat den Wert erschlossen, etwa aus „nächsten Freitag“.
+- **⚠ widersprüchlich:** Die Mail nennt noch einen anderen Wert, etwa eine zweite Uhrzeit, oder zusammengeführte
+  Mails widersprechen sich. Die geschlossene Karte trägt dann den Hinweis *⚠ Uhrzeit widersprüchlich*. Die Endzeit
+  des Termins und die Uhrzeiten anderer Vorschläge derselben Mail zählen nicht als Widerspruch.
+- **– nicht genannt:** Die Angabe fehlt.
+- **✎ von dir eingetragen:** Du hast den Wert geändert oder gewählt, und die Mail belegt ihn nicht allein. Ändert eine
+  Korrektur nur die Uhrzeit, bleiben die Hinweise zu den anderen Angaben, wie sie waren.
+- **Quelle nicht mehr lesbar:** Der Mailtext ist nicht mehr gespeichert, etwa nach Ablauf der Aufbewahrungsfrist.
+
+Mit **Textstelle zeigen** klappst du die belegende Stelle der Mail auf, bei einem Widerspruch beide Stellen. Ist die
+Quelle nicht mehr verfügbar, etwa weil die Freigabe gesendeter Nachrichten widerrufen wurde, bleibt der Hinweis
+stehen, aber keine Textstelle. Mailhelp zeigt dabei keine Prozentwerte, sondern nur geprüfte Aussagen.
+
 ### Geänderte Einladungen
 
 Ab 9.11.1 erkennt Mailhelp eine neue Fassung einer Kalendereinladung an ihrer Kennung (UID) und ihrer

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.5.0 – AP 29 – Die Beleglage je erkanntem Feld anzeigen
+
+- Jede Vorschlagskarte zeigt unter „Beleglage“ für Datum, Uhrzeit und Ort eines Termins und die Frist einer Aufgabe, ob die Angabe ausdrücklich genannt, abgeleitet, widersprüchlich, nicht genannt oder von dir eingetragen ist; die belegende Textstelle klappt auf Abruf auf. Symbole stehen immer neben lesbarem Text, Prozentwerte gibt es nicht.
+- Eine zweite Uhrzeit in der Mail oder widersprechende zusammengeführte Quellen erscheinen als „widersprüchlich“ mit beiden Stellen und als Hinweis auf der geschlossenen Karte; Endzeit und Uhrzeiten anderer Vorschläge derselben Mail zählen nicht.
+- Eine Korrektur kennzeichnet nur die geänderte Angabe als Nutzereingabe. Ist der Mailtext entfernt oder die Freigabe gesendeter Nachrichten widerrufen, bleibt keine Textstelle sichtbar.
+
 ## 10.4.2 – Gemeinsame Abnahme von Vorgängen und Projekten
 
 - Eine gemeinsame Abnahme spielt zwei gleichnamige Projekte mit verschiedenen Projektnummern durch: Eine Aufgabe wird in einen Vorgang des anderen Projekts verschoben, eine Aufgabe erledigt und eine Quelle aus ihrem Vorgang gelöst. Projekt, Vorgang, Wochenübersicht und Erinnerungen zeigen danach dieselben Fristen und nichts aus dem anderen Projekt.

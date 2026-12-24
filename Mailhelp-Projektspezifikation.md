@@ -6029,3 +6029,23 @@ Ein Projekt fasst Vorgänge eines Postfachs zusammen, die dieselbe eindeutige Re
   eine Aufgabe wird per Trennen und Zusammenführen in einen Vorgang des anderen Projekts verschoben, eine Aufgabe
   unter Wiedervorlage erledigt, eine Mail aus ihrem Vorgang gelöst. Projekt, Vorgang, Woche und Erinnerungen zeigen
   dieselben Fristen und keine Angaben aus dem anderen Projekt. Keine Verhaltensänderung gegenüber 10.4.1.
+
+## 10.5.0 – AP 29 – Die Beleglage je erkanntem Feld anzeigen
+
+Die Vorschlagskarte zeigt je Feld (Termin: Datum, Uhrzeit außer bei ganztägigen Terminen, Ort; Aufgabe: Frist)
+einen von sechs Ständen. Modul `review/field_evidence.py`; kein neuer Bestand, keine Prompt-Änderung.
+
+- **Textfakten:** Aus dem gespeicherten Text der Quellmail (höchstens 40.000 Zeichen) werden einmal je Mailstand
+  Datumsangaben (`6.11.`, `2026-11-06`, `6. November`, `November 6th`), Uhrzeiten (`17:30`, `17 Uhr`, `17.30 Uhr`,
+  `5 pm`, erste Uhrzeit einer Spanne) und die Fundstellen der vom Vorschlag genannten Orte und Datumsausdrücke
+  gelesen, höchstens 40 Erwähnungen mit Ausschnitten von 50 Zeichen je Seite. Ein Ort in Teilen („Grundschule am
+  Park, Raum 12“) gilt als gefunden, wenn jeder Teil vorkommt. Mailinhalt wird nur mit diesen festen Mustern
+  durchsucht.
+- **Stände:** `conflict`, wenn zusammengeführte Quellen widersprechen (`field_conflicts`: interval, due, location)
+  oder der Text eine weitere Uhrzeit nennt, die weder Ende noch Uhrzeit eines anderen Vorschlags derselben Mail ist;
+  `user`, wenn das Feld in `protected_fields` steht und der Text den Wert nicht allein belegt; `unreadable` ohne
+  Mailtext; `explicit`, wenn der Wert im Text steht; sonst `derived` (mit der Stelle des Datumsausdrucks, falls
+  vorhanden) und `missing` für ein leeres Feld. Für unvollständige Termine gelten die bekannten Teilangaben.
+- **Anzeige:** Block „Beleglage“ (in der Liste unter „Beschreibung und Beleg“), Textstellen in einem aufklappbaren
+  Bereich, „⚠ {Feld} widersprüchlich“ als Kennzeichen der geschlossenen Karte. Keine Prozentwerte.
+- **Entzogene Quelle:** Ohne Mailtext oder bei gesperrter gesendeter Nachricht (10.3.3) keine Textstelle.

@@ -1356,6 +1356,18 @@
   "title": "Follow-up questions and contradictions"
  },
  {
+  "id": "bedienung/beleglage-je-angabe",
+  "path": [
+   "Everyday operation",
+   "Follow-up questions and contradictions",
+   "Evidence per field"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.5.0 each card shows under **Evidence** how well the date, time and place of an event or the deadline of a\ntask are backed by the email. In the list it is under **Description and evidence**, on the proposal page directly on\nthe card.\n\n- **✓ stated explicitly:** The value appears like this in the email, such as *6.11.2026* or *17 Uhr*.\n- **≈ derived, not literally in the text:** Mailhelp inferred the value, for example from \"next Friday\".\n- **⚠ contradictory:** The email names another value as well, such as a second time, or merged emails disagree. The\n  closed card then carries the note *⚠ Time contradictory*. The end of the event and the times of other proposals\n  of the same email do not count as a contradiction.\n- **– not stated:** The field is missing.\n- **✎ entered by you:** You changed or chose the value, and the email does not back it alone. If a correction only\n  changes the time, the notes for the other fields stay as they were.\n- **Source no longer readable:** The email text is no longer stored, for example after the retention period.\n\n**Show passage** folds out the backing passage of the email, both passages for a contradiction. If the source is no\nlonger available, for instance because the release of sent messages was revoked, the note stays but no passage is\nshown. Mailhelp shows no percentages here, only checked statements.",
+  "title": "Evidence per field"
+ },
+ {
   "id": "bedienung/geaenderte-einladungen",
   "path": [
    "Everyday operation",

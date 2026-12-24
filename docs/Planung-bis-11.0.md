@@ -68,7 +68,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [27](Planung-10.3.md#ap-27) | 10.3.2 | Widersprüche zwischen Nachrichten auflösen oder vorlegen | Umgesetzt |
 | [19](Planung-10.4.md#ap-19) | 10.4.0 | Offene Vorgänge mit Quellen und Fristen zusammenführen | Umgesetzt |
 | [31](Planung-10.4.md#ap-31) | 10.4.1 | Projekte aus wiederkehrenden Zusammenhängen erkennen | Umgesetzt |
-| [29](Planung-10.5.md#ap-29) | 10.5.0 | Die Beleglage je erkanntem Feld anzeigen | Offen |
+| [29](Planung-10.5.md#ap-29) | 10.5.0 | Die Beleglage je erkanntem Feld anzeigen | Umgesetzt |
 | [26](Planung-10.5.md#ap-26) | 10.5.1 | Unteraufgaben aus Fließtext vorschlagen | Offen |
 | [30](Planung-10.5.md#ap-30) | 10.5.2 | Persönliches Kontextwissen verwalten | Offen |
 | [25](Planung-10.5.md#ap-25) | 10.5.3 | Das Mailarchiv nach Bedeutung durchsuchen | Offen |

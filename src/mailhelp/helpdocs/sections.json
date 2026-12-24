@@ -1356,6 +1356,18 @@
   "title": "Rückfragen und Widersprüche"
  },
  {
+  "id": "bedienung/beleglage-je-angabe",
+  "path": [
+   "Alltagsbedienung",
+   "Rückfragen und Widersprüche",
+   "Beleglage je Angabe"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.5.0 zeigt jede Karte unter **Beleglage**, wie gut Datum, Uhrzeit und Ort eines Termins oder die Frist einer\nAufgabe durch die Mail belegt sind. In der Liste steht die Beleglage unter **Beschreibung und Beleg**, auf der Seite\ndes Vorschlags direkt auf der Karte.\n\n- **✓ ausdrücklich genannt:** Der Wert steht so in der Mail, etwa *6.11.2026* oder *17 Uhr*.\n- **≈ abgeleitet, nicht wörtlich im Text:** Mailhelp hat den Wert erschlossen, etwa aus „nächsten Freitag“.\n- **⚠ widersprüchlich:** Die Mail nennt noch einen anderen Wert, etwa eine zweite Uhrzeit, oder zusammengeführte\n  Mails widersprechen sich. Die geschlossene Karte trägt dann den Hinweis *⚠ Uhrzeit widersprüchlich*. Die Endzeit\n  des Termins und die Uhrzeiten anderer Vorschläge derselben Mail zählen nicht als Widerspruch.\n- **– nicht genannt:** Die Angabe fehlt.\n- **✎ von dir eingetragen:** Du hast den Wert geändert oder gewählt, und die Mail belegt ihn nicht allein. Ändert eine\n  Korrektur nur die Uhrzeit, bleiben die Hinweise zu den anderen Angaben, wie sie waren.\n- **Quelle nicht mehr lesbar:** Der Mailtext ist nicht mehr gespeichert, etwa nach Ablauf der Aufbewahrungsfrist.\n\nMit **Textstelle zeigen** klappst du die belegende Stelle der Mail auf, bei einem Widerspruch beide Stellen. Ist die\nQuelle nicht mehr verfügbar, etwa weil die Freigabe gesendeter Nachrichten widerrufen wurde, bleibt der Hinweis\nstehen, aber keine Textstelle. Mailhelp zeigt dabei keine Prozentwerte, sondern nur geprüfte Aussagen.",
+  "title": "Beleglage je Angabe"
+ },
+ {
   "id": "bedienung/geaenderte-einladungen",
   "path": [
    "Alltagsbedienung",

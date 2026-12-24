@@ -35,6 +35,7 @@ from ..processing.attachments import OriginalFile
 from ..proposals import conflicts
 from .cards import CardContent
 from .commands import CommandKind
+from .field_evidence import UNREADABLE, FieldEvidence, TextFacts, text_facts
 from .verification_texts import VerificationSummary
 
 _OPEN = {ProposalStatus.PENDING_CONFIRMATION, ProposalStatus.NEEDS_CLARIFICATION}
@@ -136,6 +137,8 @@ class ProposalView:
     conversation_source: tuple[str, str] | None = None
     # 10.3.2: values an explicit correction replaced: (label, before, its source, after, its source).
     corrections: tuple[tuple[str, str, str, str, str], ...] = ()
+    # 10.5.0: how well date, time, place or deadline are backed by the mail, each with its passages.
+    field_evidence: tuple[FieldEvidence, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -315,6 +318,14 @@ class _MailSummary:
     proposal_ids: tuple[str, ...]
     relevance_dialog: RelevanceDialog | None
     failed: bool = False
+    # 10.5.0: what the mail text says about dates, times and places, read once per change of the mail.
+    facts: TextFacts = UNREADABLE
+
+
+def facts_of(mail: MailState) -> TextFacts:
+    """10.5.0: the dates, times and places of the stored text of *mail*; unreadable once the text is gone."""
+    prepared = mail.prepared
+    return text_facts(prepared.text if prepared is not None else None, mail.proposals)
 
 
 def _same[M](value: M) -> M:
@@ -324,7 +335,7 @@ def _same[M](value: M) -> M:
 def _summary(mail: MailState) -> _MailSummary:
     return _MailSummary(mail.display_headers, mail.updated_at, mail.created_at, mail.imap.uid,
                         tuple(item.id for item in mail.proposals), mail.relevance_dialog,
-                        mail.error is not None and not mail.processing_filed)
+                        mail.error is not None and not mail.processing_filed, facts_of(mail))
 
 
 @dataclass

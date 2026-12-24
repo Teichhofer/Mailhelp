@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.4.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.5.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.5.0 zeigt auf jeder Vorschlagskarte die Beleglage je Angabe: Datum, Uhrzeit, Ort und Frist sind als ausdrücklich genannt, abgeleitet, widersprüchlich, nicht genannt oder von dir eingetragen gekennzeichnet, mit der belegenden Textstelle auf Abruf.
 
 Version 10.4.2 schließt die Reihe 10.4 mit einer gemeinsamen Abnahme ab (docs/Release-10.4.md): Zwei gleichnamige Projekte bleiben durch Verschieben, Erledigen und Entfernen einer Quelle hindurch getrennt, und Projekt, Vorgang, Woche und Erinnerungen zeigen dieselben Fristen.
 

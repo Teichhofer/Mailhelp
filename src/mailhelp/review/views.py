@@ -42,7 +42,7 @@ from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
-from . import sent_release
+from . import field_evidence, sent_release
 from .calendar_display import affected, candidate_label, compared
 from .cards import answer_example, card_content, display_question, sender_name, yes_no_question
 from .commands import CommandKind
@@ -96,6 +96,7 @@ from .view_models import (
 from .view_models import (
     MailboxProgress,
     correction_rows,
+    facts_of,
 )
 from .view_models import (
     MailView as MailView,
@@ -414,6 +415,8 @@ class ReviewViews:
               clarification: ProposalClarificationState | None,
               pointer: TelegramDialogState, current: bool, queued: bool,
               verification: VerificationSummary | None = None) -> ProposalView:
+        # 10.5.0: a passage of a sent message whose release was revoked is not shown as the backing of a field.
+        shown = not sent_release.blocked(proposal, self.sent_available)
         proposal = sent_release.visible(proposal, self.sent_available)
         open_ = proposal.status in _OPEN
         editing = open_ and (pointer.mail_id, pointer.proposal_id, pointer.version) == (
@@ -481,6 +484,10 @@ class ReviewViews:
             can_remove=can_remove,
             conversation_source=conversation_source(proposal, self.configured_timezone),
             corrections=correction_rows(proposal, self.configured_timezone),
+            field_evidence=field_evidence.evidence(
+                proposal, mail.facts if isinstance(mail, _MailSummary) else
+                facts_of(mail) if mail is not None else field_evidence.UNREADABLE,
+                ZoneInfo(self.configured_timezone), shown=shown),
         )
 
     def _state_and_actions(self, proposal: Proposal, open_: bool, editing: bool, answer_saved: bool, paused: bool,
