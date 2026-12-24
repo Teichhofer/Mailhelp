@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.2.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.2.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.2.2 schließt die Reihe 10.2 mit einer gemeinsamen Abnahme ab (docs/Release-10.2.md).
 
 Version 10.2.1 zeigt unter /woche heute und die sechs folgenden Tage mit Terminen, Aufgaben, Rückmeldefristen und Wiedervorlagen; Überfälliges und Datenlücken stehen gesondert.
 

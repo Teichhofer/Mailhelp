@@ -1,6 +1,6 @@
 # Mailhelp 10.2 – Wiedervorlage und Nachverfolgung
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.1](Planung-10.1.md) · [Weiter zu 10.3](Planung-10.3.md)
+**Umgesetzt · 24. Dezember 2026** · [Abnahme 10.2.2](Release-10.2.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.1](Planung-10.1.md) · [Weiter zu 10.3](Planung-10.3.md)
 
 Für die kommenden sieben Tage sehen, was ansteht, und bei wichtigen offenen Punkten rechtzeitig wieder erinnert werden.
 

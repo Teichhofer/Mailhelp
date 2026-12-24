@@ -1,5 +1,10 @@
 # Änderungen
 
+## 10.2.2 – Gemeinsame Abnahme von Wiedervorlage und Siebentageübersicht
+
+- Eine gemeinsame Abnahme belegt: Eine in der Wochenansicht geöffnete Freitagsfrist, eine verschobene zweite Erinnerung und ein auf einem anderen Gerät erledigter Vorgang führen auch nach einem Neustart zu übereinstimmender Woche, Wiedervorlage und Zustellung ohne Doppelnachricht.
+- Abnahmebericht mit Prüfungen, Grenzen und Rückkehrverfahren: docs/Release-10.2.md.
+
 ## 10.2.1 – AP 16 – Eine rollierende Siebentageübersicht anbieten
 
 - Mailhelp zeigt unter /woche heute und die sechs folgenden lokalen Tage mit Terminen, Aufgaben, Rückmeldefristen und Wiedervorlagen. Überfälliges steht gesondert, mehrtägige Termine zählen einmal, Datenlücken sind benannt.
