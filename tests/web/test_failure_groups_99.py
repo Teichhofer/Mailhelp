@@ -230,3 +230,59 @@ def test_problem_overview_groups_27_once_and_expires_after_repair(web):
     web.site.refresh_overview()
     assert "Keine aktuellen Probleme" in web.browser.request("GET", url).body.decode()
     assert web.browser.request("GET", "/probleme").status == 200
+
+
+def test_overview_keeps_unresolved_writes_separate(web, monkeypatch):
+    from mailhelp.domain.proposal import ProposalStatus
+    from mailhelp.web.banners import SystemBanner, digest
+    banners = (SystemBanner("calendar", "warn", "Offline", "/status", "Status"),
+               SystemBanner("detached", "warn", "Nur Hinweis"))
+    monkeypatch.setattr(web.site, "banners", lambda *args, **kwargs: banners)
+    target = web.dialog.repository.load_current(mail_id(1), "elternabend")
+    web.dialog.persist(target.model_copy(update={"status": ProposalStatus.UNCERTAIN}))
+    body = web.browser.request("GET", "/probleme").body.decode()
+    assert "Offline" in body and "Nur Hinweis" in body and "Eintragung prüfen" in body
+    filtered = web.browser.request("GET", "/probleme?fall=" + digest(banners[:1])).body.decode()
+    assert "Alle Probleme anzeigen" in filtered and "Eintragung prüfen" not in filtered
+    web.store.save("notification-queue", {"entries": {"x": {"reference": "outage:x", "status": "failed"}}})
+    assert "Ausfallwarnungen mit Zustellproblemen: 1" in web.browser.request("GET", "/status").body.decode()
+
+
+def test_two_mailboxes_and_calendar_recover_independently(profiled):
+    from datetime import timedelta
+    from types import SimpleNamespace
+
+    from mailhelp.domain.proposal import ProposalStatus
+    from mailhelp.notifications.outages import due
+    from mailhelp.support.connection_health import ConnectionHealthRecorder
+
+    web = profiled.web
+    now = T0
+    recorder = ConnectionHealthRecorder(web.store, lambda: now)
+    service = SimpleNamespace(app=SimpleNamespace(store=web.store, settings=profiled.cfg),
+                              site=web.site, queue=SimpleNamespace(clock=lambda: now))
+    a = dict(service="imap", account_id=ACCOUNT, mailbox=1)
+    b = dict(service="imap", account_id="c"*24, mailbox=2)
+    calendar = dict(service="google_calendar", profile=1)
+    recorder.observe("poll_failed", dict(b, error="IMAP-Anmeldung vom Server abgelehnt"))
+    recorder.observe("authentication_failed", calendar)
+    recorder.observe("messages_discovered", a)
+    for i in range(27):
+        failing(web, FIRST+i, account=b["account_id"])
+    item = web.dialog.repository.load_current(mail_id(1), "elternabend")
+    web.dialog.persist(item.model_copy(update={"status": ProposalStatus.UNCERTAIN}))
+    web.site.refresh_overview()
+    now += timedelta(minutes=31)
+    assert sorted(due(service).values()) == [1, 2]
+    page = web.browser.request("GET", "/probleme").body.decode()
+    assert "27 Mails" in page and "Google Kalender" in page and "Eintragung prüfen" in page
+    assert len(queries(web).failure_groups()) == 1
+    recorder.observe("messages_discovered", b)
+    for i in range(27):
+        repair(web, FIRST+i)
+    web.site.refresh_overview()
+    assert list(due(service).values()) == [1]
+    recorder.observe("access_confirmed", calendar)
+    assert not due(service)
+    page = web.browser.request("GET", "/probleme").body.decode()
+    assert "27 Mails" not in page and "Eintragung prüfen" in page and web.writer.created == 0

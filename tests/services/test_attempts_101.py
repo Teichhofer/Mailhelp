@@ -24,3 +24,18 @@ def test_reused_attempt_is_identified_after_restart(tmp_path):
         page = timeline(store.peek_model("history-" + second, HistorySnapshot))
         assert "Wiederverwendet" in page and "decision" in page and "user@example.test" not in page
         assert "Keine" in timeline(HistorySnapshot(removed=True))
+
+
+def test_trace_never_copies_payload_or_images():
+    from types import SimpleNamespace
+
+    from mailhelp.persistence.archive import Attempt
+    from mailhelp.processing import analysis_reuse
+    attempt = Attempt(analysis_round=1, reason="fetch")
+    token = analysis_reuse._attempt.set(attempt)
+    try:
+        analysis_reuse.track(SimpleNamespace(step="summary", payload={"mail": "secret", "other": "secret"},
+                                             images=[b"secret"]), "test")
+        assert attempt.pending == ["summary · test · mail, images"]
+    finally:
+        analysis_reuse._attempt.reset(token)

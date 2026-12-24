@@ -14,12 +14,16 @@ def due(runtime: Any) -> dict[str, int]:
     now = runtime.queue.clock()
     delay = timedelta(minutes=effective_profile(runtime.app.settings).delivery.outage_minutes)
     active: dict[str, tuple[datetime, int]] = {}
+
+    def mailbox_for(profile: int) -> int:
+        return next((b.id for b in runtime.app.settings.imap.enabled_mailboxes()
+                     if b.target_profile == profile), 1)
+
     for problem in current(store):
         number = problem.number or 1
         mailbox = problem.service == "imap" or ":mailbox-" in problem.key
-        box = number if mailbox else next((b.id for b in runtime.app.settings.imap.enabled_mailboxes()
-                                           if b.target_profile == number), 1)
-        active[f"{problem.service}:{problem.key}"] = problem.first_seen, box
+        box = number if mailbox else mailbox_for(number)
+        active[f"{problem.service}:{number}"] = problem.first_seen, box
     archive = getattr(runtime.site, "archive", None)
     metrics = getattr(archive, "metrics", None)
     accounts = metrics.runtime().get("accounts", {}) if metrics else {}
@@ -32,8 +36,10 @@ def due(runtime: Any) -> dict[str, int]:
                 continue
             if observed["status"] == "failed":
                 starts.setdefault(key, observed["checked_at"])
-                if not any(k.startswith(service + ":") and b == int(raw) for k, (_, b) in active.items()):
-                    active[key] = datetime.fromisoformat(starts[key]), int(raw) if service == "imap" else 1
+                box = int(raw) if service == "imap" else mailbox_for(int(raw))
+                since = datetime.fromisoformat(starts[key])
+                signed_out, box = active.get(key, (since, box))
+                active[key] = min(since, signed_out), box
             else:
                 starts.pop(key, None)
         if starts != previous:

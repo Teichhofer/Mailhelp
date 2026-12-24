@@ -220,7 +220,8 @@ for section, fields in {
     "quiet_hours": ("enabled", "start", "end", "allow_system_errors"),
     "batching": ("enabled", "window_seconds"),
     "categories": ("decisions", "action_results", "daily_briefing", "system_errors"),
-    "delivery": ("max_attempts", "initial_backoff_seconds", "max_backoff_seconds", "history_days", "max_pending"),
+    "delivery": ("max_attempts", "initial_backoff_seconds", "max_backoff_seconds", "history_days",
+                 "max_pending", "outage_minutes"),
 }.items():
     SETUP_FIELDS.update(f"notifications.{section}.{name}" for name in fields)
 SETUP_FIELDS.add("notifications.telegram_content")

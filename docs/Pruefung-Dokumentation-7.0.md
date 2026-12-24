@@ -151,6 +151,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/lernen/vorschlaege` | Annahmequote messen: Kacheln, Wochen, Themen, Absender, Gründe | [Bedienung](Bedienung.md) |
 | `/lernen/absenderregeln` | Absender-Regeln aus wiederholten Entscheidungen (seit 9.11.4) | [Bedienung](Bedienung.md) |
 | `/lernen/absender-hinweis` | Vorschau und Übernahme eines vorgeschlagenen Absenders | [Bedienung](Bedienung.md) |
+| `/probleme` | Aktive Probleme und gefilterte Einzelfälle | [Bedienung](Bedienung.md) |
 | `/status` | Status, Dienste, Neuladen | Web-Einstellungen, [Betrieb](Betrieb.md) |
 | `/diagnose` | Diagnose und Diagnosebericht | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/diagnose/bericht` | Diagnosebericht herunterladen | [Fehlerbehebung](Fehlerbehebung.md) |
@@ -183,7 +184,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **316 Einstellungen**, davon **316** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **317 Einstellungen**, davon **317** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -347,6 +348,7 @@ Erzeugt mit `python -m devtools.inventory`: **316 Einstellungen**, davon **316**
 | `notifications.delivery.max_attempts` | int | 3 | ≥ 1, ≤ 10 | Einrichtung | ja |
 | `notifications.delivery.max_backoff_seconds` | int | 900 | ≥ 1, ≤ 86400 | Einrichtung | ja |
 | `notifications.delivery.max_pending` | int | 1000 | ≥ 1, ≤ 100000 | Einrichtung | ja |
+| `notifications.delivery.outage_minutes` | int | 30 | ≥ 1, ≤ 10080 | Einrichtung | ja |
 | `notifications.quiet_hours.allow_system_errors` | bool | False |  | Einrichtung | ja |
 | `notifications.quiet_hours.enabled` | bool | False |  | Einrichtung | ja |
 | `notifications.quiet_hours.end` | str | '07:30' |  | Einrichtung | ja |

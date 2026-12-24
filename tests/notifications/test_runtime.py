@@ -576,3 +576,45 @@ def test_outage_waits_survives_restart_and_rearms_after_recovery(runtime):
     now += timedelta(minutes=31)
     restarted.tick()
     assert len([i for i in svc.queue.state().entries.values() if i.reference.startswith("outage:")]) == 2
+
+
+def test_transient_outage_by_mailbox_survives_restart_and_clears(runtime, monkeypatch):
+    from mailhelp.notifications.outages import due
+    svc = runtime.runtime
+    now = datetime(2026, 12, 24, 10, tzinfo=UTC)
+    failed = {"status": "failed", "checked_at": now.isoformat()}
+    accounts = {"telegram": failed, "imap:1": failed, "google_calendar:1": failed}
+    monkeypatch.setattr(svc.site.archive, "metrics", NS(runtime=lambda: {"accounts": accounts}))
+    svc.queue.clock = lambda: now
+    assert not due(svc)
+    now += timedelta(minutes=31)
+    accounts["imap:1"] = dict(failed, checked_at=now.isoformat())
+    alerts = due(svc)
+    assert len(alerts) == 2 and set(alerts.values()) == {1}
+    restarted = NotificationRuntime(runtime.app, runtime.web.site)
+    restarted.queue.clock = lambda: now
+    assert due(restarted) == alerts
+    accounts["imap:1"] = {"status": "ready"}
+    assert len(due(restarted)) == 1
+    accounts["google_calendar:1"] = {"status": "ready"}
+    assert not due(restarted)
+
+
+def test_matching_metrics_and_login_problem_share_one_warning_per_profile(profiled, monkeypatch):
+    from mailhelp.notifications.outages import due
+    from mailhelp.support.connection_health import ConnectionHealthRecorder
+    now = datetime(2026, 12, 24, 10, tzinfo=UTC)
+    source = NS(app=profiled.app, site=profiled.web.site, queue=NS(clock=lambda: now))
+    reader = ConnectionHealthRecorder(profiled.app.store, lambda: now)
+    data = {"service": "outlook_calendar", "profile": 2, "binding_generation": 1}
+    accounts = {"outlook_calendar:2": {"status": "failed", "checked_at": now.isoformat()}}
+    monkeypatch.setattr(source.site.archive, "metrics", NS(runtime=lambda: {"accounts": accounts}))
+    now += timedelta(minutes=31)
+    original = due(source)
+    assert list(original.values()) == [2]
+    reader.observe("authentication_failed", data)
+    now += timedelta(minutes=31)
+    assert due(source) == original
+    accounts["outlook_calendar:2"] = {"status": "ready"}
+    reader.observe("access_confirmed", data)
+    assert not due(source)

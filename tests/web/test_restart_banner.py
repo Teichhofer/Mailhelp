@@ -128,4 +128,5 @@ def test_banners_are_escaped_and_errors_are_alerts():
     html = render_banners((SystemBanner("x", "error", "<b>Text</b>", "/a?b=1&c=2", "Los"),
                            SystemBanner("y", "info", "Nur Text")))
     assert 'role="alert"' in html and "&lt;b&gt;Text&lt;/b&gt;" in html and 'href="/a?b=1&amp;c=2"' in html
-    assert 'data-banner="y"' in html and html.count("<a ") == 1
+    assert 'data-banner="y"' in html and html.count("<a ") == 3
+    assert html.count('href="/probleme?fall=') == 2

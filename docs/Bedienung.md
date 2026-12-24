@@ -240,6 +240,8 @@ gesendet. Telegram meldet, wie viele Teilschritte angelegt sind.
 
 ## Nach dem Anlegen
 
+Bei einem verschobenen Google-Termin öffnest du in der Vorschlagsansicht **Terminänderung zurücknehmen**. Vergleiche den vorherigen Stand mit der zuletzt geprüften Änderung und der Korrektur. Erst **Diese Korrektur bestätigen** gibt den Schreibzugriff frei. Die Frist entspricht der für das Entfernen einer Neuanlage. Bei unklarer Antwort liest **Rücknahme prüfen** den Termin erneut. Hat sich der Termin inzwischen geändert, prüfe ihn beim Anbieter. Das gilt auch für Löschungen und Änderungen ohne sicheren Vorzustand.
+
 Mailhelp ruft jeden geschriebenen Eintrag frisch beim Anbieter ab. Was die jeweilige Anzeige für deine Eintragung bedeutet, siehst du hier.
 
 | Anzeige | Bedeutung |
@@ -272,6 +274,8 @@ Eintrag innerhalb einer Frist (standardmäßig 10 Minuten nach dem Anlegen, eins
   **Wieder entfernt** gekennzeichnet und zählt in der Annahmequote nicht als angenommen.
 
 ## Mails nachlesen und Verlauf
+
+Unter **Verarbeitung über alle Versuche** findest du die letzten 50 Versuche mit Dauer, Ergebnis und Hinweisen auf wiederverwendete Analysen. Nach Ablauf der Aufbewahrungsfrist können Details fehlen.
 
 **Mails** listet alle verarbeiteten Mails. Die Mailseite zeigt „So wurde diese Mail
 verarbeitet“ mit jedem Schritt und seinem Ergebnis. Hat Mailhelp etwas übersehen, startet
@@ -615,6 +619,10 @@ Bestätigung und betrifft ausschließlich deine Sitzung; alte Formulare werden d
 `--language` gilt für den einzelnen Aufruf und kann auch mit `--demo` verwendet werden.
 
 ## Verbindungsstatus
+
+Unter **Status → Problemübersicht** findest du aktive Fehlergruppen und noch zu prüfende Eintragungen. Aus einem Banner öffnest du direkt den betreffenden Fall. Prüfe unter **Verbindungen** jedes Postfach einzeln. Für eine gemeldete Lücke vergleiche Ordner, UIDVALIDITY und UID mit dem Postfach. Der Hinweis allein startet keine neue Analyse.
+
+Eine anhaltende Störung löst nach standardmäßig 30 Minuten eine Warnung über die für Betriebsprobleme aktivierten Kanäle aus. Die Warnfrist lässt sich unter den Zustelleinstellungen ändern. Fehlgeschlagene Warnungen siehst du im Status.
 
 Seit 9.10.0 zeigt jede Seite den Zustand einer Verbindung gleich an: Statusseite (**Konfigurierte
 Konten**), **Eigene Verbindungen** auf **Postfächer** und **Zielprofile** sowie **Verbindungen prüfen**.

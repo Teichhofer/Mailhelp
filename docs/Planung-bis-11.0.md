@@ -1,8 +1,8 @@
 # Mailhelp von 10.0.2 bis 11.0
 
-**Planungsstand 23. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
+**Planungsstand 24. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mindestens 43 getrennte Commits.** Alle Arbeitspakete (AP) sind geplant. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mindestens 43 getrennte Commits.** Die sechs Arbeitspakete (AP) für [10.1](Release-10.1.md) sind lokal umgesetzt und geprüft. Die weitere Planung beginnt mit 10.2. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 
@@ -55,12 +55,12 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 
 | AP | Zielversion | Ergebnis | Status |
 | --- | --- | --- | --- |
-| [03](Planung-10.1.md#ap-03) | 10.1.0 | Verbindungen für jedes Postfach getrennt prüfen | In Prüfung |
-| [06](Planung-10.1.md#ap-06) | 10.1.1 | Verarbeitungshistorie einer Mail über alle Versuche zeigen | In Prüfung |
-| [05](Planung-10.1.md#ap-05) | 10.1.2 | Lücken in der Mailverarbeitung erkennen | In Prüfung |
-| [01](Planung-10.1.md#ap-01) | 10.1.3 | Alle aktiven Probleme mit Auswirkung und Lösung bündeln | In Prüfung |
-| [04](Planung-10.1.md#ap-04) | 10.1.4 | Bei längerem Verbindungsausfall gezielt warnen | In Prüfung |
-| [09](Planung-10.1.md#ap-09) | 10.1.5 | Bestätigte Änderungen kontrolliert zurücknehmen | In Prüfung |
+| [03](Planung-10.1.md#ap-03) | 10.1.0 | Verbindungen für jedes Postfach getrennt prüfen | Umgesetzt |
+| [06](Planung-10.1.md#ap-06) | 10.1.1 | Verarbeitungshistorie einer Mail über alle Versuche zeigen | Umgesetzt |
+| [05](Planung-10.1.md#ap-05) | 10.1.2 | Lücken in der Mailverarbeitung erkennen | Umgesetzt |
+| [01](Planung-10.1.md#ap-01) | 10.1.3 | Alle aktiven Probleme mit Auswirkung und Lösung bündeln | Umgesetzt |
+| [04](Planung-10.1.md#ap-04) | 10.1.4 | Bei längerem Verbindungsausfall gezielt warnen | Umgesetzt |
+| [09](Planung-10.1.md#ap-09) | 10.1.5 | Bestätigte Änderungen kontrolliert zurücknehmen | Umgesetzt |
 | [22](Planung-10.2.md#ap-22) | 10.2.0 | Persönliche Vorlaufzeiten und Eskalationen festlegen | Offen |
 | [16](Planung-10.2.md#ap-16) | 10.2.1 | Eine rollierende Siebentageübersicht anbieten | Offen |
 | [24](Planung-10.3.md#ap-24) | 10.3.0 | Gesendete Nachrichten in den Verlauf einbeziehen | Offen |

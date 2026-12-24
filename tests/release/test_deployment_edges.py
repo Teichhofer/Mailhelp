@@ -125,7 +125,7 @@ def test_verified_notification_omits_button_for_calendar_file():
     from mailhelp.external.verification import EntryReader
     from mailhelp.telegram.writes import ConfirmedWriteExecutor
     proposal = event()
-    record = SimpleNamespace(state=VerificationState.VERIFIED, notified=None)
+    record = SimpleNamespace(state=VerificationState.VERIFIED, notified=None, operation="create")
     checks = SimpleNamespace(check=lambda *_: (proposal, record), mark_notified=Mock())
     owner = SimpleNamespace(verification=checks, persistence=SimpleNamespace(persist=Mock()),
                             telegram=SimpleNamespace(send=Mock()), chat_id=2,

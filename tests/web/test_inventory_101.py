@@ -20,3 +20,17 @@ def test_visible_uids_against_evidence_and_queue(profiled):
     assert "Lücken 0" in report(profiled.cfg, store)
     record(store, 1, account, "INBOX", None)
     assert "unvollständig" in report(profiled.cfg, store)
+
+
+def test_poll_uses_real_discovery_generation_and_only_completed_ranges(profiled):
+    from types import SimpleNamespace
+
+    from mailhelp.mailbox.run_polling import _discover_folder
+    store = profiled.web.store
+    reader = SimpleNamespace(discover_since=lambda *args: [], inventory=(7, {3, 5, 6}, {6}))
+    source = SimpleNamespace(mailbox=profiled.cfg.imap.enabled_mailboxes()[0], account_id="c"*24, reader=reader)
+    service = SimpleNamespace(store=store, _start_checkpoint=lambda *args: ({"start_uid": 2}, [(3, 5)]),
+                              _remember_generation=lambda *args: None)
+    _discover_folder(service, source, "INBOX", False, False, {}, [])
+    scan = store.peek("folder-inventory")["1"]["INBOX"]
+    assert scan["missing"] == [3, 5] and scan["generation"] == 7 and scan["waiting"] == 1

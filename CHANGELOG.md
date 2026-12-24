@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.1.6 – Abnahme der sechs Arbeitspakete
+
+- Mailhelp erlaubt das Speichern der Warnfrist und dokumentiert die neuen Prüfungen in beiden Sprachen.
+
+- Ausfallmeldungen aus Anmeldung und Verbindungsprüfung werden je Profil zusammengeführt und dem zugehörigen Postfach zugeordnet.
+- Der Paketbau setzt auch den gzip-Zeitstempel der Landingpage-Archive auf null.
+
 ## 10.1.5 – AP 09 – Bestätigte Änderungen kontrolliert zurücknehmen
 
 - Mailhelp bietet für belegte Google-Terminänderungen innerhalb des Entfernungsfensters eine separat zu bestätigende Korrektur an. Fehlende Belege oder ein abweichender Anbieterstand sperren die Rücknahme.

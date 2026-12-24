@@ -125,6 +125,8 @@ If the connection or Mailhelp breaks off in the middle, Mailhelp first checks on
 
 ## After creation <!-- mailhelp-id:bedienung/nach-dem-anlegen -->
 
+Open the proposal for a rescheduled Google event to review the previous values, last checked values and correction. Only a separate confirmation authorizes the correction. The same time limit applies as for removing a new entry. If the response was lost, check again to read the event without repeating the change. Review later edits, deletions and changes without a verified previous state directly with the provider.
+
 Mailhelp retrieves every written entry fresh from the provider:
 
 | Display | Meaning |
@@ -148,6 +150,8 @@ If you accidentally confirmed a suggestion or the occasion no longer applies, yo
 - **History:** A removed suggestion is marked in the History and under “Recently done” as **Removed again** and does not count as accepted in the acceptance rate.
 
 ## Read Mails and History <!-- mailhelp-id:bedienung/mails-nachlesen-und-verlauf -->
+
+The mail timeline shows up to 50 attempts, their duration, outcomes and reused analyses. Details can expire under the retention policy.
 
 **Mails** lists all processed Mails. The email page shows “This is how this email was processed” with each stage and its result. If Mailhelp overlooked something, **Task or Event overlooked?** starts a targeted re-analysis (**Analyze again**, limited by a daily limit). You take new findings with **Take result** as unconfirmed proposals; **Cancel re-analysis** ends a running one.
 
@@ -417,6 +421,10 @@ Restart requires confirmation, affects only your session and invalidates previou
 `--language` applies to the individual invocation and can also be used with `--demo`.
 
 ## Connection status <!-- mailhelp-id:bedienung/verbindungsstatus -->
+
+Open the problem overview from Status to see grouped failures and writes awaiting review. A banner opens the corresponding incident. Check each mailbox separately under Connections. Compare any reported gap with the folder, UIDVALIDITY and UID in your mailbox. The notice alone never triggers another analysis.
+
+By default, an ongoing outage triggers a warning after 30 minutes on the channels enabled for system errors. Change the threshold in delivery settings. Status shows unsuccessful deliveries.
 
 Since 9.10.0 every page shows the state of a connection the same way: the status page (**Configured accounts**), **Own connections** on **Mailboxes** and **Target profiles**, and **Check connections**.
 

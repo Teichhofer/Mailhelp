@@ -50,6 +50,19 @@
           "title": "Duration Ms",
           "type": "integer"
         },
+        "last_success": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Success"
+        },
         "status": {
           "default": "unchecked",
           "enum": [

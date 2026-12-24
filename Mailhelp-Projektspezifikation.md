@@ -5823,3 +5823,9 @@ Mailhelp warnt nach standardmäßig 30 Minuten über die aktivierten Kanäle fü
 ## 10.1.5 – AP 09 – Bestätigte Änderungen kontrolliert zurücknehmen
 
 Mailhelp bietet für belegte Google-Terminänderungen innerhalb des Entfernungsfensters eine separat zu bestätigende Korrektur an. Fehlende Belege oder ein abweichender Anbieterstand sperren die Rücknahme.
+
+## 10.1.6 – Abnahme der sechs Arbeitspakete
+
+Mailhelp erlaubt das Speichern der Warnfrist und dokumentiert die neuen Prüfungen in beiden Sprachen.
+
+Bei parallelen Meldungen aus Anmeldeprüfung und Laufzeitmessung gilt pro Dienst und Profil der früheste Beginn des Ausfalls. Das zugehörige Postfach bestimmt den Benachrichtigungskanal. Beim Bauen der Landingpage müssen sowohl die TAR-Einträge als auch der gzip-Kopf einen festen Zeitstempel tragen.

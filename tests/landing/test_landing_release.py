@@ -80,3 +80,9 @@ def test_the_module_entry_point_exits_with_the_comparison_result(tmp_path, monke
     with pytest.raises(SystemExit) as stopped:
         runpy.run_module("devtools.landing_release", run_name="__main__")
     assert stopped.value.code == 1
+
+
+def test_gzip_header_is_independent_of_the_build_clock(tmp_path):
+    release = build(tmp_path, git=git)
+    archive = tmp_path / f"inboxstride-{release}.tar.gz"
+    assert int.from_bytes(archive.read_bytes()[4:8], "little") == 0

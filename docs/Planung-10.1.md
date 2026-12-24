@@ -1,6 +1,6 @@
 # Mailhelp 10.1 – Stabilität, Fehlerbehandlung und Überwachung
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Ausgangsstand 10.0](Release-10.0.md) · [Weiter zu 10.2](Planung-10.2.md)
+**Umgesetzt · 24. Dezember 2026** · [Abnahme 10.1.6](Release-10.1.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Ausgangsstand 10.0](Release-10.0.md) · [Weiter zu 10.2](Planung-10.2.md)
 
 Bei einer Störung soll sofort erkennbar sein, welches Konto betroffen ist, was liegen bleibt und welche Aktion sicher ist.
 

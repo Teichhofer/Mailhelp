@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import gzip
 import hashlib
 import io
 import json
@@ -44,7 +45,8 @@ def build(out: Path, commit: str = "HEAD", git: Git = _git,
     files = committed(commit, git)
     archive = out / f"inboxstride-{release}.tar.gz"
     out.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(archive, "w:gz") as tar:
+    with (gzip.GzipFile(archive, mode="wb", mtime=0) as compressed,
+          tarfile.open(fileobj=compressed, mode="w") as tar):
         for name, data in sorted(files.items()):
             info = tarfile.TarInfo(name)
             info.size, info.mode, info.mtime = len(data), 0o644, 0
