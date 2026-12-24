@@ -112,11 +112,12 @@ def _conflict_lines(proposal: Proposal, configured_timezone: str) -> list[str]:
     return lines
 
 
-def _step_lines(steps: tuple[str, ...]) -> list[str]:
-    """9.12.3: the steps of a task, numbered; nothing without steps."""
+def _step_lines(steps: tuple[str, ...], notes: tuple[str, ...] = ()) -> list[str]:
+    """9.12.3: the steps of a task, numbered; nothing without steps. 10.5.1: then how the service shows them."""
     if not steps:
         return []
-    return [tr("☑️ Teilschritte:"), *(f"{number}. {step}" for number, step in enumerate(steps, 1))]
+    return [tr("☑️ Teilschritte:"), *(f"{number}. {step}" for number, step in enumerate(steps, 1)),
+            *(f"ℹ️ {note}" for note in notes)]
 
 
 def format_proposal(
@@ -143,7 +144,7 @@ def format_proposal(
         lines.append(tr("🕒 Fällig: {due}", due=card.due))
     if card.target_hint:
         lines.append(f"ℹ️ {card.target_hint}")
-    lines.extend(_step_lines(card.steps))
+    lines.extend(_step_lines(card.steps, card.steps_notes))
     if card.responsibility:
         lines.append(tr("Zuständig: {value}", value=card.responsibility))
     if card.certainty:

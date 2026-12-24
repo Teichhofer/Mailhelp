@@ -82,7 +82,8 @@ def _card_facts(card: Any) -> list[str]:
         facts.append(_fact("ℹ️", e(card.target_hint), msg("Aufgabenziel")))
     if card.steps:
         steps = "".join(f"<li>{e(step)}</li>" for step in card.steps)
-        facts.append(_fact("☑️", f'<ol class="task-steps">{steps}</ol>', msg("Teilschritte")))
+        notes = "".join(f'<p class="meta">{e(note)}</p>' for note in card.steps_notes)
+        facts.append(_fact("☑️", f'<ol class="task-steps">{steps}</ol>{notes}', msg("Teilschritte")))
     if card.location:
         facts.append(_fact("📍", e(card.location), msg("Ort")))
     if card.video_link:

@@ -275,6 +275,14 @@ mit der Stelle der Mail, aus der er stammt („Quelle in der Mail“). Ein leere
 als Teilschritte vor; erst Speichern übernimmt sie. Wie jede Änderung entsteht eine neue Fassung, die du erneut
 freigibst – eine geänderte Liste macht die frühere Freigabe ungültig.
 
+Ab 10.5.1 erkennt Mailhelp Teilschritte auch im Fließtext: Reiht ein Satz mehrere Tätigkeiten aneinander –
+etwa *Formular ausfüllen, unterschreiben lassen und bis Freitag abgeben* –, schlägt schon die Analyse sie als
+Teilschritte vor. Das geschieht nach festen Regeln ohne zusätzlichen Modellaufruf; eine einfache Aufgabe bleibt
+ungeteilt, und ein Schritt, der schon in einer Aufzählung steht, kommt nur einmal vor. Vor der Freigabe nennt die
+Karte, wie der Zieldienst die Schritte anlegt. Höchstens 20 Schritte werden übernommen; die Karte nennt die Zahl
+der übrigen. „Alle Teilschritte verwerfen“ auf der Seite der Teilschritte entfernt die Liste, die Aufgabe selbst
+bleibt.
+
 Google Tasks und Todoist legen die Teilschritte als Unteraufgaben unter der Hauptaufgabe an, einen nach dem
 anderen. Microsoft To Do, CalDAV-Listen und Notion kennen keine Unteraufgaben; dort stehen die Teilschritte als
 Liste im Text der Aufgabe. Die Seite zeigt dafür unter „Vorschau beim Anbieter“, wie die Aufgabe dort aussieht.

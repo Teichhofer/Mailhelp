@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.5.1 – AP 26 – Unteraufgaben aus Fließtext vorschlagen
+
+- Reiht ein Satz der Aufgabe mehrere Tätigkeiten aneinander („Formular ausfüllen, unterschreiben lassen und bis Freitag abgeben“), schlägt die Analyse sie als Teilschritte vor, jeweils mit dem Satz als Quelle. Feste Regeln ohne zusätzlichen Modellaufruf und ohne Prompt-Änderung; eine einfache Aufgabe bleibt ungeteilt, Schritte aus einer vorhandenen Aufzählung kommen nur einmal vor.
+- Die Karte nennt im Web und in Telegram vor der Freigabe, wie der Zieldienst die Schritte anlegt (Unteraufgaben bei Google Tasks und Todoist, sonst Liste im Text), und wie viele Schritte über der Grenze von 20 nicht übernommen wurden.
+- Neu auf der Seite der Teilschritte: „Alle Teilschritte verwerfen“ entfernt die Liste als neue Fassung; die Aufgabe selbst bleibt.
+
 ## 10.5.0 – AP 29 – Die Beleglage je erkanntem Feld anzeigen
 
 - Jede Vorschlagskarte zeigt unter „Beleglage“ für Datum, Uhrzeit und Ort eines Termins und die Frist einer Aufgabe, ob die Angabe ausdrücklich genannt, abgeleitet, widersprüchlich, nicht genannt oder von dir eingetragen ist; die belegende Textstelle klappt auf Abruf auf. Symbole stehen immer neben lesbarem Text, Prozentwerte gibt es nicht.

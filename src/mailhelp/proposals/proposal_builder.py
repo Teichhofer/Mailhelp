@@ -29,6 +29,7 @@ from .action_normalization import (
     resolve_day,
 )
 from .event_defaults import normalized_event
+from .task_steps import subtasks
 
 _RESPONSIBILITY_QUESTION = "Ist die Nutzerin oder der Nutzer für diesen Eintrag zuständig?"
 _CERTAINTY_QUESTIONS = {
@@ -215,6 +216,10 @@ class ProposalBuilder:
         values: dict[str, Any] = {}
         values.update(meeting_mode=mode, end_origin=origin, default_duration_minutes=applied,
                       target_provider=self.targets.task_binding if kind == "task" else self.targets.calendar_binding)
+        if isinstance(item, ExtractedTask):
+            # 10.5.1 (AP 26): steps strung together in the description or the evidence, by fixed rules; a simple
+            # task stays undivided. They are part of the first version and confirmed with it.
+            values["subtasks"] = subtasks(item.description or "", item.evidence)
         if temporal is not None and temporal.resolved:
             if kind == "task":
                 values["due"] = temporal.value

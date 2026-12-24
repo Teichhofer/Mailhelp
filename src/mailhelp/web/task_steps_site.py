@@ -8,7 +8,6 @@ other edit: it makes a new version that needs its own confirmation and never wri
 """
 from __future__ import annotations
 
-import re
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs
 
@@ -16,6 +15,7 @@ from .. import state_names
 from ..domain.proposal import MAX_SUBTASKS, Proposal, ProposalKind, Subtask
 from ..external.subtasks import HIERARCHICAL, flat_text
 from ..i18n import msg, tr
+from ..proposals import task_steps
 from ..review.commands import CommandKind, CommandSource, ReviewCommand
 from ..review.editing import ProposalEditPatch
 from .auth import WebSession
@@ -29,18 +29,11 @@ if TYPE_CHECKING:
     from .site import MailhelpSite
 
 SUFFIX = "/teilschritte"
-# A list item of the description: "- …", "* …", "• …", "1. …" or "1) …".
-_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+(\S.*)$")
 
 
 def suggested(proposal: Proposal) -> list[Subtask]:
-    """The list items of the description as steps, from two on; the line is each step's source."""
-    items = [(found.group(1).strip(), line.strip()) for line in proposal.description.splitlines()
-             if (found := _ITEM.match(line))]
-    if len(items) < 2:
-        return []
-    return [Subtask(key=f"s{number}", title=title[:500], source=line[:500])
-            for number, (title, line) in enumerate(items[:MAX_SUBTASKS], start=1)]
+    """The steps of the description and the evidence (10.5.1: lists and strung-together actions), from two on."""
+    return task_steps.subtasks(proposal.description, proposal.evidence)
 
 
 def next_key(steps: list[Subtask]) -> str:
@@ -118,8 +111,13 @@ class TaskStepsSite:
             parts.append(notice(tr("Vorschlag aus der Beschreibung – erst Speichern übernimmt ihn.")))
         title = proposal.title if form is None else form.get("titel", proposal.title)
         inputs = field("titel", tr("Hauptaufgabe"), title) + self._rows(steps, form)
-        parts.append(post_form(self.link(proposal) + f"?version={proposal.version}",
-                               self.site.auth.csrf_token(session.id), inputs))
+        route = self.link(proposal) + f"?version={proposal.version}"
+        csrf = self.site.auth.csrf_token(session.id)
+        parts.append(post_form(route, csrf, inputs))
+        if proposal.subtasks:
+            # 10.5.1: the steps as a whole can be dropped; the task itself stays as it is.
+            parts.append(post_form(route, csrf, "", tr("Alle Teilschritte verwerfen"), verwerfen="1",
+                                   titel=proposal.title))
         parts.append(self._preview(preview or proposal))
         return "".join(parts)
 
@@ -142,7 +140,8 @@ class TaskStepsSite:
         raw = parse_qs(request.query, max_num_fields=3).get("version", [""])[0]
         if not raw.isdigit() or int(raw) != proposal.version:
             return self.site._reply(request, 409, msg("Der Vorschlag wurde inzwischen geändert. Bitte neu laden."))
-        steps, problems = read_steps(form, proposal.subtasks or suggested(proposal))
+        steps, problems = ([], []) if form.get("verwerfen") == "1" else read_steps(
+            form, proposal.subtasks or suggested(proposal))
         title = form.get("titel", "").strip()
         if not title:
             problems.append(tr("Die Hauptaufgabe braucht einen Text."))

@@ -13,4 +13,11 @@ CATALOG: dict[str, str] = {
     "⚠ {field} widersprüchlich": "⚠ {field} contradictory",
     "Textstelle zeigen": "Show passage",
     "{count} Textstellen zeigen": "Show {count} passages",
+    # 10.5.1 (AP 26): steps from running text
+    "Wird als Aufgabe mit {count} Unteraufgaben angelegt.": "Will be created as a task with {count} subtasks.",
+    "Dieser Dienst kennt keine Unteraufgaben: Die Teilschritte stehen als Liste im Text der Aufgabe.":
+        "This service has no subtasks: the steps appear as a list in the text of the task.",
+    "Weitere {count} Teilschritte nicht übernommen (höchstens {limit}).":
+        "{count} further steps not taken over (at most {limit}).",
+    "Alle Teilschritte verwerfen": "Discard all steps",
 }

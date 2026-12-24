@@ -6049,3 +6049,25 @@ einen von sechs Ständen. Modul `review/field_evidence.py`; kein neuer Bestand, 
 - **Anzeige:** Block „Beleglage“ (in der Liste unter „Beschreibung und Beleg“), Textstellen in einem aufklappbaren
   Bereich, „⚠ {Feld} widersprüchlich“ als Kennzeichen der geschlossenen Karte. Keine Prozentwerte.
 - **Entzogene Quelle:** Ohne Mailtext oder bei gesperrter gesendeter Nachricht (10.3.3) keine Textstelle.
+
+## 10.5.1 – AP 26 – Unteraufgaben aus Fließtext vorschlagen
+
+Modul `proposals/task_steps.py`; regelbasiert, ohne Modellaufruf und ohne Prompt-Änderung, kein neuer Bestand.
+
+- **Erkennung:** Eine Aufzählung der Beschreibung (mindestens zwei Punkte) wird wörtlich übernommen. Danach wird
+  jeder Satz von Beschreibung und Beleg an Komma, Semikolon und Bindewörtern (und, sowie, dann, danach,
+  anschließend, and, then; auch mehrere nacheinander) geteilt. Ein Satz zählt nur, wenn er mindestens zwei Teile hat
+  und jeder Teil eine Tätigkeit ist: im Deutschen endet er auf ein kleingeschriebenes Wort auf -en/-ern/-eln
+  (ohne Ausnahmen wie „morgen“), im Englischen beginnt er mit einem bekannten Verb. Einleitende Wörter (bitte,
+  please, zuerst …) entfallen; die von Mailhelp angefügten Kopfzeilen (Absender, Betreff, Mail-Datum) zählen nicht.
+- **Doppelte:** Gleich ist ein Schritt, der ohne Artikel gleich lautet oder den anderen enthält und mit demselben
+  Wort endet. Weniger als zwei Schritte ergeben keine Teilschritte; höchstens 20 werden übernommen, die übrigen
+  gezählt.
+- **Analyse:** `ProposalBuilder` setzt die Schritte jeder Aufgabe mit Schlüsseln `s1`, `s2`, … und dem Satz als
+  Quelle. Der Editor schlägt dieselben Schritte vor, solange keine gespeichert sind.
+- **Karte:** `CardContent.steps_notes` nennt im Web und in Telegram, wie der Zieldienst die Schritte anlegt, und –
+  solange die Schritte nicht vom Nutzer gesetzt sind (`protected_fields`) – die Zahl der nicht übernommenen.
+- **Verwerfen:** Das Formular „Alle Teilschritte verwerfen“ (`verwerfen=1`) speichert eine leere Liste als neue,
+  versionsgebundene Fassung über denselben Bearbeitungsbefehl mit CSRF-Schutz und Idempotenzschlüssel.
+- **Schreiben:** unverändert seit 9.12.3: Schritte erst nach der Bestätigung, je Schritt höchstens einmal mit
+  Abgleich vor jeder Wiederholung.

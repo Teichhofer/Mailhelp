@@ -15,13 +15,15 @@ from datetime import date, datetime, timedelta
 from email.utils import parseaddr
 from zoneinfo import ZoneInfo
 
-from ..domain.proposal import Proposal, ProposalKind, ProposalStatus
+from ..domain.proposal import MAX_SUBTASKS, Proposal, ProposalKind, ProposalStatus
 from ..external.contracts import proposal_is_writable
 from ..external.google_tasks import DUE_NOTE
 from ..external.reminders import plan, plan_text
+from ..external.subtasks import HIERARCHICAL
 from ..formatting import format_datetime_local
 from ..i18n import tr
 from ..i18n.formatting import clock, clock_suffix, day, day_time
+from ..proposals import task_steps
 
 RESPONSIBILITY = {"user": "Du", "other": "Andere Person", "unclear": "Noch unklar"}
 CERTAINTY = {"certain": "Eindeutig", "uncertain": "Unsicher", "contradictory": "Widersprüchlich"}
@@ -184,6 +186,8 @@ class CardContent:
     reminder: str | None = None
     # 9.12.3: the steps of a task, in order.
     steps: tuple[str, ...] = ()
+    # 10.5.1: how the target service shows the steps, and steps beyond the limit.
+    steps_notes: tuple[str, ...] = ()
 
 
 def _reminder_for_card(proposal: Proposal, reminder_setting: tuple[bool, int] | None) -> str | None:
@@ -204,6 +208,22 @@ def _reminder_for_card(proposal: Proposal, reminder_setting: tuple[bool, int] | 
     enabled, minutes = (True, 5) if reminder_setting is None else reminder_setting
     # 9.12.2: the suggestion by kind of event, the user's own choice or the entry's reminders after a change.
     return plan_text(plan(proposal, enabled, minutes), all_day=proposal.all_day)
+
+
+def _steps_notes(proposal: Proposal) -> tuple[str, ...]:
+    """10.5.1: how the target service shows the steps, and the steps cut at the limit."""
+    if not proposal.subtasks:
+        return ()
+    notes = [tr("Wird als Aufgabe mit {count} Unteraufgaben angelegt.", count=len(proposal.subtasks))
+             if proposal.target_provider in HIERARCHICAL else
+             tr("Dieser Dienst kennt keine Unteraufgaben: Die Teilschritte stehen als Liste im Text der Aufgabe.")]
+    # Steps the user set are the user's; only derived ones can have been cut at the limit.
+    if "subtasks" not in proposal.protected_fields:
+        omitted = task_steps.derive(proposal.description or "", proposal.evidence).omitted
+        if omitted:
+            notes.append(tr("Weitere {count} Teilschritte nicht übernommen (höchstens {limit}).",
+                            count=omitted, limit=MAX_SUBTASKS))
+    return tuple(notes)
 
 
 def card_content(proposal: Proposal, configured_timezone: str,
@@ -237,6 +257,7 @@ def card_content(proposal: Proposal, configured_timezone: str,
         target_hint=DUE_NOTE if not event and proposal.target_provider == "google_tasks" else None,
         reminder=_reminder_for_card(proposal, reminder_setting),
         steps=tuple(item.title for item in proposal.subtasks),
+        steps_notes=_steps_notes(proposal),
     )
 
 

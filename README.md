@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.5.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.5.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.5.1 schlägt Teilschritte auch aus Fließtext vor: Reiht ein Satz mehrere Tätigkeiten aneinander, zeigt die Karte sie als Teilschritte und nennt vor der Freigabe, wie der Zieldienst sie anlegt.
 
 Version 10.5.0 zeigt auf jeder Vorschlagskarte die Beleglage je Angabe: Datum, Uhrzeit, Ort und Frist sind als ausdrücklich genannt, abgeleitet, widersprüchlich, nicht genannt oder von dir eingetragen gekennzeichnet, mit der belegenden Textstelle auf Abruf.
 
