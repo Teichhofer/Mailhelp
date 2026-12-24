@@ -19,7 +19,7 @@ _REPORT = r"/berichte/[a-f0-9]{32}"
 CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
     (frozenset(methods.split()), re.compile(path)) for methods, path in (
         # Own mails, proposals, decisions and their history
-        ("GET", r"/|/offen|/mails|/verlauf|/briefing|/api/stand|/suche"),
+        ("GET", r"/|/offen|/probleme|/mails|/verlauf|/briefing|/api/stand|/suche"),
         ("GET POST", _PROPOSAL),
         ("GET", r"/mail/" + _ID + r"(?:/(?:anhang|original)/[0-9]{1,5})?"),
         ("POST", r"/mail/" + _ID + r"/(?:absender-ignorieren|absender-vip|absender-zulassen|domain-ignorieren"

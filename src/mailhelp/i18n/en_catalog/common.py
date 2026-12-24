@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Alle Probleme anzeigen': 'Show all problems',
+    'Keine aktuellen Probleme in dieser Ansicht.': 'No active problems in this view.',
+    'Ursachen und nächste Schritte': 'Causes and next steps',
+    'Eintragung prüfen': 'Check entry',
+    'Problemübersicht': 'Problem overview',
     'Verarbeitet {a} · ausstehend {b} · ausgeschlossen {c} · Lücken {d}':
         'Processed {a} · pending {b} · excluded {c} · gaps {d}',
     'Verarbeitungslücken': 'Processing gaps',

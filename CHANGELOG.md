@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.1.3 – AP 01 – Alle aktiven Probleme mit Auswirkung und Lösung bündeln
+
+- Mailhelp bündelt aktuelle Störungen unter /probleme. Status und Banner führen zur Übersicht oder zum betroffenen Fall mit rollenabhängigen Lösungswegen.
+
 ## 10.1.2 – AP 05 – Lücken in der Mailverarbeitung erkennen
 
 - Mailhelp vergleicht beim IMAP-Abruf sichtbare UIDs ab der Startgrenze mit ausstehenden Nachrichten und lokalen Nachweisen. Der Status meldet Lücken ohne automatische Neuanalyse.

@@ -18,6 +18,8 @@ from collections.abc import Callable, Iterable
 from contextvars import ContextVar
 from dataclasses import dataclass
 
+from ..i18n import tr
+
 
 def e(value: str) -> str:
     return html.escape(value, quote=True)
@@ -69,6 +71,7 @@ def render_banners(banners: tuple[SystemBanner, ...]) -> str:
         title = f"<strong>{e(banner.title)}</strong> " if banner.title else ""
         if banner.secondary_href:
             action += f' <a class="button small" href="{e(banner.secondary_href)}">{e(banner.secondary_label)}</a>'
+        action += (f' <a href="/probleme?fall={digest((banner,))}">' + e(tr("Problemübersicht")) + "</a>")
         parts.append(f'<p class="notice notice-{e(banner.severity)} system-banner" role="{role}" '
                      f'data-banner="{e(banner.id)}">{title}{e(banner.text)}{action}</p>')
     return "".join(parts)

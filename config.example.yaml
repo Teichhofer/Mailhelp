@@ -591,3 +591,5 @@ demo_analytics:
 # 10.1.1 – zeigt pro Mail die letzten 50 Verarbeitungsversuche mit Zeiten, KI-Datenarten und Wiederverwendung innerhalb der Verlaufsfrist.
 
 # 10.1.2 – vergleicht beim IMAP-Abruf sichtbare UIDs ab der Startgrenze mit ausstehenden Nachrichten und lokalen Nachweisen. Der Status meldet Lücken ohne automatische Neuanalyse.
+
+# 10.1.3 – bündelt aktuelle Störungen unter /probleme. Status und Banner führen zur Übersicht oder zum betroffenen Fall mit rollenabhängigen Lösungswegen.

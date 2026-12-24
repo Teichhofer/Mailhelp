@@ -213,3 +213,20 @@ def test_the_groups_are_shown_in_english(web):
     assert "Calendars and task lists" in panel and "Service refuses permanently" in panel
     assert "Stage: Appointment detection" in panel and "Mailbox: Familie" in panel and ">shown<" in panel
     assert "Show all errors" in panel and "1 email" in panel and "Fehler" not in panel
+
+
+def test_problem_overview_groups_27_once_and_expires_after_repair(web):
+    from mailhelp.web.banners import digest
+    for index in range(27):
+        failing(web, FIRST + index)
+    web.site.refresh_overview()
+    banner = next(b for b in web.site.banners() if b.id.startswith("failed-mails:"))
+    url = "/probleme?fall=" + digest((banner,))
+    page = web.browser.request("GET", url).body.decode()
+    assert "27 Mails" in page and "Alle Probleme anzeigen" in page
+    assert queries(web).failure_groups()[0]["id"] in page
+    for index in range(27):
+        repair(web, FIRST + index)
+    web.site.refresh_overview()
+    assert "Keine aktuellen Probleme" in web.browser.request("GET", url).body.decode()
+    assert web.browser.request("GET", "/probleme").status == 200

@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.1.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.1.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.1.3 bündelt aktuelle Störungen unter /probleme. Status und Banner führen zur Übersicht oder zum betroffenen Fall mit rollenabhängigen Lösungswegen.
 
 Version 10.1.2 vergleicht beim IMAP-Abruf sichtbare UIDs ab der Startgrenze mit ausstehenden Nachrichten und lokalen Nachweisen. Der Status meldet Lücken ohne automatische Neuanalyse.
 

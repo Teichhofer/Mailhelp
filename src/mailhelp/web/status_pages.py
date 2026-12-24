@@ -452,6 +452,7 @@ def status_page(run: RunStatus, overview: Overview, configured_timezone: str,
                 system: SystemStatus, info: ServiceInfo) -> str:
     zone = ZoneInfo(configured_timezone)
     parts = [page_head("Status", msg("Einblicke"), tr("Ob Mailhelp arbeitet und wo etwas zu tun ist."))]
+    parts.append('<p><a class="button" href="/probleme">' + e(tr("Problemübersicht")) + "</a></p>")
     parts.extend(notice(text, "warn") for text in info.push_warnings)
     # An unreadable source must remain visible before any technical disclosure.
     parts.append(_imap_error_section(info, zone))

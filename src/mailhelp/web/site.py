@@ -65,6 +65,7 @@ from .pdf_report_site import PdfReportSite
 from .permissions import customer_may
 from .privacy_site import PrivacySite
 from .problem_banners import ProblemFacts, digest, problem_banners
+from .problem_site import ProblemSite
 from .proposal_evaluation_site import ProposalEvaluationSite
 from .reconciliation_site import ReconciliationSite
 from .review_site import ReviewSite
@@ -119,6 +120,7 @@ class MailhelpSite:
         self.review = ReviewSite(self)
         self.series = SeriesSite(self)
         register_core_routes(self)
+        self.problems = ProblemSite(self)
         self.archive = ArchiveSite(self, opt.configuration, opt.metrics, opt.lifecycle, opt.models)
         self.senders = SenderSite(self)
         self.experience = ExperienceSite(self)
