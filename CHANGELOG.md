@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.5.3 – AP 25 – Das Mailarchiv nach Bedeutung durchsuchen
+
+- Archivfragen finden zusätzlich Mails, die dasselbe mit anderen Worten sagen („Exkursion“ – „Klassenausflug“, „parcel“ – „Sendung“): lokales deutsch-englisches Wortfeld mit Grundformen und Wortbestandteilen, ohne Modell, ohne Embeddings und ohne neue Abhängigkeit.
+- Gesucht wird nur in erlaubten Postfächern und im Zeitraum; jeder solche Beleg zeigt den Satz der Mail und „nach Bedeutung gefunden“. Abgeleitete Suchdaten gelten nur, solange die Mail unverändert besteht.
+- Fällt die Erweiterung aus, antwortet die Wortsuche wie bisher, und die Seite nennt den Ausfall.
+- Messung: 30 vorab festgelegte deutsche und englische Fragen; mit Bedeutungssuche stehen bei 29 die Sollquellen unter den ersten fünf Belegen, mit der Wortsuche allein bei keiner.
+
 ## 10.5.2 – AP 30 – Persönliches Kontextwissen verwalten
 
 - Neue Seite „Kontextwissen“ (/kontext, Karte unter Lernen): Personen, Einrichtungen und Projekte mit Aliasen und Abkürzungen, Beziehung, Geltungsbereich (überall oder ein Projekt) und Herkunft. Ein Eintrag wirkt erst, wenn du ihn für die Analyse freigibst.

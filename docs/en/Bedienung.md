@@ -482,6 +482,7 @@ belong in the help; the help sees no emails, and archive questions see no help t
 4. The page changes nothing in calendars, tasks, proposals or emails. A request in an email to delete
    something has no effect. Answers are kept only for the current sign-in; if you remove a mailbox under
    “Allowed sources” and choose “Save sources”, the kept answers that use its emails disappear as well.
+5. From 10.5.3 Mailhelp also finds emails that say the same in other words: a question about the *excursion* finds the email about the *class trip*, an English question about the *parents evening* finds the *Elternabend*. Mailhelp uses a curated German–English word field with base forms and word parts for this, locally, without AI and only in the allowed sources. Such evidence carries the note “found by meaning” and shows the sentence of the email that says it. If this search is not available, the page shows the hits of the word search and says so.
 
 ## AI instructions <!-- mailhelp-id:bedienung/ki-anweisungen -->
 

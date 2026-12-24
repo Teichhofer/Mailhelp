@@ -127,6 +127,8 @@ class Evidence:
     uncertain: tuple[str, ...] = ()
     # Every mail this rests on (the invitation, its move, its cancellation).
     mails: tuple[str, ...] = ()
+    # 10.5.3: found by meaning (``review.meaning``); the excerpt is then the statement of the mail.
+    by_meaning: bool = False
 
     @property
     def href(self) -> str:
@@ -268,6 +270,8 @@ class Answer:
     source_digest: bytes = b""
     # 10.5.2: names from released context the question was also asked with.
     context: tuple[str, ...] = ()
+    # 10.5.3: the search by meaning failed; the evidence is that of the word search alone.
+    meaning_failed: bool = False
 
     @property
     def open(self) -> bool:

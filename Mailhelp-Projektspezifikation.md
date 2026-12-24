@@ -6094,3 +6094,23 @@ Module `domain/context.py`, `review/context.py`, `web/context_site.py`; neuer Be
   mit dem Namen statt des Alias gesucht; die Treffer werden ohne Doppelte zusammengeführt, die Antwort nennt die
   Namen. Gespeicherte Antworten sind an einen Fingerabdruck der freigegebenen Einträge gebunden und verfallen mit
   jeder Änderung.
+
+## 10.5.3 – AP 25 – Das Mailarchiv nach Bedeutung durchsuchen
+
+Modul `review/meaning.py`; lokal, ohne Modell, ohne Embeddings, ohne neue Abhängigkeit, kein neuer Bestand.
+
+- **Begriffe:** Text in Vergleichsform (`search.fold`); bekannte Wendungen zuerst („field trip“), dann Wörter ab
+  drei Zeichen. Ein Wort gehört zu einer Gruppe des gepflegten deutsch-englischen Wortfelds, wenn es selbst, seine
+  Grundform (längste bekannte Endung entfernt, mindestens vier Buchstaben bleiben) oder ein Bestandteil ab fünf
+  Buchstaben („Klassenausflug“ enthält „ausflug“) dazugehört; sonst ist seine Grundform der Begriff. Fragewörter,
+  Zeitwörter und Zahlen zählen in der Frage nicht.
+- **Treffer:** Eine Mail passt, wenn sie jeden Wortfeld-Begriff der Frage und mindestens die Hälfte aller ihrer
+  Begriffe enthält. Rang nach Anteil, dann die neueste Mail; höchstens fünf. Gezeigt wird der Satz mit den meisten
+  Begriffen (bei Gleichstand aus Text oder Anhang statt Betreff), höchstens 300 Zeichen, mit der Mail als Quelle.
+- **Grenzen der Suche:** Durchsucht werden nur Mails der erlaubten Postfächer, die im Zeitraum der Frage
+  eingegangen sind, und nur, wenn Termine gefragt und schon gefunden sind, nicht. Mails, die die Wortsuche schon
+  gefunden hat, kommen nicht doppelt.
+- **Lebensdauer:** Die Begriffe einer Mail gelten nur, solange `updated` und Text gleich sind; Mails, die nicht
+  mehr zu den erlaubten gehören oder gelöscht sind, werden bei jeder Suche vergessen.
+- **Ausfall:** Jeder Fehler der Bedeutungssuche lässt die Belege der Wortsuche stehen, protokolliert
+  `archive_meaning_failed` (nur den Fehlertyp) und zeigt einen Hinweis.

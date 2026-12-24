@@ -213,7 +213,8 @@ def test_acceptance_a_deleted_alias_acts_neither_in_a_new_question_nor_through_a
     assert f'href="/mail/{mail_id(80)}"' not in shown and "Auch gesucht nach" not in shown
     assert "aus deinem Kontextwissen" not in card(web)
     shown = ask("Wann ist der Elternabend der KGS?")
-    assert "Keine Belege gefunden – die Frage bleibt offen." in shown and "Auch gesucht nach" not in shown
+    # 10.5.3: the mail is still found by its meaning ("Elternabend"), but no longer through the alias.
+    assert "Auch gesucht nach" not in shown and "nach Bedeutung gefunden" in shown
     page = unescape(web.browser.request("GET", "/kontext").body.decode())
     assert "Ohne Alias wirkt der Eintrag nicht." in page
 

@@ -75,4 +75,8 @@ CATALOG: dict[str, str] = {
     "{p0} für die Analyse freigegeben.": "{p0} released for the analysis.",
     "Kontext · Namen, Aliase, Beziehungen und Geltungsbereich": "Context · names, aliases, relations and scope",
     "Bis zum Löschen durch dich": "Until you delete it",
+    # 10.5.3 (AP 25): the archive searched by meaning
+    "nach Bedeutung gefunden": "found by meaning",
+    "Die Suche nach Bedeutung ist gerade nicht verfügbar; gezeigt sind die Treffer der Wortsuche.":
+        "The search by meaning is not available right now; shown are the hits of the word search.",
 }

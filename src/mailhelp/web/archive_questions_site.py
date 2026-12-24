@@ -22,7 +22,7 @@ from ..i18n import msg, tr
 from ..i18n.formatting import day
 from ..persistence import archive_sources
 from ..review import archive_answers as answers
-from ..review import context
+from ..review import context, meaning
 from ..review.sent_release import visible
 from .actions import new_key
 from .auth import WebSession
@@ -45,6 +45,8 @@ class ArchiveQuestionsSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
         self.cache = answers.AnswerCache()
+        # 10.5.3: the concepts of the stored mails, kept only as long as their text.
+        self.meaning = meaning.Index()
         # The runtime's analyzer (set by the composition); None without a configured model.
         self.analyzer: Callable[[], Analyzer | None] = lambda: None
         self.today: Callable[[ZoneInfo], date] = lambda zone: datetime.now(zone).date()
@@ -96,8 +98,15 @@ class ArchiveQuestionsSite:
                 more += answers.mail_hits(mails, wanted, span, seen | {mail for item in more for mail in item.mails},
                                           self.zone)
             found += more
+        failed = False
+        if not (found and answers.asks_for_events(question)):
+            try:
+                found += self.by_meaning(question, mails, span, {mail for item in found for mail in item.mails})
+            except Exception as exc:  # the word search stands on its own; the page says the extension failed
+                failed = True
+                self.site.logger.event("WARNING", "web", "archive_meaning_failed", error=type(exc).__name__)
         result = answers.Answer(question, span, answers.numbered(found),
-                                context=tuple(name for name, _text in variants))
+                                context=tuple(name for name, _text in variants), meaning_failed=failed)
         model = self.model()
         if model is not None and not result.open:
             def before_call() -> None:
@@ -107,6 +116,16 @@ class ArchiveQuestionsSite:
         result = replace(result, source_digest=self.cache.digest(result, mails, self.scope()))
         self.cache.add(session_id, result)
         return result
+
+    def by_meaning(self, question: str, mails: dict[str, dict[str, Any]], span: answers.Period, skip: set[str]
+                   ) -> list[answers.Evidence]:
+        """10.5.3: mails that say the same in other words – only allowed mails received in the period."""
+        within = {key: item for key, item in mails.items() if item["received"] and span.start <= datetime
+                  .fromisoformat(item["received"]).astimezone(self.zone).date() <= span.end}
+        return [answers.Evidence(id="", mail_id=hit.mail_id, kind="mail", title=within[hit.mail_id]["subject"],
+                                 when=None, received=datetime.fromisoformat(within[hit.mail_id]["received"]),
+                                 excerpt=hit.statement, mails=(hit.mail_id,), by_meaning=True)
+                for hit in self.meaning.search(question, within, skip)]
 
     def page(self, request: Request, session: WebSession, message: str = "", status: int = 200) -> Response:
         sources = archive_sources.load(self.site.views.store)
@@ -139,6 +158,8 @@ class ArchiveQuestionsSite:
                  else tr(STATES[item.state]))
         what = f" · {e(self._when(item.when))} · {e(state)}" if item.kind == "event" else ""
         doubts = "".join(f' <span class="badge">{e(tr(DOUBTS[code]))}</span>' for code in item.uncertain)
+        if item.by_meaning:
+            doubts += f' <span class="badge">{e(tr("nach Bedeutung gefunden"))}</span>'
         source = tr("Mail vom {p0}", p0=self._when(item.received))
         return (f'<li id="beleg-{e(item.id)}"><strong>{e(item.title)}</strong>{what}{doubts}'
                 f'<p class="meta"><a href="{e(item.href)}">{e(source)}</a> – {e(item.excerpt)}</p></li>')
@@ -149,6 +170,9 @@ class ArchiveQuestionsSite:
         if answer.context:
             also = tr("Auch gesucht nach: {names} (aus deinem Kontextwissen)", names=", ".join(answer.context))
             head += f'<p class="meta">{e(also)}</p>'
+        if answer.meaning_failed:
+            head += (f'<p class="meta">{e(tr("Die Suche nach Bedeutung ist gerade nicht verfügbar; gezeigt sind die "
+                                              "Treffer der Wortsuche."))}</p>')
         if answer.open:
             return head + f'<p role="status">{e(tr("Keine Belege gefunden – die Frage bleibt offen."))}</p></section>'
         if answer.text:

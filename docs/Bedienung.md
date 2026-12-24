@@ -717,6 +717,12 @@ Mailhelp gehören dagegen in die Hilfe; die Hilfe sieht keine Mails, und die Arc
    zu löschen, bleibt wirkungslos. Antworten werden nur für die laufende Anmeldung gemerkt; nimmst du unter
    „Erlaubte Quellen“ ein Postfach heraus und wählst „Quellen speichern“, verschwinden auch die gemerkten
    Antworten, die Mails daraus verwenden.
+5. Ab 10.5.3 findet Mailhelp auch Mails, die dasselbe mit anderen Worten sagen: Eine Frage nach der *Exkursion*
+   findet die Mail über den *Klassenausflug*, eine englische Frage nach dem *parents evening* den *Elternabend*.
+   Dafür nutzt Mailhelp lokal ein gepflegtes deutsch-englisches Wortfeld mit Grundformen und Wortbestandteilen,
+   ohne KI und nur in den erlaubten Quellen. Solche Belege tragen den Hinweis „nach Bedeutung gefunden“ und
+   zeigen den Satz der Mail, der es sagt. Steht diese Suche einmal nicht zur Verfügung, zeigt die Seite die
+   Treffer der Wortsuche und sagt das.
 
 ## KI-Anweisungen
 
