@@ -134,6 +134,7 @@ class ReviewSite:
                          sender_actions=self.site.senders.actions(mail_id, view.sender, csrf),
                          message=message, message_kind=kind,
                          after=self.site.mail_threads.section(mail_id)
+                         + self.site.cases.section(mail_id, csrf)
                          + self.site.reconciliation_page.mail_summary(mail_id)
                          + self.site.archive.mail_archive.processing_path(mail_id)
                          + (self.site.reanalysis_page.section(mail_id, csrf)

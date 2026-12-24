@@ -35,6 +35,7 @@ from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
 from .calendar_day_site import CalendarDaySite
+from .case_site import CaseSite
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
@@ -144,6 +145,8 @@ class MailhelpSite:
         self.follow_ups = FollowUpSite(self)
         self.week = WeekSite(self)
         self.mail_threads = MailThreads(self)
+        # 10.4.0: cases of mails, tasks, events and proposals (Planung 10.4, AP 19)
+        self.cases = CaseSite(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)

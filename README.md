@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.3.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.4.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.4.0 bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses als Vorgang (`/vorgaenge`) mit offenen Punkten, nächster Frist, nächstem Termin und Zuständigkeit; Mails desselben Gesprächs werden zum Zusammenführen vorgeschlagen, Zuordnungen lassen sich lösen, trennen und zusammenführen, ohne einen Eintrag zu ändern.
 
 Version 10.3.3 schließt die Reihe 10.3 mit einer gemeinsamen Abnahme ab (docs/Release-10.3.md): Nach dem Widerruf der Freigabe gesendeter Nachrichten zeigen Vorschlagskarte, Telegram, Vorschlagsabgleich und Archivantworten keine Stelle daraus mehr, und neue Analysen erhalten sie nicht.
 

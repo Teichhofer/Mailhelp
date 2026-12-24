@@ -1,0 +1,134 @@
+{
+  "$defs": {
+    "Case": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Account",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/CaseMember"
+          },
+          "maxItems": 200,
+          "title": "Members",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "account",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "Case",
+      "type": "object"
+    },
+    "CaseMember": {
+      "additionalProperties": false,
+      "properties": {
+        "added_at": {
+          "format": "date-time",
+          "title": "Added At",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "mail",
+            "task",
+            "event"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mail_id": {
+          "pattern": "^[a-f0-9]{24}$",
+          "title": "Mail Id",
+          "type": "string"
+        },
+        "proposal_id": {
+          "default": "",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]*$",
+          "title": "Proposal Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "mail_id",
+        "added_at"
+      ],
+      "title": "CaseMember",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "cases": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Case"
+      },
+      "maxProperties": 500,
+      "title": "Cases",
+      "type": "object"
+    },
+    "dismissed": {
+      "additionalProperties": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "maxProperties": 500,
+      "title": "Dismissed",
+      "type": "object"
+    },
+    "handled": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Handled",
+      "type": "array"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "CaseState",
+  "type": "object"
+}

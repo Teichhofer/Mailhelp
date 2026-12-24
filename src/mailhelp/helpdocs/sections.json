@@ -1487,6 +1487,17 @@
   "title": "Wiedervorlage und Erinnerungsstufen"
  },
  {
+  "id": "bedienung/vorgaenge",
+  "path": [
+   "Alltagsbedienung",
+   "Vorgänge"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ein Vorgang (ab 10.4.0) bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses, etwa Elternbrief,\nFormularhinweis und Ausflug einer Klassenfahrt. Die Übersicht erreichst du über **Alle Vorgänge** am Ende der\nKarte **Heute** (`/vorgaenge`).\n\n- **Vorschläge:** Mails desselben Gesprächs, die noch zu keinem Vorgang gehören, stehen unter **Vorschläge zum\n  Zusammenführen**. **Als Vorgang übernehmen** legt den Vorgang mit diesen Mails und ihren offenen oder\n  übernommenen Aufgaben und Terminen an, **Nicht vorschlagen** blendet den Vorschlag aus, bis eine weitere Mail\n  zum Gespräch kommt.\n- **Auf der Mailseite:** Die Karte **Vorgang dieser Mail** nennt den Vorgang oder bietet **Neuen Vorgang\n  anlegen** und **Zu Vorgang hinzufügen** an. Ein Vorgang enthält nur Mails eines Postfachs.\n- **Überblick:** Je Vorgang stehen **Nächste Frist** (die früheste offene Aufgabe oder Rückmeldung),\n  **Nächster Termin**, **Zuständigkeit** und **Offene Punkte** oben, darunter unter **Zugehörig** alles\n  mit seinem eigenen Stand. Ist eine Aufgabe unter **Wiedervorlage** erledigt, fällt ihre Frist weg; Termine bleiben\n  sichtbar.\n- **Eigene Zustände:** Bestätigen, Ändern und Erledigen geschieht wie bisher beim Vorschlag, beim Termin oder\n  unter **Wiedervorlage**. Der Vorgang selbst legt nichts an und verschickt nichts.\n- **Korrigieren:** Unter **Vorgang ändern** benennst du den Vorgang um, verschiebst gewählte Elemente mit\n  **Trennen** in einen neuen Vorgang, führst zwei Vorgänge mit **Zusammenführen** zusammen oder löst ihn mit\n  **Vorgang auflösen** auf. **Zuordnung lösen** nimmt ein einzelnes Element heraus. Dabei wird kein Termin\n  gelöscht, kein Vorschlag geändert und keine Erinnerung verschickt.\n- **Woche:** In der Siebentageübersicht trägt eine Frist den Zusatz *Vorgang: …*; der Vorgang fügt keine\n  eigene Zeile hinzu, die Frist steht also nur einmal da.\n- **Andere Geräte:** Wurde inzwischen auf einem anderen Gerät etwas geändert, lehnt Mailhelp die Aktion ab\n  und zeigt den neuen Stand. Wird eine Mail nach der Aufbewahrungsfrist gelöscht, verschwindet sie aus ihrem\n  Vorgang.",
+  "title": "Vorgänge"
+ },
+ {
   "id": "bedienung/mails-nachlesen-und-verlauf",
   "path": [
    "Alltagsbedienung",

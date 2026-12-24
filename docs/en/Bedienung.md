@@ -170,7 +170,7 @@ rules. Switch it on under **Settings → Notifications → Follow-up** (off by d
 - **Channels and quiet hours:** The category **Follow-ups** under **Setup → Notifications** decides on Telegram
   and web push. During quiet hours the reminder waits until they end.
 - **Preview:** Every open row names the date, time and stage of the next reminder.
-- **Single cases:** **Save stages** replaces the rule for this case only, **Use the rule** goes back, **No reminder**
+- **Single items:** **Save stages** replaces the rule for this item only, **Use the rule** goes back, **No reminder**
   stops the reminder. **Done** ends further reminders; **Reopen** undoes that.
 - **Emails:** On the email page, **Follow-up** sets a date, optionally a time, and the importance.
 - **Local only:** Follow-ups are Mailhelp reminders. They never create an entry in the calendar or task list;
@@ -179,6 +179,30 @@ rules. Switch it on under **Settings → Notifications → Follow-up** (off by d
   and shows the new state.
 - **Moved dates:** When a date changes, Mailhelp plans again; reminders for the old date are dropped. After a
   restart nothing is sent twice.
+
+## Cases <!-- mailhelp-id:bedienung/vorgaenge -->
+
+A case (from 10.4.0) bundles the emails, tasks, events and proposals of one occasion, such as the letter to
+parents, the note about a form and the trip of a school outing. You reach the overview via **All cases** at the end
+of the **Today** card (`/vorgaenge`).
+
+- **Suggestions:** Emails of the same conversation that do not belong to a case yet are listed under **Suggestions
+  to combine**. **Make it a case** creates the case with these emails and their open or adopted tasks and events;
+  **Do not suggest** hides the suggestion until another email joins the conversation.
+- **On the email page:** The card **Case of this email** names the case or offers **Start a new case** and **Add to
+  case**. A case holds emails of one mailbox only.
+- **Overview:** For each case, **Next deadline** (the earliest open task or reply), **Next event**,
+  **Responsibility** and **Open items** come first, then under **Belongs to it** everything with its own state.
+  Once a task is done under **Follow-up**, its deadline is gone; events stay visible.
+- **Own states:** Confirming, changing and finishing happen as before at the proposal, the event or under
+  **Follow-up**. The case itself creates nothing and sends nothing.
+- **Correcting:** Under **Change case** you rename the case, move chosen items to a new case with **Split**, combine
+  two cases with **Combine** or dissolve it with **Dissolve case**. **Remove from case** takes out a single item.
+  No event is deleted, no proposal changed and no reminder sent.
+- **Week:** In the seven-day overview a deadline carries the note *Case: …*; the case adds no row of its own, so
+  the deadline appears only once.
+- **Other devices:** If something was changed on another device in the meantime, Mailhelp refuses the action and
+  shows the new state. When an email is deleted after the retention period, it leaves its case.
 
 ## Read Mails and History <!-- mailhelp-id:bedienung/mails-nachlesen-und-verlauf -->
 

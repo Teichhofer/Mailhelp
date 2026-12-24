@@ -63,6 +63,11 @@ def subject_key(subject: str) -> str:
     return fold(_PREFIX.sub("", subject))
 
 
+def bare_subject(subject: str) -> str:
+    """10.4.0: the subject without reply and forward prefixes, as written."""
+    return _PREFIX.sub("", subject).strip()
+
+
 def is_reply_subject(subject: str) -> bool:
     return bool(_REPLY.match(subject))
 
@@ -256,5 +261,5 @@ def statements(thread: Thread, texts: Mapping[str, str | None]) -> list[Statemen
 
 
 __all__ = ["FALLBACK_WINDOW", "MAX_MESSAGES", "MAX_REFERENCES", "MAX_STATEMENT", "MAX_STATEMENTS", "Link",
-           "Statement", "Thread", "ThreadMail", "address", "build", "created_in_thread", "header_ids",
+           "Statement", "Thread", "ThreadMail", "address", "bare_subject", "build", "created_in_thread", "header_ids",
            "is_reply_subject", "message_ids", "own_text", "statements", "subject_key"]

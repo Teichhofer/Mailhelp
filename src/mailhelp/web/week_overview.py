@@ -9,10 +9,13 @@ and no model is contacted.
 
 A task or reply deadline marked done under ``/wiedervorlage`` leaves the week; an event stays, because it
 still takes place.
+
+10.4.0 (AP 19): a row of an item that belongs to a case names the case. The case adds no row of its own, so
+its deadline appears once – as the task or reply deadline it is.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
@@ -23,6 +26,8 @@ from ..i18n import msg, tr
 from ..i18n.formatting import clock, clock_suffix, day
 from ..notifications import follow_ups
 from ..notifications.follow_ups import FollowUpState, Planned, item_key
+from ..review import cases
+from ..review.cases import titles as case_titles
 from ..review.view_models import AgendaEntry, Overview
 from .day_overview import OPEN, WRITTEN, DayRow
 from .http import Request, Response
@@ -82,6 +87,12 @@ class _Week:
     rows: dict[tuple[str, date], list[DayRow]] = field(default_factory=dict)
     overdue: list[DayRow] = field(default_factory=list)
     counted: dict[str, set[str]] = field(default_factory=lambda: {group: set() for group in GROUPS})
+    # 10.4.0: member key -> title of its case.
+    cases: Mapping[str, str] = field(default_factory=dict)
+
+    def label(self, key: str, when: str) -> str:
+        case = self.cases.get(key)
+        return " · ".join(part for part in (when, tr("Vorgang: {title}", title=case) if case else "") if part)
 
     def inside(self, on: date) -> bool:
         return self.first <= on < self.first + timedelta(days=DAYS)
@@ -114,7 +125,7 @@ def _event(week: _Week, entry: AgendaEntry, start: date | datetime) -> None:
         if len(days) > 1:
             when += " · " + tr("Tag {number} von {total}", number=number, total=len(days))
         order = (1, start.timestamp()) if isinstance(start, datetime) and timed else (0, 0.0)
-        week.add("events", on, key, DayRow(entry.title, when, href, _flag(entry), order))
+        week.add("events", on, key, DayRow(entry.title, week.label(key, when), href, _flag(entry), order))
 
 
 def _dated(week: _Week, group: str, key: str, title: str, due: date | datetime, href: str, flag: str) -> None:
@@ -122,16 +133,16 @@ def _dated(week: _Week, group: str, key: str, title: str, due: date | datetime, 
     when = _clock(due, week.zone) if isinstance(due, datetime) else ""
     order = (1, due.timestamp()) if isinstance(due, datetime) else (0, 0.0)
     if on < week.first:
-        week.overdue.append(DayRow(title, tr("fällig seit {day}", day=day(on)), href, "overdue",
+        week.overdue.append(DayRow(title, week.label(key, tr("fällig seit {day}", day=day(on))), href, "overdue",
                                    (on.toordinal(), *order)))
     elif week.inside(on):
-        week.add(group, on, key, DayRow(title, when, href, flag, order))
+        week.add(group, on, key, DayRow(title, week.label(key, when), href, flag, order))
 
 
 def build_week(overview: Overview, state: FollowUpState, planned: Iterable[Planned], gaps: tuple[DayRow, ...],
-               zone: ZoneInfo, now: datetime) -> WeekOverview:
+               zone: ZoneInfo, now: datetime, cases: Mapping[str, str] | None = None) -> WeekOverview:
     """Sort the stored entries into today and the six following local days; nothing outside is read."""
-    week = _Week(now.astimezone(zone).date(), zone)
+    week = _Week(now.astimezone(zone).date(), zone, cases=cases or {})
     for entry in overview.agenda:
         if entry.status not in OPEN | WRITTEN:
             continue
@@ -224,7 +235,8 @@ class WeekSite:
         state = follow_ups.load(site.views.store)
         # Switched off, follow-ups plan no reminder; reply deadlines still belong to the week.
         planned = follow_ups.plan(overview, state, settings, zone) if settings.enabled else ()
-        return build_week(overview, state, planned, site.review.day.gaps(), zone, now)
+        return build_week(overview, state, planned, site.review.day.gaps(), zone, now,
+                          case_titles(cases.load(site.views.store)))
 
     def page(self, request: Request, session: WebSession) -> Response:
         return Response.html(200, layout(tr("Sieben Tage"), render_week(self.build()), active="/"))

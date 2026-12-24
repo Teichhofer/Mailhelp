@@ -5968,3 +5968,30 @@ daraus, weder direkt noch aus einem gespeicherten oder zwischengespeicherten Erg
 - **Grenzen:** Titel und Beschreibung, die das Modell aus einer gesendeten Nachricht abgeleitet hat, bleiben
   sichtbar; zugestellte Telegram-Nachrichten bleiben im Chat. Solange die Vorlagen den Verlauf nicht erklären,
   erhält kein Modellschritt gesendete Texte.
+
+
+## 10.4.0 – AP 19 – Offene Vorgänge mit Quellen und Fristen zusammenführen
+
+Ein Vorgang bündelt Mails, Aufgaben, Termine und Vorschläge eines konkreten Anlasses.
+
+- **Speicher:** `state/cases.json` (`CaseState`: Revision, bis 500 Vorgänge, bis 500 abgelehnte Vorschläge,
+  50 Idempotenzschlüssel). Ein `Case` hat Kennung, Titel, Postfachkonto und bis 200 Mitglieder (`CaseMember`:
+  Art `mail`, `task` oder `event`, Mail und gegebenenfalls Vorschlag, Zeitpunkt). Der Schlüssel eines Mitglieds
+  entspricht dem Wiedervorlage-Schlüssel (`item_key`), Erledigt-Vermerke aus 10.2.0 gelten also auch hier.
+- **Ableitung (`review.cases.view`):** Jedes Mitglied zeigt seinen eigenen Stand; ein zusammengeführter
+  Vorschlag erscheint als der, in den er aufging, und nur einmal. Offen ist eine Entscheidung
+  (`pending_confirmation`, `needs_clarification`), eine nicht erledigte Aufgabe oder eine nicht erledigte
+  Mail-Wiedervorlage. **Nächste Frist** ist die früheste offene Aufgabe oder Rückmeldung, **Nächster Termin** der
+  früheste noch nicht beendete Termin; die Zuständigkeit sammelt die Angaben der offenen Punkte.
+- **Vorschläge:** Jedes Gespräch (`review.threads`, 9.11.0) mit mindestens zwei gespeicherten Mails, von denen
+  keine zu einem Vorgang gehört, wird mit seinen aktiven Vorschlägen angeboten. Abgelehnt wird der Schlüssel aus
+  Konto und Mail-Kennungen; eine weitere Mail im Gespräch ergibt einen neuen Vorschlag.
+- **Rechte:** Ein Vorgang enthält nur Mails eines Postfachkontos; Hinzufügen und Zusammenführen über Konten
+  hinweg wird abgewiesen. Der Vorgang bestätigt, ändert und entfernt nichts; die Aktionen bleiben bei den
+  Elementen. Seiten und Aktionen sind auch für Kundensitzungen freigegeben.
+- **Änderungen:** `POST /vorgaenge/aktion` mit Sitzung, CSRF, Revision und Idempotenzschlüssel: übernehmen,
+  ablehnen, anlegen, hinzufügen, umbenennen, Zuordnung lösen, trennen (gewählte Mitglieder in einen neuen
+  Vorgang), zusammenführen, auflösen. Keine dieser Aktionen schreibt einen Vorschlag, die Wiedervorlage oder einen
+  Anbieter; geplante Erinnerungen bleiben unverändert.
+- **Woche:** Zeilen von Mitgliedern tragen „Vorgang: …“; der Vorgang fügt keine eigene Zeile hinzu.
+- **Aufbewahrung:** Der Benachrichtigungslauf entfernt Mitglieder gelöschter Mails und leere Vorgänge.

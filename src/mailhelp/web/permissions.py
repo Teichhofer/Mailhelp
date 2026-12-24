@@ -83,6 +83,9 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ("GET", r"/wiedervorlage|/woche"),
         ("POST", r"/wiedervorlage/aktion"),
         ("GET POST", r"/wiedervorlage/mail/" + _ID),
+        # 10.4: cases; every member keeps its own rights, a case only bundles
+        ("GET", r"/vorgaenge|/vorgaenge/[a-f0-9]{32}"),
+        ("POST", r"/vorgaenge/aktion"),
         ("POST", r"/archivfragen/(?:fragen|quellen)"),
         ("GET", r"/api/lernen|/api/lernen/uebersicht|/lernen/vorschlaege|/lernen/absender-hinweis"),
         ("POST", r"/lernen/absender-hinweis/(?:uebernehmen|nicht-mehr-vorschlagen|wieder-zulassen)"

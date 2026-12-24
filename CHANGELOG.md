@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.4.0 – AP 19 – Offene Vorgänge mit Quellen und Fristen zusammenführen
+
+- Neue Seite „Vorgänge und Fristen“ (/vorgaenge, Link „Alle Vorgänge“ auf der Karte Heute): Ein Vorgang bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses und zeigt nächste Frist, nächsten Termin, Zuständigkeit und offene Punkte; jedes Element behält seinen eigenen Stand und seine eigenen Aktionen.
+- Mails desselben Gesprächs werden zum Zusammenführen vorgeschlagen; ein abgelehnter Vorschlag kehrt erst mit einer weiteren Mail wieder. Auf der Mailseite lässt sich ein Vorgang anlegen oder erweitern, nur innerhalb eines Postfachs.
+- Zuordnung lösen, Trennen, Zusammenführen und Auflösen ändern keinen Vorschlag, löschen keinen Termin und verschicken keine Erinnerung. Änderungen prüfen Sitzung, CSRF, Stand und Idempotenzschlüssel.
+- In der Siebentageübersicht nennt eine Frist ihren Vorgang, ohne doppelt zu erscheinen. Die Datenschutzübersicht nennt den neuen Bestand (state/cases.json).
+
 ## 10.3.3 – Gemeinsame Abnahme von Verlauf, eigenen Zusagen und Korrekturen
 
 - Eine gemeinsame Abnahme spielt ein Gespräch mit zwei Eingangsmails, einer gesendeten Zusage und einer widersprechenden Frist durch: Die Frist wird mit beiden Quellen korrigiert, die Zusage bleibt der eigenen Nachricht zugeordnet, nichts wird ohne Bestätigung angelegt.

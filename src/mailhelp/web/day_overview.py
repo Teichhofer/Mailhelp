@@ -216,7 +216,9 @@ def render_day(overview: DayOverview) -> str:
             f'<summary><h2 id="tagesuebersicht">{e(tr("Heute, {day}", day=day(overview.today)))}</h2> '
             f'{_summary(overview)}</summary><div class="day-groups">{"".join(groups)}</div>'
             # 10.2.1 (AP 16): the next seven days, from the same stored state.
-            f'<p class="meta"><a href="/woche">{e(tr("Die nächsten sieben Tage"))}</a></p></details>')
+            f'<p class="meta"><a href="/woche">{e(tr("Die nächsten sieben Tage"))}</a> · '
+            # 10.4.0 (AP 19): cases with their open points and deadlines.
+            f'<a href="/vorgaenge">{e(tr("Alle Vorgänge"))}</a></p></details>')
 
 
 class DaySource:

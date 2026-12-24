@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from ..config import RetentionPeriod, Settings
+from ..domain.cases import MAX_DISMISSED
 from ..domain.relevance import SenderRule
 from ..formatting import format_datetime_local
 from ..helpdocs.chat import KEEP, ChatState, chat_name
@@ -15,6 +16,7 @@ from ..logging import JsonlLogger
 from ..mailbox import sent_messages
 from ..notifications import follow_ups
 from ..persistence.storage import CorruptState
+from ..review import cases
 from ..runtime.privacy import Box, Count, inventory, log_files
 from ..usage.ledger import Purpose
 from .auth import WebSession
@@ -101,6 +103,7 @@ class PrivacySite:
         ]
         parts.extend(mailbox(box, settings, rules) for box in boxes)
         parts.append(self.follow_ups())
+        parts.append(self.cases())
         parts.append(self.sent(settings))
         parts.append(self.chats(session, now))
         parts.append(self.operations(settings, now, operator))
@@ -114,6 +117,16 @@ class PrivacySite:
                 Count(len(state.mails)), tr("Bis zum Entfernen oder mit der gelöschten Mail")),
             row(tr("Eigene Stufen und Erledigt-Vermerke"), tr("Wiedervorlage · nur Verweise und Zeitpunkte"),
                 Count(len(state.stages) + len(state.done)), tr("Mit dem zugehörigen Vorgang")),
+        ])
+
+    def cases(self) -> str:
+        """10.4.0: cases keep a title and references; declined suggestions only their key and time."""
+        state = cases.load(self.site.views.store)
+        return card(tr("Vorgänge und Fristen"), [
+            row(tr("Vorgänge mit Verweisen"), tr("Vorgänge · Titel und Verweise auf Mails, Aufgaben und Termine"),
+                Count(len(state.cases)), tr("Bis zum Auflösen; Verweise auf gelöschte Mails entfallen")),
+            row(tr("Abgelehnte Vorschläge"), tr("Vorgänge · nur Kennungen und Zeitpunkte"),
+                Count(len(state.dismissed)), tr("Höchstens {count}, die ältesten entfallen", count=MAX_DISMISSED)),
         ])
 
     def sent(self, settings: Settings) -> str:

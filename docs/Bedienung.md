@@ -322,6 +322,34 @@ deinen Regeln. Eingeschaltet wird das unter **Einstellungen → Benachrichtigung
 - **Verschobene Termine:** Ändert sich ein Datum, plant Mailhelp neu; Erinnerungen für das alte Datum
   entfallen. Nach einem Neustart wird nichts doppelt gesendet.
 
+## Vorgänge
+
+Ein Vorgang (ab 10.4.0) bündelt Mails, Aufgaben, Termine und Vorschläge eines Anlasses, etwa Elternbrief,
+Formularhinweis und Ausflug einer Klassenfahrt. Die Übersicht erreichst du über **Alle Vorgänge** am Ende der
+Karte **Heute** (`/vorgaenge`).
+
+- **Vorschläge:** Mails desselben Gesprächs, die noch zu keinem Vorgang gehören, stehen unter **Vorschläge zum
+  Zusammenführen**. **Als Vorgang übernehmen** legt den Vorgang mit diesen Mails und ihren offenen oder
+  übernommenen Aufgaben und Terminen an, **Nicht vorschlagen** blendet den Vorschlag aus, bis eine weitere Mail
+  zum Gespräch kommt.
+- **Auf der Mailseite:** Die Karte **Vorgang dieser Mail** nennt den Vorgang oder bietet **Neuen Vorgang
+  anlegen** und **Zu Vorgang hinzufügen** an. Ein Vorgang enthält nur Mails eines Postfachs.
+- **Überblick:** Je Vorgang stehen **Nächste Frist** (die früheste offene Aufgabe oder Rückmeldung),
+  **Nächster Termin**, **Zuständigkeit** und **Offene Punkte** oben, darunter unter **Zugehörig** alles
+  mit seinem eigenen Stand. Ist eine Aufgabe unter **Wiedervorlage** erledigt, fällt ihre Frist weg; Termine bleiben
+  sichtbar.
+- **Eigene Zustände:** Bestätigen, Ändern und Erledigen geschieht wie bisher beim Vorschlag, beim Termin oder
+  unter **Wiedervorlage**. Der Vorgang selbst legt nichts an und verschickt nichts.
+- **Korrigieren:** Unter **Vorgang ändern** benennst du den Vorgang um, verschiebst gewählte Elemente mit
+  **Trennen** in einen neuen Vorgang, führst zwei Vorgänge mit **Zusammenführen** zusammen oder löst ihn mit
+  **Vorgang auflösen** auf. **Zuordnung lösen** nimmt ein einzelnes Element heraus. Dabei wird kein Termin
+  gelöscht, kein Vorschlag geändert und keine Erinnerung verschickt.
+- **Woche:** In der Siebentageübersicht trägt eine Frist den Zusatz *Vorgang: …*; der Vorgang fügt keine
+  eigene Zeile hinzu, die Frist steht also nur einmal da.
+- **Andere Geräte:** Wurde inzwischen auf einem anderen Gerät etwas geändert, lehnt Mailhelp die Aktion ab
+  und zeigt den neuen Stand. Wird eine Mail nach der Aufbewahrungsfrist gelöscht, verschwindet sie aus ihrem
+  Vorgang.
+
 ## Mails nachlesen und Verlauf
 
 Unter **Verarbeitung über alle Versuche** findest du die letzten 50 Versuche mit Dauer, Ergebnis und Hinweisen auf wiederverwendete Analysen. Nach Ablauf der Aufbewahrungsfrist können Details fehlen.

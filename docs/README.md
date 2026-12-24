@@ -52,7 +52,7 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [Planung 10.1](Planung-10.1.md) | Stabilität, Fehlerbehandlung und Überwachung · [Abnahme 10.1](Release-10.1.md) |
 | [Planung 10.2](Planung-10.2.md) | Wiedervorlage und Nachverfolgung · [Abnahme 10.2](Release-10.2.md) |
 | [Planung 10.3](Planung-10.3.md) | Mailverläufe und eigene Zusagen · [Abnahme 10.3](Release-10.3.md) |
-| [Planung 10.4](Planung-10.4.md) | Vorgangsverwaltung und Fristen |
+| [Planung 10.4](Planung-10.4.md) | Vorgangsverwaltung und Fristen · [Abnahme 10.4](Release-10.4.md) |
 | [Planung 10.5](Planung-10.5.md) | KI-Qualität und persönliche Intelligenz |
 | [Planung 10.6](Planung-10.6.md) | Kalender und intelligente Zeitplanung |
 | [Planung 10.7](Planung-10.7.md) | Dashboard und Bedienkomfort |

@@ -295,6 +295,24 @@ def test_entries_of_deleted_mails_are_pruned_by_the_runtime(runtime):
     assert follow_ups.load(web.store).mails == {}
 
 
+def test_cases_forget_members_of_deleted_mails_in_the_runtime(runtime):
+    # 10.4.0 (AP 19): the same pass keeps the cases free of mails deleted by retention.
+    from mailhelp.domain.cases import Case, CaseMember
+    from mailhelp.review import cases
+
+    svc, web = runtime.svc, runtime.web
+    svc.tick()  # without any case nothing is read or written
+    assert cases.load(web.store).revision == 0
+    now = at("2026-10-01T10:00")
+    state = cases.load(web.store)
+    state.cases["a" * 32] = Case(id="a" * 32, title="Klassenfahrt", account="0" * 24, created_at=now, updated_at=now,
+                                 members=[CaseMember(kind="mail", mail_id=mail_id, added_at=now)
+                                          for mail_id in (MAIL1, "f" * 24)])
+    cases.save(web.store, state)
+    svc.tick()
+    assert [member.mail_id for member in cases.load(web.store).cases["a" * 32].members] == [MAIL1]
+
+
 # --- web -----------------------------------------------------------------------------------------
 
 
@@ -420,6 +438,8 @@ def test_customers_reach_follow_ups_and_the_privacy_page_counts_them(runtime):
     assert customer_may("GET", "/wiedervorlage/mail/" + "a" * 24) and customer_may("GET", "/woche")
     html = unescape(runtime.web.browser.request("GET", "/datenschutz").body.decode())
     assert "Mail-Wiedervorlagen" in html and "Eigene Stufen und Erledigt-Vermerke" in html
+    # 10.4.0: cases and declined suggestions are named as well.
+    assert "Vorgänge mit Verweisen" in html and "Abgelehnte Vorschläge" in html and "Höchstens 500" in html
     assert 'href="/einrichtung/benachrichtigungen"' in page(runtime.web)
 
 

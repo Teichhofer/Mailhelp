@@ -10,6 +10,7 @@ from __future__ import annotations
 from ..activity.models import ActivityReport, ReportMail
 from ..app.reload import ReloadState
 from ..domain.archive_questions import ArchiveSources
+from ..domain.cases import CaseState
 from ..domain.duplicate import DuplicateIndex
 from ..domain.instructions import InstructionSet
 from ..domain.learned_rules import LearnedRuleState
@@ -45,6 +46,7 @@ __all__ = [
     "ActivationReasons",
     "ActivityReport",
     "ArchiveSources",
+    "CaseState",
     "ActionLedger",
     "DuplicateIndex",
     "DiagnosticsState",
