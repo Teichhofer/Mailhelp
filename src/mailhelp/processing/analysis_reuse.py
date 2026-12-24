@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel
 
 from ..domain.mail import MailState
-from ..persistence.archive import AnalysisSnapshot
+from ..persistence.archive import AnalysisSnapshot, Attempt
 from ..persistence.storage import CorruptState, JsonStore
 
 if TYPE_CHECKING:
@@ -23,6 +23,18 @@ FIELDS = {"relevance": "relevance", "summary": "summary", "action_router": "acti
           "task_extraction": "task_extraction", "event_extraction": "event_extraction"}
 Index = dict[bytes, tuple[str, str, bytes]]
 _current: ContextVar[Scope | None] = ContextVar("analysis_scope", default=None)
+
+
+_attempt: ContextVar[Attempt | None] = ContextVar("attempt", default=None)
+
+
+def track(step: ClassifiedRun, provider: str) -> None:
+    attempt = _attempt.get()
+    if attempt is not None:
+        kinds = sorted(set(step.payload) & {"mail", "summary", "relevance", "attachments", "instructions"})
+        if step.images:
+            kinds.append("images")
+        attempt.pending.append(f"{step.step} · {provider} · {', '.join(kinds)}")
 
 
 def digest(value: Any) -> bytes:
@@ -71,11 +83,13 @@ class Scope:
 @contextmanager
 def scope(owner: Orchestrator, run: ProcessingRun, fetched: FetchedMail) -> Iterator[None]:
     enabled = fetched.raw and not fetched.oversized_attachments and run.state.analysis_round == 1
+    tracking = _attempt.set(run.attempt)
     token = _current.set(Scope(owner, run, fetched) if enabled else None)
     try:
         yield
     finally:
         _current.reset(token)
+        _attempt.reset(tracking)
 
 
 def reuse(step: ClassifiedRun) -> tuple[str, Any]:
@@ -85,6 +99,7 @@ def reuse(step: ClassifiedRun) -> tuple[str, Any]:
     key = active.key(step)
     previous = active.lookup(key, FIELDS[step.step])
     if previous is not None:
+        track(step, "reuse")
         return previous
     call, result = step.execute()
     if step.repair is None:

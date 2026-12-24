@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.1.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.1.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.1.1 zeigt pro Mail die letzten 50 Verarbeitungsversuche mit Zeiten, KI-Datenarten und Wiederverwendung innerhalb der Verlaufsfrist.
 
 Version 10.1.0 prüft unter Verbindungen aktive Postfächer einzeln oder nacheinander und zeigt je Konto den letzten Erfolg, Anmelde- und Ordnerfehler sowie Zeitüberschreitungen.
 

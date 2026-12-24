@@ -21,7 +21,7 @@ from ..domain.proposal import (
 from ..domain.revision_errors import ContradictoryRevision, TechnicalRevisionError
 from ..llm.adapter import RetryableError
 from ..llm.openrouter import InvalidJson, ProviderResponseInvalid
-from .analysis_reuse import reuse
+from .analysis_reuse import reuse, track
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -232,6 +232,7 @@ class ClassifiedRun:
             request_prompt = f"{self.prompt}\n\n{SCHEMA_REPAIR_INSTRUCTION}"
         guarded = {"settings_help", "decision_rule_learning", "archive_question"}
         guard_arguments: dict[str, Any] = {"before_call": self.before_call} if self.step in guarded else {}
+        track(self, type(self.client).__name__)
         return self.client.complete(
             route.model, route.parameters, request_prompt, request_payload, stage=self.step,
             retry_type=retry_type, retry_number=retry_number,

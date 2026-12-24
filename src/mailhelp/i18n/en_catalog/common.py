@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Abruf': 'Retrieval',
+    'Fortsetzung': 'Resumed',
+    'Wiederverwendet': 'Reused',
+    'Verarbeitung über alle Versuche': 'Processing attempts',
+    'Keine gespeicherten Versuchszeiten.': 'No attempt times available.',
     'Zeitlimit erreicht': 'Time limit reached',
     'Zuletzt erfolgreich': 'Last successful check',
     'Backupfrist unbekannt': 'Backup retention unknown',

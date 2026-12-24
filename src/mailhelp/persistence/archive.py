@@ -40,7 +40,23 @@ class HistoryEvent(BaseModel):
     at: AwareDatetime
 
 
+class StageRecord(BaseModel):
+    stage: str
+    outcome: str
+    started_wall: float
+    duration_ms: float
+    calls: list[str] = Field(default_factory=list)
+
+
+class Attempt(BaseModel):
+    analysis_round: int
+    reason: str
+    pending: list[str] = Field(default_factory=list, exclude=True)
+    stages: list[StageRecord] = Field(default_factory=list)
+
+
 class HistorySnapshot(BaseModel):
+    attempts: list[Attempt] = Field(default_factory=list)
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal[1] = 1
     events: list[HistoryEvent] = Field(default_factory=list)
@@ -102,3 +118,11 @@ def append_event(store: JsonStore, mail_id: str, event: HistoryEvent) -> None:
         return
     history.events.append(event)
     store.save(name, history.model_dump(mode="json"))
+
+
+def record_attempt(store: JsonStore, mail_id: str, attempt: Attempt) -> None:
+    name = f"history-{mail_id}"
+    with store.locked():
+        history = HistorySnapshot.model_validate(store.load(name) or {})
+        history.attempts = [*history.attempts[-49:], attempt]
+        store.save(name, history.model_dump(mode="json"))

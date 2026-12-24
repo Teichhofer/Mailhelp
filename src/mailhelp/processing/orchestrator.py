@@ -30,7 +30,7 @@ from ..llm.decisions import DecisionPrompts, relevance_fingerprint
 from ..logging import EventLogger, NullLogger
 from ..mailbox.imap import FetchedMail
 from ..mailbox.mailbox_settings import effective_settings, effective_topics, mailbox_fingerprint, mailbox_topic_policy
-from ..persistence.archive import record_analysis
+from ..persistence.archive import Attempt, StageRecord, record_analysis, record_attempt
 from ..persistence.storage import JsonStore
 from ..proposals.invitation_match import InvitationMatcher
 from ..proposals.precheck import DuplicatePreCheckService
@@ -278,17 +278,27 @@ class Orchestrator:
     def _time(self, run: ProcessingRun) -> None:
         """6.1.6: one clock per pass; a mail whose preparation is already done is resumed."""
         state = run.state
-        run.timer = StageClock(lambda record: self.logger.event("INFO", "orchestrator", "stage_finished", **record),
+        reason = "retry" if state.error else "resume" if state.steps.preparation == "completed" else "fetch"
+        attempt = run.attempt = Attempt(analysis_round=state.analysis_round, reason=reason)
+
+        def emit(record: dict[str, Any]) -> None:
+            attempt.stages.append(StageRecord(**record, calls=attempt.pending))
+            attempt.pending.clear()
+            self.logger.event("INFO", "orchestrator", "stage_finished", **record)
+
+        run.timer = StageClock(emit,
                                state.id, state.analysis_round, state.steps.preparation == "completed")
         run.timer.enter(run.stage.value)
 
-    @staticmethod
-    def _stop(run: ProcessingRun, outcome: ProcessingOutcome) -> None:
+    def _stop(self, run: ProcessingRun, outcome: ProcessingOutcome) -> None:
         assert run.timer is not None  # set by _time() before the pipeline runs
         if outcome == ProcessingOutcome.COMPLETED:
             run.timer.finish("completed", final=True)
         else:
             run.timer.finish("deferred" if outcome == ProcessingOutcome.WAITING else "failed")
+
+        assert run.attempt is not None
+        record_attempt(self.store, run.state.id, run.attempt)
 
     def remember_topics(self, state: MailState) -> None:
         """Keep the topics of the state's configuration, so a resumed mail uses the same ones."""

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from .. import state_names
 from ..domain.mail import MailState
 from ..i18n import heading, msg, stored, tr
-from ..persistence.archive import AnalysisSnapshot
+from ..persistence.archive import AnalysisSnapshot, HistorySnapshot
 from ..persistence.storage import CorruptState
 from ..review.consistency import hints
 from ..review.error_reporting import error_report, retry_pending
@@ -16,6 +16,7 @@ from ..review.explanation import explain
 from ..review.queries import ArchiveQuery
 from .actions import failure_forms, result_kind
 from .archive_pages import analysis_section, mail_list_page, processing_path_section, revisions_list
+from .attempts import timeline
 from .auth import WebSession
 from .failure_batch import batch_links, group_panel
 from .failure_selection import parse
@@ -167,12 +168,13 @@ class MailArchiveSite:
         try:
             state = store.peek_model(state_names.mail(mail_id), MailState)
             snapshot = store.peek_model(f"analysis-{mail_id}", AnalysisSnapshot)
+            history = store.peek_model(f"history-{mail_id}", HistorySnapshot)
         except CorruptState:
             return notice(tr("Verarbeitungsweg beschädigt; bitte Protokolle prüfen."), "error")
         if state is None:
             return ""
         topics = snapshot.topics if snapshot is not None else {}
-        return processing_path_section(explain(state), topics, hints(state))
+        return processing_path_section(explain(state), topics, hints(state)) + timeline(history)
 
     def revisions(self, mail_id: str, proposal_id: str) -> str:
         """Recorded events of one proposal with links to every stored version."""

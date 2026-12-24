@@ -18,6 +18,7 @@ from ..mailbox.imap import FetchedMail
 from ..mailbox.mime import extract_display_headers, extract_list_signals, prepare
 from ..mailbox.sender_filter import prefilter, record_hit
 from ..notifications.briefing_identity import is_own_briefing
+from ..persistence.archive import Attempt
 from . import pipeline_failures, pipeline_proposals
 from .instructions import explains_instructions
 from .perspective import Perspective, read_perspective
@@ -57,6 +58,7 @@ class ProcessingRun:
     started: float
     # 6.1.6: measures each step; every assignment to ``stage`` starts the next one.
     timer: StageClock | None = None
+    attempt: Attempt | None = None
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name == "stage" and self.__dict__.get("timer") is not None:

@@ -5803,3 +5803,7 @@ Mailhelp dokumentiert den geprüften Wechsel auf 10.0.0 für Produktion, Demo un
 ## 10.1.0 – AP 03 – Verbindungen für jedes Postfach getrennt prüfen
 
 Mailhelp prüft unter Verbindungen aktive Postfächer einzeln oder nacheinander und zeigt je Konto den letzten Erfolg, Anmelde- und Ordnerfehler sowie Zeitüberschreitungen.
+
+## 10.1.1 – AP 06 – Verarbeitungshistorie einer Mail über alle Versuche zeigen
+
+Mailhelp zeigt pro Mail die letzten 50 Verarbeitungsversuche mit Zeiten, KI-Datenarten und Wiederverwendung innerhalb der Verlaufsfrist.
