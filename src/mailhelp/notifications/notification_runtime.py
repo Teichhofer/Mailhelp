@@ -17,6 +17,7 @@ from ..review.commands import CommandSource, ReviewCommand
 from ..review.inbox import COMMAND_INBOX, CommandInbox, CommandInboxState
 from ..review.results import ReviewResult
 from ..review.views import ProposalView, ReviewViews
+from . import outages
 from .briefing import DailyBriefingService
 from .draft_preview import summary as draft_summary
 from .draft_preview import visible as draft_visible
@@ -133,6 +134,8 @@ class NotificationRuntime:
             entry = self.site.commands.get(item.reference)
             return entry is not None and entry.result is not None
         health = self.app.store.load("service-health", {"errors": {}, "version": 0})
+        if item.reference.startswith("outage:"):
+            return item.reference in outages.due(self)
         if item.reference.startswith("service:"):
             return item.reference.removeprefix("service:") in health["errors"] and item.version == health["version"]
         return any(row.reference == item.reference for row in self.site.views.system(self.queue.clock()).errors)
@@ -241,6 +244,8 @@ class NotificationRuntime:
         for row in self.site.views.system(self.queue.clock()).errors:
             self.queue.enqueue("system_errors", row.reference, mailbox_id=self.mailbox_of(row.mail_id))
         health = self.app.store.load("service-health", {"errors": {}, "version": 0})
+        for reference, mailbox in outages.due(self).items():
+            self.queue.enqueue("system_errors", reference, mailbox_id=mailbox)
         for name in health["errors"]:
             number = next((box.id for box in self.app.settings.imap.enabled_mailboxes()
                 if name.rsplit(":", 1)[-1] == str(box.target_profile)), 1)

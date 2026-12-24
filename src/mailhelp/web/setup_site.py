@@ -123,6 +123,7 @@ LABELS = {
     "notifications.delivery.initial_backoff_seconds": msg("Zustellung: erste Wartezeit (Sekunden)"),
     "notifications.delivery.max_backoff_seconds": msg("Zustellung: längste Wartezeit (Sekunden)"),
     "notifications.delivery.history_days": msg("Zustellhistorie aufbewahren (Tage)"),
+    "notifications.delivery.outage_minutes": msg("Ausfallwarnung nach Minuten"),
     "notifications.delivery.max_pending": msg("Zustellung: höchstens wartende Meldungen"),
 }
 # 8.5: what a choice means instead of its stored value; the value sent stays the same.
@@ -464,7 +465,7 @@ class SetupSite:
         fields = tuple(f"notifications.categories.{name}" for name in CATEGORIES) + FIELDS[5]
         fields += tuple("notifications.delivery." + name for name in
                         ("max_attempts", "initial_backoff_seconds", "max_backoff_seconds",
-                         "history_days", "max_pending"))
+                         "history_days", "max_pending", "outage_minutes"))
         body += self._fields(session, fields, 5)
         body += tr(
             '<p><a class="button primary" href="/einrichtung">Differenz prüfen und ausdrücklich übernehmen</a></p>'

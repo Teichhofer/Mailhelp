@@ -1091,6 +1091,16 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "Wartezeit vor der Ausfallwarnung in Minuten, 1–10080. Standard 30.",
+  "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
+  "id": "setting:notifications.delivery.outage_minutes",
+  "key": "notifications.delivery.outage_minutes",
+  "label": "notifications.delivery.outage_minutes",
+  "path": "Datei",
+  "summary": "Datei: Wartezeit vor der Ausfallwarnung in Minuten, 1–10080."
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Betriebsfehler auch in der Ruhezeit melden; Standard aus.",
   "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
   "id": "setting:notifications.quiet_hours.allow_system_errors",

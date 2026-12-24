@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.1.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.1.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.1.4 warnt nach standardmäßig 30 Minuten über die aktivierten Kanäle für Betriebsprobleme. Die Zustellhistorie schützt vor Wiederholungen.
 
 Version 10.1.3 bündelt aktuelle Störungen unter /probleme. Status und Banner führen zur Übersicht oder zum betroffenen Fall mit rollenabhängigen Lösungswegen.
 

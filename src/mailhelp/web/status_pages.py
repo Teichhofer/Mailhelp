@@ -64,6 +64,7 @@ class ServiceInfo:
     acceptance_latencies: dict[str, float] | None = None
     push_warnings: tuple[str, ...] = ()
     inventory: str = ""
+    delivery_errors: int = 0
 
 
 RUNTIME_STAGES = {
@@ -459,6 +460,9 @@ def status_page(run: RunStatus, overview: Overview, configured_timezone: str,
     parts.append(_verdict(overview, system, info))
     parts.extend(_error_section(system, zone))
     parts.append(info.inventory)
+    if info.delivery_errors:
+        parts.append('<p><a href="/benachrichtigungen">' +
+                     e(tr("Ausfallwarnungen mit Zustellproblemen: {n}", n=info.delivery_errors)) + "</a></p>")
     parts.append(_status_links(overview, system, info))
     parts.extend(_progress(run, info, zone))
     parts.append(

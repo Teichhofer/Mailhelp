@@ -1091,6 +1091,16 @@
  },
  {
   "area": "Other settings",
+  "help": "Minutes before an outage alert, 1–10080. Default 30.",
+  "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
+  "id": "setting:notifications.delivery.outage_minutes",
+  "key": "notifications.delivery.outage_minutes",
+  "label": "notifications.delivery.outage_minutes",
+  "path": "File",
+  "summary": "Minutes before an outage alert, 1–10080. Default 30."
+ },
+ {
+  "area": "Other settings",
   "help": "Report system errors also during quiet hours; default off.",
   "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
   "id": "setting:notifications.quiet_hours.allow_system_errors",

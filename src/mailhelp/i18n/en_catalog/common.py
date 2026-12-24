@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Ausfallwarnungen mit Zustellproblemen: {n}': 'Outage alerts with delivery problems: {n}',
+    'Ausfallwarnung nach Minuten': 'Outage alert after minutes',
     'Alle Probleme anzeigen': 'Show all problems',
     'Keine aktuellen Probleme in dieser Ansicht.': 'No active problems in this view.',
     'Ursachen und nächste Schritte': 'Causes and next steps',

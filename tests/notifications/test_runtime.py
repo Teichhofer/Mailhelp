@@ -545,3 +545,34 @@ def test_several_mailboxes_are_built_labelled_and_fail_independently(tmp_path, m
         assert site.views.mailboxes == site.archive.queries.mailboxes == expected
         assert app.dialog.presenter.mailbox_of(NS(source_mail_id="f" * 24)) == ""
         assert app.store.load("service-health")["errors"] == {"imap": "auth"}
+
+
+def test_outage_waits_survives_restart_and_rearms_after_recovery(runtime):
+    from datetime import UTC, datetime, timedelta
+
+    from mailhelp.support.connection_health import ConnectionHealthRecorder
+
+    now = datetime(2026, 12, 24, 10, tzinfo=UTC)
+    recorder = ConnectionHealthRecorder(runtime.app.store, lambda: now)
+    data = {"service": "google_calendar", "profile": 1}
+    recorder.observe("authentication_failed", data)
+    svc = runtime.runtime
+    svc.queue.clock = lambda: now
+    now += timedelta(minutes=29)
+    svc.tick()
+    assert not any(i.reference.startswith("outage:") for i in svc.queue.state().entries.values())
+    now += timedelta(minutes=1)
+    svc.tick()
+    restarted = NotificationRuntime(runtime.app, runtime.web.site)
+    restarted.queue.clock = lambda: now
+    restarted.tick()
+    alerts = [i for i in svc.queue.state().entries.values() if i.reference.startswith("outage:")]
+    assert len(alerts) == 1 and alerts[0].attempts == 1 and restarted.relevant(alerts[0])
+    now += timedelta(minutes=1)
+    recorder.observe("access_confirmed", data)
+    assert not restarted.relevant(alerts[0])
+    now += timedelta(minutes=1)
+    recorder.observe("authentication_failed", data)
+    now += timedelta(minutes=31)
+    restarted.tick()
+    assert len([i for i in svc.queue.state().entries.values() if i.reference.startswith("outage:")]) == 2

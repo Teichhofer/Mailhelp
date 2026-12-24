@@ -50,6 +50,7 @@ class Categories(ProfileModel):
 
 
 class DeliverySettings(ProfileModel):
+    outage_minutes: int = Field(default=30, ge=1, le=10080)
     max_attempts: int = Field(default=3, ge=1, le=10)
     initial_backoff_seconds: int = Field(default=30, ge=1, le=86400)
     max_backoff_seconds: int = Field(default=900, ge=1, le=86400)

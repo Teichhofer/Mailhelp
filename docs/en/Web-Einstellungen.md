@@ -800,6 +800,7 @@ Under **Settings → Notifications** and in the initial setup. If the entire `no
 | `notifications.delivery.initial_backoff_seconds` | Wait time before the second attempt, 1–86400 seconds; default 30. | Notifications |
 | `notifications.delivery.max_backoff_seconds` | Longest wait time between attempts, 1–86400 seconds; default 900. | Notifications |
 | `notifications.delivery.max_pending` | Maximum queued notifications, 1–100000; default 1000. | Notifications |
+| `notifications.delivery.outage_minutes` | Minutes before an outage alert, 1–10080. Default 30. | Notifications |
 | `notifications.delivery.history_days` | Retention of delivery history, 1–3650 days; default 30. | Notifications |
 
 ### AI integration, reanalysis and verification <!-- mailhelp-id:web-einstellungen/ki-anbindung-nachanalyse-und-nachpruefung -->

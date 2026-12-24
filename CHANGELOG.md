@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.1.4 – AP 04 – Bei längerem Verbindungsausfall gezielt warnen
+
+- Mailhelp warnt nach standardmäßig 30 Minuten über die aktivierten Kanäle für Betriebsprobleme. Die Zustellhistorie schützt vor Wiederholungen.
+
 ## 10.1.3 – AP 01 – Alle aktiven Probleme mit Auswirkung und Lösung bündeln
 
 - Mailhelp bündelt aktuelle Störungen unter /probleme. Status und Banner führen zur Übersicht oder zum betroffenen Fall mit rollenabhängigen Lösungswegen.

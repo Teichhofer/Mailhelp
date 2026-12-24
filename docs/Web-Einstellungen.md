@@ -809,6 +809,7 @@ zusätzlich per Push, falls aktiv) mit Inhalt `summary`. Ist der Block vorhanden
 | `notifications.delivery.initial_backoff_seconds` | Wartezeit vor dem zweiten Versuch, 1–86400 Sekunden; Standard 30. | Benachrichtigungen |
 | `notifications.delivery.max_backoff_seconds` | Längste Wartezeit zwischen Versuchen, 1–86400 Sekunden; Standard 900. | Benachrichtigungen |
 | `notifications.delivery.max_pending` | Höchstens wartende Meldungen, 1–100000; Standard 1000. | Benachrichtigungen |
+| `notifications.delivery.outage_minutes` | Wartezeit vor der Ausfallwarnung in Minuten, 1–10080. Standard 30. | Benachrichtigungen |
 | `notifications.delivery.history_days` | Aufbewahrung des Zustellverlaufs, 1–3650 Tage; Standard 30. | Benachrichtigungen |
 
 ### KI-Anbindung, Nachanalyse und Nachprüfung
