@@ -48,6 +48,19 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 
 | Dokument | Inhalt |
 | :--- | :--- |
+| [Gesamtplan bis 11.0](Planung-bis-11.0.md) | 38 Funktionen, zwei Betriebsprüfungen und drei Freigabeschritte mit eigenen Commits |
+| [Planung 10.1](Planung-10.1.md) | Stabilität, Fehlerbehandlung und Überwachung |
+| [Planung 10.2](Planung-10.2.md) | Wiedervorlage und Nachverfolgung |
+| [Planung 10.3](Planung-10.3.md) | Mailverläufe und eigene Zusagen |
+| [Planung 10.4](Planung-10.4.md) | Vorgangsverwaltung und Fristen |
+| [Planung 10.5](Planung-10.5.md) | KI-Qualität und persönliche Intelligenz |
+| [Planung 10.6](Planung-10.6.md) | Kalender und intelligente Zeitplanung |
+| [Planung 10.7](Planung-10.7.md) | Dashboard und Bedienkomfort |
+| [Planung 10.8](Planung-10.8.md) | Dokumentenmanagement |
+| [Planung 10.9](Planung-10.9.md) | Datenschutz und Sicherheit |
+| [Planung 10.10](Planung-10.10.md) | Kosten- und Leistungsoptimierung |
+| [Planung 10.11](Planung-10.11.md) | Kundenverwaltung und Betrieb |
+| [Planung 11.0](Planung-11.0.md) | Gesamtabnahme und persönlicher Organisationsassistent |
 | [Gesamtplan bis 10.0](Planung-bis-10.0.md) | 34 Funktionen und drei Freigabeschritte von 9.9 bis 10.0, Commit- und Prüfregeln, Zuordnung der Arbeitspakete |
 | [Planung 10.0](Planung-10.0.md), [Release 10.0](Release-10.0.md) | Upgrade und Rückkehr proben, Bedienwege und Störungen abnehmen, Release freigeben |
 | [Planung 9.14](Planung-9.14.md), [Release 9.14](Release-9.14.md) | Datenschutz-Dashboard mit Löschfristen |
