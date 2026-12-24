@@ -111,8 +111,8 @@ def test_without_configuration_or_setup_runtime_the_page_still_answers(profiled)
 
 def test_a_check_returns_only_to_the_connections_page(profiled):
     web = profiled.web
-    form = web.form(PATH, action=CHECK, name="imap")
+    form = web.form(PATH, action=CHECK, name="imap:1")
     assert web.browser.request("POST", CHECK, form).headers["Location"] == PATH
-    form = web.form(PATH, action=CHECK, name="imap")
+    form = web.form(PATH, action=CHECK, name="imap:1")
     elsewhere = {**form, "zurueck": "https://example.invalid/"}
     assert web.browser.request("POST", CHECK, elsewhere).headers["Location"] == "/einstellungen/postfaecher"

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Zeitlimit erreicht': 'Time limit reached',
+    'Zuletzt erfolgreich': 'Last successful check',
     'Backupfrist unbekannt': 'Backup retention unknown',
     'Separate Sicherung · Wiederherstellung': 'Separate backup · recovery',
     'Backups': 'Backups',

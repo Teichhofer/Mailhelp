@@ -195,6 +195,11 @@ class ConnectionsSite:
         else:
             shown, when = e(tr(account.inactive)), "–"
         facts = [(tr("Zustand"), shown), (tr("Letzte Prüfung"), e(when)), (tr("Umfang"), e(row.scope))]
+        result = states.checks.get(account.key)
+        if result is not None and result.last_success:
+            facts.append((tr("Zuletzt erfolgreich"), e(format_datetime_local(result.last_success, zone))))
+        if result is not None and result.code == "timeout":
+            facts.append((tr("Letzte Prüfung"), e(tr("Zeitlimit erreicht"))))
         if row.target:
             facts.append((tr("Ziel"), e(row.target)))
         allowed = [(href, label) for href, label in row.actions

@@ -55,7 +55,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 
 | AP | Zielversion | Ergebnis | Status |
 | --- | --- | --- | --- |
-| [03](Planung-10.1.md#ap-03) | 10.1.0 | Verbindungen für jedes Postfach getrennt prüfen | Offen |
+| [03](Planung-10.1.md#ap-03) | 10.1.0 | Verbindungen für jedes Postfach getrennt prüfen | In Prüfung |
 | [06](Planung-10.1.md#ap-06) | 10.1.1 | Verarbeitungshistorie einer Mail über alle Versuche zeigen | Offen |
 | [05](Planung-10.1.md#ap-05) | 10.1.2 | Lücken in der Mailverarbeitung erkennen | Offen |
 | [01](Planung-10.1.md#ap-01) | 10.1.3 | Alle aktiven Probleme mit Auswirkung und Lösung bündeln | Offen |

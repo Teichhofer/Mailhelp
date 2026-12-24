@@ -22,6 +22,7 @@ from ..config import (
 )
 from ..external.providers import build_writers
 from ..mailbox import iserv as iserv_module
+from ..mailbox.imap import FolderNotReadable, ImapLoginRejected
 from ..mailbox.iserv import IServSignInError
 from ..mailbox.mailbox_settings import active_profiles, target_profiles
 from ..persistence.storage import atomic_replace
@@ -51,13 +52,32 @@ class SetupRuntime:
     def update_profile_checks(self) -> None:
         configured = target_profiles(self.setup.draft_settings())
         for name in list(self.diagnostics.checks):
-            if name.startswith(("calendar:", "tasks:")):
+            if name.startswith(("calendar:", "tasks:", "imap:")):
                 del self.diagnostics.checks[name]
+        for box in self.setup.draft_settings().imap.enabled_mailboxes():
+            self.diagnostics.checks[f"imap:{box.id}"] = self._mailbox_checker(box.id)
         for number, target in configured.items():
             if self.setup.draft_settings().target_profiles:
                 self.diagnostics.checks[f"calendar:{number}"] = self._profile_checker(number, "calendar")
                 if target.has_tasks:  # 9.10.4: nothing to check without a task service
                     self.diagnostics.checks[f"tasks:{number}"] = self._profile_checker(number, "tasks")
+
+    def _mailbox_checker(self, number: int) -> Callable[[str], CheckOutcome]:
+        def check(actor: str) -> CheckOutcome:
+            cfg = self.setup.draft_settings()
+            credentials = self.credentials(cfg)
+            if credentials is None or number not in credentials.imap:
+                return "failed", "auth"
+            box = cfg.imap.mailbox(number)
+            try:
+                with _reader(cfg, credentials, box) as reader:
+                    reader.check_access(box.folders)
+            except ImapLoginRejected:
+                return "failed", "auth"
+            except FolderNotReadable:
+                return "failed", "permission"
+            return "ready", ""
+        return check
 
     def _profile_checker(self, number: int, role: str) -> Callable[[str], CheckOutcome]:
         return lambda actor: self.profile_check(number, role)

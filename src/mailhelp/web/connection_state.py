@@ -108,7 +108,7 @@ def checks_of(key: str) -> tuple[str, ...]:
     """The names of the read-only checks that cover the connection *key* (``service:number``)."""
     service, _, number = key.partition(":")
     if service == "imap":
-        return ("imap",)
+        return (key, "imap")
     names = []
     if service in _CALENDARS:
         names = [f"calendar:{number}"] + (["calendar"] if number == "1" else [])
@@ -148,7 +148,8 @@ class ConnectionStates:
         observed = from_observed(self.observed.get(key, {}))
         if key in self.failed_mailboxes:
             return ConnectionState("limited", tr(_FOLDER), observed.at)
-        found = [from_check(self.checks[name]) for name in checks_of(key) if name in self.checks]
+        names = (key,) if key in self.checks else checks_of(key)
+        found = [from_check(self.checks[name]) for name in names if name in self.checks]
         dated = [(state.at, state) for state in (observed, *found) if state.at is not None]
         if dated:
             return max(dated, key=lambda pair: pair[0])[1]  # on a tie the observed contact stays first

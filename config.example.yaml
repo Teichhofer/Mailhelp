@@ -585,3 +585,5 @@ demo_analytics:
   enabled: false
   measurement_id: ""
 
+
+# 10.1.0 – prüft unter Verbindungen aktive Postfächer einzeln oder nacheinander und zeigt je Konto den letzten Erfolg, Anmelde- und Ordnerfehler sowie Zeitüberschreitungen.

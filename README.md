@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.0.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.1.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.1.0 prüft unter Verbindungen aktive Postfächer einzeln oder nacheinander und zeigt je Konto den letzten Erfolg, Anmelde- und Ordnerfehler sowie Zeitüberschreitungen.
 
 Version 10.0.2 dokumentiert den geprüften Wechsel auf 10.0.0 für Produktion, Demo und Kundeninstanz sowie Sicherungen und Rückkehr auf 9.12.4.
 

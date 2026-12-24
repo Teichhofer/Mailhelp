@@ -40,6 +40,7 @@ HELP = {"": "Keine weitere Maßnahme erforderlich.",
 class DiagnosticResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Literal["unchecked", "running", "ready", "limited", "failed", "disabled"] = "unchecked"
+    last_success: datetime | None = None
     checked_at: datetime | None = None
     duration_ms: int = Field(default=0, ge=0)
     config_revision: str = Field(default="", pattern=r"^(?:[a-f0-9]{64})?$")
@@ -117,13 +118,15 @@ class DiagnosticsService:
             state.version += 1
             state.operations[operation] = signature
             state.operations = dict(list(state.operations.items())[-500:])
-            state.results[name] = DiagnosticResult(status="running")
+            previous = state.results.get(name, DiagnosticResult())
+            revision = self.revision()
+            success = previous.last_success if previous.config_revision == revision else None
+            state.results[name] = DiagnosticResult(status="running", config_revision=revision, last_success=success)
             self._save(state)
             self._busy.add(name)
         completed = Event()
         outcome: list[tuple[str, str]] = []
         started = time.monotonic()
-        revision = self.revision()
         def execute() -> None:
             try:
                 if not self.active(actor):
@@ -141,7 +144,9 @@ class DiagnosticsService:
             status, code = "failed", "configuration"
         with self._lock:
             state = self.state()
-            state.results[name] = DiagnosticResult(status=status, code=code, checked_at=self.clock(),
+            checked = self.clock()
+            state.results[name] = DiagnosticResult(status=status, code=code, checked_at=checked,
+                                                   last_success=checked if status == "ready" else success,
                                                    config_revision=revision,
                                                    duration_ms=int((time.monotonic() - started) * 1000))
             self._save(state)

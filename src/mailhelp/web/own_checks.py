@@ -22,7 +22,7 @@ from .forms import post_form
 from .http import Response
 from .pages import e, layout, notice
 
-OWN_CHECKS = re.compile(r"imap|calendar|todoist|(?:calendar|tasks):[1-9][0-9]?")
+OWN_CHECKS = re.compile(r"imap|calendar|todoist|(?:imap|calendar|tasks):[1-9][0-9]?")
 PATH = "/einstellungen/verbindungen/pruefen"
 BACK = ("/einstellungen/postfaecher", "/einstellungen/zielprofile", "/einstellungen/verbindungen")
 COOLDOWN_SECONDS, BUDGET_SECONDS = 15.0, 30.0
@@ -32,14 +32,19 @@ def label(name: str) -> str:
     if name == "imap":
         return tr("Postfächer")
     number = name.split(":")[1] if ":" in name else "1"
+    if name.startswith("imap:"):
+        return tr("Postfach {number}", number=number)
     if name.startswith("calendar"):
         return tr("Kalender (Zielprofil {p0})", p0=number)
     return tr("Aufgaben (Zielprofil {p0})", p0=number)
 
 
-def names(runtime: Any) -> list[str]:
+def names(runtime: Any, back: str = "") -> list[str]:
     runtime.update_profile_checks()
-    return [name for name in runtime.diagnostics.checks if OWN_CHECKS.fullmatch(name)]
+    available = [name for name in runtime.diagnostics.checks if OWN_CHECKS.fullmatch(name)]
+    if back == BACK[2] and any(name.startswith("imap:") for name in available):
+        return sorted((name for name in available if name != "imap"), key=lambda n: not n.startswith("imap:"))
+    return [name for name in available if not name.startswith("imap:")]
 
 
 def results(states: ConnectionStates, shown: list[str]) -> str:
@@ -51,7 +56,7 @@ def results(states: ConnectionStates, shown: list[str]) -> str:
 
 def section(runtime: Any, csrf: str, back: str, states: ConnectionStates) -> str:
     """Results of the last checks and the button for a new read-only pass."""
-    shown = names(runtime)
+    shown = names(runtime, back)
     return (tr('<section class="card"><h2>Eigene Verbindungen</h2><p>Prüft lesend, ob Postfächer, Kalender und '
                'Aufgabenlisten erreichbar sind. Es wird nichts angelegt oder gesendet.</p>')
             + results(states, shown)
@@ -89,7 +94,7 @@ class OwnChecks:
             self._last[session.id] = now
         try:
             diagnostics = runtime.diagnostics
-            for name in names(runtime):
+            for name in names(runtime, back):
                 if self.clock() - now >= BUDGET_SECONDS:
                     break  # the remaining ones keep their last result
                 child = hashlib.sha256(f"{key}:{name}".encode()).hexdigest()[:40]

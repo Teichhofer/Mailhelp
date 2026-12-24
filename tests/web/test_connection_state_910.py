@@ -109,7 +109,7 @@ def test_an_observed_contact_maps_to_one_state():
 
 
 def test_the_checks_that_cover_a_connection():
-    assert checks_of("imap:2") == ("imap",)
+    assert checks_of("imap:2") == ("imap:2", "imap")
     assert checks_of("google_calendar:1") == ("calendar:1", "calendar")
     assert checks_of("outlook_calendar:2") == ("calendar:2",)
     assert checks_of("todoist:1") == ("tasks:1", "todoist")
