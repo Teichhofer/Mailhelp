@@ -1645,6 +1645,18 @@
   "title": "Sender rules from decisions"
  },
  {
+  "id": "bedienung/kontextwissen",
+  "path": [
+   "Everyday operation",
+   "Learning mode (learning function)",
+   "Context knowledge"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.5.2 you confirm under **Learning → Context knowledge** (`/kontext`) who and what appears in your emails under which name: people, institutions and projects with aliases and abbreviations (such as *KGS*), a relation in your own words and a “Scope” – everywhere or only in one project. Every entry shows its origin (entered by you, with the date).\n\n1. “Add” creates an entry; it acts only after “Release for the analysis”. “Stop using” withdraws the release without deleting the entry.\n2. A released entry adds a source from your context knowledge to a proposal that uses one of its aliases. It changes no field; if the email names the full name itself, the email prevails.\n3. If the email belongs to a project through its case, the entries of that project come first, then those for everywhere. If two entries fit then, or only entries of other projects, the card asks who or what is meant.\n4. Archive questions with an alias are also searched with the full name, which is named below the question.\n5. “Remove alias” and “Delete entry” act at once: an archive answer already shown that used the alias disappears as well.",
+  "title": "Context knowledge"
+ },
+ {
   "id": "bedienung/fragen-zum-mailarchiv",
   "path": [
    "Everyday operation",

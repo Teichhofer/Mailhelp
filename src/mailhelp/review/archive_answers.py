@@ -266,6 +266,8 @@ class Answer:
     uncertain: tuple[str, ...] = ()
     failed: bool = False
     source_digest: bytes = b""
+    # 10.5.2: names from released context the question was also asked with.
+    context: tuple[str, ...] = ()
 
     @property
     def open(self) -> bool:

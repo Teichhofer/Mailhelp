@@ -40,6 +40,8 @@ def test_persistence_boundary_is_explicit_and_preserves_json_schemas():
         "FollowUpState",
         # 10.4.0 and 10.4.1
         "CaseState", "ProjectState",
+        # 10.5.2: personal context knowledge.
+        "ContextState",
         # 10.3.0: own sent messages read for the conversation.
         "SentArchive"}
     # 5.1.2 re-analysis jobs and 5.2.0 write verifications are stored files as well.

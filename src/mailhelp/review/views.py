@@ -17,6 +17,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from .. import state_names
+from ..domain.context import Hint
 from ..domain.mail import MailState
 from ..domain.prepared import PreparedMail
 from ..domain.processing import (
@@ -42,7 +43,7 @@ from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
-from . import field_evidence, sent_release
+from . import context, field_evidence, sent_release
 from .calendar_display import affected, candidate_label, compared
 from .cards import answer_example, card_content, display_question, sender_name, yes_no_question
 from .commands import CommandKind
@@ -237,7 +238,8 @@ class ReviewViews:
             current = gate is not None and (gate.mail_id, gate.proposal_id) == (mail_id, proposal_id)
             queued = any((entry.mail_id, entry.proposal_id, entry.version) ==
                          (mail_id, proposal_id, item.version) for entry in outbox.entries)
-            return self._view(item, mail, clarification, pointer, current, queued, self._verification(reader, item))
+            return self._view(item, mail, clarification, pointer, current, queued, self._verification(reader, item),
+                              context.resolver(self.store))
 
     def system(self, now: datetime | None = None) -> SystemStatus:
         """Operating figures from the stored state; nothing is changed."""
@@ -378,6 +380,8 @@ class ReviewViews:
         gate = outbox.active
         mails: dict[str, _MailSummary | None] = {}
         result = []
+        # 10.5.2: context, cases and projects are read once for all proposals.
+        hints = context.resolver(self.store)
         for name in reader.names(state_names.PROPOSAL_PREFIX):
             if state_names.is_proposal_snapshot(name):
                 continue
@@ -394,7 +398,8 @@ class ReviewViews:
             current = (gate is not None and gate.kind == "proposal"
                        and (gate.mail_id, gate.proposal_id) == (mail_id, proposal.id))
             view = self._view(proposal, mail, clarification, pointer, current,
-                              (mail_id, proposal.id, proposal.version) in queued, self._verification(reader, proposal))
+                              (mail_id, proposal.id, proposal.version) in queued, self._verification(reader, proposal),
+                              hints)
             result.append((view, _mail_position(mail, proposal)))
             if proposal.start is not None or proposal.due is not None:
                 agenda.append(AgendaEntry(mail_id, proposal.id, proposal.kind.value, view.card.title, proposal.status,
@@ -414,7 +419,8 @@ class ReviewViews:
     def _view(self, proposal: Proposal, mail: MailState | _MailSummary | None,
               clarification: ProposalClarificationState | None,
               pointer: TelegramDialogState, current: bool, queued: bool,
-              verification: VerificationSummary | None = None) -> ProposalView:
+              verification: VerificationSummary | None,
+              hints: Callable[[Proposal], tuple[Hint, ...]]) -> ProposalView:
         # 10.5.0: a passage of a sent message whose release was revoked is not shown as the backing of a field.
         shown = not sent_release.blocked(proposal, self.sent_available)
         proposal = sent_release.visible(proposal, self.sent_available)
@@ -488,6 +494,7 @@ class ReviewViews:
                 proposal, mail.facts if isinstance(mail, _MailSummary) else
                 facts_of(mail) if mail is not None else field_evidence.UNREADABLE,
                 ZoneInfo(self.configured_timezone), shown=shown),
+            context_hints=hints(proposal),
         )
 
     def _state_and_actions(self, proposal: Proposal, open_: bool, editing: bool, answer_saved: bool, paused: bool,

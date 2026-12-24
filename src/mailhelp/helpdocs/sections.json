@@ -1645,6 +1645,18 @@
   "title": "Absender-Regeln aus Entscheidungen"
  },
  {
+  "id": "bedienung/kontextwissen",
+  "path": [
+   "Alltagsbedienung",
+   "Lernmodus (Lernfunktion)",
+   "Kontextwissen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.5.2 hältst du unter **Lernen → Kontextwissen** (`/kontext`) fest, wer und was in deinen Mails unter\nwelchem Namen vorkommt: Personen, Einrichtungen und Projekte mit Aliasen und Abkürzungen (etwa *KGS*), einer\nBeziehung in deinen Worten und einem „Geltungsbereich“ – überall oder nur in einem Projekt. Die Seite nennt zu\njedem Namen die Herkunft (von dir angelegt, mit Datum).\n\n1. „Hinzufügen“ speichert einen Namen; er wirkt erst nach „Für die Analyse freigeben“. „Nicht mehr verwenden“\n   nimmt die Freigabe zurück, ohne etwas zu löschen.\n2. Freigegebenes Wissen ergänzt einen Vorschlag, der einen Alias verwendet, um eine Quelle aus deinem\n   Kontextwissen. Es ändert keine Angabe; nennt die Mail den vollen Namen selbst, gilt die Mail.\n3. Gehört die Mail über ihren Vorgang zu einem Projekt, gilt zuerst das Wissen zu diesem Projekt, dann das für\n   überall. Passen dann zwei Namen oder nur Wissen zu anderen Projekten, fragt die Karte nach, wer oder was\n   gemeint ist.\n4. Archivfragen mit einem Alias sucht Mailhelp zusätzlich mit dem vollen Namen und nennt das unter der Frage.\n5. „Alias entfernen“ und das Löschen wirken sofort: Auch eine schon angezeigte Archivantwort, die den Alias\n   benutzt hat, verschwindet.",
+  "title": "Kontextwissen"
+ },
+ {
   "id": "bedienung/fragen-zum-mailarchiv",
   "path": [
    "Alltagsbedienung",

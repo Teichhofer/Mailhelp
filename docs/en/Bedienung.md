@@ -453,6 +453,16 @@ that the analysis sorted out as relevant, a rule proposal appears.
 4. Under “Active learned rules”, “Withdraw” removes a learned rule again. The “Log” lists every activation,
    withdrawal and rejection with its time.
 
+### Context knowledge <!-- mailhelp-id:bedienung/kontextwissen -->
+
+From 10.5.2 you confirm under **Learning → Context knowledge** (`/kontext`) who and what appears in your emails under which name: people, institutions and projects with aliases and abbreviations (such as *KGS*), a relation in your own words and a “Scope” – everywhere or only in one project. Every entry shows its origin (entered by you, with the date).
+
+1. “Add” creates an entry; it acts only after “Release for the analysis”. “Stop using” withdraws the release without deleting the entry.
+2. A released entry adds a source from your context knowledge to a proposal that uses one of its aliases. It changes no field; if the email names the full name itself, the email prevails.
+3. If the email belongs to a project through its case, the entries of that project come first, then those for everywhere. If two entries fit then, or only entries of other projects, the card asks who or what is meant.
+4. Archive questions with an alias are also searched with the full name, which is named below the question.
+5. “Remove alias” and “Delete entry” act at once: an archive answer already shown that used the alias disappears as well.
+
 ## Questions about the mail archive <!-- mailhelp-id:bedienung/fragen-zum-mailarchiv -->
 
 Questions about your own emails – such as *Which school events are there next month?* – are answered on the page

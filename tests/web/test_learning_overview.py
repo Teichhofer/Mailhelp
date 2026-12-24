@@ -24,10 +24,12 @@ def test_unavailable_cards_are_authenticated_read_only_and_offer_both_paths(web)
     assert response.status == 200 and "Aus dem Postfach lernen öffnen" in html
     assert "/lernen/entscheidungen" in html and "derzeit nicht verfügbar" in html
     cards = re.findall(r'<section class="card stack">(.*?)</section>', html, re.S)
-    assert len(cards) == 4 and all('class="help-cost-hint"' in card for card in cards[:2])
+    assert len(cards) == 5 and all('class="help-cost-hint"' in card for card in cards[:2])
     assert "Vorschläge öffnen" in cards[2]
     # 9.11.4: the sender rules from decisions cost nothing – they are computed locally.
     assert "/lernen/absenderregeln" in cards[3] and 'class="help-cost-hint"' not in cards[3]
+    # 10.5.2: context knowledge, also without cost.
+    assert "/kontext" in cards[4] and "0 für die Analyse freigegeben." in cards[4]
     assert "Hilfschat öffnen" in html and 'href="/lernen" aria-current="page"' in html
 
 

@@ -17,7 +17,7 @@ from ..logging import JsonlLogger
 from ..mailbox import sent_messages
 from ..notifications import follow_ups
 from ..persistence.storage import CorruptState
-from ..review import cases, projects
+from ..review import cases, context, projects
 from ..runtime.privacy import Box, Count, inventory, log_files
 from ..usage.ledger import Purpose
 from .auth import WebSession
@@ -134,6 +134,9 @@ class PrivacySite:
             row(tr("Abgelehnte Projektvorschläge"), tr("Projekte · nur Kennungen und Zeitpunkte"),
                 Count(len(found.dismissed) + sum(len(item.rejected) for item in found.projects.values())),
                 tr("Höchstens {count}, die ältesten entfallen", count=MAX_PROJECT_DISMISSED)),
+            # 10.5.2: only what the user entered; only released entries act.
+            row(tr("Kontextwissen"), tr("Kontext · Namen, Aliase, Beziehungen und Geltungsbereich"),
+                Count(len(context.load(self.site.views.store).entries)), tr("Bis zum Löschen durch dich")),
         ])
 
     def sent(self, settings: Settings) -> str:

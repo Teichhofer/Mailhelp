@@ -51,6 +51,7 @@ E-Mail: [Kontakt-E-Mail-Adresse]
 | Antwortentwürfe mit persönlichen Angaben und Signatur | Mailinhalt und eigene Vorgaben | Entwurf durch KI, lokales Prüfen und Speichern im IMAP-Entwurfsordner nach ausdrücklicher Bestätigung oder, wenn für ein Postfach ausdrücklich eingeschaltet (`auto_draft`), automatisch |
 | Eigene gesendete Nachrichten (ab 10.3): Kopfzeilen, Empfänger, Betreff, Datum, Nachrichten-IDs und eigener Text ohne Zitate | Gesendet-Ordner eines Postfachs per IMAP, nur lesend und nur nach ausdrücklicher Freigabe je Postfach (`sent_enabled`, Standard aus) | Eigene Antworten im Mailverlauf zeigen; ab 10.3.1 als Verlauf der KI-Auswertung späterer Mails, sobald die Promptvorlagen den Verlauf erklären (dann gehen eigene Texte an den KI-Anbieter); Widerruf sperrt sie sofort |
 | Vorgänge (ab 10.4): Titel, Postfach und Verweise auf zugehörige Mails, Aufgaben und Termine; abgelehnte Vorschläge nur als Kennung mit Zeitpunkt | Eigene Zuordnung in der Weboberfläche, Vorschläge aus dem gespeicherten Mailverlauf | Zusammengehöriges mit offenen Punkten und Fristen zeigen; lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
+| Kontextwissen (ab 10.5.2): Art, Name, Aliase, Beziehung, Geltungsbereich, Freigabe und Zeitpunkte | Eigene Eingabe in der Weboberfläche | Aliase in Vorschlägen und Archivfragen einer bestätigten Person, Einrichtung oder einem Projekt zuordnen; nur freigegebene Einträge, lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
 | Projekte (ab 10.4.1): Name, Postfach, erkannte Referenz und Verweise auf Vorgänge; abgelehnte Vorschläge und gelöste Zuordnungen nur als Kennung mit Zeitpunkt | Eigene Bestätigung in der Weboberfläche, Vorschläge aus Projektnummern in Betreff und Text gespeicherter Mails | Vorgänge eines Postfachs mit derselben Referenz gemeinsam zeigen; lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
 | Tätigkeitsberichte mit Mailbelegen und XLSX-Exporten | ausgewählte Mails des Ursprungspostfachs | ausdrücklich gestartete Berichtsauswertung |
 | Web-Push-Abonnements einschließlich Endpunkt und öffentlicher Schlüssel | freigegebener Browser | inhaltsneutrale Hinweise; Widerruf je Gerät |
@@ -233,6 +234,7 @@ verantwortlichen Person, als lesbare JSON-Dateien und Protokolle.
 | Gespräche im Hilfschat | an die Websitzung gebunden; nach Abmeldung, Widerruf des Geräts oder 24 Stunden ohne Nutzung gelöscht |
 | Eigene gesendete Nachrichten (ab 10.3) | bis zum Widerruf der Freigabe (gelöscht beim nächsten Abruf), höchstens 2000 Nachrichten der letzten 365 Tage |
 | Vorgänge (ab 10.4) | bis zum Auflösen; Verweise auf gelöschte Mails entfallen beim nächsten Durchlauf, höchstens 500 abgelehnte Vorschläge |
+| Kontextwissen (ab 10.5.2) | bis zum Löschen durch dich; ein gelöschter Alias wirkt sofort nicht mehr, auch nicht über eine angezeigte Archivantwort |
 | Projekte (ab 10.4.1) | bis zum Auflösen; Verweise auf aufgelöste Vorgänge entfallen beim nächsten Durchlauf, höchstens 500 abgelehnte Vorschläge |
 | Nachweise geschriebener Einträge | wie Vorschläge und Entscheidungen, solange für den Duplikatschutz erforderlich |
 

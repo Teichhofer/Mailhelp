@@ -465,6 +465,8 @@ def test_customers_reach_follow_ups_and_the_privacy_page_counts_them(runtime):
     # 10.4.0: cases and declined suggestions are named as well.
     assert "Vorgänge mit Verweisen" in html and "Abgelehnte Vorschläge" in html and "Höchstens 500" in html
     assert "Projekte · Name, Referenz und Verweise auf Vorgänge" in html and "Abgelehnte Projektvorschläge" in html
+    # 10.5.2: and the personal context knowledge.
+    assert "Kontext · Namen, Aliase, Beziehungen und Geltungsbereich" in html and "Bis zum Löschen durch dich" in html
     assert 'href="/einrichtung/benachrichtigungen"' in page(runtime.web)
 
 

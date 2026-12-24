@@ -8,6 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..i18n import msg, tr
+from ..review import context
 from ..review.proposal_evaluation import evaluate_proposals, get_learning_run_hint
 from ..review.views import german_number
 from ..rule_learning.service import digest
@@ -116,6 +117,7 @@ class LearningOverviewSite:
             cost=False,
         )
         body += self.sender_rules_card()
+        body += self.context_card()
         body += tr('</div><p class="meta">Status wird automatisch lesend aktualisiert. ')
         body += tr("Das Öffnen dieser Seite startet keine Analyse.</p>")
         return Response.html(
@@ -141,6 +143,19 @@ class LearningOverviewSite:
             ),
             tr("{p0} Vorschläge", p0=len(found)),
             tr("{p0} gelernte Regeln aktiv.", p0=len(active)),
+            cost=False,
+        )
+
+    def context_card(self) -> str:
+        """10.5.2: confirmed names and aliases; only what the user released acts."""
+        entries = context.load(self.site.views.store).entries.values()
+        return self.card(
+            msg("Kontextwissen"),
+            "/kontext",
+            msg("Personen, Einrichtungen und Projekte mit ihren Abkürzungen bestätigen. Nur Freigegebenes "
+                "ergänzt Vorschläge und Archivfragen."),
+            tr("{p0} Einträge", p0=len(entries)),
+            tr("{p0} für die Analyse freigegeben.", p0=sum(item.released for item in entries)),
             cost=False,
         )
 

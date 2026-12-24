@@ -22,6 +22,7 @@ from ..i18n import msg, tr
 from ..i18n.formatting import day
 from ..persistence import archive_sources
 from ..review import archive_answers as answers
+from ..review import context
 from ..review.sent_release import visible
 from .actions import new_key
 from .auth import WebSession
@@ -74,24 +75,36 @@ class ArchiveQuestionsSite:
         return {item["id"]: item for item in self.site.archive.queries.items()
                 if sources.allows(self.number(item["account"]))}
 
+    def scope(self) -> str:
+        """What a stored answer is bound to: the releases of sent messages and the released context (10.5.2)."""
+        return self.site.views.sent_scope() + "|" + context.scope(self.site.views.store)
+
     def ask(self, session_id: str, question: str) -> answers.Answer:
         sources = archive_sources.load(self.site.views.store)
         span = answers.period(question, self.today(self.zone), sources)
-        mails, wanted = self.allowed(sources), answers.words(question)
+        mails = self.allowed(sources)
         # 10.3.3: an excerpt never quotes a sent message whose release was revoked.
         proposals = [visible(item, self.site.views.sent_available) for item in self.site.global_search.proposals()]
-        found = answers.events(proposals, mails, wanted, span, self.zone)
-        if not (found and answers.asks_for_events(question)):
-            found += answers.mail_hits(mails, wanted, span, {mail for item in found for mail in item.mails},
-                                       self.zone)
-        result = answers.Answer(question, span, answers.numbered(found))
+        found: list[answers.Evidence] = []
+        # 10.5.2: an alias of released context asks once more with the name it stands for.
+        variants = context.variants(question, context.index(self.site.views.store).known)
+        for text in (question, *(text for _name, text in variants)):
+            wanted, seen = answers.words(text), {mail for item in found for mail in item.mails}
+            more = [item for item in answers.events(proposals, mails, wanted, span, self.zone)
+                    if not seen & set(item.mails)]
+            if not ((found or more) and answers.asks_for_events(question)):
+                more += answers.mail_hits(mails, wanted, span, seen | {mail for item in more for mail in item.mails},
+                                          self.zone)
+            found += more
+        result = answers.Answer(question, span, answers.numbered(found),
+                                context=tuple(name for name, _text in variants))
         model = self.model()
         if model is not None and not result.open:
             def before_call() -> None:
                 if not self.site.auth.active(session_id):
                     raise PermissionError("session ended")
             result = answers.with_model(result, model, before_call)
-        result = replace(result, source_digest=self.cache.digest(result, mails, self.site.views.sent_scope()))
+        result = replace(result, source_digest=self.cache.digest(result, mails, self.scope()))
         self.cache.add(session_id, result)
         return result
 
@@ -99,7 +112,7 @@ class ArchiveQuestionsSite:
         sources = archive_sources.load(self.site.views.store)
         mails = self.allowed(sources)
         self.cache.forget(self.site.auth.active)
-        shown = self.cache.visible(session.id, mails.__contains__, mails, self.site.views.sent_scope())
+        shown = self.cache.visible(session.id, mails.__contains__, mails, self.scope())
         hidden = (f'<input type="hidden" name="csrf" value="{e(self.site.auth.csrf_token(session.id))}">'
                   f'<input type="hidden" name="key" value="{new_key()}">')
         head = page_head(tr("Fragen zum Mailarchiv"), tr("Arbeitsbereich"),
@@ -133,6 +146,9 @@ class ArchiveQuestionsSite:
     def _answer(self, answer: answers.Answer) -> str:
         span = tr("Zeitraum {p0} bis {p1}", p0=day(answer.span.start), p1=day(answer.span.end))
         head = f'<section class="card archive-answer"><h2>{e(answer.question)}</h2><p class="meta">{e(span)}</p>'
+        if answer.context:
+            also = tr("Auch gesucht nach: {names} (aus deinem Kontextwissen)", names=", ".join(answer.context))
+            head += f'<p class="meta">{e(also)}</p>'
         if answer.open:
             return head + f'<p role="status">{e(tr("Keine Belege gefunden – die Frage bleibt offen."))}</p></section>'
         if answer.text:

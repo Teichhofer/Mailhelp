@@ -679,6 +679,24 @@ seine von der Analyse aussortierten Mails immer wieder als relevant, entsteht ei
 4. Bei jeder so aktivierten Regel nimmt „Zurücknehmen“ sie wieder heraus. Das
    „Protokoll“ nennt jede Aktivierung, Rücknahme und Ablehnung mit Zeitpunkt.
 
+### Kontextwissen
+
+Ab 10.5.2 hältst du unter **Lernen → Kontextwissen** (`/kontext`) fest, wer und was in deinen Mails unter
+welchem Namen vorkommt: Personen, Einrichtungen und Projekte mit Aliasen und Abkürzungen (etwa *KGS*), einer
+Beziehung in deinen Worten und einem „Geltungsbereich“ – überall oder nur in einem Projekt. Die Seite nennt zu
+jedem Namen die Herkunft (von dir angelegt, mit Datum).
+
+1. „Hinzufügen“ speichert einen Namen; er wirkt erst nach „Für die Analyse freigeben“. „Nicht mehr verwenden“
+   nimmt die Freigabe zurück, ohne etwas zu löschen.
+2. Freigegebenes Wissen ergänzt einen Vorschlag, der einen Alias verwendet, um eine Quelle aus deinem
+   Kontextwissen. Es ändert keine Angabe; nennt die Mail den vollen Namen selbst, gilt die Mail.
+3. Gehört die Mail über ihren Vorgang zu einem Projekt, gilt zuerst das Wissen zu diesem Projekt, dann das für
+   überall. Passen dann zwei Namen oder nur Wissen zu anderen Projekten, fragt die Karte nach, wer oder was
+   gemeint ist.
+4. Archivfragen mit einem Alias sucht Mailhelp zusätzlich mit dem vollen Namen und nennt das unter der Frage.
+5. „Alias entfernen“ und das Löschen wirken sofort: Auch eine schon angezeigte Archivantwort, die den Alias
+   benutzt hat, verschwindet.
+
 ## Fragen zum Mailarchiv
 
 Fragen zu deinen eigenen Mails – etwa *Welche Schultermine gibt es nächsten Monat?* – beantwortet die Seite

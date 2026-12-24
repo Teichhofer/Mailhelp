@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel
 
 from .. import state_names
+from ..domain.context import Hint
 from ..domain.mail import DisplayHeaders, MailState
 from ..domain.prepared import PreparedAttachment
 from ..domain.proposal import (
@@ -139,6 +140,8 @@ class ProposalView:
     corrections: tuple[tuple[str, str, str, str, str], ...] = ()
     # 10.5.0: how well date, time, place or deadline are backed by the mail, each with its passages.
     field_evidence: tuple[FieldEvidence, ...] = ()
+    # 10.5.2: what released context adds for the aliases the proposal uses, or asks when it is not unique.
+    context_hints: tuple[Hint, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -455,7 +458,9 @@ _SHOWN_PREFIXES = (state_names.PROPOSAL_PREFIX, state_names.MAIL_PREFIX, state_n
 
 
 def _shown(name: str) -> bool:
-    return name.startswith(_SHOWN_PREFIXES) or name in {"telegram-dialog", "telegram-outbox"}
+    # 10.5.2: context hints depend on the context and on the project of a mail's case.
+    return name.startswith(_SHOWN_PREFIXES) or name in {"telegram-dialog", "telegram-outbox", "context", "cases",
+                                                        "projects"}
 
 
 def _fingerprint(relevance: list[RelevanceView], open_views: list[ProposalView],

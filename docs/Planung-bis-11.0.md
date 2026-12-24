@@ -70,7 +70,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [31](Planung-10.4.md#ap-31) | 10.4.1 | Projekte aus wiederkehrenden Zusammenhängen erkennen | Umgesetzt |
 | [29](Planung-10.5.md#ap-29) | 10.5.0 | Die Beleglage je erkanntem Feld anzeigen | Umgesetzt |
 | [26](Planung-10.5.md#ap-26) | 10.5.1 | Unteraufgaben aus Fließtext vorschlagen | Umgesetzt |
-| [30](Planung-10.5.md#ap-30) | 10.5.2 | Persönliches Kontextwissen verwalten | Offen |
+| [30](Planung-10.5.md#ap-30) | 10.5.2 | Persönliches Kontextwissen verwalten | Umgesetzt |
 | [25](Planung-10.5.md#ap-25) | 10.5.3 | Das Mailarchiv nach Bedeutung durchsuchen | Offen |
 | [32](Planung-10.5.md#ap-32) | 10.5.4 | Korrekturen der KI-Vorschläge je Feld auswerten | Offen |
 | [42](Planung-10.6.md#ap-42) | 10.6.0 | Wochen- und Monatskalender in Mailhelp anzeigen | Offen |

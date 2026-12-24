@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "ContextEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Aliases",
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "institution",
+            "project"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "project_id": {
+          "default": "",
+          "pattern": "^(?:[a-f0-9]{32})?$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "relation": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Relation",
+          "type": "string"
+        },
+        "released": {
+          "default": false,
+          "title": "Released",
+          "type": "boolean"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "ContextEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "entries": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ContextEntry"
+      },
+      "maxProperties": 300,
+      "title": "Entries",
+      "type": "object"
+    },
+    "handled": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Handled",
+      "type": "array"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "title": "ContextState",
+  "type": "object"
+}

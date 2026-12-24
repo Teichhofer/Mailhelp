@@ -20,4 +20,59 @@ CATALOG: dict[str, str] = {
     "Weitere {count} Teilschritte nicht übernommen (höchstens {limit}).":
         "{count} further steps not taken over (at most {limit}).",
     "Alle Teilschritte verwerfen": "Discard all steps",
+    # 10.5.2 (AP 30): personal context knowledge
+    "Kontextwissen": "Context knowledge",
+    "Kontext": "Context",
+    "Personen, Einrichtungen und Projekte mit den Namen und Abkürzungen, unter denen sie in deinen Mails "
+    "vorkommen.": "People, institutions and projects with the names and abbreviations they go by in your emails.",
+    "Nur freigegebenes Wissen fließt in die Analyse ein. Es ergänzt einen Vorschlag um eine Quelle und ändert keine "
+    "Angabe; nennt die Mail etwas ausdrücklich, gilt die Mail. Jede Änderung wirkt sofort auf Vorschläge und "
+    "Archivfragen.": "Only released knowledge enters the analysis. It adds a source to a proposal and changes no "
+                     "field; what the email says explicitly prevails. Every change acts at once on proposals and "
+                     "archive questions.",
+    "Noch kein Kontextwissen.": "No context knowledge yet.",
+    "Das Kontextwissen wurde inzwischen geändert, etwa auf einem anderen Gerät. Bitte die Angaben prüfen und erneut "
+    "speichern.": "The context knowledge has changed in the meantime, for example on another device. Please check "
+                  "and save again.",
+    "Person": "Person",
+    "Institution": "Institution",
+    "Projekt": "Project",
+    "Ein Alias darf höchstens {count} Zeichen lang sein.": "An alias may have at most {count} characters.",
+    "Höchstens {count} Aliase je Eintrag.": "At most {count} aliases per entry.",
+    "Überall": "Everywhere",
+    "Nur Projekt „{name}“": "Only project “{name}”",
+    "Gilt überall": "Applies everywhere",
+    "Gilt nur im Projekt „{name}“": "Applies only in the project “{name}”",
+    "Projekt aufgelöst – wirkt nicht mehr": "Project dissolved – no longer acts",
+    "Aliase und Abkürzungen (durch Komma getrennt)": "Aliases and abbreviations (separated by commas)",
+    "Beziehung": "Relation",
+    "Für die Analyse freigegeben": "Released for the analysis",
+    "Nicht freigegeben – wirkt nicht": "Not released – does not act",
+    "Von dir angelegt am {date}": "Entered by you on {date}",
+    "Alias entfernen": "Remove alias",
+    "Nicht mehr verwenden": "Stop using",
+    "Für die Analyse freigeben": "Release for the analysis",
+    "Ohne Alias wirkt der Eintrag nicht.": "Without an alias the entry does not act.",
+    "Eintrag löschen": "Delete entry",
+    "Neuer Eintrag": "New entry",
+    "Hinzufügen": "Add",
+    "Zu viel Kontextwissen; bitte nicht mehr benötigte Einträge löschen.":
+        "Too much context knowledge; please delete entries no longer needed.",
+    "Unbekannte Art.": "Unknown kind.",
+    "Diesen Eintrag gibt es nicht (mehr).": "This entry does not exist (any more).",
+    "Diesen Alias gibt es nicht (mehr).": "This alias does not exist (any more).",
+    "„{alias}“: {name} – aus deinem Kontextwissen": "“{alias}”: {name} – from your context knowledge",
+    "Wer oder was ist hier mit „{alias}“ gemeint: {names}? Ordne die Mail einem Projekt zu oder grenze das "
+    "Kontextwissen ein.": "Who or what does “{alias}” mean here: {names}? Assign the email to a project or narrow "
+                          "the context knowledge.",
+    " oder ": " or ",
+    "„{alias}“ nicht eindeutig": "“{alias}” ambiguous",
+    "Auch gesucht nach: {names} (aus deinem Kontextwissen)": "Also searched for: {names} (from your context knowledge)",
+    "Personen, Einrichtungen und Projekte mit ihren Abkürzungen bestätigen. Nur Freigegebenes ergänzt Vorschläge "
+    "und Archivfragen.": "Confirm people, institutions and projects with their abbreviations. Only what you release "
+                         "adds to proposals and archive questions.",
+    "{p0} Einträge": "{p0} entries",
+    "{p0} für die Analyse freigegeben.": "{p0} released for the analysis.",
+    "Kontext · Namen, Aliase, Beziehungen und Geltungsbereich": "Context · names, aliases, relations and scope",
+    "Bis zum Löschen durch dich": "Until you delete it",
 }

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.5.2 – AP 30 – Persönliches Kontextwissen verwalten
+
+- Neue Seite „Kontextwissen“ (/kontext, Karte unter Lernen): Personen, Einrichtungen und Projekte mit Aliasen und Abkürzungen, Beziehung, Geltungsbereich (überall oder ein Projekt) und Herkunft. Ein Eintrag wirkt erst, wenn du ihn für die Analyse freigibst.
+- Verwendet ein Vorschlag einen Alias, nennt die Karte den Eintrag als zusätzliche Quelle; Einträge des Projekts der Mail gehen vor. Ohne eindeutige Zuordnung fragt die Karte nach. Kontext ändert keine Angabe, und nennt die Mail den Namen selbst, gilt die Mail.
+- Archivfragen mit einem Alias werden zusätzlich mit dem vollen Namen gesucht. Jede Änderung wirkt sofort: Gespeicherte Archivantworten und Hinweise aus dem alten Stand verfallen.
+- Lokal, ohne Modellaufruf und ohne Prompt-Änderung. Änderungen prüfen Sitzung, CSRF, Stand und Idempotenzschlüssel. Neuer Bestand state/context.json, in der Datenschutzübersicht genannt.
+
 ## 10.5.1 – AP 26 – Unteraufgaben aus Fließtext vorschlagen
 
 - Reiht ein Satz der Aufgabe mehrere Tätigkeiten aneinander („Formular ausfüllen, unterschreiben lassen und bis Freitag abgeben“), schlägt die Analyse sie als Teilschritte vor, jeweils mit dem Satz als Quelle. Feste Regeln ohne zusätzlichen Modellaufruf und ohne Prompt-Änderung; eine einfache Aufgabe bleibt ungeteilt, Schritte aus einer vorhandenen Aufzählung kommen nur einmal vor.

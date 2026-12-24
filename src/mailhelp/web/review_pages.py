@@ -123,6 +123,8 @@ def _card_labels(view: ProposalView, *, metadata: bool = True) -> list[str]:
     # 10.5.0: a contradicting field is visible on a closed card, too – in words, not only as a symbol.
     labels.extend(f'<span class="badge warn">{e(tr("⚠ {field} widersprüchlich", field=tr(FIELD_LABELS[item.field])))}'
                   "</span>" for item in view.field_evidence if item.state == "conflict")
+    labels.extend(f'<span class="badge warn">{e(tr("„{alias}“ nicht eindeutig", alias=hint.alias))}</span>'
+                  for hint in view.context_hints if hint.entry is None)
     return labels
 
 
@@ -141,6 +143,27 @@ def _field_evidence(view: ProposalView) -> str:
                     f'{e(tr(FIELD_LABELS[item.field]))}:</span> {e(tr(STATE_LABELS[item.state]))}{shown}</li>')
     return (f'<div class="field-evidence"><p class="meta"><strong>{e(tr("Beleglage"))}</strong></p>'
             f'<ul>{"".join(rows)}</ul></div>')
+
+
+CONTEXT_KNOWN = msg("„{alias}“: {name} – aus deinem Kontextwissen")
+CONTEXT_QUESTION = msg("Wer oder was ist hier mit „{alias}“ gemeint: {names}? Ordne die Mail einem Projekt zu oder "
+                       "grenze das Kontextwissen ein.")
+
+
+def _context_hints(view: ProposalView) -> str:
+    """10.5.2: what released context adds to the proposal, or the question when an alias is not unique."""
+    rows = []
+    for hint in view.context_hints:
+        if hint.entry is not None:
+            text = tr(CONTEXT_KNOWN, alias=hint.alias, name=hint.entry.name)
+            rows.append(f'<li class="context-known">{e(text)}</li>')
+        else:
+            names = tr(" oder ").join(item.name for item in hint.candidates)
+            rows.append(f'<li class="context-question">{e(tr(CONTEXT_QUESTION, alias=hint.alias, names=names))}</li>')
+    if not rows:
+        return ""
+    return (f'<div class="context-hints"><p class="meta"><strong>{e(tr("Kontext"))}</strong> · '
+            f'<a href="/kontext">{e(tr("Kontextwissen"))}</a></p><ul>{"".join(rows)}</ul></div>')
 
 
 def _duplicate_label(match: Any) -> str:
@@ -296,8 +319,9 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
     # 9.10.9: in the list the quick editor folds next to "Beschreibung und Beleg", so a closed card keeps its height.
     context = (f'<div class="card-tools"><details class="card-context"><summary class="context-label">'
                f'{tr("Beschreibung und Beleg")}</summary>'
-               f'<p class="labels">{metadata}</p>{_field_evidence(view)}{description}{evidence}</details>{editor}</div>'
-               if detail_link else _field_evidence(view) + description + evidence + editor)
+               f'<p class="labels">{metadata}</p>{_field_evidence(view)}{_context_hints(view)}{description}{evidence}'
+               f'</details>{editor}</div>'
+               if detail_link else _field_evidence(view) + _context_hints(view) + description + evidence + editor)
     created = https_link(view.external_link)
     if view.can_remove:
         created_link = (f'<p class="card-links"><a class="button" '

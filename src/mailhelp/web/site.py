@@ -39,6 +39,7 @@ from .case_site import CaseSite
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
+from .context_site import ContextSite
 from .day_overview import DayOverview
 from .experience import ExperienceSite
 from .follow_up_site import FollowUpSite
@@ -149,6 +150,8 @@ class MailhelpSite:
         # 10.4.0: cases of mails, tasks, events and proposals (Planung 10.4, AP 19)
         self.cases = CaseSite(self)
         self.projects = ProjectSite(self)
+        # 10.5.2: personal context knowledge (Planung 10.5, AP 30)
+        self.context = ContextSite(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)

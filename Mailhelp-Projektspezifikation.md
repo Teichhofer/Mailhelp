@@ -6071,3 +6071,26 @@ Modul `proposals/task_steps.py`; regelbasiert, ohne Modellaufruf und ohne Prompt
   versionsgebundene Fassung über denselben Bearbeitungsbefehl mit CSRF-Schutz und Idempotenzschlüssel.
 - **Schreiben:** unverändert seit 9.12.3: Schritte erst nach der Bestätigung, je Schritt höchstens einmal mit
   Abgleich vor jeder Wiederholung.
+
+## 10.5.2 – AP 30 – Persönliches Kontextwissen verwalten
+
+Module `domain/context.py`, `review/context.py`, `web/context_site.py`; neuer Bestand `state/context.json`
+(`ContextState`), lokal, ohne Modellaufruf und ohne Prompt-Änderung.
+
+- **Eintrag:** Art (Person, Einrichtung, Projekt), Name, höchstens 10 Aliase zu höchstens 60 Zeichen (ohne
+  Doppelte), Beziehung als Freitext, Geltungsbereich (leer für überall oder die Kennung eines Projekts),
+  `released`, Zeitpunkte. Höchstens 300 Einträge. Nur freigegebene Einträge mit Alias wirken.
+- **Seite `/kontext`:** Anlegen, Ändern, Freigeben, Zurücknehmen, Alias entfernen, Löschen. Jede Änderung ist ein
+  POST mit Sitzung, CSRF-Token, Stand (`revision`, sonst 409) und Idempotenzschlüssel und erhöht den Stand. Kunden
+  haben dieselben Rechte; die Karte „Kontextwissen“ steht unter Lernen.
+- **Hinweise:** Ein Alias im Titel, in der Beschreibung, im Ort oder im Beleg eines Vorschlags wird als ganzes
+  Wort gesucht, Abkürzungen in Großbuchstaben nur in Großbuchstaben. Nennt der Text den Namen eines passenden
+  Eintrags, entfällt der Hinweis. Sonst gelten die Einträge des Projekts, zu dem die Mail über ihren Vorgang
+  gehört, vor den Einträgen für überall; Einträge anderer Projekte wirken nie. Genau ein Eintrag ergibt einen
+  Hinweis mit dem Namen als Quelle, sonst eine Rückfrage mit den möglichen Einträgen und einem Hinweis auf der
+  geschlossenen Karte. Höchstens fünf Hinweise je Vorschlag. Die Übersicht wird bei jeder Änderung von
+  Kontext, Vorgängen oder Projekten neu aufgebaut.
+- **Archivfragen:** Für jeden freigegebenen Eintrag, dessen Alias die Frage verwendet, wird die Frage zusätzlich
+  mit dem Namen statt des Alias gesucht; die Treffer werden ohne Doppelte zusammengeführt, die Antwort nennt die
+  Namen. Gespeicherte Antworten sind an einen Fingerabdruck der freigegebenen Einträge gebunden und verfallen mit
+  jeder Änderung.
