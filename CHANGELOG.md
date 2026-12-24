@@ -1,5 +1,10 @@
 # Änderungen
 
+## 10.4.2 – Gemeinsame Abnahme von Vorgängen und Projekten
+
+- Eine gemeinsame Abnahme spielt zwei gleichnamige Projekte mit verschiedenen Projektnummern durch: Eine Aufgabe wird in einen Vorgang des anderen Projekts verschoben, eine Aufgabe erledigt und eine Quelle aus ihrem Vorgang gelöst. Projekt, Vorgang, Wochenübersicht und Erinnerungen zeigen danach dieselben Fristen und nichts aus dem anderen Projekt.
+- Abnahmebericht mit Prüfungen, Grenzen und Rückkehrverfahren: docs/Release-10.4.md; Planung 10.4 als umgesetzt markiert.
+
 ## 10.4.1 – AP 31 – Projekte aus wiederkehrenden Zusammenhängen erkennen
 
 - Neue Seite „Projekte“ (/projekte, Link auf der Seite der Vorgänge): Vorgänge eines Postfachs, deren Mails dieselbe bezeichnete Nummer tragen (Projekt-Nr., Aktenzeichen, Auftragsnummer, Geschäftszeichen, Reference), werden mit den Fundstellen als Quellen zum Projekt vorgeschlagen; gleiche Absender und Themen sind nur zusätzliche Belege.

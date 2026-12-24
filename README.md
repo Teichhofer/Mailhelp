@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.4.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.4.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.4.2 schließt die Reihe 10.4 mit einer gemeinsamen Abnahme ab (docs/Release-10.4.md): Zwei gleichnamige Projekte bleiben durch Verschieben, Erledigen und Entfernen einer Quelle hindurch getrennt, und Projekt, Vorgang, Woche und Erinnerungen zeigen dieselben Fristen.
 
 Version 10.4.1 erkennt Projekte: Vorgänge eines Postfachs mit derselben Projektnummer oder demselben Aktenzeichen werden mit ihren Quellen als Projekt vorgeschlagen (`/projekte`), lassen sich benennen, bestätigen, ablehnen und korrigieren und zeigen gemeinsame Fristen, ohne Rechte auf andere Postfächer zu erweitern.
 

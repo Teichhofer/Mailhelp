@@ -1,6 +1,6 @@
 # Mailhelp 10.4 – Vorgangsverwaltung und Fristen
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.3](Planung-10.3.md) · [Weiter zu 10.5](Planung-10.5.md)
+**Umgesetzt · 24. Dezember 2026** · [Abnahme 10.4.2](Release-10.4.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.3](Planung-10.3.md) · [Weiter zu 10.5](Planung-10.5.md)
 
 Zusammengehörige Nachrichten und Entscheidungen als Vorgang bearbeiten und mehrere Vorgänge unter einem Projekt bündeln.
 

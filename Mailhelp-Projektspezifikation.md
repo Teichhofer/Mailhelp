@@ -6022,3 +6022,10 @@ Ein Projekt fasst Vorgänge eines Postfachs zusammen, die dieselbe eindeutige Re
   add (nur gleiches Postfach, nicht schon in einem Projekt), remove, decline, dissolve. Keine Aktion ändert einen
   Vorgang, Vorschlag oder Anbieter; Kunden dürfen dieselben Routen.
 - **Aufbewahrung:** Der Benachrichtigungslauf entfernt Verweise auf aufgelöste Vorgänge und leere Projekte.
+
+## 10.4.2 – Gemeinsame Abnahme von Vorgängen und Projekten
+
+- Abnahme (`tests/notifications/test_acceptance_104.py`): zwei gleichnamige Projekte mit verschiedenen Referenzen;
+  eine Aufgabe wird per Trennen und Zusammenführen in einen Vorgang des anderen Projekts verschoben, eine Aufgabe
+  unter Wiedervorlage erledigt, eine Mail aus ihrem Vorgang gelöst. Projekt, Vorgang, Woche und Erinnerungen zeigen
+  dieselben Fristen und keine Angaben aus dem anderen Projekt. Keine Verhaltensänderung gegenüber 10.4.1.

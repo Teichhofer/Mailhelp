@@ -13,7 +13,26 @@ Vor 10.4 zeigte Mailhelp Mails, Vorschläge, Wiedervorlagen und die Woche jeweil
 | Paket | Stand und Commit | Abnahme und Grenze |
 | --- | --- | --- |
 | [19](Planung-10.4.md#ap-19) | 10.4.0 (`de3fd6ed`) | [Vorgänge](../tests/web/test_cases_104.py): Ein Elternbrief mit Ausflug und ein Formularhinweis als Antwort darauf werden als ein Vorgang vorgeschlagen und übernommen. Er zeigt die Rückmeldefrist als nächste Frist, den Ausflug als nächsten Termin, „Du“ als Zuständigkeit und zwei offene Punkte. Die Woche nennt die Frist genau einmal mit „Vorgang: …“. Nach „Erledigt“ unter Wiedervorlage entfällt die Frist, der Ausflug bleibt sichtbar. Trennen verschiebt den Ausflug in einen eigenen Vorgang, ohne einen Vorschlag zu ändern, etwas anzulegen oder geplante Erinnerungen zu verändern. Geprüft sind außerdem abgelehnte und veraltete Vorschläge, veraltete Revision, wiederholtes Formular, Anlegen und Hinzufügen auf der Mailseite, die Abweisung eines anderen Postfachs, Zuordnung lösen, Zusammenführen, Auflösen, Obergrenzen, zusammengeführte, verworfene, fehlende und beschädigte Elemente, Aufbewahrung, Kundenrechte und Englisch. [Browser](../ui_tests/test_ui_cases.py): Desktop, 390 und 320 Pixel, Deutsch und die englische Kundenansicht. |
-| [31](Planung-10.4.md#ap-31) | 10.4.1 | [Projekte](../tests/web/test_projects_104.py): Zwei Vorgänge mit „Projekt-Nr. 2026-117“ werden gemeinsam vorgeschlagen, mit beiden Fundstellen als Quellen und gleichem Absender und Thema als Zusatzbeleg. Der Carport desselben Absenders mit 2026-204 bleibt getrennt. Nach „Nicht vorschlagen“ und einem Neustart erscheint der Vorschlag nicht erneut; erst ein weiterer Vorgang mit der Nummer ergibt einen neuen. Das bestätigte Projekt zeigt Referenz, die früheste Frist und den nächsten Termin über alle Vorgänge und die Quellen. Wird die Mail aus ihrem Vorgang gelöst, gelöscht oder der Vorgang aufgelöst, verschwindet sie aus Quellen und Fristen. Geprüft sind außerdem Hinzufügen und „Nicht zuordnen“ weiterer Vorgänge bis zu neuen Belegen, Herausnehmen auch nach Neustart, Hinzufügen von Hand, Abweisung und Ausblendung eines anderen Postfachs, veraltete Revision, wiederholtes Formular, Formular ohne Schlüssel, Obergrenzen, veraltete Vorschläge, Erkennungsregeln mit und ohne Treffer, Aufbewahrung im Benachrichtigungslauf, Datenschutzseite, Kundenrechte und Englisch. [Browser](../ui_tests/test_ui_projects.py): Desktop, 390 und 320 Pixel, Deutsch und die englische Kundenansicht. |
+| [31](Planung-10.4.md#ap-31) | 10.4.1 (`3650ae66`) | [Projekte](../tests/web/test_projects_104.py): Zwei Vorgänge mit „Projekt-Nr. 2026-117“ werden gemeinsam vorgeschlagen, mit beiden Fundstellen als Quellen und gleichem Absender und Thema als Zusatzbeleg. Der Carport desselben Absenders mit 2026-204 bleibt getrennt. Nach „Nicht vorschlagen“ und einem Neustart erscheint der Vorschlag nicht erneut; erst ein weiterer Vorgang mit der Nummer ergibt einen neuen. Das bestätigte Projekt zeigt Referenz, die früheste Frist und den nächsten Termin über alle Vorgänge und die Quellen. Wird die Mail aus ihrem Vorgang gelöst, gelöscht oder der Vorgang aufgelöst, verschwindet sie aus Quellen und Fristen. Geprüft sind außerdem Hinzufügen und „Nicht zuordnen“ weiterer Vorgänge bis zu neuen Belegen, Herausnehmen auch nach Neustart, Hinzufügen von Hand, Abweisung und Ausblendung eines anderen Postfachs, veraltete Revision, wiederholtes Formular, Formular ohne Schlüssel, Obergrenzen, veraltete Vorschläge, Erkennungsregeln mit und ohne Treffer, Aufbewahrung im Benachrichtigungslauf, Datenschutzseite, Kundenrechte und Englisch. [Browser](../ui_tests/test_ui_projects.py): Desktop, 390 und 320 Pixel, Deutsch und die englische Kundenansicht. |
+| Gemeinsam | 10.4.2 | [Gemeinsame Abnahme](../tests/notifications/test_acceptance_104.py), siehe unten. |
+
+## Gemeinsame Abnahme (10.4.2)
+
+[`test_two_projects_of_one_name_stay_apart_through_move_finish_and_removed_source`](../tests/notifications/test_acceptance_104.py) spielt zwei Projekte durch, die beide „Umbau“ heißen. Das eine trägt die Projekt-Nr. 2026-117 (Vorgänge Küche und Elektrik), das andere 2026-300 (Dach und Fassade). Jeder Vorgang hat eine Mail und eine Aufgabe mit Frist; jede Aufgabe erinnert an ihrem Fälligkeitstag um 09:00 Uhr. Beide Referenzen werden getrennt vorgeschlagen und unter demselben Namen bestätigt. Dann:
+
+- **Verschieben:** Die Aufgabe „Steckdosen planen“ wird aus dem Vorgang Elektrik abgetrennt und mit dem Vorgang Dach zusammengeführt. Sie gehört damit zum Projekt 2026-300.
+- **Abschließen:** „Ziegel bestellen“ wird unter Wiedervorlage erledigt.
+- **Quelle entfernen:** Die Mail des Vorgangs Fassade wird aus ihrem Vorgang gelöst; ihre Aufgabe bleibt darin.
+
+Ergebnis:
+
+- Projekt 2026-117 zeigt als nächste Frist „Fliesen auswählen – 14.10.2026 (Küche)“ und einen offenen Punkt, Projekt 2026-300 „Steckdosen planen – 15.10.2026 (Dach)“ und zwei offene Punkte. Keines nennt Vorgänge, Aufgaben oder die Referenz des anderen.
+- Die Quellen von 2026-300 nennen die Mail des Dachs, nicht mehr die der Fassade.
+- Die Vorgangsseiten stimmen damit überein und verweisen auf ihr eigenes Projekt; Elektrik hat keine offene Frist mehr.
+- Die Woche zeigt jede offene Aufgabe einmal unter Aufgaben mit dem Vorgang, dem sie jetzt angehört („Vorgang: Dach“ für die verschobene), und einmal unter Wiedervorlagen. Die erledigte Aufgabe fehlt.
+- Am Tag der erledigten Aufgabe geht keine Erinnerung hinaus, an den drei folgenden Tagen je eine. Die Nachrichten nennen keinen Inhalt. Kalender und Aufgabendienst wurden nicht angesprochen.
+
+Die Abnahme fand keinen Fehler. Die Prüfregel „Desktop und Telefon, beide Sprachen, beide Rollen“ deckt für 10.4.2 die Browsersuite mit den Abläufen aus 10.4.0 und 10.4.1 ab; 10.4.2 ändert keine Seite.
 
 ## Prüfungen
 
@@ -25,6 +44,8 @@ Protokoll für Windows mit Python 3.12.10 am 24. Dezember 2026.
 | 10.4.0 | Browsersuite | 1.173 bestanden, 234 übersprungen, 1 Fehler: `test_evaluation59_charts_and_pipeline_fit_every_screen[desktop]` scheiterte an der bekannten Windows-Netzwerkmeldung `net::ERR_NO_BUFFER_SPACE`. Die Datei ist durch 10.4.0 unverändert, einzeln wiederholt 6 von 6 bestanden. |
 | 10.4.1 | `python -m devtools.check full --workers 12` | Bestanden: ruff und mypy ohne Befund, 8.202 Tests bestanden, 1 übersprungen, 54.650 Anweisungen und 15.078 Verzweigungen zu 100 % abgedeckt, 5 Lasttests bestanden. |
 | 10.4.1 | Browsersuite | 1.179 bestanden, 234 übersprungen, 1 Fehler: `test_personal_information_is_saved_with_line_breaks[mobile]` scheiterte an derselben Windows-Netzwerkmeldung `net::ERR_NO_BUFFER_SPACE`. Die Datei ist unverändert, einzeln wiederholt 49 von 49 bestanden. |
+| 10.4.2 | `python -m devtools.check full --workers 12` | Bestanden: ruff und mypy ohne Befund, 8.203 Tests bestanden, 1 übersprungen, 54.650 Anweisungen und 15.078 Verzweigungen zu 100 % abgedeckt, 5 Lasttests bestanden. |
+| 10.4.2 | Browsersuite | Bestanden: 1.180 bestanden, 234 übersprungen, Exit-Code 0. |
 
 ## Bekannte Grenzen
 
