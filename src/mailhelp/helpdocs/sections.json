@@ -1403,6 +1403,18 @@
   "title": "Vorschlagsabgleich"
  },
  {
+  "id": "bedienung/korrekturen-und-widersprueche-zwischen-mails",
+  "path": [
+   "Alltagsbedienung",
+   "Vorschlagsabgleich",
+   "Korrekturen und Widersprüche zwischen Mails"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.3.2 übernimmt Mailhelp eine ausdrückliche Korrektur – etwa *Korrektur: Dienstag 11 Uhr* auf *Montag\n10 Uhr* – in den bestehenden Vorschlag, wenn sie eindeutig zugeordnet ist: im selben Mailverlauf, vom selben\nAbsender und zu genau einem passenden Vorschlag. Die Karte zeigt dann unter **Korrigiert durch eine spätere Mail**\nfür Zeit, Frist, Ort oder Videolink den bisherigen und den neuen Wert, jeweils mit der Mail, aus der er stammt.\nWie jede Änderung entsteht eine neue Fassung, die du erneut freigibst.\n\nKommt die Korrektur von einem anderen Absender oder passt sie zu mehreren Vorschlägen, ändert Mailhelp nichts\nund legt sie zur Entscheidung vor (Vorschlagsabgleich oder Widerspruch mit beiden Werten und Quellen). Zitiert\neine spätere Mail nur den alten Text, gilt das nicht als neue Angabe; die Korrektur bleibt bestehen. Steht der\nTermin schon im Kalender, wird daraus ein Änderungsvorschlag, und der Kalendereintrag ändert sich erst nach\ndeiner neuen Bestätigung. Gleichnamige Termine an verschiedenen Tagen bleiben getrennt.",
+  "title": "Korrekturen und Widersprüche zwischen Mails"
+ },
+ {
   "id": "bedienung/aehnliche-termine-im-kalender",
   "path": [
    "Alltagsbedienung",

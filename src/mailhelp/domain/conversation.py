@@ -8,9 +8,9 @@ evidence comes from. Neither holds a passage of the message, so a revoked sent f
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from ._base import StrictModel
 
@@ -25,6 +25,15 @@ class ConversationSource(StrictModel):
     speaker: Literal["self", "other"]
     version: str = Field(pattern=r"^[a-f0-9]{16}$")
     sent_at: datetime
+    # 10.3.2: the analysed mail only quotes the passage; it is no new statement. Left out while False.
+    quoted: bool = False
+
+    @model_serializer(mode="wrap")
+    def _omit_unquoted(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if not data.get("quoted"):
+            data.pop("quoted", None)
+        return data
 
 
 class ConversationUse(StrictModel):

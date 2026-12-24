@@ -294,23 +294,26 @@ def test_without_an_explaining_template_the_model_receives_no_conversation(store
     sent(store, COMMITMENT)
     state = MailState.model_validate(run.process(fetched(2, THANKS)).state)
     assert all("conversation" not in mail for _step, mail in analyzer.seen)
-    assert state.conversation is None and state.proposals[0].conversation_source is None
-    assert "conversation" not in run.store.load("mail-" + state.id)
-    assert "conversation_source" not in state.proposals[0].model_dump(mode="json")
+    assert state.conversation is None and "conversation" not in run.store.load("mail-" + state.id)
+    # 10.3.2: the provenance of the evidence is local and found without the model; the mail only quotes it.
+    source = state.proposals[0].conversation_source
+    assert (source.kind, source.speaker, source.quoted) == ("sent", "self", True)
+    assert state.proposals[0].model_dump(mode="json")["conversation_source"]["quoted"] is True
 
 
-def test_only_the_extraction_links_a_source_and_unquoted_evidence_has_none(store, tmp_path):
+def test_the_provenance_does_not_depend_on_the_steps_and_unquoted_evidence_has_none(store, tmp_path):
     analyzer = ScriptedAnalyzer(prompts=explaining(("summary",)), evidence="Ich liefere Freitag.")
     run = worker(store, analyzer, config(tmp_path))
     run.process(fetched(1, QUESTION, NOW - timedelta(days=2)))
     sent(store, COMMITMENT)
     state = MailState.model_validate(run.process(fetched(2, THANKS)).state)
-    assert state.conversation.steps == ["summary"] and state.proposals[0].conversation_source is None
+    assert state.conversation.steps == ["summary"] and state.proposals[0].conversation_source.kind == "sent"
     found = conversation.read(run.conversations, run.mailbox_settings, state, frozenset({OWN}))
     proposal = state.proposals[0]
     assert conversation.attach([proposal], None) == [proposal]
     assert conversation.attach([proposal], conversation.Conversation()) == [proposal]
-    (unrelated,) = conversation.attach([proposal.model_copy(update={"evidence": "Danke!"})], found)
+    (unrelated,) = conversation.attach([proposal.model_copy(update={"evidence": "Danke!",
+                                                                    "conversation_source": None})], found)
     assert unrelated.conversation_source is None and found.source_of("   ") is None
 
 

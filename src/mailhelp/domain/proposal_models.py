@@ -224,6 +224,14 @@ class FieldConflict(StrictModel):
     question: str = Field(min_length=1, max_length=4000)
 
 
+class ValueCorrection(StrictModel):
+    """10.3.2: a value an explicit, later correction of the same agreement replaced, with both sources."""
+
+    field: Literal["interval", "due", "location", "video_link"]
+    before: ConflictVariant
+    after: ConflictVariant
+
+
 class ActionLedgerEntry(StrictModel):
     """Human-readable record of an action successfully created externally."""
 

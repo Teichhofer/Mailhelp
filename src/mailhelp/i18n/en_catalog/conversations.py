@@ -41,5 +41,7 @@ CATALOG = {
     "Eigene Nachricht vom {when}": "Own message of {when}",
     "Nachricht einer anderen Person vom {when}": "Message of another person of {when}",
     "Beleg aus dem Verlauf:": "Evidence from the conversation:",
+    # 10.3.2 (AP 27)
+    "Korrigiert durch eine spätere Mail": "Corrected by a later email",
     "Nicht freigegeben; gesendete Nachrichten werden nicht gelesen.": "Not released; sent messages are not read.",
 }

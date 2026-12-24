@@ -307,6 +307,11 @@
           "title": "Kind",
           "type": "string"
         },
+        "quoted": {
+          "default": false,
+          "title": "Quoted",
+          "type": "boolean"
+        },
         "sent_at": {
           "format": "date-time",
           "title": "Sent At",
@@ -1605,6 +1610,14 @@
           ],
           "default": null
         },
+        "corrections": {
+          "items": {
+            "$ref": "#/$defs/ValueCorrection"
+          },
+          "maxItems": 20,
+          "title": "Corrections",
+          "type": "array"
+        },
         "created_at": {
           "anyOf": [
             {
@@ -2262,6 +2275,12 @@
           "title": "Proposal Id",
           "type": "string"
         },
+        "sender": {
+          "default": "",
+          "pattern": "^(?:[a-f0-9]{64})?$",
+          "title": "Sender",
+          "type": "string"
+        },
         "sent_at": {
           "anyOf": [
             {
@@ -2652,6 +2671,35 @@
         "occurred_at"
       ],
       "title": "ValidationIssue",
+      "type": "object"
+    },
+    "ValueCorrection": {
+      "additionalProperties": false,
+      "description": "10.3.2: a value an explicit, later correction of the same agreement replaced, with both sources.",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/ConflictVariant"
+        },
+        "before": {
+          "$ref": "#/$defs/ConflictVariant"
+        },
+        "field": {
+          "enum": [
+            "interval",
+            "due",
+            "location",
+            "video_link"
+          ],
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "before",
+        "after"
+      ],
+      "title": "ValueCorrection",
       "type": "object"
     },
     "WriteAttemptReference": {

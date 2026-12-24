@@ -8,6 +8,7 @@ from ..domain.proposal import (
     KnownTemporalFacts,
     Proposal,
     ProposalStatus,
+    ValueCorrection,
     required_revision_questions,
 )
 from ..domain.proposal_sources import ProposalReference
@@ -21,6 +22,8 @@ _TIME_QUESTIONS = ("Wann beginnt der Termin?", "Wann endet der Termin",
 _MERGED_FIELDS = ("start", "end", "due", "location", "video_link", "known_temporal_facts")
 _TEMPORAL_FIELDS = {"start", "end", "known_temporal_facts"}
 # Fields that belong to an accepted start or end and are dropped with an inconsistent interval.
+# 10.3.2: fields whose replacement by an explicit correction is shown with both sources.
+_CORRECTED = frozenset({"start", "end", "due", "location", "video_link"})
 _INTERVAL_FIELDS = ("start", "end", "known_temporal_facts", "temporal_fact", "end_origin", "default_duration_minutes")
 _NON_BINDING_QUESTION = "Soll der nicht bindende Hinweis dennoch als neuer Eintrag angelegt werden?"
 
@@ -45,6 +48,8 @@ class _Merge:
         self.latest_old = max((s.sent_at for s in previous.sources if s.sent_at is not None), default=None)
         self.latest_new = max((s.sent_at for s in incoming.sources if s.sent_at is not None), default=None)
         self.newer = self.latest_new is not None and (self.latest_old is None or self.latest_new > self.latest_old)
+        # 10.3.2: the values an explicit, newer correction replaced.
+        self.replaced: dict[str, Any] = {}
 
     def hold_for_review(self) -> None:
         """An uncertain match only records the source; its facts wait for the user."""
@@ -63,6 +68,7 @@ class _Merge:
         self._follow_up_fields()
         self._merge_description()
         self._check_interval()
+        self._record_corrections()
 
     def _protected_clock_changed(self) -> bool:
         known, incoming = self.previous.known_temporal_facts, self.incoming
@@ -88,6 +94,8 @@ class _Merge:
         elif field == "start" and old is not None and incoming.end is None:
             self.contested[field] = new
         elif old is None or self._replaces(field):
+            if old is not None and self.newer and incoming.classification == "change" and field in _CORRECTED:
+                self.replaced[field] = old
             self.changes[field] = new
         elif self.newer or self.latest_new is None or self.latest_new == self.latest_old:
             self.contested[field] = new
@@ -131,6 +139,31 @@ class _Merge:
             if conflict is not None:
                 position = len(self.field_conflicts) if existing is None else previous.field_conflicts.index(existing)
                 self.field_conflicts.insert(position, conflict)
+
+    def _record_corrections(self) -> None:
+        """10.3.2: each replaced value with the source it had and the correcting source, for the card."""
+        previous, changes = self.previous, self.changes
+        replaced = {field for field in self.replaced if field in changes}
+        source = self._source()
+        if not replaced or source is None:
+            return
+        dated = [(item.sent_at, item) for item in previous.sources if item.sent_at is not None]
+        latest = max(dated, key=lambda pair: pair[0])[1] if dated else None
+        before_source = (ProposalReference(mail_id=latest.mail_id, proposal_id=latest.proposal_id)
+                         if latest is not None else None)
+        groups: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+        if {"start", "end"} & replaced:
+            groups["interval"] = ({"start": previous.start, "end": previous.end},
+                                  {"start": changes.get("start", previous.start),
+                                   "end": changes.get("end", previous.end)})
+        for field in ("due", "location", "video_link"):
+            if field in replaced:
+                groups[field] = ({field: getattr(previous, field)}, {field: changes[field]})
+        added = [ValueCorrection(field=field,
+                                 before=conflicts.build_variant(field, old, "current", before_source, "a"),
+                                 after=conflicts.build_variant(field, new, "source", source, "b"))
+                 for field, (old, new) in groups.items()]
+        self.changes["corrections"] = [*previous.corrections, *added][-20:]
 
     def _interval_values(self) -> tuple[dict[str, Any], dict[str, Any], bool]:
         """The current and the incoming interval; a missing end keeps the old duration."""

@@ -22,6 +22,7 @@ from ..domain.mail import DisplayHeaders, MailState
 from ..domain.prepared import PreparedAttachment
 from ..domain.proposal import (
     CalendarSupplement,
+    FieldConflict,
     Proposal,
     ProposalKind,
     ProposalStatus,
@@ -133,6 +134,8 @@ class ProposalView:
     can_remove: bool = False
     # 10.3.1: the earlier message of the conversation the evidence quotes, as (text, link).
     conversation_source: tuple[str, str] | None = None
+    # 10.3.2: values an explicit correction replaced: (label, before, its source, after, its source).
+    corrections: tuple[tuple[str, str, str, str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -414,6 +417,19 @@ def conflict_choices(proposal: Proposal, configured_timezone: str) -> tuple[Conf
                                      keep=variant.origin != "source")
                       for variant in item.variants))
         for item in proposal.field_conflicts)
+
+
+def correction_rows(proposal: Proposal, configured_timezone: str) -> tuple[tuple[str, str, str, str, str], ...]:
+    """10.3.2: each corrected value before and after, each with the mail it comes from."""
+    zone = ZoneInfo(configured_timezone)
+    rows = []
+    for item in proposal.corrections:
+        shown = FieldConflict(id="korrektur-1", field=item.field, variants=[item.before, item.after], question="-")
+        before = item.before.model_copy(update={"origin": "source"})
+        rows.append((tr(conflicts.label(shown)), conflicts.value_text(shown, item.before, zone),
+                     conflicts.origin_text(before, proposal.sources), conflicts.value_text(shown, item.after, zone),
+                     conflicts.origin_text(item.after, proposal.sources)))
+    return tuple(rows)
 
 
 def _mail_position(mail: _MailSummary | None, proposal: Proposal) -> tuple[int, int]:

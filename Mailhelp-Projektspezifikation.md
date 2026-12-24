@@ -5919,3 +5919,31 @@ Die Analyse einer Mail erhält die früheren Beiträge ihres Gesprächs als Feld
   nennt die Zahl der einbezogenen, ausgelassenen und fehlenden Beiträge sowie Lücken des angezeigten Verlaufs.
 - **Wiederverwendung:** Der Verlauf ist Teil der Nutzlast und damit des Schlüssels in `analysis_reuse.Scope.key`;
   eine geänderte, gelöschte oder gesperrte Quelle führt zu einem neuen Modellaufruf.
+
+## 10.3.2 – AP 27 – Widersprüche zwischen Nachrichten auflösen oder vorlegen
+
+Widersprüche zwischen Mails eines Gesprächs werden deterministisch aufgelöst oder zur Entscheidung vorgelegt.
+
+- **Absender:** `ProposalSource.sender` ist SHA-256 der Absenderadresse (klein geschrieben), im gespeicherten
+  Stand nur vorhanden, wenn bekannt.
+- **Eindeutige Korrektur:** Ein eingehender Vorschlag der Klassifikation `change` im selben Verlauf
+  (`same_thread`), mit gleichem Zweck (Titelwörter, bei Aufgaben Jaccard ≥ 0,6) und einer Quelle desselben
+  Absenders gilt in `relationship` als `same`. Ist er der einzige Kandidat, führt der Abgleich ohne Rückfrage
+  zusammen; die neuere Änderung ersetzt Beginn, Ende, Frist, Ort und Videolink (`_replaces`).
+  `Proposal.corrections` (`ValueCorrection`: Feld `interval`, `due`, `location` oder `video_link`, bisheriger
+  und neuer Wert als `ConflictVariant` mit Quellreferenz; höchstens 20, leer nicht gespeichert) hält jede
+  ersetzte Angabe fest; die Karte zeigt sie als Tabelle „Korrigiert durch eine spätere Mail“. Die neue Fassung
+  verliert jede frühere Freigabe.
+- **Zur Entscheidung:** Eine Korrektur eines anderen Absenders bleibt `possible` und wird nur als ungeprüfte
+  Quelle vermerkt (`pending_sources`, Rückfrage `SOURCE_QUESTION`); passt sie zu mehreren Vorschlägen, wird
+  sie mit `matching_candidates` vorgelegt. Widersprüche ohne ausdrückliche Korrektur bleiben Feldkonflikte
+  mit beiden Werten und Quellen (5.9.2).
+- **Zitate:** `ConversationSource.quoted` (10.3.1-Feld, im gespeicherten Stand nur wenn wahr) markiert einen
+  Beleg, der nur zitiert ist – er steht in einem früheren Beitrag, aber nicht im eigenen Text der analysierten
+  Mail. Die Quellreferenz trägt dann den Zeitpunkt des zitierten Beitrags, und ein solcher Vorschlag gilt zum
+  Vorschlag der zitierten Mail als `same`: Er wird zugeordnet, ist aber nie neuer und ändert keinen Wert. Die
+  Zuordnung der Quelle geschieht lokal für jede Mail mit Vorschlägen, auch wenn die Vorlagen den Verlauf nicht
+  an das Modell geben.
+- **Angelegte Termine:** Ein bereits angelegter Vorschlag ist kein Kandidat des Abgleichs; die Korrektur wird
+  ein eigener Änderungsvorschlag, den der bestehende Kalenderabgleich (4.6, 9.11.1) dem Eintrag zuordnet. Er
+  schreibt erst nach einer neuen, versionsgebundenen Bestätigung.

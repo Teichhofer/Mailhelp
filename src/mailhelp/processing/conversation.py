@@ -36,6 +36,7 @@ from ..review.threads import Thread, ThreadMail, build, statements
 from ..state_names import mail as mail_name
 from ..state_names import mail_state_names
 from ..text.mail_identity import is_self_mail, message_ids
+from ..text.quotes import own_text
 
 if TYPE_CHECKING:
     from ..config import Settings
@@ -243,18 +244,26 @@ def record(previous: ConversationUse | None, step: str, conversation: Conversati
                            left_out=conversation.left_out, missing=conversation.missing)
 
 
-def attach(proposals: list[Proposal], conversation: Conversation | None) -> list[Proposal]:
+def attach(proposals: list[Proposal], conversation: Conversation | None, text: str | None = None) -> list[Proposal]:
     """Each proposal with the earlier contribution its evidence quotes, if one does.
 
     The source says who wrote the passage: a commitment of the user is one of their own messages, the same
-    words quoted from another person stay that person's.
+    words quoted from another person stay that person's. 10.3.2: if *text* – the analysed mail – does not say
+    the passage itself but only quotes it, the source is marked ``quoted``: the passage is no new statement and
+    must not undo a later correction.
     """
     if conversation is None or not conversation.contributions:
         return proposals
+    own = fold(" ".join(own_text(text or "").split()))
     found = []
     for proposal in proposals:
         item = conversation.source_of(proposal.evidence)
-        found.append(proposal if item is None else proposal.model_copy(update={"conversation_source": reference(item)}))
+        if item is None:
+            found.append(proposal)
+            continue
+        quoted = fold(" ".join(proposal.evidence.split())) not in own
+        found.append(proposal.model_copy(update={"conversation_source": reference(item).model_copy(
+            update={"quoted": quoted})}))
     return found
 
 

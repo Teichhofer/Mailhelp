@@ -94,6 +94,7 @@ from .view_models import (
 )
 from .view_models import (
     MailboxProgress,
+    correction_rows,
 )
 from .view_models import (
     MailView as MailView,
@@ -473,6 +474,7 @@ class ReviewViews:
             reject_reason=proposal.reject_reason,
             can_remove=can_remove,
             conversation_source=conversation_source(proposal, self.configured_timezone),
+            corrections=correction_rows(proposal, self.configured_timezone),
         )
 
     def _state_and_actions(self, proposal: Proposal, open_: bool, editing: bool, answer_saved: bool, paused: bool,

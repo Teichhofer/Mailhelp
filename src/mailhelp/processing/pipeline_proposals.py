@@ -108,10 +108,11 @@ def _build(pipeline: MailPipeline, run: ProcessingRun, wanted: bool) -> None:
     run.stage = ProcessingStage.NORMALIZATION
     if state.steps.normalization in {"pending", "failed"}:
         state.normalized_proposals = pipeline.o.build_proposals(state) if wanted else []
-        used = state.conversation
-        if used is not None and {"task_extraction", "event_extraction"} & set(used.steps):
-            # 10.3.1: the earlier message the evidence quotes, and who wrote it.
-            state.normalized_proposals = attach(state.normalized_proposals, pipeline.conversation_of(state))
+        if state.normalized_proposals:
+            # 10.3.1: the earlier message the evidence quotes, and who wrote it; 10.3.2: whether the mail only
+            # quotes it. Local provenance, also while the templates do not give the conversation to the model.
+            state.normalized_proposals = attach(state.normalized_proposals, pipeline.conversation_of(state),
+                                                 mail_pipeline_module._prepared(state).text)
         state.steps.normalization = "completed"
         pipeline.o.save(name, state)
     run.stage = ProcessingStage.PROPOSAL_BUILDING

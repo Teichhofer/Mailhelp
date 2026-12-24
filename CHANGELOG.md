@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.3.2 – AP 27 – Widersprüche zwischen Nachrichten auflösen oder vorlegen
+
+- Eine ausdrückliche Korrektur desselben Absenders im selben Verlauf ändert genau den passenden Vorschlag; die Karte zeigt unter „Korrigiert durch eine spätere Mail“ für Zeit, Frist, Ort und Videolink den bisherigen und den neuen Wert, jeweils mit seiner Quelle. Die Änderung ist eine neue Fassung und braucht eine neue Bestätigung.
+- Korrekturen anderer Absender und Korrekturen, die zu mehreren Vorschlägen passen, werden zur Entscheidung vorgelegt. Ein späteres Zitat des alten Texts macht eine Korrektur nicht rückgängig; gleichnamige Termine an verschiedenen Tagen bleiben getrennt.
+- Bereits angelegte Termine werden über den bestehenden Abgleich gefunden; ihr Kalendereintrag ändert sich erst nach einer neuen Freigabe.
+
 ## 10.3.1 – AP 23 – Den verfügbaren Mailverlauf in die Analyse einbeziehen
 
 - Zusammenfassung, Handlungserkennung und Extraktion erhalten die früheren Beiträge des Gesprächs: in Reihenfolge, ohne wiederholte Zitate, je Beitrag mit Sprecher (eigene Nachricht oder andere Person), Quelle und Version, in Abschnitten und mit benannten Auslassungen und Lücken. Gesendete Nachrichten gehören nur mit Freigabe dazu.

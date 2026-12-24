@@ -107,6 +107,12 @@ If Mailhelp holds two Proposals for the same thing or an Email brings additional
 
 If Mailhelp has submitted the assignment itself for review, the recommended button is highlighted.
 
+### Corrections and contradictions between emails <!-- mailhelp-id:bedienung/korrekturen-und-widersprueche-zwischen-mails -->
+
+From 10.3.2, Mailhelp applies an explicit correction – such as “Correction: Tuesday 11 am” to “Monday 10 am” – to the existing proposal when it is clearly assigned: in the same conversation, from the same sender and to exactly one matching proposal. The card then shows under **Corrected by a later email** the previous and the new value for time, deadline, place or video link, each with the email it comes from. Like every change, this creates a new version that you confirm again.
+
+If the correction comes from another sender or fits several proposals, Mailhelp changes nothing and presents it for decision (proposal review or a contradiction with both values and sources). If a later email only quotes the old text, that does not count as a new statement; the correction stays. If the event is already in the calendar, a change proposal results, and the calendar entry changes only after your new confirmation. Events of the same name on different days stay separate.
+
 ### Similar events in the calendar <!-- mailhelp-id:bedienung/aehnliche-termine-im-kalender -->
 
 From 9.12.1 Mailhelp also recognises an event in the calendar when it is named differently there – for example *Info evening for parents of 5b* and *Parents' evening class 5b*. What is unambiguous still counts first: an entry already created via Mailhelp, the same invitation or the same title. If nothing is found that way, Mailhelp compares the events of the same day: similar title, same class or group, time, place, whether the sender of the email takes part in the event and whether the entry was created from an earlier email of the same thread. Events of other days are never compared; equally named events of different weeks stay apart, as do *parents' evening 5b* and *parents' evening 7a*.

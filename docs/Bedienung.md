@@ -203,6 +203,20 @@ entscheidest du im **Vorschlagsabgleich** (`/abgleich`):
 
 Hat Mailhelp die Zuordnung selbst zur Prüfung vorgelegt, ist die empfohlene Schaltfläche hervorgehoben.
 
+### Korrekturen und Widersprüche zwischen Mails
+
+Ab 10.3.2 übernimmt Mailhelp eine ausdrückliche Korrektur – etwa *Korrektur: Dienstag 11 Uhr* auf *Montag
+10 Uhr* – in den bestehenden Vorschlag, wenn sie eindeutig zugeordnet ist: im selben Mailverlauf, vom selben
+Absender und zu genau einem passenden Vorschlag. Die Karte zeigt dann unter **Korrigiert durch eine spätere Mail**
+für Zeit, Frist, Ort oder Videolink den bisherigen und den neuen Wert, jeweils mit der Mail, aus der er stammt.
+Wie jede Änderung entsteht eine neue Fassung, die du erneut freigibst.
+
+Kommt die Korrektur von einem anderen Absender oder passt sie zu mehreren Vorschlägen, ändert Mailhelp nichts
+und legt sie zur Entscheidung vor (Vorschlagsabgleich oder Widerspruch mit beiden Werten und Quellen). Zitiert
+eine spätere Mail nur den alten Text, gilt das nicht als neue Angabe; die Korrektur bleibt bestehen. Steht der
+Termin schon im Kalender, wird daraus ein Änderungsvorschlag, und der Kalendereintrag ändert sich erst nach
+deiner neuen Bestätigung. Gleichnamige Termine an verschiedenen Tagen bleiben getrennt.
+
 ### Ähnliche Termine im Kalender
 
 Ab 9.12.1 erkennt Mailhelp einen Termin auch dann im Kalender, wenn er dort anders heißt – etwa *Infoabend für

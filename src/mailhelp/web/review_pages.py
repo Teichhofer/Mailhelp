@@ -177,7 +177,7 @@ def _diff_box(view: ProposalView) -> str:
         candidates = (f'<div class="diff-box"><p>📅 <strong>{tr("Passende Kalendertermine:")}</strong></p>'
                       f"<ol>{items}</ol></div>")
     supplement = _supplement_box(view.calendar_supplement)
-    candidates += _comparison(view)
+    candidates += _comparison(view) + _corrections(view)
     if not view.time_changes:
         return candidates + supplement
     lines = "".join(_change_line(str(change)) for change in view.time_changes)
@@ -198,6 +198,19 @@ def _consequences(view: ProposalView) -> str:
     lines = "".join(f"<li>{e(item)}</li>" for item in items)
     return (f'<div class="diff-box"><p><strong>{e(tr("Nach deiner Bestätigung:"))}</strong></p>'
             f'<ul class="consequences">{lines}</ul></div>')
+
+
+def _corrections(view: ProposalView) -> str:
+    """10.3.2: an explicit correction: each replaced value and the new one, each with its source mail."""
+    if not view.corrections:
+        return ""
+    body = "".join(f'<tr><th scope="row">{e(label)}</th><td>{e(before)}<br><span class="meta">{e(old)}</span></td>'
+                   f'<td><strong>{e(after)}</strong><br><span class="meta">{e(new)}</span></td></tr>'
+                   for label, before, old, after, new in view.corrections)
+    return (f'<div class="diff-box"><table class="change-compare correction-compare">'
+            f'<caption>{e(tr("Korrigiert durch eine spätere Mail"))}</caption>'
+            f'<thead><tr><th scope="col">{e(tr("Angabe"))}</th><th scope="col">{e(tr("Bisher"))}</th>'
+            f'<th scope="col">{e(tr("Neu"))}</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def _comparison(view: ProposalView) -> str:

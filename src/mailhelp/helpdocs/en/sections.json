@@ -1403,6 +1403,18 @@
   "title": "Proposal review"
  },
  {
+  "id": "bedienung/korrekturen-und-widersprueche-zwischen-mails",
+  "path": [
+   "Everyday operation",
+   "Proposal review",
+   "Corrections and contradictions between emails"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.3.2, Mailhelp applies an explicit correction – such as “Correction: Tuesday 11 am” to “Monday 10 am” – to the existing proposal when it is clearly assigned: in the same conversation, from the same sender and to exactly one matching proposal. The card then shows under **Corrected by a later email** the previous and the new value for time, deadline, place or video link, each with the email it comes from. Like every change, this creates a new version that you confirm again.\n\nIf the correction comes from another sender or fits several proposals, Mailhelp changes nothing and presents it for decision (proposal review or a contradiction with both values and sources). If a later email only quotes the old text, that does not count as a new statement; the correction stays. If the event is already in the calendar, a change proposal results, and the calendar entry changes only after your new confirmation. Events of the same name on different days stay separate.",
+  "title": "Corrections and contradictions between emails"
+ },
+ {
   "id": "bedienung/aehnliche-termine-im-kalender",
   "path": [
    "Everyday operation",
