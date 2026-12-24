@@ -6114,3 +6114,18 @@ Modul `review/meaning.py`; lokal, ohne Modell, ohne Embeddings, ohne neue Abhän
   mehr zu den erlaubten gehören oder gelöscht sind, werden bei jeder Suche vergessen.
 - **Ausfall:** Jeder Fehler der Bedeutungssuche lässt die Belege der Wortsuche stehen, protokolliert
   `archive_meaning_failed` (nur den Fehlertyp) und zeigt einen Hinweis.
+
+## 10.5.4 – AP 32 – Korrekturen der KI-Vorschläge je Feld auswerten
+
+Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neuer Bestand.
+
+- **Vergleich:** Für jeden angenommenen Vorschlag die erste gespeicherte Fassung (`…-v1`) und die aktuelle,
+  entschiedene. Felder: Termin – Datum (lokaler Tag des Beginns), Uhrzeit (lokale Uhrzeit, nicht bei ganztägigen
+  Terminen), Ort, Titel; Aufgabe – Frist (Tag), Titel.
+- **Ergebnis je Feld:** gleich; korrigiert (abweichend und vom Nutzer gesetzt, `protected_fields`); nur Format
+  (Ort oder Titel gleich bis auf Groß- und Kleinschreibung, Leerzeichen und Satzzeichen); neue Sachlage
+  (abweichend, aber nicht vom Nutzer gesetzt); ohne Vergleichswert (Erstfassung ohne Wert).
+- **Quote:** korrigiert von vergleichbar (gleich, korrigiert, nur Format), in ganzen Prozent kaufmännisch
+  gerundet; ohne vergleichbare Felder keine Quote. Abgelehnte Vorschläge und Vorschläge ohne Erstfassung werden
+  gezählt, gehen aber nicht ein. Gruppen: alle, Vorschlagsart, Monat der Entscheidung (Änderungszeit der Mail),
+  Konfigurationsstand (erste acht Zeichen von `config_fingerprint`). Der Zeitraum der Seite gilt auch hier.

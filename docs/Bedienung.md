@@ -641,6 +641,12 @@ entstehen und wie du sie gezielt vermeidest.
    und für Termine. Darunter folgen der Verlauf je Kalenderwoche, sortierbare Tabellen nach
    Thema und nach Absender sowie eine Aufstellung der Ablehnungsgründe. Der Zeitraum lässt
    sich über die Auswahlliste (z. B. 30, 90 Tage oder Gesamter Zeitraum) filtern.
+   Ab 10.5.4 zeigt die Tabelle „Korrekturen je Feld“, wie oft du Datum, Uhrzeit, Ort, Frist oder Titel
+   eines angenommenen Vorschlags selbst korrigiert hast – mit Fallzahl und Nenner, etwa *4 von 20 · 20 %*,
+   insgesamt, je Vorschlagsart, je Monat und je Konfigurationsstand. Verglichen werden die erste Fassung der
+   Analyse und die entschiedene Fassung; mehrmaliges Ändern desselben Felds zählt einmal. Getrennt stehen reine
+   Formatänderungen, neue Sachlage (eine spätere Mail oder ein verlegter Termin) und Werte, die die Erstfassung
+   nicht hatte; abgelehnte Vorschläge zählen nicht mit. Ohne vergleichbare Fälle zeigt die Tabelle keine Quote.
 2. **Gründe für Ablehnungen:** Nach dem Verwerfen eines Vorschlags (im Web auf der Ergebniskarte
    oder in Telegram) fragt Mailhelp freiwillig „Verworfen. Warum?“. Fünf feste Gründe stehen
    zur Wahl: „Betrifft mich nicht“, „Nur zur Information“, „Werbung oder Rundschreiben“,

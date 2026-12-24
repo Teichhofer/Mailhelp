@@ -79,4 +79,21 @@ CATALOG: dict[str, str] = {
     "nach Bedeutung gefunden": "found by meaning",
     "Die Suche nach Bedeutung ist gerade nicht verfügbar; gezeigt sind die Treffer der Wortsuche.":
         "The search by meaning is not available right now; shown are the hits of the word search.",
+    # 10.5.4 (AP 32): corrections per field
+    "Korrekturen je Feld": "Corrections per field",
+    "<th>Gruppe</th><th>Feld</th><th>Korrigiert</th><th>Nur Format</th><th>Neue Sachlage</th>"
+    "<th>Ohne Vergleichswert</th>": "<th>Group</th><th>Field</th><th>Corrected</th><th>Format only</th>"
+                                    "<th>New facts</th><th>No value to compare</th>",
+    "{corrected} von {comparable} · {percent} %": "{corrected} of {comparable} · {percent} %",
+    "keine vergleichbaren Fälle": "no comparable cases",
+    "Noch keine vergleichbaren Vorschläge – es gibt keine Quote.": "No comparable proposals yet – there is no rate.",
+    "Konfiguration {stand}": "Configuration {stand}",
+    "Konfiguration unbekannt": "Configuration unknown",
+    "ohne Datum": "without date",
+    "Verglichen werden die erste Fassung der Analyse und die entschiedene Fassung; mehrfaches Ändern zählt einmal. "
+    "Nicht in der Quote: Änderungen durch spätere Mails oder ein verlegter Termin (neue Sachlage), fehlende Werte "
+    "der Erstfassung, {rejected} abgelehnte Vorschläge und {missing} ohne gespeicherte Erstfassung.":
+        "The first version of the analysis is compared with the decided one; changing a field several times counts "
+        "once. Not in the rate: changes by later emails or a moved event (new facts), missing values of the first "
+        "version, {rejected} rejected proposals and {missing} without a stored first version.",
 }

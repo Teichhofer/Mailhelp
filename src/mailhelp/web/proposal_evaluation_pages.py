@@ -6,6 +6,7 @@ from typing import Any
 from urllib.parse import quote
 
 from ..i18n import msg, stored, tr
+from ..review import field_corrections
 from ..review.prefilter_hints import PrefilterHint
 from ..review.proposal_evaluation import PERIODS, ProposalEvaluationReport, SenderHint
 from ..review.reject_reasons import REJECT_REASONS
@@ -313,11 +314,50 @@ def _reasons_section(report: ProposalEvaluationReport) -> str:
     return reasons_section
 
 
+def _rate_text(rate: field_corrections.Rate) -> str:
+    if rate.percent is None:
+        return tr("keine vergleichbaren Fälle")
+    return tr("{corrected} von {comparable} · {percent} %", corrected=rate.corrected, comparable=rate.comparable,
+              percent=rate.percent)
+
+
+def _rate_rows(rates: list[field_corrections.Rate], label: Any) -> str:
+    return "".join(
+        f"<tr><td>{e(label(rate))}</td><td>{e(tr(field_corrections.FIELDS[rate.field]))}</td>"
+        f"<td>{e(_rate_text(rate))}</td><td>{rate.format_only}</td><td>{rate.new_facts}</td><td>{rate.missing}</td>"
+        "</tr>" for rate in rates)
+
+
+def corrections_section(evaluation: field_corrections.Evaluation) -> str:
+    """10.5.4: corrections of each field the AI proposed, with case numbers and denominators."""
+    head = tr("<th>Gruppe</th><th>Feld</th><th>Korrigiert</th><th>Nur Format</th><th>Neue Sachlage</th>"
+              "<th>Ohne Vergleichswert</th>")
+    records = evaluation.records
+    rows = (_rate_rows(field_corrections.rates(records), lambda rate: tr("Alle"))
+            + _rate_rows(field_corrections.rates(records, lambda item: item.kind),
+                         lambda rate: tr(field_corrections.KINDS[rate.group]))
+            + _rate_rows(field_corrections.rates(records, lambda item: item.month),
+                         lambda rate: rate.group or tr("ohne Datum"))
+            + _rate_rows(field_corrections.rates(records, lambda item: item.model),
+                         lambda rate: tr("Konfiguration {stand}", stand=rate.group) if rate.group
+                         else tr("Konfiguration unbekannt")))
+    notes = tr("Verglichen werden die erste Fassung der Analyse und die entschiedene Fassung; mehrfaches Ändern "
+               "zählt einmal. Nicht in der Quote: Änderungen durch spätere Mails oder ein verlegter Termin "
+               "(neue Sachlage), fehlende Werte der Erstfassung, {rejected} abgelehnte Vorschläge und {missing} "
+               "ohne gespeicherte Erstfassung.", rejected=evaluation.rejected, missing=evaluation.without_first)
+    if not records:
+        return (f'<section id="korrekturen" class="stack"><h2>{e(tr("Korrekturen je Feld"))}</h2>'
+                f'<p class="empty">{e(tr("Noch keine vergleichbaren Vorschläge – es gibt keine Quote."))}</p>'
+                f'<p class="meta">{e(notes)}</p></section>')
+    return _table_section("korrekturen", e(tr("Korrekturen je Feld")), head, rows).replace(
+        "</table></div></section>", f'</table></div><p class="meta">{e(notes)}</p></section>')
+
+
 def proposal_evaluation_page(report: ProposalEvaluationReport, params: dict[str, Any],
                              hints: list[SenderHint] | tuple[SenderHint, ...] = (),
                              dismissed: list[str] | tuple[str, ...] = (),
                              prefilter: list[PrefilterHint] | None = None,
-                             csrf: str = "") -> str:
+                             csrf: str = "", corrections: str = "") -> str:
     """Render the proposal evaluation page under /lernen/vorschlaege."""
     days_val = str(params.get("days", report.days))
     form = toolbar(
@@ -346,7 +386,7 @@ def proposal_evaluation_page(report: ProposalEvaluationReport, params: dict[str,
         )
 
     base_query = f"days={e(days_val)}"
-    return (head + form + hints_html + _summary_tiles(report) + _weekly_table(report)
+    return (head + form + hints_html + _summary_tiles(report) + corrections + _weekly_table(report)
             + _topics_table(report, params, base_query) + _senders_table(report, params, base_query)
             + _reasons_section(report) + dismissed_html)
 

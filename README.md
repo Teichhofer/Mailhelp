@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.5.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.5.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.5.4 wertet unter Lernen → Vorschläge aus, wie oft du Datum, Uhrzeit, Ort, Frist oder Titel der KI-Vorschläge korrigierst – mit Fallzahl und Nenner.
 
 Version 10.5.3 durchsucht das Mailarchiv auch nach Bedeutung: Eine Frage nach der Exkursion findet die Mail über den Klassenausflug – lokal über ein deutsch-englisches Wortfeld, ohne KI.
 

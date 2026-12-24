@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 from urllib.parse import parse_qs
+from zoneinfo import ZoneInfo
 
 from .. import state_names
 from ..config.configuration import AdminCommand, AdminKind, ConfigurationService, SenderChange, file_hash
 from ..domain.mail import MailState
 from ..i18n import msg, tr
 from ..mailbox.sender_filter import sender_addresses
+from ..review import field_corrections
 from ..review.prefilter_hints import PrefilterHint, prefilter_hints
 from ..review.proposal_evaluation import (
     ACCEPTED_STATUSES,
@@ -25,7 +28,12 @@ from ..review.proposal_evaluation import (
 from .actions import new_key
 from .http import Request, Response
 from .pages import error_page, layout
-from .proposal_evaluation_pages import learning_run_hint_banner, proposal_evaluation_page, sender_hint_page
+from .proposal_evaluation_pages import (
+    corrections_section,
+    learning_run_hint_banner,
+    proposal_evaluation_page,
+    sender_hint_page,
+)
 
 
 class ProposalEvaluationSite:
@@ -74,8 +82,13 @@ class ProposalEvaluationSite:
         hints = sender_hints(store, self.configuration, **hints_kwargs)
         dismissed = list_dismissed_sender_hints(store)
         csrf = self.site.auth.csrf_token(session.id)
+        # 10.5.4: corrections per field, over the same period.
+        zone = ZoneInfo(self.site.configured_timezone)
+        cutoff = self.site.clock() - timedelta(days=days) if days > 0 else None
+        corrections = corrections_section(field_corrections.evaluate(store, zone, cutoff))
         html = proposal_evaluation_page(report, params, hints=hints, dismissed=dismissed, csrf=csrf,
-                                        prefilter=self._prefilter_hints(store, l_cfg, dismissed))
+                                        prefilter=self._prefilter_hints(store, l_cfg, dismissed),
+                                        corrections=corrections)
 
         learning_hint = get_learning_run_hint(store, **run_hints_kwargs)
         if learning_hint:

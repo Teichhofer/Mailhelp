@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.5.4 – AP 32 – Korrekturen der KI-Vorschläge je Feld auswerten
+
+- Lernen → Vorschläge zeigt „Korrekturen je Feld“: Datum, Uhrzeit, Ort, Frist und Titel mit Fallzahl und Nenner („4 von 20 · 20 %“), insgesamt, je Vorschlagsart, Monat und Konfigurationsstand, im gewählten Zeitraum.
+- Verglichen werden die erste Fassung der Analyse und die entschiedene Fassung; mehrmaliges Ändern zählt einmal. Formatänderungen, neue Sachlage (spätere Mail, verlegter Termin), fehlende Erstwerte, Ablehnungen und Vorschläge ohne Erstfassung stehen getrennt. Ohne vergleichbare Fälle keine Quote.
+- Die Annahmequote bleibt unverändert; die Auswertung speichert nichts und wird bei jeder Anzeige aus den gespeicherten Fassungen abgeleitet.
+- Behoben: Auf Telefonen waren die Sortierlinks und Themenlinks der Auswertungstabellen nur 21 Pixel hoch; Links in Tabellenköpfen und -zellen haben jetzt eine Tippfläche von 44 Pixeln. Die Seite hatte bisher keinen Browsertest; der neue prüft sie auf allen Geräten.
+
 ## 10.5.3 – AP 25 – Das Mailarchiv nach Bedeutung durchsuchen
 
 - Archivfragen finden zusätzlich Mails, die dasselbe mit anderen Worten sagen („Exkursion“ – „Klassenausflug“, „parcel“ – „Sendung“): lokales deutsch-englisches Wortfeld mit Grundformen und Wortbestandteilen, ohne Modell, ohne Embeddings und ohne neue Abhängigkeit.
