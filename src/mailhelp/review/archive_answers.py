@@ -310,17 +310,18 @@ class AnswerCache:
         self._answers[session_id] = [answer, *self._answers.get(session_id, [])][:CACHE]
 
     @staticmethod
-    def digest(answer: Answer, mails: dict[str, dict[str, Any]]) -> bytes:
+    def digest(answer: Answer, mails: dict[str, dict[str, Any]], scope: str = "") -> bytes:
         # Retention keeps the mail identity. Bind excerpts to the actual searchable fields as well.
-        return hashlib.sha256(repr([(key, mails[key]["meta_folded"], mails[key]["content_folded"],
-                                     mails[key]["received"], mails[key]["summary"])
-                                    for key in sorted(answer.sources)]).encode()).digest()
+        # 10.3.3: and to the releases of sent messages, whose passages an excerpt may quote.
+        return hashlib.sha256(repr([scope, *[(key, mails[key]["meta_folded"], mails[key]["content_folded"],
+                                              mails[key]["received"], mails[key]["summary"])
+                                             for key in sorted(answer.sources)]]).encode()).digest()
 
     def visible(self, session_id: str, allowed: Callable[[str], bool],
-                mails: dict[str, dict[str, Any]] | None = None) -> list[Answer]:
+                mails: dict[str, dict[str, Any]] | None = None, scope: str = "") -> list[Answer]:
         """Answers whose sources are all still allowed; any other is dropped for good."""
         kept = [answer for answer in self._answers.get(session_id, []) if all(map(allowed, answer.sources))
-                and (mails is None or answer.source_digest == self.digest(answer, mails))]
+                and (mails is None or answer.source_digest == self.digest(answer, mails, scope))]
         self._answers[session_id] = kept
         return kept
 

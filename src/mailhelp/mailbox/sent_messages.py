@@ -104,6 +104,19 @@ def readable(store: JsonStore, settings: Settings | None) -> list[SentArchive]:
     return found
 
 
+def shown(store: JsonStore, settings: Settings | None) -> frozenset[str]:
+    """10.3.3: the conversation sources (``PREFIX`` + key) of every sent message that may still be shown."""
+    return frozenset(PREFIX + key for archive in readable(store, settings) for key in archive.messages)
+
+
+def scope(settings: Settings | None) -> str:
+    """10.3.3: the releases in force; a cached result that quotes a sent message is valid only for these."""
+    if settings is None:
+        return ""
+    return repr(sorted((box.id, str(box.sent_folder)) for box in settings.imap.configured_mailboxes()
+                       if released(box)))
+
+
 def _header(headers: Any, name: str) -> str:
     try:
         value = str(headers.get(name, "") or "")
@@ -205,4 +218,4 @@ class SentSync:
 
 
 __all__ = ["BATCH", "MAX_AGE", "MAX_MESSAGES", "MAX_TEXT", "PREFIX", "SentArchive", "SentMessage", "SentSync",
-           "key_of", "load", "read", "readable", "released", "state_name"]
+           "key_of", "load", "read", "readable", "released", "scope", "shown", "state_name"]

@@ -363,6 +363,15 @@ Analyse erhielt, wie viele wegen der Grenze für den Modellkontext außen vor bl
 8000 Zeichen) und ob Nachrichten fehlen, auf die sich der Verlauf bezieht („Lücke“). Ändert sich eine Quelle
 oder wird die Freigabe gesendeter Nachrichten zurückgenommen, verwendet Mailhelp kein früheres Ergebnis wieder.
 
+**Nach dem Widerruf (ab 10.3.3):** Stammt der Beleg eines Vorschlags aus einer deiner gesendeten Nachrichten und
+nimmst du die Freigabe zurück, zeigen Vorschlagskarte, Telegram-Nachricht, Vorschlagsabgleich und Antworten zu
+Fragen ans Mailarchiv statt der Stelle den Hinweis *Beleg aus einer eigenen gesendeten Nachricht – ausgeblendet,
+weil sie nicht mehr freigegeben ist*; der Verweis auf die Nachricht entfällt. Eine schon gegebene Antwort zum
+Mailarchiv verschwindet, sobald sich die Freigabe ändert. Neue Analysen erhalten die Nachricht nicht mehr. Gibst
+du den Ordner wieder frei, erscheint die Stelle erst wieder, wenn Mailhelp die Nachricht erneut gelesen hat.
+Titel und Beschreibung eines Vorschlags bleiben stehen; verwirf den Vorschlag, wenn auch sie nicht mehr
+sichtbar sein sollen. Schon zugestellte Telegram-Nachrichten kann Mailhelp nicht zurückholen.
+
 Im **Verlauf** findest du jede Änderung und Entscheidung mit ihrer Version. Du kannst nach Begriffen,
 Status und Art filtern, unter **Mehr Filter** auch nach Ereignis und Zeitraum.
 

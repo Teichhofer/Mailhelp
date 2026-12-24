@@ -19,6 +19,7 @@ from ..proposals.event_defaults import reapply_defaults
 from ..proposals.proposal_matching import compatible, relationship
 from ..proposals.proposal_reconciliation import OPEN, ProposalReconciliationService
 from ..review.commands import CommandKind, CommandSource, ReviewCommand
+from ..review.sent_release import visible
 from .auth import WebSession
 from .http import Request, Response
 from .pages import layout
@@ -133,7 +134,10 @@ class ReconciliationSite:
         defaults = self.defaults(item)
         zone = self.site.configured_timezone
         targets = [target for target in self._targets(item, items) if target is not None]
-        extra = "".join(comparison(item, target, zone, csrf, self._origin) for target in targets)
+        # 10.3.3: neither side quotes a sent message whose release was revoked.
+        shown = self.site.views.sent_available
+        extra = "".join(comparison(visible(item, shown), visible(target, shown), zone, csrf, self._origin)
+                        for target in targets)
         if focused and not targets:
             extra += no_comparison()
         if item.status in OPEN:

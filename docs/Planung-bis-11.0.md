@@ -2,7 +2,7 @@
 
 **Planungsstand 24. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mindestens 43 getrennte Commits.** Die sechs Arbeitspakete (AP) für [10.1](Release-10.1.md) sind lokal umgesetzt und geprüft. Die weitere Planung beginnt mit 10.2. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mindestens 43 getrennte Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md) und [10.3](Release-10.3.md) sind lokal umgesetzt und geprüft. Die weitere Planung beginnt mit 10.4. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 

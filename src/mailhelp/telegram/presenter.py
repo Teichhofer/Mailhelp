@@ -11,6 +11,7 @@ from ..domain.proposal_sources import ProposalReference
 from ..external.contracts import proposal_is_writable
 from ..i18n import tr
 from ..proposals import conflicts
+from ..review.sent_release import visible
 from .callbacks import Decision, DecisionAction, validate_callback_markup
 from .formatting import format_proposal, numbered_message_parts, revision_summary
 
@@ -40,12 +41,17 @@ class ProposalPresenter:
         self.reminder_of: Callable[[Proposal], tuple[bool, int]] = lambda proposal: (True, 5)
         self.profiles_status: Callable[[], str] = lambda: ""
         self.retarget_choices: Callable[[Proposal], list[tuple[int, str, str]]] = lambda proposal: []
+        # 10.3.3: whether a sent message (conversation source) may still be shown.
+        self.sent_available: Callable[[str], bool] = lambda source: True
 
     def present(
         self, proposal: Proposal, sender: str = "—", subject: str = "—",
         previous: Proposal | None = None,
         additional: Proposal | None = None,
     ) -> ProposalPresentation:
+        proposal = visible(proposal, self.sent_available)
+        previous = visible(previous, self.sent_available) if previous is not None else None
+        additional = visible(additional, self.sent_available) if additional is not None else None
         parts = tuple(
             numbered_message_parts(
                 sender,

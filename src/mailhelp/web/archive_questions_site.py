@@ -22,6 +22,7 @@ from ..i18n import msg, tr
 from ..i18n.formatting import day
 from ..persistence import archive_sources
 from ..review import archive_answers as answers
+from ..review.sent_release import visible
 from .actions import new_key
 from .auth import WebSession
 from .http import Request, Response
@@ -77,7 +78,9 @@ class ArchiveQuestionsSite:
         sources = archive_sources.load(self.site.views.store)
         span = answers.period(question, self.today(self.zone), sources)
         mails, wanted = self.allowed(sources), answers.words(question)
-        found = answers.events(self.site.global_search.proposals(), mails, wanted, span, self.zone)
+        # 10.3.3: an excerpt never quotes a sent message whose release was revoked.
+        proposals = [visible(item, self.site.views.sent_available) for item in self.site.global_search.proposals()]
+        found = answers.events(proposals, mails, wanted, span, self.zone)
         if not (found and answers.asks_for_events(question)):
             found += answers.mail_hits(mails, wanted, span, {mail for item in found for mail in item.mails},
                                        self.zone)
@@ -88,7 +91,7 @@ class ArchiveQuestionsSite:
                 if not self.site.auth.active(session_id):
                     raise PermissionError("session ended")
             result = answers.with_model(result, model, before_call)
-        result = replace(result, source_digest=self.cache.digest(result, mails))
+        result = replace(result, source_digest=self.cache.digest(result, mails, self.site.views.sent_scope()))
         self.cache.add(session_id, result)
         return result
 
@@ -96,7 +99,7 @@ class ArchiveQuestionsSite:
         sources = archive_sources.load(self.site.views.store)
         mails = self.allowed(sources)
         self.cache.forget(self.site.auth.active)
-        shown = self.cache.visible(session.id, mails.__contains__, mails)
+        shown = self.cache.visible(session.id, mails.__contains__, mails, self.site.views.sent_scope())
         hidden = (f'<input type="hidden" name="csrf" value="{e(self.site.auth.csrf_token(session.id))}">'
                   f'<input type="hidden" name="key" value="{new_key()}">')
         head = page_head(tr("Fragen zum Mailarchiv"), tr("Arbeitsbereich"),

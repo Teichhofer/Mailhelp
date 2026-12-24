@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.3.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.3.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.3.3 schließt die Reihe 10.3 mit einer gemeinsamen Abnahme ab (docs/Release-10.3.md): Nach dem Widerruf der Freigabe gesendeter Nachrichten zeigen Vorschlagskarte, Telegram, Vorschlagsabgleich und Archivantworten keine Stelle daraus mehr, und neue Analysen erhalten sie nicht.
 
 Version 10.3.2 übernimmt eine eindeutig zugeordnete Korrektur desselben Absenders als neue Fassung mit bisherigem und neuem Wert samt Quellen, legt unklare oder fremde Korrekturen zur Entscheidung vor und lässt sich von einem späteren Zitat des alten Texts nicht zurücksetzen.
 

@@ -158,7 +158,9 @@ class ReanalysisAdoption:
         assert item.existing is not None and item.candidate is not None
         revised = item.existing.model_copy(update={
             **{name: getattr(item.candidate, name) for name in CONTENT_FIELDS},
-            "evidence": item.candidate.evidence, "version": item.existing.version + 1,
+            # 10.3.3: the evidence keeps the source it quotes; an old source would hide or expose the wrong passage.
+            "evidence": item.candidate.evidence, "conversation_source": item.candidate.conversation_source,
+            "version": item.existing.version + 1,
             "status": item.candidate.status, "confirmed_web_actor": None})
         revised = Proposal.model_validate(revised.model_dump(mode="json"))
         self.repository.save_revision(revised)

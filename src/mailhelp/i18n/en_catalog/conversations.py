@@ -44,4 +44,7 @@ CATALOG = {
     # 10.3.2 (AP 27)
     "Korrigiert durch eine spätere Mail": "Corrected by a later email",
     "Nicht freigegeben; gesendete Nachrichten werden nicht gelesen.": "Not released; sent messages are not read.",
+    # 10.3.3 (joint acceptance)
+    "Beleg aus einer eigenen gesendeten Nachricht – ausgeblendet, weil sie nicht mehr freigegeben ist":
+        "Evidence from one of your sent messages – hidden because it is no longer released",
 }

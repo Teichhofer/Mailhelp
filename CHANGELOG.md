@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.3.3 – Gemeinsame Abnahme von Verlauf, eigenen Zusagen und Korrekturen
+
+- Eine gemeinsame Abnahme spielt ein Gespräch mit zwei Eingangsmails, einer gesendeten Zusage und einer widersprechenden Frist durch: Die Frist wird mit beiden Quellen korrigiert, die Zusage bleibt der eigenen Nachricht zugeordnet, nichts wird ohne Bestätigung angelegt.
+- Nach dem Widerruf der Freigabe gesendeter Nachrichten zeigen Vorschlagskarte, Telegram-Nachricht, Vorschlagsabgleich und Archivantworten statt einer Stelle daraus einen Hinweis; zwischengespeicherte Archivantworten verfallen mit der Änderung der Freigabe, neue Analysen erhalten die Nachricht nicht.
+- Behoben: Eine übernommene Neuanalyse übernahm den neuen Beleg, behielt aber die Verlaufsquelle der alten Fassung.
+- Abnahmebericht mit Prüfungen, Grenzen und Rückkehrverfahren: docs/Release-10.3.md.
+
 ## 10.3.2 – AP 27 – Widersprüche zwischen Nachrichten auflösen oder vorlegen
 
 - Eine ausdrückliche Korrektur desselben Absenders im selben Verlauf ändert genau den passenden Vorschlag; die Karte zeigt unter „Korrigiert durch eine spätere Mail“ für Zeit, Frist, Ort und Videolink den bisherigen und den neuen Wert, jeweils mit seiner Quelle. Die Änderung ist eine neue Fassung und braucht eine neue Bestätigung.

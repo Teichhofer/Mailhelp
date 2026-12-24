@@ -11,6 +11,7 @@ from ..config.configuration import ConfigurationService, effective_models
 from ..external.roles import writer_for
 from ..helpdocs.chat import ChatSessions, HelpChat, redactor, secret_values
 from ..llm.ollama import LocalLlm
+from ..mailbox import sent_messages
 from ..notifications.notification_runtime import NotificationRuntime
 from ..persistence.storage import JsonStore
 from ..processing import conversation
@@ -121,6 +122,10 @@ def _attach_views(application: Application, components: Any, configuration: Conf
     components.site.views.profile_label = dialog.presenter.profile_of
     components.site.views.profile_available = dialog.presenter.profile_available
     components.site.views.reminder_setting = dialog.presenter.reminder_of
+    # 10.3.3: a passage of a sent message only while its release is in force, checked on every view.
+    components.site.views.sent_available = lambda source: source in sent_messages.shown(
+        application.store, configuration.active)
+    components.site.views.sent_scope = lambda: sent_messages.scope(configuration.active)
     components.site.views.removal_window_minutes = lambda: configuration.active.targets.removal_window_minutes
     components.site.views.removable = lambda proposal: getattr(
         writer_for(dialog.writers, proposal), "supports_remove", True)

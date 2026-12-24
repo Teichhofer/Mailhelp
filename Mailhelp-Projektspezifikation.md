@@ -5947,3 +5947,24 @@ Widersprüche zwischen Mails eines Gesprächs werden deterministisch aufgelöst 
 - **Angelegte Termine:** Ein bereits angelegter Vorschlag ist kein Kandidat des Abgleichs; die Korrektur wird
   ein eigener Änderungsvorschlag, den der bestehende Kalenderabgleich (4.6, 9.11.1) dem Eintrag zuordnet. Er
   schreibt erst nach einer neuen, versionsgebundenen Bestätigung.
+
+## 10.3.3 – Gemeinsame Abnahme von Verlauf, eigenen Zusagen und Korrekturen
+
+Nach dem Widerruf der Freigabe gesendeter Nachrichten übernimmt keine Anzeige und keine neue Analyse eine Stelle
+daraus, weder direkt noch aus einem gespeicherten oder zwischengespeicherten Ergebnis.
+
+- **Anzeige:** `review.sent_release.visible` ersetzt bei einem Vorschlag, dessen `conversation_source` eine
+  gesendete Nachricht ist, die nicht mehr in `sent_messages.shown` steht (keine Freigabe, anderer Ordner oder
+  nicht mehr gespeichert), den Beleg durch den Hinweis „Beleg aus einer eigenen gesendeten Nachricht –
+  ausgeblendet, weil sie nicht mehr freigegeben ist“ und entfernt die Quellangabe. Das gilt für die Karte
+  (`ReviewViews.sent_available`, bei jeder Anzeige mit der aktiven Konfiguration geprüft), die Telegram-Nachricht
+  (`ProposalPresenter.sent_available`, auch für Vorfassung und möglichen zweiten Eintrag), den Vergleich im
+  Vorschlagsabgleich und die Auszüge der Archivantworten. Der gespeicherte Vorschlag bleibt unverändert.
+- **Zwischenergebnisse:** Der Zwischenspeicher der Übersicht und der Archivantworten ist an
+  `sent_messages.scope` gebunden (Postfach und Ordner jeder Freigabe); eine geänderte Freigabe verwirft sie.
+  Wiederverwendete Analyseergebnisse waren schon über den Verlauf in der Nutzlast gebunden (10.3.1).
+- **Neuanalyse:** Übernimmt eine Neuanalyse einen Vorschlag als neue Fassung, übernimmt sie mit dem Beleg auch
+  dessen `conversation_source` (vorher blieb die Quelle der alten Fassung stehen).
+- **Grenzen:** Titel und Beschreibung, die das Modell aus einer gesendeten Nachricht abgeleitet hat, bleiben
+  sichtbar; zugestellte Telegram-Nachrichten bleiben im Chat. Solange die Vorlagen den Verlauf nicht erklären,
+  erhält kein Modellschritt gesendete Texte.

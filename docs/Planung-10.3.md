@@ -1,6 +1,6 @@
 # Mailhelp 10.3 – Mailverläufe und eigene Zusagen
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.2](Planung-10.2.md) · [Weiter zu 10.4](Planung-10.4.md)
+**Umgesetzt · 24. Dezember 2026** · [Abnahme 10.3.3](Release-10.3.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.2](Planung-10.2.md) · [Weiter zu 10.4](Planung-10.4.md)
 
 Bei einer neuen Nachricht erkennen, welche Vereinbarung noch gilt und was der Nutzer selbst schon zugesagt hat.
 

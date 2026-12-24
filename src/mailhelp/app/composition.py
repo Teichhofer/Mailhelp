@@ -37,6 +37,7 @@ from ..mailbox.iserv_runtime import IServRuntime
 from ..mailbox.mailbox_run import MailboxSource
 from ..mailbox.mailbox_runtime import MailboxRuntime
 from ..mailbox.pending_reader import PendingMailboxReader
+from ..mailbox.sent_messages import shown as sent_shown
 from ..mailbox.sources import build_iserv_sources, mailbox_labels
 from ..paths import runtime_path
 from ..persistence.ledger import ActionLedgerService
@@ -367,6 +368,8 @@ def _wire_profiles(application: Application, dialog: TelegramDialogController, w
     dialog.presenter.reminder_of = lambda proposal: profile_binding.calendar_reminder(application.settings, proposal)
     dialog.presenter.profiles_status = lambda: profile_binding.summary(application.settings, writers)
     dialog.presenter.retarget_choices = lambda proposal: profile_binding.choices(application.settings, proposal)
+    # 10.3.3: a passage of a sent message only while its release is in force.
+    dialog.presenter.sent_available = lambda source: source in sent_shown(application.store, application.settings)
 
 
 @dataclass(frozen=True)

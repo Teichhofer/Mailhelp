@@ -42,6 +42,7 @@ from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
+from . import sent_release
 from .calendar_display import affected, candidate_label, compared
 from .cards import answer_example, card_content, display_question, sender_name, yes_no_question
 from .commands import CommandKind
@@ -174,6 +175,9 @@ class ReviewViews:
         self.removal_window_minutes: Callable[[], int] = lambda: 10
         # 7.2: whether the target of a proposal can remove an entry (``TargetWriter.supports_remove``).
         self.removable: Callable[[Proposal], bool] = lambda proposal: True
+        # 10.3.3: whether a sent message (conversation source) may still be shown, and the releases in force.
+        self.sent_available: Callable[[str], bool] = lambda source: True
+        self.sent_scope: Callable[[], str] = lambda: ""
         # (cache key, monotonic time, overview): reading every state took up to seconds per page view.
         self._overview: tuple[tuple[Any, ...], float, Overview] | None = None
         self.clock: Callable[[], float] = time.monotonic
@@ -191,7 +195,8 @@ class ReviewViews:
             relevant = tuple(item for item in listing.items() if _shown(item[0]))
             # The views hold texts of the reader's language (7.5.4): one cached overview per language.
             key = (self.store.settings_revision, relevant,
-                   tuple(sorted(self.mailboxes.items())), self.profile_label, self.profile_available, current())
+                   tuple(sorted(self.mailboxes.items())), self.profile_label, self.profile_available, current(),
+                   self.sent_scope())
             cached = self._overview
             if cached is not None and cached[0] == key and now - cached[1] < OVERVIEW_MAX_AGE_SECONDS:
                 return cached[2]
@@ -409,6 +414,7 @@ class ReviewViews:
               clarification: ProposalClarificationState | None,
               pointer: TelegramDialogState, current: bool, queued: bool,
               verification: VerificationSummary | None = None) -> ProposalView:
+        proposal = sent_release.visible(proposal, self.sent_available)
         open_ = proposal.status in _OPEN
         editing = open_ and (pointer.mail_id, pointer.proposal_id, pointer.version) == (
             proposal.source_mail_id, proposal.id, proposal.version)
