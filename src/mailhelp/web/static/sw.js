@@ -54,6 +54,7 @@ var NOTIFICATIONS = {
   briefing: { body: "Dein Tagesüberblick ist verfügbar.", url: "/briefing" },
   action_results: { body: "Ein Aktionsergebnis ist in Mailhelp verfügbar.", url: "/verlauf" },
   system_errors: { body: "Ein Betriebsproblem benötigt deine Aufmerksamkeit.", url: "/status" },
+  follow_ups: { body: "Eine Wiedervorlage ist fällig.", url: "/wiedervorlage" },
   test: { body: "Test: Web-Push funktioniert auf diesem Gerät.", url: "/einstellungen?bereich=benachrichtigungen" },
   information: { body: "Neue Informationen in Mailhelp.", url: "/" }
 };
@@ -63,6 +64,7 @@ var NOTIFICATIONS_EN = {
   briefing: { body: "Your daily briefing is available." },
   action_results: { body: "An action result is available in Mailhelp." },
   system_errors: { body: "An operating problem needs your attention." },
+  follow_ups: { body: "A follow-up is due." },
   test: { body: "Test: web push works on this device." },
   information: { body: "New information in Mailhelp." }
 };

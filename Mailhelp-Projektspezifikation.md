@@ -5829,3 +5829,26 @@ Mailhelp bietet für belegte Google-Terminänderungen innerhalb des Entfernungsf
 Mailhelp erlaubt das Speichern der Warnfrist und dokumentiert die neuen Prüfungen in beiden Sprachen.
 
 Bei parallelen Meldungen aus Anmeldeprüfung und Laufzeitmessung gilt pro Dienst und Profil der früheste Beginn des Ausfalls. Das zugehörige Postfach bestimmt den Benachrichtigungskanal. Beim Bauen der Landingpage müssen sowohl die TAR-Einträge als auch der gzip-Kopf einen festen Zeitstempel tragen.
+
+## 10.2.0 – AP 22 – Persönliche Vorlaufzeiten und Eskalationen festlegen
+
+Mailhelp erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nach eigenen Stufen je Art und Wichtigkeit. Einzelne Vorgänge erhalten eigene Stufen; Erinnerungen bleiben lokal und legen keinen Eintrag beim Anbieter an.
+
+- **Regeln:** `follow_ups.<art>_<wichtigkeit>` für `mail`, `task`, `event` und `normal`, `high`. Eine Stufe
+  `Nd@HH:MM` erinnert N Tage vor dem lokalen Fälligkeitstag zur lokalen Uhrzeit; negative Werte bis -7 erinnern
+  danach, solange nichts erledigt ist. Höchstens vier eindeutige Stufen von -7 bis 30, leer erinnert nicht.
+  Wichtig ist ein Vorschlag, dessen Text die Mail als wichtig oder dringend nennt.
+- **Gegenstände:** offene und übernommene Aufgaben (Fälligkeit) und Termine (Beginn) sowie vom Nutzer gesetzte
+  Mail-Wiedervorlagen. Freitext-Fristen der Zusammenfassung werden nicht ausgelesen. Abgelehnte oder entfernte
+  Vorschläge und gelöschte Mails fallen heraus.
+- **Auslösung:** Angeboten wird nur die jüngste innerhalb von 24 Stunden fällige Stufe. Ihre Kennung enthält den
+  Zeitpunkt; eine verschobene Fälligkeit erzeugt neue Kennungen, alte Einträge der Warteschlange werden beim
+  Versand als nicht mehr zutreffend verworfen. Bei Terminen mit Uhrzeit entfallen Stufen ab Beginn. In einer
+  Zeitumstellungslücke gilt die nächste gültige Uhrzeit.
+- **Zustellung:** Kategorie `follow_ups` der Benachrichtigungswarteschlange mit Ruhezeit, Bündelung und
+  Wiederanlauf; Standardkanäle Telegram und Web-Push. Neutraler Text ohne Betreff, Zusammenfassung mit Titeln.
+- **Zustand:** `state/follow-ups.json` (`FollowUpState`) mit Revision, höchstens 500 Mail-Wiedervorlagen, eigenen
+  Stufen und Erledigt-Vermerken. Jede Webaktion prüft Sitzung, CSRF, Revision und Idempotenzschlüssel; eine
+  veraltete Revision ergibt 409. Die Datenschutzseite führt den Bestand; Einträge enden mit der gelöschten Mail.
+  Der vollständige persönliche Export folgt mit AP 69.
+- **Abgrenzung:** Keine Aktion schreibt in Kalender- oder Aufgabendienste.

@@ -569,7 +569,8 @@ def mail_page(mail: MailView, relevance: RelevanceView | None = None,
     content = f"""<p><a href="/">← {tr("Zur Übersicht")}</a></p>
 <h1>{tr("Mail")}</h1>
 {result}{question}{recheck}
-{mail_section(mail, sender_actions)}"""
+{mail_section(mail, sender_actions)}
+<p><a class="button small" href="/wiedervorlage/mail/{e(mail.mail_id)}">{tr("Wiedervorlage")}</a></p>"""
     return layout(mail.subject, content, active="/", after=after)
 
 

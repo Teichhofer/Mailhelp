@@ -18,6 +18,7 @@ from .auth import WebSession
 from .customer_settings import GENERAL_FIELDS, customer_general_page, customer_settings_page
 from .http import Request, Response, cookie
 from .pages import layout, notice
+from .settings_fields import LIST_SETTINGS
 from .settings_pages import (
     AREA_KEYS,
     GENERAL_PATH,
@@ -58,7 +59,7 @@ def _parsed(name: str, text: str, saved: object = None, *, typed: bool = False) 
     *typed* (8.5 section forms) keeps saved strings as text and an emptied optional value as
     ``None``, so an unchanged value such as a numeric project ID is never reported as a change.
     """
-    if name == "briefings.times":
+    if name in LIST_SETTINGS:
         return [part for part in re.split(r"[,;\s]+", text.strip()) if part]
     if name in TEXT_SETTINGS:
         # Browsers send line breaks as CRLF; the file keeps plain LF.

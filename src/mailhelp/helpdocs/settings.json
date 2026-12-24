@@ -1031,6 +1031,16 @@
  },
  {
   "area": "Weitere Einstellungen",
+  "help": "Kanäle für fällige Wiedervorlagen (10.2).",
+  "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
+  "id": "setting:notifications.categories.follow_ups",
+  "key": "notifications.categories.follow_ups",
+  "label": "notifications.categories.follow_ups",
+  "path": "Einrichtung",
+  "summary": "Einrichtung: Kanäle für fällige Wiedervorlagen (10.2)."
+ },
+ {
+  "area": "Weitere Einstellungen",
   "help": "Kanäle für Betriebsfehler.",
   "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
   "id": "setting:notifications.categories.system_errors",

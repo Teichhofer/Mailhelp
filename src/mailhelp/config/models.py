@@ -18,6 +18,7 @@ from pydantic import (
 from ..support.metrics import MetricsSettings
 from .base import ConfigModel
 from .demo_analytics import DemoAnalyticsSettings
+from .follow_ups import FollowUpSettings
 from .mail_settings import DraftSettings, ImapSettings, IServSettings
 from .notifications import NotificationSettings
 from .policies import profile_secrets, validate_policies
@@ -77,6 +78,8 @@ class Settings(ConfigModel):
     push: PushSettings = Field(default_factory=lambda: PushSettings())
     daily_briefing: DailyBriefingSettings = Field(default_factory=lambda: DailyBriefingSettings())
     briefings: BriefingSettings = Field(default_factory=BriefingSettings)
+    # 10.2.0: lead times and escalation stages of local follow-ups (Planung 10.2, AP 22).
+    follow_ups: FollowUpSettings = Field(default_factory=FollowUpSettings)
     smart_reply: bool = False
     drafts: DraftSettings = Field(default_factory=DraftSettings)
     # 4.8: with smart_reply, a mail that expects a written answer gets a draft in the drafts

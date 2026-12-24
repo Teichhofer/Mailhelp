@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "MailFollowUp": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "format": "date-time",
+              "type": "string"
+            }
+          ],
+          "title": "Due"
+        },
+        "importance": {
+          "default": "normal",
+          "enum": [
+            "normal",
+            "high"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "mail_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Mail Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mail_id",
+        "title",
+        "due",
+        "created_at"
+      ],
+      "title": "MailFollowUp",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "done": {
+      "additionalProperties": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "title": "Done",
+      "type": "object"
+    },
+    "handled": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Handled",
+      "type": "array"
+    },
+    "mails": {
+      "additionalProperties": {
+        "$ref": "#/$defs/MailFollowUp"
+      },
+      "maxProperties": 500,
+      "title": "Mails",
+      "type": "object"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "stages": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Stages",
+      "type": "object"
+    }
+  },
+  "title": "FollowUpState",
+  "type": "object"
+}

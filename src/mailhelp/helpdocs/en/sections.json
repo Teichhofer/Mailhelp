@@ -570,6 +570,25 @@
   "title": "Mailbox Briefings (4.9)"
  },
  {
+  "id": "web-einstellungen/wiedervorlage-102",
+  "path": [
+   "Web interface settings",
+   "Follow-ups (10.2)"
+  ],
+  "setting_ids": [
+   "follow_ups.enabled",
+   "follow_ups.event_high",
+   "follow_ups.event_normal",
+   "follow_ups.mail_high",
+   "follow_ups.mail_normal",
+   "follow_ups.task_high",
+   "follow_ups.task_normal"
+  ],
+  "source": "docs/en/Web-Einstellungen.md",
+  "text": "Under `/einstellungen?bereich=benachrichtigungen`; stages are entered separated by commas, e.g. `2d@09:00, 0d@09:00`. The overview `/wiedervorlage` shows the next triggers; single cases can get their own stages there. Channels and quiet hours: category `follow_ups` under `/einrichtung/benachrichtigungen`.\n\n| Setting / key | Effect and values | Applied |\n| --- | --- | --- |\n| Enable follow-ups (`follow_ups.enabled`) | Reminds you of open emails, tasks and events according to the stages below; off by default. Channels and quiet hours are those under Notifications (category Follow-ups). Local reminders never create an entry with the calendar or task service. | During operation |\n| Follow-up: emails (`follow_ups.mail_normal`) | For open emails with a follow-up. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 0d@09:00. | During operation |\n| Follow-up: important emails (`follow_ups.mail_high`) | For important emails with a follow-up. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 2d@09:00, 0d@09:00, -1d@09:00. | During operation |\n| Follow-up: tasks (`follow_ups.task_normal`) | For tasks with a due date. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 1d@09:00, 0d@09:00. | During operation |\n| Follow-up: important tasks (`follow_ups.task_high`) | For tasks the email calls important. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 3d@09:00, 1d@09:00, 0d@09:00, -1d@09:00. | During operation |\n| Follow-up: events (`follow_ups.event_normal`) | For events. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 1d@18:00. | During operation |\n| Follow-up: important events (`follow_ups.event_high`) | For events the email calls important. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 2d@09:00, 1d@18:00. | During operation |",
+  "title": "Follow-ups (10.2)"
+ },
+ {
   "id": "web-einstellungen/vollstaendige-referenz-weiterer-einstellungen-53",
   "path": [
    "Web interface settings",
@@ -767,6 +786,7 @@
    "notifications.categories.action_results",
    "notifications.categories.daily_briefing",
    "notifications.categories.decisions",
+   "notifications.categories.follow_ups",
    "notifications.categories.system_errors",
    "notifications.delivery.history_days",
    "notifications.delivery.initial_backoff_seconds",
@@ -781,7 +801,7 @@
    "notifications.telegram_content"
   ],
   "source": "docs/en/Web-Einstellungen.md",
-  "text": "Under **Settings → Notifications** and in the initial setup. If the entire `notifications` block is missing, Mailhelp reports all categories via Telegram (decisions and daily briefing additionally via push, if active) with content `summary`. If the block is present, its values apply.\n\n| Key | Effect and values | Access path |\n| --- | --- | --- |\n| `notifications.quiet_hours.enabled` | Quiet hours: during this time range, notifications are held back; default off. | Notifications |\n| `notifications.quiet_hours.start` | Start, HH:MM; default 22:00. | Notifications |\n| `notifications.quiet_hours.end` | End, HH:MM; default 07:30. | Notifications |\n| `notifications.quiet_hours.allow_system_errors` | Report system errors also during quiet hours; default off. | Notifications |\n| `notifications.batching.enabled` | Bundle notifications within a time window; default off. | Notifications |\n| `notifications.batching.window_seconds` | Batching window 1–86400 seconds; default 300. | Notifications |\n| `notifications.categories.decisions` | Channels (`telegram`, `web_push`) for decisions; an empty list does not notify this category. | Notifications |\n| `notifications.categories.action_results` | Channels for results of entries. | Notifications |\n| `notifications.categories.daily_briefing` | Channels for the daily briefing. | Notifications |\n| `notifications.categories.system_errors` | Channels for system errors. | Notifications |\n| `notifications.telegram_content` | `neutral` (default): Telegram notifications without email contents; `summary`: with a short overview of the decisions or the daily briefing. | Notifications |\n| `notifications.delivery.max_attempts` | Delivery attempts per notification, 1–10; default 3. | Notifications |\n| `notifications.delivery.initial_backoff_seconds` | Wait time before the second attempt, 1–86400 seconds; default 30. | Notifications |\n| `notifications.delivery.max_backoff_seconds` | Longest wait time between attempts, 1–86400 seconds; default 900. | Notifications |\n| `notifications.delivery.max_pending` | Maximum queued notifications, 1–100000; default 1000. | Notifications |\n| `notifications.delivery.outage_minutes` | Minutes before an outage alert, 1–10080. Default 30. | Notifications |\n| `notifications.delivery.history_days` | Retention of delivery history, 1–3650 days; default 30. | Notifications |",
+  "text": "Under **Settings → Notifications** and in the initial setup. If the entire `notifications` block is missing, Mailhelp reports all categories via Telegram (decisions and daily briefing additionally via push, if active) with content `summary`. If the block is present, its values apply.\n\n| Key | Effect and values | Access path |\n| --- | --- | --- |\n| `notifications.quiet_hours.enabled` | Quiet hours: during this time range, notifications are held back; default off. | Notifications |\n| `notifications.quiet_hours.start` | Start, HH:MM; default 22:00. | Notifications |\n| `notifications.quiet_hours.end` | End, HH:MM; default 07:30. | Notifications |\n| `notifications.quiet_hours.allow_system_errors` | Report system errors also during quiet hours; default off. | Notifications |\n| `notifications.batching.enabled` | Bundle notifications within a time window; default off. | Notifications |\n| `notifications.batching.window_seconds` | Batching window 1–86400 seconds; default 300. | Notifications |\n| `notifications.categories.decisions` | Channels (`telegram`, `web_push`) for decisions; an empty list does not notify this category. | Notifications |\n| `notifications.categories.action_results` | Channels for results of entries. | Notifications |\n| `notifications.categories.daily_briefing` | Channels for the daily briefing. | Notifications |\n| `notifications.categories.system_errors` | Channels for system errors. | Notifications |\n| `notifications.categories.follow_ups` | Channels for due follow-ups (10.2). | Notifications |\n| `notifications.telegram_content` | `neutral` (default): Telegram notifications without email contents; `summary`: with a short overview of the decisions or the daily briefing. | Notifications |\n| `notifications.delivery.max_attempts` | Delivery attempts per notification, 1–10; default 3. | Notifications |\n| `notifications.delivery.initial_backoff_seconds` | Wait time before the second attempt, 1–86400 seconds; default 30. | Notifications |\n| `notifications.delivery.max_backoff_seconds` | Longest wait time between attempts, 1–86400 seconds; default 900. | Notifications |\n| `notifications.delivery.max_pending` | Maximum queued notifications, 1–100000; default 1000. | Notifications |\n| `notifications.delivery.outage_minutes` | Minutes before an outage alert, 1–10080. Default 30. | Notifications |\n| `notifications.delivery.history_days` | Retention of delivery history, 1–3650 days; default 30. | Notifications |",
   "title": "Notifications (`notifications`)"
  },
  {
@@ -1428,6 +1448,17 @@
   "source": "docs/en/Bedienung.md",
   "text": "If you accidentally confirmed a suggestion or the occasion no longer applies, you can delete the entry from the calendar or task list again within a deadline (by default 10 minutes after creation, configurable via `targets.removal_window_minutes`):\n\n- **Web interface:** On the result card (“Your action”) and on the suggestion detail page, the **Remove entry again** button appears during the deadline. It leads to a confirmation page that shows title, time and target. With **Really remove entry**, the entry is deleted at the provider; **Cancel** returns without changes. After the deadline expires, the direct link to the provider (“Open in calendar” or “Open task”) appears instead.\n- **Telegram:** Under the message “✅ Created …”, the **Remove again** button appears. A click asks for confirmation (“Really remove: …?” with “Yes, remove” and **Cancel**).\n- **Security:** If the entry at the provider has meanwhile been changed manually (e.g. by a family member), Mailhelp refuses deletion in order to protect third-party changes.\n- **History:** A removed suggestion is marked in the History and under “Recently done” as **Removed again** and does not count as accepted in the acceptance rate.",
   "title": "Remove created entries again"
+ },
+ {
+  "id": "bedienung/wiedervorlage-und-erinnerungsstufen",
+  "path": [
+   "Everyday operation",
+   "Follow-ups and Reminder Stages"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "Under **Follow-up** (`/wiedervorlage`) Mailhelp reminds you of open emails, tasks and events according to your\nrules. Switch it on under **Settings → Notifications → Follow-up** (off by default).\n\n- **Rules:** For each kind (email, task, event) and importance (normal, important) you set stages, e.g.\n  `2d@09:00, 0d@09:00`: two days before and on the due day, each at 9 am. `-1d@09:00` reminds again the day\n  after as long as nothing is done. At most four stages.\n- **Channels and quiet hours:** The category **Follow-ups** under **Setup → Notifications** decides on Telegram\n  and web push. During quiet hours the reminder waits until they end.\n- **Preview:** Every open row names the date, time and stage of the next reminder.\n- **Single cases:** **Save stages** replaces the rule for this case only, **Use the rule** goes back, **No reminder**\n  stops the reminder. **Done** ends further reminders; **Reopen** undoes that.\n- **Emails:** On the email page, **Follow-up** sets a date, optionally a time, and the importance.\n- **Local only:** Follow-ups are Mailhelp reminders. They never create an entry in the calendar or task list;\n  that still needs the explicit confirmation.\n- **Other devices:** If a follow-up was changed on another device in the meantime, Mailhelp refuses the action\n  and shows the new state.\n- **Moved dates:** When a date changes, Mailhelp plans again; reminders for the old date are dropped. After a\n  restart nothing is sent twice.",
+  "title": "Follow-ups and Reminder Stages"
  },
  {
   "id": "bedienung/mails-nachlesen-und-verlauf",

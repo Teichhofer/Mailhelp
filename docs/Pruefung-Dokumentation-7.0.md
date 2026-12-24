@@ -156,6 +156,8 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/diagnose` | Diagnose und Diagnosebericht | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/diagnose/bericht` | Diagnosebericht herunterladen | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/push/kanaele` | Bestätigte Übernahme der Web-Push-Kanäle | [Release 6.8](archiv/Release-6.8.md) |
+| `/wiedervorlage` | Wiedervorlagen mit Vorschau der nächsten Erinnerungen (seit 10.2.0) | [Bedienung](Bedienung.md), Web-Einstellungen (follow_ups) |
+| `/wiedervorlage/mail` | Wiedervorlage für eine einzelne Mail setzen (seit 10.2.0) | [Bedienung](Bedienung.md) |
 | `/benachrichtigungen` | Benachrichtigungen dieses Geräts | Web-Einstellungen (notifications) |
 | `/geraete` | Gekoppelte Geräte | Web-Einstellungen (web) |
 | `/datenschutz` | Datenbestand und Löschfristen je Postfach | [Release 9.14](Release-9.14.md) |
@@ -184,7 +186,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **317 Einstellungen**, davon **317** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **325 Einstellungen**, davon **325** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -214,6 +216,13 @@ Erzeugt mit `python -m devtools.inventory`: **317 Einstellungen**, davon **317**
 | `drafts.folder` | str (optional) | – |  | Weboberfläche | ja |
 | `event_defaults.in_person_duration_minutes` | int | 180 | ≥ 1, ≤ 1440 | Weboberfläche | ja |
 | `event_defaults.video_duration_minutes` | int | 60 | ≥ 1, ≤ 1440 | Weboberfläche | ja |
+| `follow_ups.enabled` | bool | False |  | Weboberfläche | ja |
+| `follow_ups.event_high` | list[str] | ['2d@09:00', '1d@18:00'] | Länge ≤ 4 | Weboberfläche | ja |
+| `follow_ups.event_normal` | list[str] | ['1d@18:00'] | Länge ≤ 4 | Weboberfläche | ja |
+| `follow_ups.mail_high` | list[str] | ['2d@09:00', '0d@09:00', '-1d@09:00'] | Länge ≤ 4 | Weboberfläche | ja |
+| `follow_ups.mail_normal` | list[str] | ['0d@09:00'] | Länge ≤ 4 | Weboberfläche | ja |
+| `follow_ups.task_high` | list[str] | ['3d@09:00', '1d@09:00', '0d@09:00', '-… | Länge ≤ 4 | Weboberfläche | ja |
+| `follow_ups.task_normal` | list[str] | ['1d@09:00', '0d@09:00'] | Länge ≤ 4 | Weboberfläche | ja |
 | `help_chat.enabled` | bool | True |  | Weboberfläche | ja |
 | `help_chat.max_context_bytes` | int | 24000 | ≥ 2000, ≤ 48000 | Weboberfläche | ja |
 | `help_chat.max_question_chars` | int | 4000 | ≥ 100, ≤ 8000 | Weboberfläche | ja |
@@ -342,6 +351,7 @@ Erzeugt mit `python -m devtools.inventory`: **317 Einstellungen**, davon **317**
 | `notifications.categories.action_results` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |
 | `notifications.categories.daily_briefing` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |
 | `notifications.categories.decisions` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |
+| `notifications.categories.follow_ups` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |
 | `notifications.categories.system_errors` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |
 | `notifications.delivery.history_days` | int | 30 | ≥ 1, ≤ 3650 | Einrichtung | ja |
 | `notifications.delivery.initial_backoff_seconds` | int | 30 | ≥ 1, ≤ 86400 | Einrichtung | ja |

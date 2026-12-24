@@ -624,6 +624,20 @@ Under `/einstellungen?bereich=benachrichtigungen`; times are entered with comma 
 | Target mailbox for Briefings (`briefings.mailbox`) | Target mailbox for the briefing drafts. default uses the first active mailbox; alternatively an active mailbox number. The briefing collects open decisions of all mailboxes. It is never sent to external recipients. | At runtime |
 | Skip empty Mailbox Briefings (`briefings.skip_empty`) | Default true: Without open decisions and without relevant summaries, no empty draft is created. false instead creates a short all-quiet briefing. | At runtime |
 
+## Follow-ups (10.2) <!-- mailhelp-id:web-einstellungen/wiedervorlage-102 -->
+
+Under `/einstellungen?bereich=benachrichtigungen`; stages are entered separated by commas, e.g. `2d@09:00, 0d@09:00`. The overview `/wiedervorlage` shows the next triggers; single cases can get their own stages there. Channels and quiet hours: category `follow_ups` under `/einrichtung/benachrichtigungen`.
+
+| Setting / key | Effect and values | Applied |
+| --- | --- | --- |
+| Enable follow-ups (`follow_ups.enabled`) | Reminds you of open emails, tasks and events according to the stages below; off by default. Channels and quiet hours are those under Notifications (category Follow-ups). Local reminders never create an entry with the calendar or task service. | During operation |
+| Follow-up: emails (`follow_ups.mail_normal`) | For open emails with a follow-up. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 0d@09:00. | During operation |
+| Follow-up: important emails (`follow_ups.mail_high`) | For important emails with a follow-up. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 2d@09:00, 0d@09:00, -1d@09:00. | During operation |
+| Follow-up: tasks (`follow_ups.task_normal`) | For tasks with a due date. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 1d@09:00, 0d@09:00. | During operation |
+| Follow-up: important tasks (`follow_ups.task_high`) | For tasks the email calls important. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 3d@09:00, 1d@09:00, 0d@09:00, -1d@09:00. | During operation |
+| Follow-up: events (`follow_ups.event_normal`) | For events. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 1d@18:00. | During operation |
+| Follow-up: important events (`follow_ups.event_high`) | For events the email calls important. Stages as days before the due day and a local time, separated by commas, e.g. 2d@09:00, 0d@09:00. 0d is the due day, -1d the day after (a reminder while nothing is done). At most four stages from -7 to 30 days; empty means no reminder. Default: 2d@09:00, 1d@18:00. | During operation |
+
 ## Complete Reference of Additional Settings (5.3) <!-- mailhelp-id:web-einstellungen/vollstaendige-referenz-weiterer-einstellungen-53 -->
 
 These settings are not in the general settings areas. They are maintained in the
@@ -795,6 +809,7 @@ Under **Settings → Notifications** and in the initial setup. If the entire `no
 | `notifications.categories.action_results` | Channels for results of entries. | Notifications |
 | `notifications.categories.daily_briefing` | Channels for the daily briefing. | Notifications |
 | `notifications.categories.system_errors` | Channels for system errors. | Notifications |
+| `notifications.categories.follow_ups` | Channels for due follow-ups (10.2). | Notifications |
 | `notifications.telegram_content` | `neutral` (default): Telegram notifications without email contents; `summary`: with a short overview of the decisions or the daily briefing. | Notifications |
 | `notifications.delivery.max_attempts` | Delivery attempts per notification, 1–10; default 3. | Notifications |
 | `notifications.delivery.initial_backoff_seconds` | Wait time before the second attempt, 1–86400 seconds; default 30. | Notifications |

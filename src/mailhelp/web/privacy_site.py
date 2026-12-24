@@ -12,6 +12,7 @@ from ..formatting import format_datetime_local
 from ..helpdocs.chat import KEEP, ChatState, chat_name
 from ..i18n import Locale, tr
 from ..logging import JsonlLogger
+from ..notifications import follow_ups
 from ..persistence.storage import CorruptState
 from ..runtime.privacy import Box, Count, inventory, log_files
 from ..usage.ledger import Purpose
@@ -98,9 +99,20 @@ class PrivacySite:
             "<p>" + tr("Lernbeispiele zählen ab Entscheidung. Regeln bleiben davon unabhängig.") + "</p>",
         ]
         parts.extend(mailbox(box, settings, rules) for box in boxes)
+        parts.append(self.follow_ups())
         parts.append(self.chats(session, now))
         parts.append(self.operations(settings, now, operator))
         return "".join(parts)
+
+    def follow_ups(self) -> str:
+        """10.2.0: mail follow-ups keep the mail subject; own stages and done markers only references."""
+        state = follow_ups.load(self.site.views.store)
+        return card(tr("Wiedervorlage"), [
+            row(tr("Mail-Wiedervorlagen"), tr("Wiedervorlage · Betreff, Fälligkeit und Wichtigkeit"),
+                Count(len(state.mails)), tr("Bis zum Entfernen oder mit der gelöschten Mail")),
+            row(tr("Eigene Stufen und Erledigt-Vermerke"), tr("Wiedervorlage · nur Verweise und Zeitpunkte"),
+                Count(len(state.stages) + len(state.done)), tr("Mit dem zugehörigen Vorgang")),
+        ])
 
     def chats(self, session: WebSession, now: datetime) -> str:
         count = Count()

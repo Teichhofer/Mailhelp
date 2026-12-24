@@ -37,6 +37,7 @@ from ..domain.proposal import (
 from ..domain.relevance import RelevanceDialogStatus
 from ..domain.run import MailRunState
 from ..domain.verification import OPERATIONS, VerificationState, WriteVerification, operation_id
+from ..external.reminders import is_important
 from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
@@ -390,7 +391,7 @@ class ReviewViews:
             result.append((view, _mail_position(mail, proposal)))
             if proposal.start is not None or proposal.due is not None:
                 agenda.append(AgendaEntry(mail_id, proposal.id, proposal.kind.value, view.card.title, proposal.status,
-                                          proposal.start, proposal.end, proposal.due))
+                                          proposal.start, proposal.end, proposal.due, is_important(proposal)))
         return result
 
     def _verification(self, reader: _Reader, proposal: Proposal) -> VerificationSummary | None:

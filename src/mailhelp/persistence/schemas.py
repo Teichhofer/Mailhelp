@@ -26,6 +26,7 @@ from ..domain.reconciliation import ProposalMatchCache, ProposalMergeJournal
 from ..domain.relevance import IrrelevantSenders, PrefilterHits, RelevanceDialog
 from ..domain.run import ImapCheckpoint, MailRunState, TelegramOffset
 from ..domain.verification import WriteVerification
+from ..notifications.follow_ups import FollowUpState
 from ..notifications.notifications import NotificationQueue
 from ..review.incoming import IncomingRecord
 from ..review.series import SeriesReceipt
@@ -46,6 +47,7 @@ __all__ = [
     "ActionLedger",
     "DuplicateIndex",
     "DiagnosticsState",
+    "FollowUpState",
     "ImapCheckpoint",
     "IncomingRecord",
     "InitialDraft",

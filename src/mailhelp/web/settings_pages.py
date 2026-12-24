@@ -76,8 +76,8 @@ AREAS = (
     (
         'benachrichtigungen',
         msg("Benachrichtigungen"),
-        msg("Telegram, Tagesüberblick und Postfach-Briefings"),
-        (msg("Telegram"), msg("Tagesüberblick"), msg("Postfach-Briefings")),
+        msg("Telegram, Tagesüberblick, Postfach-Briefings und Wiedervorlage"),
+        (msg("Telegram"), msg("Tagesüberblick"), msg("Postfach-Briefings"), msg("Wiedervorlage")),
     ),
     (
         'antworten',

@@ -273,6 +273,29 @@ Eintrag innerhalb einer Frist (standardmäßig 10 Minuten nach dem Anlegen, eins
 - **Verlauf:** Ein entfernter Vorschlag wird im Verlauf und unter „Zuletzt erledigt“ als
   **Wieder entfernt** gekennzeichnet und zählt in der Annahmequote nicht als angenommen.
 
+## Wiedervorlage und Erinnerungsstufen
+
+Unter **Wiedervorlage** (`/wiedervorlage`) erinnert Mailhelp an offene Mails, Aufgaben und Termine nach
+deinen Regeln. Eingeschaltet wird das unter **Einstellungen → Benachrichtigungen → Wiedervorlage**
+(Standard aus).
+
+- **Regeln:** Je Art (Mail, Aufgabe, Termin) und Wichtigkeit (normal, wichtig) legst du Stufen fest, etwa
+  `2d@09:00, 0d@09:00`: zwei Tage vorher und am Fälligkeitstag jeweils um 9 Uhr. `-1d@09:00` erinnert am
+  Tag danach erneut, solange nichts erledigt ist. Höchstens vier Stufen.
+- **Kanäle und Ruhezeiten:** Die Kategorie **Wiedervorlagen** unter **Einrichtung → Benachrichtigungen**
+  bestimmt Telegram und Web-Push. In der Ruhezeit wartet die Erinnerung bis zu ihrem Ende.
+- **Vorschau:** Jede offene Zeile nennt Datum, Uhrzeit und Stufe der nächsten Erinnerung.
+- **Einzelne Vorgänge:** **Stufen speichern** ersetzt die Regel nur für diesen Vorgang, **Regel verwenden**
+  kehrt zurück, **Keine Erinnerung** stellt sie ab. **Erledigt** beendet weitere Erinnerungen; **Wieder öffnen**
+  macht das rückgängig.
+- **Mails:** Auf der Mailseite setzt **Wiedervorlage** ein Datum, optional eine Uhrzeit, und die Wichtigkeit.
+- **Nur lokal:** Wiedervorlagen sind Erinnerungen von Mailhelp. Sie legen nie einen Eintrag im Kalender oder
+  in der Aufgabenliste an; dafür gilt weiter die ausdrückliche Bestätigung.
+- **Andere Geräte:** Wurde eine Wiedervorlage inzwischen auf einem anderen Gerät geändert, lehnt Mailhelp die
+  Aktion ab und zeigt den neuen Stand.
+- **Verschobene Termine:** Ändert sich ein Datum, plant Mailhelp neu; Erinnerungen für das alte Datum
+  entfallen. Nach einem Neustart wird nichts doppelt gesendet.
+
 ## Mails nachlesen und Verlauf
 
 Unter **Verarbeitung über alle Versuche** findest du die letzten 50 Versuche mit Dauer, Ergebnis und Hinweisen auf wiederverwendete Analysen. Nach Ablauf der Aufbewahrungsfrist können Details fehlen.

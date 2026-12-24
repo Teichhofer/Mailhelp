@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.1.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.2.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.2.0 erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nach eigenen Stufen je Art und Wichtigkeit, auch über Ruhezeiten und Neustarts hinweg ohne Doppelzustellung. Erinnerungen bleiben lokal.
 
 Version 10.1.6 speichert die Warnfrist und bündelt Ausfallmeldungen je Zielprofil. Die Hilfe beschreibt die neuen Prüfungen in beiden Sprachen.
 

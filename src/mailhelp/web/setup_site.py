@@ -119,6 +119,7 @@ LABELS = {
     "notifications.categories.action_results": msg("Aktionsergebnisse melden über"),
     "notifications.categories.daily_briefing": msg("Tagesüberblick senden über"),
     "notifications.categories.system_errors": msg("Betriebsprobleme melden über"),
+    "notifications.categories.follow_ups": msg("Wiedervorlagen melden über"),
     "notifications.delivery.max_attempts": msg("Zustellung: höchstens Versuche"),
     "notifications.delivery.initial_backoff_seconds": msg("Zustellung: erste Wartezeit (Sekunden)"),
     "notifications.delivery.max_backoff_seconds": msg("Zustellung: längste Wartezeit (Sekunden)"),

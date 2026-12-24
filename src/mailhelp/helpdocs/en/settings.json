@@ -1031,6 +1031,16 @@
  },
  {
   "area": "Other settings",
+  "help": "Channels for due follow-ups (10.2).",
+  "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
+  "id": "setting:notifications.categories.follow_ups",
+  "key": "notifications.categories.follow_ups",
+  "label": "notifications.categories.follow_ups",
+  "path": "Setup",
+  "summary": "Channels for due follow-ups (10.2)."
+ },
+ {
+  "area": "Other settings",
   "help": "Channels for system errors.",
   "href": "/hilfe/dokumentation/web-einstellungen/benachrichtigungen-notifications",
   "id": "setting:notifications.categories.system_errors",

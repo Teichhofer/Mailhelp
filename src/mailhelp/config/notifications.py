@@ -9,8 +9,9 @@ if TYPE_CHECKING:
     from .models import Settings
 
 Channel = Literal["telegram", "web_push"]
-Category = Literal["decisions", "action_results", "daily_briefing", "system_errors"]
-CATEGORIES = ("decisions", "action_results", "daily_briefing", "system_errors")
+Category = Literal["decisions", "action_results", "daily_briefing", "system_errors", "follow_ups"]
+# 10.2.0: "follow_ups" are the due local follow-ups (Planung 10.2, AP 22).
+CATEGORIES = ("decisions", "action_results", "daily_briefing", "system_errors", "follow_ups")
 TIME_PATTERN = r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
 
 
@@ -41,6 +42,7 @@ class Categories(ProfileModel):
     action_results: list[Channel] = Field(default_factory=list, max_length=2)
     daily_briefing: list[Channel] = Field(default_factory=list, max_length=2)
     system_errors: list[Channel] = Field(default_factory=list, max_length=2)
+    follow_ups: list[Channel] = Field(default_factory=list, max_length=2)
 
     @model_validator(mode="after")
     def unique_channels(self) -> Categories:
@@ -98,4 +100,4 @@ def effective_profile(settings: Settings) -> NotificationSettings:
     push: list[Channel] = ["web_push"] if settings.push.enabled else []
     return NotificationSettings(telegram_content="summary", categories=Categories(
         decisions=telegram + push, action_results=telegram,
-        daily_briefing=telegram + push, system_errors=telegram))
+        daily_briefing=telegram + push, system_errors=telegram, follow_ups=telegram + push))

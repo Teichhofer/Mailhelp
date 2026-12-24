@@ -149,6 +149,27 @@ If you accidentally confirmed a suggestion or the occasion no longer applies, yo
 - **Security:** If the entry at the provider has meanwhile been changed manually (e.g. by a family member), Mailhelp refuses deletion in order to protect third-party changes.
 - **History:** A removed suggestion is marked in the History and under “Recently done” as **Removed again** and does not count as accepted in the acceptance rate.
 
+## Follow-ups and Reminder Stages <!-- mailhelp-id:bedienung/wiedervorlage-und-erinnerungsstufen -->
+
+Under **Follow-up** (`/wiedervorlage`) Mailhelp reminds you of open emails, tasks and events according to your
+rules. Switch it on under **Settings → Notifications → Follow-up** (off by default).
+
+- **Rules:** For each kind (email, task, event) and importance (normal, important) you set stages, e.g.
+  `2d@09:00, 0d@09:00`: two days before and on the due day, each at 9 am. `-1d@09:00` reminds again the day
+  after as long as nothing is done. At most four stages.
+- **Channels and quiet hours:** The category **Follow-ups** under **Setup → Notifications** decides on Telegram
+  and web push. During quiet hours the reminder waits until they end.
+- **Preview:** Every open row names the date, time and stage of the next reminder.
+- **Single cases:** **Save stages** replaces the rule for this case only, **Use the rule** goes back, **No reminder**
+  stops the reminder. **Done** ends further reminders; **Reopen** undoes that.
+- **Emails:** On the email page, **Follow-up** sets a date, optionally a time, and the importance.
+- **Local only:** Follow-ups are Mailhelp reminders. They never create an entry in the calendar or task list;
+  that still needs the explicit confirmation.
+- **Other devices:** If a follow-up was changed on another device in the meantime, Mailhelp refuses the action
+  and shows the new state.
+- **Moved dates:** When a date changes, Mailhelp plans again; reminders for the old date are dropped. After a
+  restart nothing is sent twice.
+
 ## Read Mails and History <!-- mailhelp-id:bedienung/mails-nachlesen-und-verlauf -->
 
 The mail timeline shows up to 50 attempts, their duration, outcomes and reused analyses. Details can expire under the retention policy.

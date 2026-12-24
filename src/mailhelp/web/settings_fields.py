@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from ..config import Settings
 from ..config.configuration import LIVE_FIELDS
+from ..config.follow_ups import RULE_FIELDS
 from ..i18n import msg, tr
 from .forms import field, post_form, select
 from .pages import e
@@ -25,6 +26,9 @@ from .setting_metadata import (
     group_setting_names as _names,
 )
 from .settings_search import anchor
+
+# Lists of short values entered as one comma separated line (10.2.0: also the follow-up stages).
+LIST_SETTINGS = frozenset({"briefings.times", *(f"follow_ups.{name}" for name in RULE_FIELDS)})
 
 
 def _lookup(values: dict[str, Any] | None, name: str) -> object:
@@ -54,7 +58,7 @@ def _input(name: str, saved: object, raw: dict[str, Any] | None = None, *, key: 
            label: str | None = None) -> str:
     """The control of one setting; *key* is the form field (8.5: ``setting:<name>`` in section forms)."""
     label = label or msg("Neuer Wert")
-    if name == "briefings.times":
+    if name in LIST_SETTINGS:
         return field(key, label, ", ".join(saved if isinstance(saved, list) else []))
     if name == "briefings.mailbox":
         boxes = (raw or {}).get("imap", {}).get("mailboxes") or [{"id": 1, "label": "Standard"}]

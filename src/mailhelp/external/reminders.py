@@ -79,6 +79,11 @@ def plan(proposal: Proposal, enabled: bool, configured: int) -> ReminderPlan | N
     return for_new_entry(proposal, enabled, configured)
 
 
+def is_important(proposal: Proposal) -> bool:
+    """The mail calls the event or task important (also used for follow-ups since 10.2.0)."""
+    return bool(_IMPORTANT.search(" ".join((proposal.title, proposal.description, proposal.evidence))))
+
+
 def for_new_entry(proposal: Proposal, enabled: bool, configured: int) -> ReminderPlan:
     """The reminder of an event entered now – also one replacing a changed entry that is gone."""
     if proposal.reminder is not None:
@@ -88,7 +93,7 @@ def for_new_entry(proposal: Proposal, enabled: bool, configured: int) -> Reminde
     if proposal.all_day:
         return ReminderPlan(ALL_DAY_EVENING, "suggested", "all_day")
     kind, lead = event_kind(proposal) or ("setting", configured)
-    important = bool(_IMPORTANT.search(" ".join((proposal.title, proposal.description, proposal.evidence))))
+    important = is_important(proposal)
     if important:
         lead = max(lead * 2, 60)
     if lead < configured:

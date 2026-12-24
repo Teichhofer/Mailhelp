@@ -40,6 +40,7 @@ from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
 from .day_overview import DayOverview
 from .experience import ExperienceSite
+from .follow_up_site import FollowUpSite
 from .global_search import GlobalSearch
 from .http import Request, Response
 from .inline_edit import InlineEditing
@@ -138,6 +139,8 @@ class MailhelpSite:
         self.inline_editing = InlineEditing(self)
         self.calendar_day = CalendarDaySite(self)
         self.task_steps = TaskStepsSite(self)
+        # 10.2.0: follow-ups with lead times and escalation stages (Planung 10.2, AP 22)
+        self.follow_ups = FollowUpSite(self)
         self.mail_threads = MailThreads(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))

@@ -144,7 +144,8 @@ def test78_english_worker_keeps_push_neutral_and_offline_actions_unreplayed(brow
           return {shown,offline:OFFLINE};
         }""")
         assert result["offline"] == "/offline-en.html"
-        assert len(result["shown"]) == 7
+        # 10.2.0: follow_ups is the eighth kind.
+        assert len(result["shown"]) == 8
         assert result["shown"][0]["body"] == "New tasks or events are ready for your decision."
         assert all("PRIVATE SUBJECT" not in row["body"] and row["title"] == "Mailhelp" for row in result["shown"])
         page.context.set_offline(True)

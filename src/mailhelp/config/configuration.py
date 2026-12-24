@@ -41,6 +41,7 @@ from . import (
     TopicsConfig,
     read_yaml,
 )
+from .follow_ups import RULE_FIELDS as FOLLOW_UP_RULES
 from .profile_usage import profile_references
 from .topics import topics_document
 
@@ -156,6 +157,8 @@ SETTINGS_FIELDS = {
     "metrics.enabled", "metrics.retention_days", "metrics.usd_per_eur", "metrics.exchange_rate_date",
     "metrics.ollama_power_watts", "metrics.electricity_eur_per_kwh",
 }
+# 10.2.0: follow-ups (Planung 10.2, AP 22).
+SETTINGS_FIELDS.update({"follow_ups.enabled", *(f"follow_ups.{name}" for name in FOLLOW_UP_RULES)})
 for service in ("imap", "telegram", "openrouter", "ollama", "todoist", "google_calendar", "caldav", "microsoft",
                 "google_tasks", "notion"):
     SETTINGS_FIELDS.update(f"timeouts.{service}.{field}" for field in
@@ -205,7 +208,7 @@ for field in ("interpretation_attempts", "interpretation_backoff_seconds", "revi
     SETTINGS_FIELDS.add(f"retries.{field}")
 
 LIVE_FIELDS = {"poll_interval_seconds", "retention", "metrics", "personal_info", "notifications", "help_chat",
-               "event_defaults", "proposal_reconciliation", "drafts", "auto_draft", "briefings"}
+               "event_defaults", "proposal_reconciliation", "drafts", "auto_draft", "briefings", "follow_ups"}
 SETUP_FIELDS = {"timezone", "imap.host", "imap.port", "imap.connection_mode", "imap.folders",
                 "event_defaults.video_duration_minutes", "event_defaults.in_person_duration_minutes",
                 "imap.primary_folder", "imap.drafts_folder", "imap.historical_start", "telegram.enabled",
@@ -219,7 +222,7 @@ SETUP_FIELDS = {"timezone", "imap.host", "imap.port", "imap.connection_mode", "i
 for section, fields in {
     "quiet_hours": ("enabled", "start", "end", "allow_system_errors"),
     "batching": ("enabled", "window_seconds"),
-    "categories": ("decisions", "action_results", "daily_briefing", "system_errors"),
+    "categories": ("decisions", "action_results", "daily_briefing", "system_errors", "follow_ups"),
     "delivery": ("max_attempts", "initial_backoff_seconds", "max_backoff_seconds", "history_days",
                  "max_pending", "outage_minutes"),
 }.items():
@@ -285,7 +288,7 @@ CUSTOMER_FIELDS = frozenset({
     "notifications.telegram_content",
 })
 _CUSTOMER_PREFIXES = ("targets.", "notifications.quiet_hours.", "notifications.batching.",
-                      "notifications.categories.")
+                      "notifications.categories.", "follow_ups.")
 
 
 def customer_may_change(name: str) -> bool:

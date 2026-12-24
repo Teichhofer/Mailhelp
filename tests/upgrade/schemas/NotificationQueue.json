@@ -14,7 +14,8 @@
             "decisions",
             "action_results",
             "daily_briefing",
-            "system_errors"
+            "system_errors",
+            "follow_ups"
           ],
           "title": "Category",
           "type": "string"

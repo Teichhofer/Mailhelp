@@ -4,6 +4,46 @@ from __future__ import annotations
 from ...i18n import msg
 
 GENERAL_HELP: dict[str, str] = {
+    'follow_ups.enabled': msg(
+        'Erinnert an offene Mails, Aufgaben und Termine nach den Stufen unten, Standard aus. Kanäle und '
+        'Ruhezeiten gelten wie unter Benachrichtigungen (Kategorie Wiedervorlagen). Lokale Erinnerungen legen'
+        ' nie einen Eintrag beim Kalender- oder Aufgabendienst an.'
+    ),
+    'follow_ups.mail_normal': msg(
+        'Für offene Mails mit Wiedervorlage. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch'
+        ' Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung,'
+        ' solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. '
+        'Standard: 0d@09:00.'
+    ),
+    'follow_ups.mail_high': msg(
+        'Für wichtige Mails mit Wiedervorlage. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, '
+        'durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach '
+        '(Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert '
+        'nicht. Standard: 2d@09:00, 0d@09:00, -1d@09:00.'
+    ),
+    'follow_ups.task_normal': msg(
+        'Für Aufgaben mit Fälligkeit. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma '
+        'getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, '
+        'solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. '
+        'Standard: 1d@09:00, 0d@09:00.'
+    ),
+    'follow_ups.task_high': msg(
+        'Für Aufgaben, die die Mail als wichtig nennt. Stufen als Tage vor dem Fälligkeitstag und lokale '
+        'Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag '
+        'danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer '
+        'erinnert nicht. Standard: 3d@09:00, 1d@09:00, 0d@09:00, -1d@09:00.'
+    ),
+    'follow_ups.event_normal': msg(
+        'Für Termine. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa '
+        '2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts '
+        'erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 1d@18:00.'
+    ),
+    'follow_ups.event_high': msg(
+        'Für Termine, die die Mail als wichtig nennt. Stufen als Tage vor dem Fälligkeitstag und lokale '
+        'Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag '
+        'danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer '
+        'erinnert nicht. Standard: 2d@09:00, 1d@18:00.'
+    ),
     'briefings.enabled': msg(
         'Aktiviert zeitgesteuerte Briefings als IMAP-Entwürfe, Standard aus. Kein SMTP-Versand. '
         'Das Aktivieren autorisiert nur die Entwurfsablage; Kalender- und Aufgabenaktionen '

@@ -41,6 +41,17 @@ briefings:
   # default: erstes aktives Postfach; alternativ dessen stabile Nummer, etwa 2.
   mailbox: default
   skip_empty: true
+# 10.2: Wiedervorlage – lokale Erinnerungen an offene Mails, Aufgaben und Termine, Standard aus.
+# Stufe Nd@HH:MM = N Tage vor dem Fälligkeitstag (negativ: danach), höchstens vier, -7 bis 30.
+# Kanäle: notifications.categories.follow_ups; legt nie einen Eintrag beim Anbieter an.
+follow_ups:
+  enabled: false
+  mail_normal: ['0d@09:00']
+  mail_high: ['2d@09:00', '0d@09:00', '-1d@09:00']
+  task_normal: ['1d@09:00', '0d@09:00']
+  task_high: ['3d@09:00', '1d@09:00', '0d@09:00', '-1d@09:00']
+  event_normal: ['1d@18:00']
+  event_high: ['2d@09:00', '1d@18:00']
 # 3.0: Neues Profil bewusst neutral. Bestehende Installationen ohne diesen
 # Abschnitt behalten ihre Kanäle/Inhaltsfreigaben; Ruhezeit und Bündelung bleiben aus.
 # Profil und Entwürfe unter /einrichtung bzw. /einstellungen/benachrichtigungen.
@@ -58,6 +69,7 @@ notifications:
     action_results: [telegram]
     daily_briefing: [telegram, web_push]
     system_errors: [telegram]
+    follow_ups: [telegram, web_push]
   telegram_content: neutral  # summary übermittelt Betreffzeilen/Tagesüberblick
   delivery:
     outage_minutes: 30  # Minuten bis zur Warnung je Verbindung über die Kanäle von system_errors

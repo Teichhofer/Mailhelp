@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.2.0 – AP 22 – Persönliche Vorlaufzeiten und Eskalationen festlegen
+
+- Mailhelp erinnert unter /wiedervorlage an offene Mails, Aufgaben und Termine nach eigenen Stufen je Art und Wichtigkeit. Einzelne Vorgänge erhalten eigene Stufen; Erinnerungen bleiben lokal und legen keinen Eintrag beim Anbieter an.
+- Neue Kategorie follow_ups für Kanäle und Ruhezeiten; Standard aus (follow_ups.enabled).
+- Eine verschobene Fälligkeit plant neu; nach Neustart oder Erledigen wird nichts doppelt gesendet.
+
 ## 10.1.6 – Abnahme der sechs Arbeitspakete
 
 - Mailhelp erlaubt das Speichern der Warnfrist und dokumentiert die neuen Prüfungen in beiden Sprachen.

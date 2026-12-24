@@ -17,7 +17,8 @@ from ..review.commands import CommandSource, ReviewCommand
 from ..review.inbox import COMMAND_INBOX, CommandInbox, CommandInboxState
 from ..review.results import ReviewResult
 from ..review.views import ProposalView, ReviewViews
-from . import outages
+from ..state_names import is_mail_state
+from . import follow_ups, outages
 from .briefing import DailyBriefingService
 from .draft_preview import summary as draft_summary
 from .draft_preview import visible as draft_visible
@@ -69,6 +70,24 @@ class NotificationRuntime:
         overview = self.site.views.overview()
         return {(f"{row.mail_id}:{row.proposal_id}", row.version): row for row in overview.open} | {
             (f"{row.mail_id}:relevance", row.version): row for row in overview.relevance}
+
+    def follow_ups(self) -> dict[str, tuple[follow_ups.FollowUpItem, follow_ups.Trigger]]:
+        """10.2.0: the follow-up stages due now; empty while follow-ups are switched off."""
+        settings = self.app.settings
+        if not settings.follow_ups.enabled:
+            return {}
+        state = follow_ups.load(self.app.store)
+        planned = follow_ups.plan(self.site.views.overview(), state, settings.follow_ups, ZoneInfo(settings.timezone))
+        return follow_ups.due(planned, self.queue.clock())
+
+    def _follow_ups(self) -> None:
+        state = follow_ups.load(self.app.store)
+        if state.mails or state.stages or state.done:
+            with self.app.store.locked():
+                follow_ups.prune(self.app.store, follow_ups.load(self.app.store),
+                                 (name[5:] for name in self.app.store.names("mail-") if is_mail_state(name)))
+        for reference, (item, _trigger) in self.follow_ups().items():
+            self.queue.enqueue("follow_ups", reference, mailbox_id=self.mailbox_of(item.mail_id))
 
     def settings_for_mailbox(self, number: int) -> Settings:
         return (effective_settings(self.app.settings, number) if self.app.settings.imap.mailbox(number) is not None
@@ -133,6 +152,8 @@ class NotificationRuntime:
                 return draft_visible(draft) and draft["version"] == item.version
             entry = self.site.commands.get(item.reference)
             return entry is not None and entry.result is not None
+        if item.category == "follow_ups":
+            return item.reference in self.follow_ups()
         health = self.app.store.load("service-health", {"errors": {}, "version": 0})
         if item.reference.startswith("outage:"):
             return item.reference in outages.due(self)
@@ -148,7 +169,8 @@ class NotificationRuntime:
         text = {"decisions": "Entscheidungen warten in Mailhelp. Öffne /offen oder die Weboberfläche.",
                 "daily_briefing": "Der Tagesüberblick ist in Mailhelp verfügbar.",
                 "action_results": "Ein Aktionsergebnis ist in Mailhelp verfügbar.",
-                "system_errors": "Betriebsproblem in Mailhelp. Bitte Diagnose prüfen."}[first.category]
+                "system_errors": "Betriebsproblem in Mailhelp. Bitte Diagnose prüfen.",
+                "follow_ups": "Eine Wiedervorlage ist in Mailhelp fällig. Öffne /wiedervorlage."}[first.category]
         if profile.telegram_content == "summary":
             if first.category == "daily_briefing":
                 latest = self.app.store.load("briefing-latest", {})
@@ -159,6 +181,10 @@ class NotificationRuntime:
                     str(rows[(item.reference, item.version)].subject) for item in items)[:3500]
             elif first.category == "action_results":
                 text = "\n".join(self._result_text(item) for item in items)[:3500]
+            elif first.category == "follow_ups":
+                due = self.follow_ups()
+                text = "Wiedervorlage in Mailhelp:\n" + "\n".join(
+                    due[item.reference][0].title for item in items if item.reference in due)[:3500]
         self.app.telegram.send(self.app.settings.telegram.chat_id, text)
 
     def _result_text(self, item: Delivery) -> str:
@@ -231,6 +257,7 @@ class NotificationRuntime:
             except QueueFull:
                 break
         self._draft_results()
+        self._follow_ups()
         commands = self.app.store.load_model(COMMAND_INBOX, CommandInboxState, CommandInboxState())
         marked = set(self.app.store.load("notification-results", []))
         current = {entry.id for entry in commands.entries}

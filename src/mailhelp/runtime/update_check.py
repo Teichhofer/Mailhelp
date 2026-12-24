@@ -35,6 +35,7 @@ from ..domain.relevance import IrrelevantSenders
 from ..domain.run import ImapCheckpoint, MailRunState, TelegramOffset
 from ..domain.verification import WriteVerification
 from ..i18n import msg, tr
+from ..notifications.follow_ups import FollowUpState
 from ..notifications.notifications import NotificationQueue
 from ..persistence.archive import AnalysisSnapshot, HistorySnapshot
 from ..persistence.storage import CorruptState
@@ -66,7 +67,7 @@ _NAMES: dict[str, type[BaseModel]] = {
     "action-ledger": ActionLedger, "command-inbox": CommandInboxState, "duplicate-index": DuplicateIndex,
     "irrelevant-senders": IrrelevantSenders, "telegram-dialog": TelegramDialogState,
     "telegram-offset": TelegramOffset, "telegram-outbox": TelegramOutboxState,
-    "notification-queue": NotificationQueue, "setup-state": SetupState,
+    "notification-queue": NotificationQueue, "setup-state": SetupState, "follow-ups": FollowUpState,
 }
 CHECK_LABELS = {"config": msg("Konfiguration"), "states": msg("Gespeicherte Zustände"),
                 "help": msg("Hilfeindex"), "status": msg("Statusseite"), "workers": msg("Hintergrundprozesse")}

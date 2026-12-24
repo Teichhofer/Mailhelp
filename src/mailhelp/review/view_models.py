@@ -282,6 +282,8 @@ class AgendaEntry:
     start: date | datetime | None = None
     end: date | datetime | None = None
     due: date | datetime | None = None
+    # 10.2.0: the mail calls it important; follow-ups then use the rule for important items.
+    important: bool = False
 
 
 @dataclass(frozen=True)

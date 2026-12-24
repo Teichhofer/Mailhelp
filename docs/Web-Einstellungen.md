@@ -627,6 +627,20 @@ Unter `/einstellungen?bereich=benachrichtigungen`; Zeiten werden mit Komma oder 
 | Zielpostfach für Briefings (`briefings.mailbox`) | Zielpostfach für die Briefing-Entwürfe. default verwendet das erste aktive Postfach; alternativ eine aktive Postfachnummer. Das Briefing sammelt offene Entscheidungen aller Postfächer. Es wird nie an fremde Empfänger versendet. | Im laufenden Betrieb |
 | Leere Postfach-Briefings auslassen (`briefings.skip_empty`) | Standard true: Ohne offene Entscheidungen und ohne relevante Zusammenfassungen wird kein leerer Entwurf angelegt. false legt stattdessen ein kurzes Alles-ruhig-Briefing ab. | Im laufenden Betrieb |
 
+## Wiedervorlage (10.2)
+
+Unter `/einstellungen?bereich=benachrichtigungen`; Stufen werden mit Komma getrennt eingegeben, etwa `2d@09:00, 0d@09:00`. Die Übersicht `/wiedervorlage` zeigt die nächsten Auslöser; einzelne Vorgänge können dort eigene Stufen erhalten. Kanäle und Ruhezeiten: Kategorie `follow_ups` unter `/einrichtung/benachrichtigungen`.
+
+| Einstellung / Schlüssel | Wirkung und Werte | Übernahme |
+| --- | --- | --- |
+| Wiedervorlagen aktivieren (`follow_ups.enabled`) | Erinnert an offene Mails, Aufgaben und Termine nach den Stufen unten, Standard aus. Kanäle und Ruhezeiten gelten wie unter Benachrichtigungen (Kategorie Wiedervorlagen). Lokale Erinnerungen legen nie einen Eintrag beim Kalender- oder Aufgabendienst an. | Im laufenden Betrieb |
+| Wiedervorlage: Mails (`follow_ups.mail_normal`) | Für offene Mails mit Wiedervorlage. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 0d@09:00. | Im laufenden Betrieb |
+| Wiedervorlage: wichtige Mails (`follow_ups.mail_high`) | Für wichtige Mails mit Wiedervorlage. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 2d@09:00, 0d@09:00, -1d@09:00. | Im laufenden Betrieb |
+| Wiedervorlage: Aufgaben (`follow_ups.task_normal`) | Für Aufgaben mit Fälligkeit. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 1d@09:00, 0d@09:00. | Im laufenden Betrieb |
+| Wiedervorlage: wichtige Aufgaben (`follow_ups.task_high`) | Für Aufgaben, die die Mail als wichtig nennt. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 3d@09:00, 1d@09:00, 0d@09:00, -1d@09:00. | Im laufenden Betrieb |
+| Wiedervorlage: Termine (`follow_ups.event_normal`) | Für Termine. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 1d@18:00. | Im laufenden Betrieb |
+| Wiedervorlage: wichtige Termine (`follow_ups.event_high`) | Für Termine, die die Mail als wichtig nennt. Stufen als Tage vor dem Fälligkeitstag und lokale Uhrzeit, durch Komma getrennt, etwa 2d@09:00, 0d@09:00. 0d ist der Fälligkeitstag, -1d der Tag danach (Erinnerung, solange nichts erledigt ist). Höchstens vier Stufen von -7 bis 30 Tagen; leer erinnert nicht. Standard: 2d@09:00, 1d@18:00. | Im laufenden Betrieb |
+
 ## Vollständige Referenz weiterer Einstellungen (5.3)
 
 Diese Einstellungen stehen nicht in den allgemeinen Einstellungsbereichen. Sie werden in der
@@ -804,6 +818,7 @@ zusätzlich per Push, falls aktiv) mit Inhalt `summary`. Ist der Block vorhanden
 | `notifications.categories.action_results` | Kanäle für Ergebnisse von Eintragungen. | Benachrichtigungen |
 | `notifications.categories.daily_briefing` | Kanäle für den Tagesüberblick. | Benachrichtigungen |
 | `notifications.categories.system_errors` | Kanäle für Betriebsfehler. | Benachrichtigungen |
+| `notifications.categories.follow_ups` | Kanäle für fällige Wiedervorlagen (10.2). | Benachrichtigungen |
 | `notifications.telegram_content` | `neutral` (Standard): Telegram-Meldungen ohne Mailinhalte; `summary`: mit kurzer Übersicht der Entscheidungen bzw. dem Tagesüberblick. | Benachrichtigungen |
 | `notifications.delivery.max_attempts` | Zustellversuche je Meldung, 1–10; Standard 3. | Benachrichtigungen |
 | `notifications.delivery.initial_backoff_seconds` | Wartezeit vor dem zweiten Versuch, 1–86400 Sekunden; Standard 30. | Benachrichtigungen |
