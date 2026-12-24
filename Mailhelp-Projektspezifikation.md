@@ -6129,3 +6129,12 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   gerundet; ohne vergleichbare Felder keine Quote. Abgelehnte Vorschläge und Vorschläge ohne Erstfassung werden
   gezählt, gehen aber nicht ein. Gruppen: alle, Vorschlagsart, Monat der Entscheidung (Änderungszeit der Mail),
   Konfigurationsstand (erste acht Zeichen von `config_fingerprint`). Der Zeitraum der Seite gilt auch hier.
+
+## 10.5.5 – Gemeinsame Abnahme von KI-Qualität und persönlicher Intelligenz
+
+- Abnahme (`tests/evaluation/test_acceptance_105.py`): ein gemischter deutsch-englischer Beispielbestand mit sechs
+  Aufgabenbeschreibungen, fünf Archivmails, sechs Archivfragen und zwei freigegebenen Einrichtungen „KGS“ in zwei
+  Projekten, ausgewertet mit den Regeln von 10.4 (Teilschritte nur aus Aufzählungen, kein Kontextwissen, Wortsuche)
+  und mit denen von 10.5. Gezählt werden Teilschritte, Schritte ohne Beleg in ihrer Quelle, Zuordnungen, falsche
+  Zuordnungen, Rückfragen, gefundene Sollmails und weitere Belege; dazu Korrekturen je Feld an vier Terminpaaren.
+  Kein Modellaufruf; keine Verhaltensänderung gegenüber 10.5.4.

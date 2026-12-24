@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.5.5 – Gemeinsame Abnahme von KI-Qualität und persönlicher Intelligenz
+
+- Eine gemeinsame Abnahme (tests/evaluation/test_acceptance_105.py) wertet einen gemischten deutsch-englischen Beispielbestand zuerst mit den Regeln von 10.4 und dann mit denen von 10.5 aus: Archivfragen 1 → 6 von 6 gefunden, Teilschritte für 1 → 3 von 6 Aufgaben, kein Teilschritt ohne Beleg, eine richtige Zuordnung und eine Rückfrage durch das Kontextwissen, keine falsche; dazu Korrekturen je Feld.
+- Eine Qualitätsverbesserung mit einem echten Modell ist nicht nachgewiesen: Dafür ist ein eigens freigegebener Modelllauf nötig. Keine Verhaltensänderung gegenüber 10.5.4.
+- Abnahmebericht mit Commits, Prüfungen, Grenzen und Rückkehrverfahren: docs/Release-10.5.md; Planung 10.5 als umgesetzt markiert.
+
 ## 10.5.4 – AP 32 – Korrekturen der KI-Vorschläge je Feld auswerten
 
 - Lernen → Vorschläge zeigt „Korrekturen je Feld“: Datum, Uhrzeit, Ort, Frist und Titel mit Fallzahl und Nenner („4 von 20 · 20 %“), insgesamt, je Vorschlagsart, Monat und Konfigurationsstand, im gewählten Zeitraum.

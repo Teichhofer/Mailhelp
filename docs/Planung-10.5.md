@@ -1,6 +1,6 @@
 # Mailhelp 10.5 – KI-Qualität und persönliche Intelligenz
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.4](Planung-10.4.md) · [Weiter zu 10.6](Planung-10.6.md)
+**Umgesetzt · 24. Dezember 2026** · [Abnahme 10.5.5](Release-10.5.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.4](Planung-10.4.md) · [Weiter zu 10.6](Planung-10.6.md)
 
 Erkannte Angaben überprüfbar machen, komplexe Aufgaben zerlegen und passende Informationen auch bei anderer Wortwahl finden.
 
