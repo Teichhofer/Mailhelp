@@ -13,6 +13,7 @@ from ..helpdocs.chat import ChatSessions, HelpChat, redactor, secret_values
 from ..llm.ollama import LocalLlm
 from ..notifications.notification_runtime import NotificationRuntime
 from ..persistence.storage import JsonStore
+from ..processing import conversation
 from ..processing.instructions import active_steps
 from ..rule_learning.service import DecisionRuleLearning
 from ..runtime import experience
@@ -134,6 +135,8 @@ def _attach_views(application: Application, components: Any, configuration: Conf
     components.site.privacy.logger = logger
     # 9.11.3: the steps whose prompt templates explain personal instructions; the analyzer may be reloaded.
     components.site.instructions_page.steps = lambda: active_steps(application.analyzer.prompts)
+    # 10.3.1: likewise the steps whose templates explain the conversation.
+    components.site.mailbox_page.conversation_steps = lambda: conversation.active_steps(application.analyzer.prompts)
     # 9.11.5: archive questions use the active analyzer only if its prompts carry the released step.
     components.site.archive_questions.analyzer = lambda: application.analyzer
     # 9.12.0: the day preview reads the calendar bound to a target profile (the writers may be reloaded).

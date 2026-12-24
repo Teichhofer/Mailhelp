@@ -252,6 +252,10 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
         else ""
     )
     evidence = _expandable(card.evidence, card.evidence_full, msg("Beleg"), True)
+    if view.conversation_source is not None:
+        text, link = view.conversation_source
+        evidence += (f'<p class="meta conversation-source">{e(tr("Beleg aus dem Verlauf:"))} '
+                     f'<a href="{e(link)}">{e(text)}</a></p>')
     kind = card_kind(view)
     metadata = " ".join(_metadata(card))
     # 9.10.9: in the list the quick editor folds next to "Beschreibung und Beleg", so a closed card keeps its height.

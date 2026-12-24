@@ -339,6 +339,16 @@ Empfänger, Betreff und der eigene Text ohne Zitate, höchstens 2000 Nachrichten
 Datenschutzübersicht nennt das unter **Gesendete Nachrichten**. Mailhelp sendet, verschiebt oder markiert
 dabei nichts.
 
+**Verlauf in der Analyse (ab 10.3.1):** Die Analyse einer Mail kann die früheren Beiträge ihres Gesprächs
+berücksichtigen – in Reihenfolge, ohne wiederholte Zitate und je Beitrag mit der Angabe, ob er von dir oder von
+einer anderen Person stammt. Das geschieht nur in Schritten, deren Promptvorlage den Verlauf erklärt; die
+Postfachseite sagt unter **Verlauf**, ob das schon der Fall ist. Stammt der Beleg eines Vorschlags aus einem
+früheren Beitrag, nennt die Karte unter **Beleg aus dem Verlauf** „Eigene Nachricht vom …“ oder „Nachricht einer
+anderen Person vom …“ mit Link zum Verlauf. Die Karte **Mailverlauf** zeigt, wie viele frühere Beiträge die
+Analyse erhielt, wie viele wegen der Grenze für den Modellkontext außen vor blieben (höchstens 30 Beiträge und
+8000 Zeichen) und ob Nachrichten fehlen, auf die sich der Verlauf bezieht („Lücke“). Ändert sich eine Quelle
+oder wird die Freigabe gesendeter Nachrichten zurückgenommen, verwendet Mailhelp kein früheres Ergebnis wieder.
+
 Im **Verlauf** findest du jede Änderung und Entscheidung mit ihrer Version. Du kannst nach Begriffen,
 Status und Art filtern, unter **Mehr Filter** auch nach Ereignis und Zeitraum.
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 
@@ -164,6 +165,8 @@ class MailboxSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
         self.own_checks = own_checks.OwnChecks()
+        # 10.3.1: the analysis steps whose prompt templates explain the conversation (wired by the composition).
+        self.conversation_steps: Callable[[], list[str]] = list
         for method, path, handler in (
             ("GET", "/einstellungen/postfaecher", self.index),
             ("GET", r"/einstellungen/postfaecher/(?P<number>[1-9][0-9]?)", self.mailbox),
@@ -346,13 +349,18 @@ class MailboxSite:
                  tr("Nicht freigegeben; gesendete Nachrichten werden nicht gelesen."))
         named = tr("Der Server nennt als Gesendet-Ordner: {folders}", folders=", ".join(suggested))
         hint = f'<p class="meta">{e(named)}</p>' if suggested else ""
+        # 10.3.1: the conversation reaches the model only in steps whose released templates explain it.
+        analysis = (tr("Die Analyse bezieht sie als Verlauf ein und gibt sie dabei an den KI-Anbieter weiter.")
+                    if self.conversation_steps() else
+                    tr("Die Analyse bezieht den Verlauf erst ein, wenn die Promptvorlagen ihn erklären; "
+                       "bis dahin erreicht keine gesendete Nachricht den KI-Anbieter."))
         return ('<section class="card"><h2>' + e(tr("Gesendete Nachrichten im Verlauf")) + "</h2><p>"
                 + e(tr("Mit der Freigabe liest Mailhelp den gewählten Gesendet-Ordner nur lesend mit und zeigt deine "
-                       "Antworten im Mailverlauf; die Analyse nutzt sie in dieser Version noch nicht. "
-                       "Gespeichert werden Kopfzeilen, Empfänger, Betreff und dein eigener Text ohne Zitate, "
-                       "höchstens {count} Nachrichten der letzten 365 Tage. Entwürfe und Nachrichten fremder "
-                       "Absender bleiben außen vor; nichts wird gesendet oder markiert.",
+                       "Antworten im Mailverlauf. Gespeichert werden Kopfzeilen, Empfänger, Betreff und dein "
+                       "eigener Text ohne Zitate, höchstens {count} Nachrichten der letzten 365 Tage. Entwürfe und "
+                       "Nachrichten fremder Absender bleiben außen vor; nichts wird gesendet oder markiert.",
                        count=sent_messages.MAX_MESSAGES))
+                + "</p><p>" + e(analysis)
                 + "</p><p>" + e(tr("Ein Widerruf sperrt die Nachrichten sofort und löscht sie beim nächsten Abruf."))
                 + f'</p><p class="meta">{e(state)}</p>{hint}</section>')
 

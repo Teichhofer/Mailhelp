@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import AnyHttpUrl, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from ._base import CalendarDate, StrictModel
+from .conversation import ConversationSource
 from .event_series import series_key
 from .proposal_sources import ProposalReference, ProposalSource
 from .temporal import WEEKDAY_MISMATCH_QUESTION, TemporalFact
@@ -82,7 +83,9 @@ from .proposal_models import (
 
 # 9.11.1: optional additions that older releases do not know; absent in the stored form while empty.
 # 9.12.2: so is the reminder the user chose for this proposal; 9.12.3: so are the steps of a task and their results.
-OMITTED_WHEN_EMPTY = ("invitation", "previous_interval", "reminder", "subtasks", "subtask_results")
+# 10.3.1: so is the earlier message of the conversation the evidence comes from.
+OMITTED_WHEN_EMPTY = ("invitation", "previous_interval", "reminder", "subtasks", "subtask_results",
+                      "conversation_source")
 
 
 class Proposal(StrictModel):
@@ -198,6 +201,7 @@ class Proposal(StrictModel):
     # of the stored form while empty, so proposals without them keep their form and their version hash.
     invitation: InvitationIdentity | None = None
     previous_interval: PreviousInterval | None = None
+    conversation_source: ConversationSource | None = None
     # 9.12.2: None follows the suggestion by event type; a choice of the user overrides it.
     reminder: ReminderChoice | None = None
     # 9.12.3: the steps of a task, part of the confirmed version; what happened to each after the task was created.

@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from ._base import StrictModel
+from .conversation import ConversationUse
 from .duplicate import DuplicateDecision, MailImapIdentity
 from .extraction import ActionRoute, EventExtraction, ExtractionCountConflict, Summary, TaskExtraction
 from .instructions import InstructionPin
@@ -81,6 +82,8 @@ class MailState(StrictModel):
     # 9.11.3: the personal instruction versions this analysis started with; left out of the stored form while
     # empty, so states without them keep their form and earlier releases can still read them.
     instructions: InstructionPin | None = None
+    # 10.3.1: the conversation sources the analysis received (no content); left out while empty, like above.
+    conversation: ConversationUse | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -98,8 +101,9 @@ class MailState(StrictModel):
     @model_serializer(mode="wrap")
     def _omit_empty_instructions(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        if data.get("instructions") is None:
-            data.pop("instructions", None)
+        for key in ("instructions", "conversation"):
+            if data.get(key) is None:
+                data.pop(key, None)
         return data
 
     @property

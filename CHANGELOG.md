@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.3.1 – AP 23 – Den verfügbaren Mailverlauf in die Analyse einbeziehen
+
+- Zusammenfassung, Handlungserkennung und Extraktion erhalten die früheren Beiträge des Gesprächs: in Reihenfolge, ohne wiederholte Zitate, je Beitrag mit Sprecher (eigene Nachricht oder andere Person), Quelle und Version, in Abschnitten und mit benannten Auslassungen und Lücken. Gesendete Nachrichten gehören nur mit Freigabe dazu.
+- Der Verlauf erreicht ein Modell nur in Schritten, deren Promptvorlage ihn erklärt. Die Vorlagen des Repositorys tun das noch nicht; ihre Änderung braucht eine freigegebene Modellbewertung (docs/Release-10.3.md).
+- Vorschläge nennen den früheren Beitrag, aus dem ihr Beleg stammt, und wer ihn schrieb; die Mailseite zeigt, wie viel des Verlaufs die Analyse erhielt, und Lücken im Verlauf. Eine geänderte oder gesperrte Quelle verhindert die Wiederverwendung früherer Ergebnisse.
+
 ## 10.3.0 – AP 24 – Gesendete Nachrichten in den Verlauf einbeziehen
 
 - Je Postfach lassen sich unter Postfach → Verlauf ein Gesendet-Ordner wählen und ausdrücklich für Verlauf und Analyse freigeben (imap.mailboxes[].sent_folder, sent_enabled; Standard aus). Mailhelp liest ihn nur, beim Abruf, und übernimmt nur Nachrichten der eigenen Adressen und Aliase; Entwürfe bleiben draußen.

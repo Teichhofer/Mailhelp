@@ -37,6 +37,7 @@ from ..proposals.precheck import DuplicatePreCheckService
 from ..proposals.proposal_reconciliation import Matcher, ProposalReconciliationService
 from . import analysis_reuse, orchestrator_failures, orchestrator_proposals
 from .analysis import Analyzer
+from .conversation import ConversationIndex
 from .identity import addresses_in
 from .instructions import Instructions
 from .mail_duplicates import DuplicateMailCheck
@@ -104,6 +105,8 @@ class Orchestrator:
         self.reconciliation = ProposalReconciliationService(
             store, opt.proposal_matcher, self.reconciliation_settings.max_semantic_candidates)
         self.analysis_index: analysis_reuse.Index = {}
+        # 10.3.1: the thread identities of the stored mails, for the conversation of an analysis.
+        self.conversations = ConversationIndex(store)
         self.pipeline = MailPipeline(self)
         self.duplicates = DuplicateMailCheck(self)
         self.questions = MailQuestions(self)

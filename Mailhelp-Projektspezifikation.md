@@ -5893,3 +5893,29 @@ Eigene gesendete Nachrichten gehören auf ausdrückliche Freigabe je Postfach zu
 - **Widerruf:** Ohne Freigabe oder bei anderem Ordner liefert `sent_messages.readable` nichts, der Verlauf
   blendet die Nachrichten sofort aus; der nächste Abruf löscht den Speicher. Gesendete Nachrichten erzeugen
   keine Vorschläge; Mailhelp sendet, verschiebt oder markiert nichts.
+
+## 10.3.1 – AP 23 – Den verfügbaren Mailverlauf in die Analyse einbeziehen
+
+Die Analyse einer Mail erhält die früheren Beiträge ihres Gesprächs als Feld `conversation` im Mailobjekt.
+
+- **Quellen:** gespeicherte Mails desselben Postfachs, die über Message-ID, In-Reply-To und References (oder
+  die Betreffregel aus 9.11.0) zum Gespräch gehören, und – nur mit Freigabe aus 10.3.0 – gesendete Nachrichten;
+  eine gesendete Nachricht, die schon als Mail vorliegt, zählt einmal. Nur Beiträge vor der Mail zählen.
+- **Inhalt:** je Beitrag `source`, `version` (16 Hex-Zeichen von SHA-256 des Texts), `speaker` (`self` für
+  gesendete Nachrichten und Mails eigener Adressen, sonst `other`), Absender, Zeitpunkt und `statements` – der
+  eigene Text ohne Zitate, ein bereits früher gesagter Absatz einmal (`review.threads.statements`).
+- **Grenzen:** höchstens 30 Beiträge und 8000 Zeichen, die zeitlich nächsten zuerst; Abschnitte zu je 10
+  Beiträgen mit ihren Quellen (`sections`). `left_out_contributions` zählt Ausgelassenes (auch über das
+  Verlaufsfenster von 50 Mails hinaus), `missing_messages` genannte Message-IDs ohne verfügbare Nachricht. Eine
+  Antwort ohne verfügbare Vorgänger erhält nur die Lücke.
+- **Weitergabe:** nur an `summary`, `action_router`, `task_extraction` und `event_extraction`, und nur, wenn deren
+  aktive Vorlage das Feld `"conversation"` erklärt; die Relevanzprüfung entscheidet über die Mail allein. Die
+  Vorlagen von 10.3.1 erklären es nicht; die Änderung braucht nach `devtools/prompt_guard.py` eine freigegebene
+  Modellbewertung (vorbereiteter Absatz in docs/Release-10.3.md).
+- **Nachweis:** `MailState.conversation` (`ConversationUse`: Schritte, Quellen mit Art, Sprecher, Version und
+  Zeit, `left_out`, `missing`; ohne Inhalte, im gespeicherten Stand nur vorhanden, wenn belegt).
+  `Proposal.conversation_source` nennt den jüngsten früheren Beitrag, der den Beleg wörtlich enthält
+  (Vergleich nach `fold`), mit seinem Sprecher; die Karte zeigt „Beleg aus dem Verlauf“. Die Karte Mailverlauf
+  nennt die Zahl der einbezogenen, ausgelassenen und fehlenden Beiträge sowie Lücken des angezeigten Verlaufs.
+- **Wiederverwendung:** Der Verlauf ist Teil der Nutzlast und damit des Schlüssels in `analysis_reuse.Scope.key`;
+  eine geänderte, gelöschte oder gesperrte Quelle führt zu einem neuen Modellaufruf.

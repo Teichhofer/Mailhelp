@@ -11,8 +11,9 @@ wrote (quotes removed), at most ``MAX_TEXT`` characters, at most ``MAX_MESSAGES`
 ``MAX_AGE``. Revoking the release deletes the stored messages at the next poll, and every reader checks the
 release itself first, so they are blocked immediately.
 
-Sent messages are never analysed on their own and never create a proposal. They are untrusted input like
-every other mail content.
+Sent messages are never analysed on their own and never create a proposal. From 10.3.1 their text is part of
+the conversation an analysis of a later mail receives (``processing.conversation``), once the prompt templates
+explain it. They are untrusted input like every other mail content.
 """
 from __future__ import annotations
 

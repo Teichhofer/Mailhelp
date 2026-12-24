@@ -233,6 +233,52 @@
       "title": "ConflictVariant",
       "type": "object"
     },
+    "ConversationSource": {
+      "additionalProperties": false,
+      "description": "One earlier message of a conversation; ``kind`` \"sent\" for a message of the sent folder.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "mail",
+            "sent"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "speaker": {
+          "enum": [
+            "self",
+            "other"
+          ],
+          "title": "Speaker",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[a-f0-9]{16}$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "speaker",
+        "version",
+        "sent_at"
+      ],
+      "title": "ConversationSource",
+      "type": "object"
+    },
     "DuplicateMatchInfo": {
       "additionalProperties": false,
       "properties": {
@@ -600,6 +646,17 @@
           ],
           "default": null,
           "title": "Confirmed Web Actor"
+        },
+        "conversation_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConversationSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "created_at": {
           "anyOf": [

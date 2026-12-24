@@ -131,6 +131,8 @@ class ProposalView:
     due_at: datetime | None = None
     reject_reason: str | None = None
     can_remove: bool = False
+    # 10.3.1: the earlier message of the conversation the evidence quotes, as (text, link).
+    conversation_source: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)

@@ -295,6 +295,88 @@
       "title": "ConflictVariant",
       "type": "object"
     },
+    "ConversationSource": {
+      "additionalProperties": false,
+      "description": "One earlier message of a conversation; ``kind`` \"sent\" for a message of the sent folder.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "mail",
+            "sent"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "speaker": {
+          "enum": [
+            "self",
+            "other"
+          ],
+          "title": "Speaker",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[a-f0-9]{16}$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "speaker",
+        "version",
+        "sent_at"
+      ],
+      "title": "ConversationSource",
+      "type": "object"
+    },
+    "ConversationUse": {
+      "additionalProperties": false,
+      "description": "What the analysis of a mail received of its conversation.",
+      "properties": {
+        "left_out": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Left Out",
+          "type": "integer"
+        },
+        "missing": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Missing",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/ConversationSource"
+          },
+          "maxItems": 30,
+          "title": "Sources",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "title": "ConversationUse",
+      "type": "object"
+    },
     "DisplayHeaders": {
       "additionalProperties": false,
       "description": "Sanitized, bounded headers retained for user-facing notifications.",
@@ -1512,6 +1594,17 @@
           "default": null,
           "title": "Confirmed Web Actor"
         },
+        "conversation_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConversationSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "created_at": {
           "anyOf": [
             {
@@ -2659,6 +2752,17 @@
       "pattern": "^[a-f0-9]{64}$",
       "title": "Config Fingerprint",
       "type": "string"
+    },
+    "conversation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConversationUse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "created_at": {
       "format": "date-time",

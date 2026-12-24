@@ -11,6 +11,7 @@ from ..domain.mail import MailState
 from ..domain.processing import ProcessingStage, ProposalNotification
 from ..domain.proposal import Proposal, ProposalStatus
 from . import mail_pipeline as mail_pipeline_module
+from .conversation import attach
 
 if TYPE_CHECKING:
     from .mail_pipeline import MailPipeline, ProcessingRun
@@ -107,6 +108,10 @@ def _build(pipeline: MailPipeline, run: ProcessingRun, wanted: bool) -> None:
     run.stage = ProcessingStage.NORMALIZATION
     if state.steps.normalization in {"pending", "failed"}:
         state.normalized_proposals = pipeline.o.build_proposals(state) if wanted else []
+        used = state.conversation
+        if used is not None and {"task_extraction", "event_extraction"} & set(used.steps):
+            # 10.3.1: the earlier message the evidence quotes, and who wrote it.
+            state.normalized_proposals = attach(state.normalized_proposals, pipeline.conversation_of(state))
         state.steps.normalization = "completed"
         pipeline.o.save(name, state)
     run.stage = ProcessingStage.PROPOSAL_BUILDING

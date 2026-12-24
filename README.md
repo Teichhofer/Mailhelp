@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.3.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.3.1 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.3.1 gibt der Analyse den verfügbaren Mailverlauf mit Sprecher, Quelle und Version mit, sobald die Promptvorlagen ihn erklären; Vorschläge nennen den Beitrag, aus dem ihr Beleg stammt, die Mailseite Umfang und Lücken des Verlaufs.
 
 Version 10.3.0 bezieht auf ausdrückliche Freigabe je Postfach eigene gesendete Nachrichten in den Mailverlauf ein: nur lesend, nur eigene Adressen, ohne Entwürfe und doppelte Kopien; ein Widerruf sperrt sie sofort.
 

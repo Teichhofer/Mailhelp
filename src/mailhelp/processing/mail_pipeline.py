@@ -19,7 +19,7 @@ from ..mailbox.mime import extract_display_headers, extract_list_signals, prepar
 from ..mailbox.sender_filter import prefilter, record_hit
 from ..notifications.briefing_identity import is_own_briefing
 from ..persistence.archive import Attempt
-from . import pipeline_failures, pipeline_proposals
+from . import conversation, pipeline_failures, pipeline_proposals
 from .instructions import explains_instructions
 from .perspective import Perspective, read_perspective
 from .stage_timing import StageClock, part
@@ -230,8 +230,24 @@ class MailPipeline:
         return {**mail, "user_instructions": instructions}
 
     def analysis_mail(self, state: MailState, step: str) -> dict[str, Any]:
-        """The mail with who wrote it (4.5) and the pinned instructions, for summary, routing and extraction."""
-        return self.model_mail(state, _with_perspective(state), step)
+        """The mail with who wrote it (4.5), the pinned instructions and its conversation (10.3.1).
+
+        The conversation goes only to a step whose template explains the field ``conversation``; the sources it
+        names are recorded on the mail (without content) for the mail page and the proposals.
+        """
+        mail = self.model_mail(state, _with_perspective(state), step)
+        if not conversation.explains(getattr(self.o.analyzer, "prompts", None), step):
+            return mail
+        found = self.conversation_of(state)
+        if found is None:
+            return mail
+        state.conversation = conversation.record(state.conversation, step, found)
+        return {**mail, "conversation": found.payload()}
+
+    def conversation_of(self, state: MailState) -> conversation.Conversation | None:
+        """The earlier contributions of the mail's conversation, as far as they are stored and released."""
+        return conversation.read(self.o.conversations, self.o.mailbox_settings, state,
+                                 self.o.own_addresses(state.imap.account_id))
 
     def _relevance(self, run: ProcessingRun) -> None:
         run.stage = ProcessingStage.RELEVANCE

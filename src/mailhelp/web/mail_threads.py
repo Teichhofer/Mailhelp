@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from .. import state_names
+from ..domain.conversation import ConversationUse
 from ..domain.mail import MailState
 from ..formatting import format_datetime_local
 from ..i18n import tr
@@ -45,6 +46,7 @@ class MailThreads:
         self._threads: dict[str, Thread] = {}
         self._items: dict[str, dict[str, Any]] = {}
         self._sent: dict[str, SentMessage] = {}
+        self._mails: dict[str, ThreadMail] = {}
 
     def _released(self) -> list[sent_messages.SentArchive]:
         configuration = self.site.archive.configuration
@@ -78,6 +80,7 @@ class MailThreads:
                                             own_ids=(message.message_id,), reply_to=tuple(message.in_reply_to),
                                             references=tuple(message.references)))
             self._threads = build(mails)
+            self._mails = {mail.mail_id: mail for mail in mails}
             self._items = {str(item["id"]): item for item in items}
             self._revision = revision
         return self._threads
@@ -107,11 +110,44 @@ class MailThreads:
             texts[mail_id] = prepared.text if prepared is not None else None
         return statements(thread, texts)
 
+    def missing(self, thread: Thread) -> int:
+        """10.3.1: Message-IDs the thread's mails name that no stored or released message carries (a gap)."""
+        members = [self._mails[mail_id] for mail_id in thread.mail_ids]
+        known = {own for mail in members for own in mail.own_ids}
+        return len({ref for mail in members for ref in (*mail.reply_to, *mail.references)} - known)
+
+    def _used(self, mail_id: str) -> ConversationUse | None:
+        try:
+            state = self.site.views.store.peek_model(state_names.mail(mail_id), MailState)
+        except CorruptState:
+            return None
+        return state.conversation if state is not None else None
+
+    def _analysis_notes(self, mail_id: str) -> list[str]:
+        """10.3.1: how much of the conversation the analysis of this mail received."""
+        used = self._used(mail_id)
+        if used is None:
+            return []
+        notes = [tr("Die Analyse dieser Mail bezog {count} frühere Beiträge des Verlaufs ein.",
+                    count=len(used.sources))]
+        if used.left_out:
+            notes.append(tr("{count} ältere Beiträge lagen außerhalb der Grenze für den Modellkontext und blieben "
+                            "außen vor.", count=used.left_out))
+        if used.missing:
+            notes.append(tr("Bei der Analyse fehlten {count} Nachrichten, auf die sich der Verlauf bezieht.",
+                            count=used.missing))
+        return notes
+
     def section(self, mail_id: str) -> str:
         """The thread card of the mail page; empty for a mail without a conversation."""
         thread = self.thread_of(mail_id)
         if thread is None:
-            return ""
+            notes = self._analysis_notes(mail_id)
+            if not notes:
+                return ""
+            meta = "".join(f'<p class="meta">{e(note)}</p>' for note in notes)
+            return (f'<section class="card mail-thread" aria-labelledby="verlauf-titel">'
+                    f'<h2 id="verlauf-titel">{e(tr("Mailverlauf"))}</h2>{meta}</section>')
         said: dict[str, list[str]] = {}
         for statement in self.statements(thread):
             said.setdefault(statement.mail_id, []).append(statement.text)
@@ -124,6 +160,11 @@ class MailThreads:
                             "aufgeführt.", count=thread.left_out))
         if thread.cyclic:
             notes.append(tr("Die Verweise der Mails widersprechen sich; die Reihenfolge folgt dem Eingang."))
+        gap = self.missing(thread)
+        if gap:
+            notes.append(tr("Lücke: {count} Nachrichten, auf die sich dieser Verlauf bezieht, liegen nicht vor.",
+                            count=gap))
+        notes.extend(self._analysis_notes(mail_id))
         meta = "".join(f'<p class="meta">{e(note)}</p>' for note in notes)
         return (f'<section class="card mail-thread" aria-labelledby="verlauf-titel">'
                 f'<h2 id="verlauf-titel">{e(tr("Mailverlauf"))} <span class="count">{len(thread.mail_ids)}</span></h2>'

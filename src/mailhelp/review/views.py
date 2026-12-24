@@ -472,6 +472,7 @@ class ReviewViews:
             due_at=_moment(proposal.start or proposal.due, self.configured_timezone),
             reject_reason=proposal.reject_reason,
             can_remove=can_remove,
+            conversation_source=conversation_source(proposal, self.configured_timezone),
         )
 
     def _state_and_actions(self, proposal: Proposal, open_: bool, editing: bool, answer_saved: bool, paused: bool,
@@ -524,3 +525,16 @@ class ReviewViews:
         return now <= created + window
 
 
+def conversation_source(proposal: Proposal, zone: str) -> tuple[str, str] | None:
+    """10.3.1: who wrote the earlier passage the evidence quotes, and where it is shown.
+
+    A sent message has no page of its own; its link leads to the conversation on the page of the mail.
+    """
+    ref = proposal.conversation_source
+    if ref is None:
+        return None
+    when = format_datetime_local(ref.sent_at, zone)
+    text = (tr("Eigene Nachricht vom {when}", when=when) if ref.speaker == "self"
+            else tr("Nachricht einer anderen Person vom {when}", when=when))
+    link = (f"/mail/{ref.source}" if ref.kind == "mail" else f"/mail/{proposal.source_mail_id}") + "#verlauf-titel"
+    return text, link
