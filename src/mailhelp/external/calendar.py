@@ -1,6 +1,7 @@
 """Calendar lookup, duplicate matching, merge payloads and event updates."""
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from functools import partial
 from typing import Any
@@ -11,7 +12,7 @@ from pydantic import ValidationError
 
 from ..domain.conference import assess, normalized, with_link
 from ..domain.proposal import CalendarSupplement, Proposal, ProposalKind
-from ..llm.adapter import PermanentError
+from ..llm.adapter import PermanentError, UncertainWriteError, uncertain_write
 from .calendar_matching import (
     CANCELLED as CANCELLED,
 )
@@ -34,6 +35,7 @@ from .calendar_matching import (
     _raise as _raise,
 )
 from .contracts import (
+    CalendarEventResponse,
     CalendarListResponse,
     CalendarOverlapEvent,
     EntryModifiedError,
@@ -215,11 +217,44 @@ class CalendarOperations(CalendarMatchingMixin):
         changes = proposal.time_changes
 
         def change() -> dict[str, Any]:
+            if (self.service == "google_calendar" and existing._revision and not proposal.is_cancellation
+                    and event_id == existing.id):
+                return self._tracked_change(existing, body, key)
             result = self._update_calendar_event(event_id, body, key, proposal, changes)
             return {**result, "operation": operation}
 
         return PreparedWrite(change, expected=expected,
                              kind="cancel" if proposal.is_cancellation else "update")
+
+    def _tracked_change(self, event: CalendarOverlapEvent, body: dict[str, Any], key: str) -> dict[str, Any]:
+        response = uncertain_write(lambda: self.conditional_change(event.id, event._revision, body, key))
+        try:
+            data = response.json()
+            result = CalendarEventResponse.model_validate(data).model_dump()
+        except ValueError as exc:
+            raise UncertainWriteError("Google Calendar: Änderung nicht bestätigt") from exc
+        before = {field: getattr(event, field) for field in ("start", "end", "location", "description")
+                  if field in body}
+        if result["id"] == event.id and re.fullmatch(r'"[!#-~]+"', str(data.get("etag"))):
+            result["_correction"] = dict(before=before, after={k: body[k] for k in before}, etag=data["etag"])
+        return {**result, "operation": "event_changed"}
+
+    def conditional_change(self, uid: str, tag: str, body: dict[str, Any], key: str) -> httpx.Response:
+        url = f"/calendars/{self.target}/events/{quote(uid, safe='')}"
+        if not re.fullmatch(r'"[!#-~]+"', tag):
+            raise PermanentError("Google Calendar: ungültige Terminfassung")
+        headers = {**self._auth_headers(), "If-Match": tag, "X-Request-Id": key}
+        response = self.client.patch(url, json=body, headers=headers)
+        self._raise_for_status(response)
+        self._read_cache.clear()
+        return response
+
+    def change_state(self, uid: str) -> tuple[str, str, dict[str, Any]]:
+        url = f"/calendars/{self.target}/events/{quote(uid, safe='')}"
+        data = self._get(url, {}).json()
+        if data["id"] != uid or data.get("status") == "cancelled":
+            raise ValueError("Termin nicht mehr vorhanden")
+        return data["etag"], data.get("extendedProperties", {}).get("private", {}).get("mailhelp_key", ""), data
 
     def _existing_expected(self, existing: CalendarOverlapEvent, body: dict[str, Any]) -> dict[str, Any]:
         """The existing entry with exactly the confirmed changes; its own title always stays."""
@@ -354,6 +389,7 @@ class CalendarOperations(CalendarMatchingMixin):
         try:
             data = response.json()
             event = CalendarOverlapEvent.model_validate(data)
+            event._revision = str(data.get("etag") or "")
         except (ValueError, ValidationError) as exc:
             raise ValueError("Google Calendar events: ungültige Antwort am Schlüsselpfad "
                              f"{validation_path(exc)}") from exc

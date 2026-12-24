@@ -47,6 +47,7 @@ class CommandKind(StrEnum):
     # 5.9.3: take one value of a field conflict; a new version, never a write.
     CHOOSE_VARIANT = "choose_conflict_variant"
     REJECT_REASON = "reject_reason"
+    UNDO_CHANGE = "undo_change"
     REMOVE_CREATED = "remove_created"
 
 
@@ -121,7 +122,8 @@ class ReviewCommand(BaseModel):
             raise ValueError("Nur Zusammenführung enthält ein Ziel")
         # 9.10.9: an edit from the list may change the target profile in the same new version.
         profiled_edit = self.kind == CommandKind.EDIT and self.target_profile is not None
-        if (self.kind in {CommandKind.RESTORE, CommandKind.DEFAULTS, CommandKind.RETARGET} or profiled_edit) != (
+        if (self.kind in {CommandKind.RESTORE, CommandKind.DEFAULTS, CommandKind.RETARGET,
+                          CommandKind.UNDO_CHANGE} or profiled_edit) != (
             self.proposal_hash is not None
         ):
             raise ValueError("Wiederherstellung und Dauerannahme benötigen den geprüften Hash")

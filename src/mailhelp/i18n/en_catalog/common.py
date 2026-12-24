@@ -2,6 +2,22 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Löschung in Mailhelp nicht wiederherstellbar. Bitte beim Anbieter prüfen.':
+        'Mailhelp cannot restore this deletion. Please check with the provider.',
+    'Keine sichere Rücknahme verfügbar. Bitte beim Anbieter prüfen.':
+        'No safe reversal available. Please check with the provider.',
+    'Terminänderung zurückgenommen.': 'Event change reversed.',
+    'Korrektur beim Anbieter prüfen.': 'Check the correction with the provider.',
+    'Termin inzwischen geändert.': 'Event has changed.',
+    'Ziel geändert.': 'Target changed.',
+    'Korrektur nicht mehr verfügbar.': 'Correction no longer available.',
+    'Geänderte Termine können hier nicht gelöscht werden.': 'Changed events cannot be deleted here.',
+    'Diese Korrektur bestätigen': 'Confirm this correction',
+    'Rücknahme prüfen': 'Check reversal',
+    'Zuletzt geprüft': 'Last checked',
+    'Korrektur': 'Correction',
+    'Vorher': 'Before',
+    'Terminänderung zurücknehmen': 'Undo event change',
     'Ausfallwarnungen mit Zustellproblemen: {n}': 'Outage alerts with delivery problems: {n}',
     'Ausfallwarnung nach Minuten': 'Outage alert after minutes',
     'Alle Probleme anzeigen': 'Show all problems',

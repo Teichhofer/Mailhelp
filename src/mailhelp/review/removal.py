@@ -4,10 +4,12 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from .. import state_names
 from ..domain.proposal import (
     Proposal,
     ProposalStatus,
 )
+from ..domain.verification import OPERATIONS, operation_id
 from ..external.contracts import EntryModifiedError
 from ..external.roles import writer_for
 from ..i18n import de
@@ -36,6 +38,12 @@ def _remove_created(service: ReviewService, command: ReviewCommand) -> ReviewRes
             raise ReviewError(de("Simulierte Vorschläge können nicht extern entfernt werden."))
         if current.status != ProposalStatus.CREATED:
             raise ReviewError(de("Nur angelegte Einträge können wieder entfernt werden."))
+        if current.target_event_id is not None or any(
+            service.controller.store.load(state_names.write_verification(
+                operation_id(current.source_mail_id, current.id, current.version, operation)))
+            for operation in OPERATIONS if operation not in {"create", "remove"}
+        ):
+            raise StaleCommand(de('Geänderte Termine können hier nicht gelöscht werden.'))
         if current.external_id is None:
             raise ReviewError(de("Keine externe ID vorhanden."))
         if not service._is_within_removal_window(current):

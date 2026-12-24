@@ -110,6 +110,7 @@ VISIBILITIES = frozenset({"default", "public", "private", "confidential"})
 
 
 class CalendarOverlapEvent(IntegrationModel):
+    _revision: str = ""
     id: str = Field(min_length=1)
     summary: str = Field(default="", max_length=500)
     description: str = Field(default="", max_length=4000)

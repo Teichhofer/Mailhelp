@@ -1096,8 +1096,8 @@
   "id": "setting:notifications.delivery.outage_minutes",
   "key": "notifications.delivery.outage_minutes",
   "label": "notifications.delivery.outage_minutes",
-  "path": "Datei",
-  "summary": "Datei: Wartezeit vor der Ausfallwarnung in Minuten, 1–10080."
+  "path": "Einrichtung",
+  "summary": "Einrichtung: Wartezeit vor der Ausfallwarnung in Minuten, 1–10080."
  },
  {
   "area": "Weitere Einstellungen",

@@ -143,6 +143,9 @@ class WriteVerifications:
         if record is None:
             return None
         assert record.receipt is not None
+        correction = result.pop("_correction", None)
+        if correction and record.operation == "update":
+            self.store.save("correction-" + record.id, correction)
         link = result.get("url") or result.get("html_url") or result.get("htmlLink")
         return proposal.model_copy(update={
             "status": ProposalStatus.VERIFYING, "external_id": record.receipt.external_id,

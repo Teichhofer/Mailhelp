@@ -5819,3 +5819,7 @@ Mailhelp bündelt aktuelle Störungen unter /probleme. Status und Banner führen
 ## 10.1.4 – AP 04 – Bei längerem Verbindungsausfall gezielt warnen
 
 Mailhelp warnt nach standardmäßig 30 Minuten über die aktivierten Kanäle für Betriebsprobleme. Die Zustellhistorie schützt vor Wiederholungen.
+
+## 10.1.5 – AP 09 – Bestätigte Änderungen kontrolliert zurücknehmen
+
+Mailhelp bietet für belegte Google-Terminänderungen innerhalb des Entfernungsfensters eine separat zu bestätigende Korrektur an. Fehlende Belege oder ein abweichender Anbieterstand sperren die Rücknahme.

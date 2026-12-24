@@ -1096,7 +1096,7 @@
   "id": "setting:notifications.delivery.outage_minutes",
   "key": "notifications.delivery.outage_minutes",
   "label": "notifications.delivery.outage_minutes",
-  "path": "File",
+  "path": "Setup",
   "summary": "Minutes before an outage alert, 1–10080. Default 30."
  },
  {

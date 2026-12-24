@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.1.4 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.1.5 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.1.5 bietet für belegte Google-Terminänderungen innerhalb des Entfernungsfensters eine separat zu bestätigende Korrektur an. Fehlende Belege oder ein abweichender Anbieterstand sperren die Rücknahme.
 
 Version 10.1.4 warnt nach standardmäßig 30 Minuten über die aktivierten Kanäle für Betriebsprobleme. Die Zustellhistorie schützt vor Wiederholungen.
 

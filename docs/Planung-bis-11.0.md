@@ -60,7 +60,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [05](Planung-10.1.md#ap-05) | 10.1.2 | Lücken in der Mailverarbeitung erkennen | In Prüfung |
 | [01](Planung-10.1.md#ap-01) | 10.1.3 | Alle aktiven Probleme mit Auswirkung und Lösung bündeln | In Prüfung |
 | [04](Planung-10.1.md#ap-04) | 10.1.4 | Bei längerem Verbindungsausfall gezielt warnen | In Prüfung |
-| [09](Planung-10.1.md#ap-09) | 10.1.5 | Bestätigte Änderungen kontrolliert zurücknehmen | Offen |
+| [09](Planung-10.1.md#ap-09) | 10.1.5 | Bestätigte Änderungen kontrolliert zurücknehmen | In Prüfung |
 | [22](Planung-10.2.md#ap-22) | 10.2.0 | Persönliche Vorlaufzeiten und Eskalationen festlegen | Offen |
 | [16](Planung-10.2.md#ap-16) | 10.2.1 | Eine rollierende Siebentageübersicht anbieten | Offen |
 | [24](Planung-10.3.md#ap-24) | 10.3.0 | Gesendete Nachrichten in den Verlauf einbeziehen | Offen |

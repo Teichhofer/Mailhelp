@@ -83,6 +83,10 @@ def _took_effect(service: ReviewService, command: ReviewCommand) -> bool:
         return current.version == command.version and current.resolution == "already_done"
     if command.kind == CommandKind.REJECT_REASON:
         return current.version == command.version and current.reject_reason == command.reason
+    if command.kind == CommandKind.UNDO_CHANGE:
+        return any(event["kind"] == "undo_change" and event["proposal_id"] == command.proposal_id
+                   and event["version"] == command.version
+                   for event in store.peek("history-" + command.mail_id, {}).get("events", []))
     if command.kind == CommandKind.REMOVE_CREATED:
         return _removed_effect(service, command, current)
     if command.kind == CommandKind.RESTORE:

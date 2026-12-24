@@ -41,7 +41,7 @@ class CommandSite:
                 text=form.get("text") or None, decision=form.get("decision") or None,
                 candidate=int(form["candidate"]) if form.get("candidate") else None,
                 conflict_id=form.get("conflict_id") or None, variant=form.get("variant") or None,
-                reason=form.get("reason") or None)
+                proposal_hash=form.get("correction") or None, reason=form.get("reason") or None)
         except (ValueError, ValidationError):
             return self.site._reply(request, 422, msg("Die Aktion ist unvollständig oder ungültig."))
         stale = self.stale(command)
@@ -114,7 +114,7 @@ class CommandSite:
             if command.version != current.version or CommandKind.RECHECK not in current.actions:
                 return tr("Dieser Vorschlag wurde inzwischen geändert oder entschieden.")
             return None
-        if command.kind == CommandKind.REMOVE_CREATED:
+        if command.kind in {CommandKind.REMOVE_CREATED, CommandKind.UNDO_CHANGE}:
             if current is not None and (
                 command.version != current.version
                 or current.status not in {ProposalStatus.CREATED, ProposalStatus.REMOVED}

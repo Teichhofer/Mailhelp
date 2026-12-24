@@ -508,7 +508,8 @@ class ReviewViews:
             proposal.status == ProposalStatus.CREATED
             and not self.test_mode
             and proposal.external_id is not None
-            and (verification is None or verification.state != VerificationState.UNSUPPORTED)
+            and (verification is None or verification.creation and verification.state != VerificationState.UNSUPPORTED)
+            and proposal.target_event_id is None
             and self.removable(proposal)
             and self._is_within_removal_window(proposal)
         )

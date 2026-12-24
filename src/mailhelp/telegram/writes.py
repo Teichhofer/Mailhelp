@@ -174,7 +174,8 @@ class ConfirmedWriteExecutor:
             self.telegram.send(self.chat_id, self._unverified_text(proposal, record), self._recheck_button(changed))
         elif changed.status == ProposalStatus.CREATED:
             msg = self._verified_text(proposal, changed, record, result)
-            markup = self._remove_button(changed) if self._can_remove(changed, result) else None
+            markup = (self._remove_button(changed)
+                      if record.operation == "create" and self._can_remove(changed, result) else None)
             if markup is not None:
                 self.telegram.send(self.chat_id, msg, markup)
             else:
@@ -228,7 +229,7 @@ class ConfirmedWriteExecutor:
             return False
         if result.get("operation") == "calendar_file":
             return False
-        if proposal.external_id is None:
+        if proposal.external_id is None or proposal.target_event_id is not None:
             return False
         writer = self.writer_for(proposal)
         return writer is None or getattr(writer, "supports_remove", True)

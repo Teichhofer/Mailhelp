@@ -30,6 +30,7 @@ EVENTS: dict[str, str] = {
     "file_mail": msg("Nicht verarbeitet – abgelegt"),
     "legacy": msg("Altbestand"),
     CommandKind.CONFIRM: msg("Bestätigt"),
+    CommandKind.UNDO_CHANGE: msg("Terminänderung zurücknehmen"),
     CommandKind.REMOVE_CREATED: msg("Angelegter Eintrag wieder entfernt"),
     CommandKind.CONFIRM_DUPLICATE: msg("Trotz möglicher Dublette bestätigt"),
     CommandKind.REJECT: msg("Verworfen"),

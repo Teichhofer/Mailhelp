@@ -130,7 +130,7 @@ def test_retention_boundaries_missing_state_and_clock_validation():
 
     class EmptyStore:
         directory = Path("nicht-vorhanden")
-        def names(self, prefix): return ["mail-gone"]
+        def names(self, prefix): return [name for name in ("mail-gone",) if name.startswith(prefix)]
         def load_model(self, name, model): return None
     service = RetentionService(EmptyStore(), RetentionSettings(), Log(), lambda: NOW)
     assert service.run().scanned == 1

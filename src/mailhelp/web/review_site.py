@@ -11,6 +11,7 @@ from ..processing.attachments import AttachmentCache, download_name
 from ..review import CommandKind
 from ..review.filters import matches
 from ..review.proposal_evaluation import get_learning_run_hint, sender_hint_for_sender
+from . import correction
 from . import open_toolbar as tools
 from .actions import confirm_remove_page
 from .auth import WebSession
@@ -187,6 +188,7 @@ class ReviewSite:
         archive = self.site.archive.mail_archive
         # 9.10.9: the desktop detail pane shows this page, so the card has the quick editor of the list as well.
         quick = self.site.inline_editing.card({(mail_id, proposal_id): proposal}, self.site.auth.csrf_token(session.id))
+        link += correction.panel(self.site.views, proposal, self.site.auth.csrf_token(session.id))
         extra = (link + self.site.reconciliation_page.fragment(mail_id, proposal_id)
                  + (self.site.mailbox_page.target_forms(proposal, session) if proposal is not None else "")
                  + self.site.experience.editor(mail_id, self.site.auth.csrf_token(session.id))

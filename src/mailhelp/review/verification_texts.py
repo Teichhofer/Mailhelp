@@ -71,6 +71,7 @@ class VerificationSummary:
     detail: str | None
     differences: tuple[tuple[str, str, str], ...]
     recheckable: bool
+    creation: bool = True
 
 
 def _when(value: datetime | None, zone: ZoneInfo) -> str:
@@ -91,4 +92,5 @@ def summary(record: WriteVerification, zone: ZoneInfo) -> VerificationSummary:
         detail = f"Letzte Prüfung: {_when(record.checked_at, zone)}. Mailhelp ändert den Eintrag nicht automatisch."
     rows = tuple((FIELD_LABELS.get(name, name), shown(item.expected, zone), shown(item.actual, zone))
                  for name, item in sorted(record.differences.items()))
-    return VerificationSummary(record.state, STATE_TEXTS[record.state], detail, rows, record.state in RECHECKABLE)
+    return VerificationSummary(record.state, STATE_TEXTS[record.state], detail, rows, record.state in RECHECKABLE,
+                               record.operation == "create")

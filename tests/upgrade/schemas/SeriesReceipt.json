@@ -149,6 +149,7 @@
         "verify_entry",
         "choose_conflict_variant",
         "reject_reason",
+        "undo_change",
         "remove_created"
       ],
       "title": "CommandKind",

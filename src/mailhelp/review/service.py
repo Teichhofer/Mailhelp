@@ -40,7 +40,7 @@ from ..processing.mail_recheck import RecheckOutcome
 from ..proposals.conflicts import ConflictChoiceError, button_text, choose, label
 from ..proposals.profile_binding import retarget
 from ..proposals.proposal_reconciliation import ProposalReconciliationService
-from . import command_reconciliation, removal
+from . import command_reconciliation, correction, removal
 from .commands import CommandKind, CommandSource, ReviewCommand
 from .editing import edit_proposal
 from .errors import AnswerRequired, ReviewBusy, ReviewError, StaleCommand
@@ -139,6 +139,8 @@ class ReviewService:
             return ReviewResult(status=status, message=_error_message(exc))
 
     def _record(self, command: ReviewCommand) -> None:
+        if command.kind == CommandKind.UNDO_CHANGE:
+            return
         if command.kind in {CommandKind.RETRY_MAIL, CommandKind.FILE_MAIL}:
             apply(self.controller.store, command)
             return
@@ -262,7 +264,7 @@ class ReviewService:
                     CommandKind.ANSWER: self._answer, CommandKind.CANCEL_CLARIFICATION: self._cancel,
                     CommandKind.CHOOSE_EVENT: self._choose_event, CommandKind.CHOOSE_VARIANT: self._choose_variant,
                     CommandKind.REJECT_REASON: self._reject_reason,
-                    CommandKind.REMOVE_CREATED: self._remove_created}
+                    CommandKind.UNDO_CHANGE: self._undo_change, CommandKind.REMOVE_CREATED: self._remove_created}
         return handlers.get(command.kind, self._decide)(command)
 
     def _writer_for(self, proposal: Proposal) -> TargetWriter | None:
@@ -273,6 +275,9 @@ class ReviewService:
 
     def _is_within_removal_window(self, proposal: Proposal) -> bool:
         return removal._is_within_removal_window(self, proposal)
+
+    def _undo_change(self, command: ReviewCommand) -> ReviewResult:
+        return correction.execute(self, command)
 
     def _remove_created(self, command: ReviewCommand) -> ReviewResult:
 

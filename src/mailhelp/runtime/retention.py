@@ -90,10 +90,17 @@ class RetentionService:
             return True
         return any(proposal.status in _OPEN_PROPOSALS or proposal.merge_review_required for proposal in state.proposals)
 
+    def _corrections(self, now: datetime) -> None:
+        for name in self.store.names("correction-"):
+            saved = self.store.load("write-verification-" + name.removeprefix("correction-"), {})
+            if not saved or now - datetime.fromisoformat(saved["created_at"]) > timedelta(days=1):
+                self.store.delete(name)
+
     def run(self) -> CleanupResult:
         now = self.clock()
         if now.tzinfo is None:
             raise ValueError("Bereinigungszeitpunkt benötigt eine Zeitzone")
+        self._corrections(now)
         scanned = protected = mail_scrubbed = debug_scrubbed = 0
         for name in mail_state_names(self.store):
             scanned += 1
