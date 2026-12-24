@@ -68,7 +68,7 @@ class SetupRuntime:
             credentials = self.credentials(cfg)
             if credentials is None or number not in credentials.imap:
                 return "failed", "auth"
-            box = cfg.imap.mailbox(number)
+            box = next(item for item in cfg.imap.enabled_mailboxes() if item.id == number)
             try:
                 with _reader(cfg, credentials, box) as reader:
                     reader.check_access(box.folders)

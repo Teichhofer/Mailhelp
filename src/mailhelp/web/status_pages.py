@@ -63,6 +63,7 @@ class ServiceInfo:
     command_latencies: dict[str, float] | None = None
     acceptance_latencies: dict[str, float] | None = None
     push_warnings: tuple[str, ...] = ()
+    inventory: str = ""
 
 
 RUNTIME_STAGES = {
@@ -456,6 +457,7 @@ def status_page(run: RunStatus, overview: Overview, configured_timezone: str,
     parts.append(_imap_error_section(info, zone))
     parts.append(_verdict(overview, system, info))
     parts.extend(_error_section(system, zone))
+    parts.append(info.inventory)
     parts.append(_status_links(overview, system, info))
     parts.extend(_progress(run, info, zone))
     parts.append(

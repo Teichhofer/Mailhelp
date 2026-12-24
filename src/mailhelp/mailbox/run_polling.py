@@ -8,6 +8,7 @@ from uuid import uuid4
 from .. import state_names
 from ..domain.processing_result import ProcessingOutcome, ProcessingResult
 from ..domain.run import ImapCheckpoint, MailRunEntry, MailRunEntryStatus, MailRunState
+from . import gaps
 from . import mailbox_run as mailbox_run_module
 from .imap import MailCandidate, UIDValidityChanged
 
@@ -210,7 +211,11 @@ def _discover_folder(service: MailboxRunService, source: MailboxSource, folder: 
             )
     except Exception as exc:
         service._folder_failed(source, folder, exc)
+        gaps.record(service.store, source.mailbox.id, source.account_id, folder, None)
         return
+    inventory = getattr(source.reader, "inventory", None)
+    if inventory is not None:
+        gaps.record(service.store, source.mailbox.id, source.account_id, folder, inventory, checkpoint["start_uid"])
     contexts[source.account_id, folder] = (checkpoint_name, checkpoint, ranges)
     candidates.extend(discovered)
     if not discovered:

@@ -290,6 +290,7 @@ class ImapReader:
             raise
         self.account_id = account_id(host, port, username)
         self.last_uidvalidity: int | None = None
+        self.inventory: tuple[int, set[int], set[int]] | None = None
         try:
             self._authenticate()
         except BaseException:
@@ -465,6 +466,7 @@ class ImapReader:
         available = [token for token in tokens
                      if not any(start <= int(token) <= end
                                 for start, end in completed_uid_ranges)]
+        self.inventory = uidvalidity, set(map(int, tokens)), set(map(int, available))
         if max_count is not None and max_count < 0:
             raise ValueError("max_count darf nicht negativ sein")
         selected = available if max_count is None else available[-max_count:] if max_count else []

@@ -27,6 +27,7 @@ from ..review.views import Overview, ReviewViews, SystemStatus
 from ..runtime import update_check, watchdog
 from ..runtime.diagnostics import DiagnosticResult
 from ..support import connection_health
+from . import gap_report
 from .activity_site import ActivitySite
 from .app import WebApp
 from .archive_questions_site import ArchiveQuestionsSite
@@ -367,6 +368,8 @@ class MailhelpSite:
             info,
             runtime=runtime,
             monthly_cost=monthly,
+            inventory=gap_report.report(self.archive.configuration.active, self.views.store)
+            if self.archive.configuration else "",
             last_polls=tuple(
                 (
                     account.label,

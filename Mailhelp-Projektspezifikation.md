@@ -5807,3 +5807,7 @@ Mailhelp prüft unter Verbindungen aktive Postfächer einzeln oder nacheinander 
 ## 10.1.1 – AP 06 – Verarbeitungshistorie einer Mail über alle Versuche zeigen
 
 Mailhelp zeigt pro Mail die letzten 50 Verarbeitungsversuche mit Zeiten, KI-Datenarten und Wiederverwendung innerhalb der Verlaufsfrist.
+
+## 10.1.2 – AP 05 – Lücken in der Mailverarbeitung erkennen
+
+Mailhelp vergleicht beim IMAP-Abruf sichtbare UIDs ab der Startgrenze mit ausstehenden Nachrichten und lokalen Nachweisen. Der Status meldet Lücken ohne automatische Neuanalyse.

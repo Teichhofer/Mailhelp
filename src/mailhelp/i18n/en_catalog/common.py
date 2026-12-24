@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 CATALOG: dict[str, str] = {
+    'Verarbeitet {a} · ausstehend {b} · ausgeschlossen {c} · Lücken {d}':
+        'Processed {a} · pending {b} · excluded {c} · gaps {d}',
+    'Verarbeitungslücken': 'Processing gaps',
+    'Prüfung unvollständig': 'Check incomplete',
     'Abruf': 'Retrieval',
     'Fortsetzung': 'Resumed',
     'Wiederverwendet': 'Reused',
