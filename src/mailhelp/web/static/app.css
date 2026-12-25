@@ -977,7 +977,7 @@ form fieldset legend { font-weight: 600; padding: 0 6px; }
   .app-shell .top { padding-bottom: 8px; }
   .app-shell .nav { display: none; }
   .app-shell { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
-  .tab-bar { position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 56px;
+  .tab-bar { position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 56px;
     padding: 4px 4px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--border);
     box-shadow: var(--shadow-bar); }
   .tab-bar a, .tab-more > summary { position: relative; display: flex; flex-direction: column; align-items: center;
@@ -985,9 +985,11 @@ form fieldset legend { font-weight: 600; padding: 0 6px; }
     font-weight: 600; text-decoration: none; border-radius: var(--radius-s); cursor: pointer; list-style: none; }
   .tab-more > summary::-webkit-details-marker { display: none; }
   .tab-bar .nav-icon { display: block; width: 22px; height: 22px; }
+  /* 10.7.1: any entry can stand in the bar; a long name is cut, its accessible name stays complete. */
+  .tab-bar > a > .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tab-bar a[aria-current="page"], .tab-more.has-current > summary { color: var(--accent); background: var(--accent-soft); }
   .tab-bar .nav-count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }
-  .tab-more { position: relative; }
+  .tab-more { position: relative; margin: 0; }
   .tab-menu { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; gap: 2px; min-width: 220px;
     padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-m);
     box-shadow: var(--shadow-menu); }
@@ -1490,3 +1492,14 @@ th a, .table-scroll td > a { display: inline-flex; align-items: center; min-heig
 .choices legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
 .choices .check { min-height: 44px; }
 .choices .check input { flex: none; width: 22px; height: 22px; margin: 0; }
+.arrange { list-style: none; margin: 0 0 12px; padding: 0; }
+.arrange-row { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 0;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+.arrange-row.moving { background: var(--accent-soft); outline: 2px solid var(--accent); }
+.arrange-name { flex: 1 1 auto; min-width: 0; hyphens: auto; overflow-wrap: anywhere; font-weight: 600; }
+.arrange-row .button { min-width: 44px; justify-content: center; text-align: center; }
+.arrange-row span.button { visibility: hidden; }
+/* Dragging needs the page script; without it the handle would promise something that does not work. */
+.arrange-handle { display: none; align-items: center; justify-content: center; width: 32px; height: 44px; flex: none;
+  color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.arrange-ready .arrange-handle { display: flex; }

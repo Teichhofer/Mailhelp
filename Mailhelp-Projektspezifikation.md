@@ -6260,3 +6260,15 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   Unbekannte Felder bleiben erhalten, damit eine ältere 10.7-Version spätere Angaben nicht löscht. Versionen vor
   10.7 lesen die Datei nicht.
 - Tests: `tests/web/test_personal_theme_107.py`, `ui_tests/test_ui_personal_view_107.py`.
+
+## 10.7.1 – AP 48 – Navigation individuell sortieren
+
+- **Zustand:** `navigation` im Profil der persönlichen Ansicht, eine Liste stabiler Namen (`entry_name`); leer heißt
+  Standardmenü mit Gruppen. Eine gespeicherte Reihenfolge gilt für Seitenleiste, Telefonleiste und „Mehr“.
+- **Anzeige (`web/pages.py`, `arranged`):** Bei jeder Seite zählen nur Einträge, die die Rolle der Sitzung sehen darf.
+  Unbekannte Namen entfallen, fehlende Einträge folgen am Ende. Direkte Aufrufe prüft unverändert `customer_may`.
+- **Bedienung (`web/arrange.py`, `/ansicht/navigation`):** Jede Schaltfläche ist ein Link auf die nächste Reihenfolge,
+  der Entwurf steht nur in der Adresse. Ohne JavaScript nutzbar; `settings.js` ergänzt das Ziehen am Griff. Gespeichert
+  wird mit Sitzung, CSRF-Token, Revision und Idempotenzschlüssel.
+- **Telefonleiste:** die ersten vier Einträge; fehlt „Offen“ darunter, belegt es den vierten Platz.
+- Tests: `tests/web/test_personal_navigation_107.py`, `ui_tests/test_ui_personal_view_107.py`.

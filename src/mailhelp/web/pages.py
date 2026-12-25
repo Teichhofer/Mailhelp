@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextvars import ContextVar
 from datetime import datetime
 from types import MappingProxyType
@@ -65,6 +65,7 @@ NAVIGATION_ICONS = {
     "/verbrauch": "M12 3a9 9 0 1 0 9 9h-9z M14 3.5A8 8 0 0 1 20.5 10H14z",
 }
 # 8.7.6: "Verbrauch" is the customer's page; operators reach it from the settings (no new link for them).
+STANDARD_ORDER = tuple(href for _title, routes in NAVIGATION_GROUPS for href in routes)
 CUSTOMER_NAVIGATION = frozenset({"/verbrauch"})
 
 
@@ -87,6 +88,27 @@ def shown(href: str) -> bool:
     if CUSTOMER_VIEW.get():
         return customer_may_link(href)
     return href not in CUSTOMER_NAVIGATION
+
+
+def entry_name(href: str) -> str:
+    """10.7.1: the stable name of a menu entry in a stored order."""
+    return href.strip("/") or "offen"
+
+
+def arranged(order: Sequence[str]) -> list[str]:
+    """10.7.1: the entries this request may show, in the own order; entries the order lacks follow at the end.
+
+    A stored name never grants anything: unknown names and entries of another role are left out here, and the
+    session guard refuses their pages.
+    """
+    allowed = {entry_name(href): href for href in STANDARD_ORDER if shown(href)}
+    return [allowed[name] for name in dict.fromkeys([*order, *allowed]) if name in allowed]
+
+
+def phone_bar(entries: Sequence[str]) -> list[str]:
+    """The four entries of the phone bar; the open decisions always keep a place in it."""
+    first = list(entries[:len(TAB_BAR)])
+    return first if "/" in first else [*first[:-1], "/"]
 
 
 def customer_links(page: str) -> str:
@@ -154,17 +176,22 @@ def _navigation(active: str | None) -> tuple[str, str]:
     """Sidebar (from 900 px), phone bar with "Mehr" (below 900 px); both work without JavaScript."""
     open_count = OPEN_DECISIONS.get()
     groups = []
-    for title, routes in NAVIGATION_GROUPS:
-        links = "".join(_link(href, active, open_count) for href in routes if shown(href))
-        groups.append(f'<div class="nav-section"><p class="nav-section-label">{tr(title)}</p>{links}</div>')
+    own = arranged(order) if (order := VIEW.get()().navigation) else []
+    bar = phone_bar(own) if own else [href for href in TAB_BAR if shown(href)]
+    rest = own or [href for href, _label in NAVIGATION if shown(href)]
+    if own:
+        groups.append('<div class="nav-section">' + "".join(_link(href, active, open_count) for href in own) + "</div>")
+    else:
+        for title, routes in NAVIGATION_GROUPS:
+            links = "".join(_link(href, active, open_count) for href in routes if shown(href))
+            groups.append(f'<div class="nav-section"><p class="nav-section-label">{tr(title)}</p>{links}</div>')
     described = ""
     if open_count:
         noun = tr("offene Entscheidung") if open_count == 1 else tr("offene Entscheidungen")
         described = f'<span id="offen-zahl" hidden>{open_count} {noun}</span>'
-    tabs = "".join(_link(href, active, open_count, tab=True) for href in TAB_BAR if shown(href))
-    others = "".join(_link(href, active, open_count) for href, _label in NAVIGATION
-                     if href not in TAB_BAR and shown(href))
-    current = " has-current" if active is not None and active not in TAB_BAR else ""
+    tabs = "".join(_link(href, active, open_count, tab=True) for href in bar)
+    others = "".join(_link(href, active, open_count) for href in rest if href not in bar)
+    current = " has-current" if active is not None and active not in bar else ""
     more = (f'<details class="tab-more{current}"><summary>{_icon(MORE_ICON)}<span class="nav-label">{tr("Mehr")}</span>'
             f'</summary><div class="tab-menu">{others}{_language_switch()}</div></details>')
     return (described + f'<nav class="nav" aria-label="{tr("Hauptnavigation")}">' + "".join(groups)
@@ -430,6 +457,6 @@ def error_page(title: str, text: str, *, signed_in: bool = True) -> str:
     )
 
 
-__all__ = ["CUSTOMER_NAVIGATION", "CUSTOMER_VIEW", "HELP_BUTTON", "NAVIGATION", "OPEN_DECISIONS", "TAB_BAR",
-           "customer_links", "devices_page", "e", "error_page", "filter_links", "layout", "login_page", "notice",
-           "page_head", "shown"]
+__all__ = ["CUSTOMER_NAVIGATION", "CUSTOMER_VIEW", "HELP_BUTTON", "NAVIGATION", "OPEN_DECISIONS", "STANDARD_ORDER",
+           "TAB_BAR", "arranged", "customer_links", "devices_page", "e", "entry_name", "error_page", "filter_links",
+           "layout", "login_page", "notice", "page_head", "phone_bar", "shown"]

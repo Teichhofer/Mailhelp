@@ -17,13 +17,26 @@ CATALOG = {
     "Diese Darstellung gibt es nicht.": "This display does not exist.",
     "Deine Ansicht wurde inzwischen geändert, etwa auf einem anderen Gerät. Bitte prüfen und erneut speichern.":
         "Your view was changed in the meantime, for example on another device. Please check and save again.",
-    "Helle, dunkle oder automatische Darstellung.": "Light, dark or automatic display.",
-    "Helle, dunkle oder automatische Darstellung": "Light, dark or automatic display",
-    "Darstellung hell, dunkel oder automatisch; Dunkelmodus, Farben":
-        "Light, dark or automatic display; dark mode, colours",
+    "Darstellung und eigene Reihenfolge der Navigation.": "Display and your own order of the navigation.",
+    "Darstellung und eigene Reihenfolge der Navigation": "Display and your own order of the navigation",
+    "Darstellung hell, dunkel oder automatisch; Dunkelmodus, Farben; Navigation und Menü anordnen":
+        "Light, dark or automatic display; dark mode, colours; arrange navigation and menu",
     "Gespeichert.": "Saved.",
+    "Navigation": "Navigation",
+    "Die Menüpunkte in deiner Reihenfolge. Auf dem Telefon stehen die ersten vier in der Leiste unten, die übrigen "
+    "unter „Mehr“.":
+        "The menu entries in your order. On the phone the first four are in the bar at the bottom, the others under "
+        "“More”.",
+    "Navigation anordnen": "Arrange navigation",
+    "Entwurf – noch nicht gespeichert.": "Draft – not saved yet.",
+    "In der Leiste auf dem Telefon: {names}": "In the bar on the phone: {names}",
+    "„Offen“ behält dort immer einen Platz.": "“Open” always keeps a place there.",
+    "Reihenfolge speichern": "Save order",
+    "Standardreihenfolge wiederherstellen": "Restore standard order",
+    "{name} nach oben, jetzt Stelle {place} von {total}": "Move {name} up, now place {place} of {total}",
+    "{name} nach unten, jetzt Stelle {place} von {total}": "Move {name} down, now place {place} of {total}",
     "Persönliche Ansicht": "Personal view",
     "Eigene Ansicht": "Own view",
-    "Ansicht · nur Auswahl der Darstellung": "View · only the choice of display",
+    "Ansicht · Darstellung und Reihenfolge der Navigation": "View · display and order of the navigation",
     "Bis zur nächsten Änderung": "Until the next change",
 }

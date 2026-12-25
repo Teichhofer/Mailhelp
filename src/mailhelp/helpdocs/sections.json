@@ -1736,6 +1736,18 @@
   "title": "Ansicht"
  },
  {
+  "id": "bedienung/navigation-anordnen",
+  "path": [
+   "Alltagsbedienung",
+   "Ansicht",
+   "Navigation anordnen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.7.1 bringst du die Menüpunkte unter **Ansicht** mit **Navigation anordnen** in deine Reihenfolge. Die Pfeile\nverschieben einen Eintrag um eine Stelle, auch mit der Tastatur. Mit Maus oder Finger ziehst du ihn am Griff vor dem\nNamen. Jede Änderung ist zunächst ein Entwurf; erst **Reihenfolge speichern** übernimmt sie für alle deine Geräte.\n\nAuf dem Telefon stehen die ersten vier Einträge in der Leiste unten, die übrigen unter **Mehr**. **Offen** behält dort\nimmer einen Platz. Kommt mit einer neuen Version ein Menüpunkt hinzu, steht er am Ende deiner Liste.\n**Standardreihenfolge wiederherstellen** bringt die ursprüngliche Navigation mit ihren Gruppen zurück. Die Reihenfolge\nändert nicht, welche Seiten du öffnen darfst.",
+  "title": "Navigation anordnen"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Alltagsbedienung",

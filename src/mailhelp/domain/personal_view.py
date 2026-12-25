@@ -6,12 +6,13 @@ fields it does not know: an earlier 10.7 version can change its part without los
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 MAX_HANDLED = 50
 Theme = Literal["auto", "light", "dark"]
+Name = Annotated[str, Field(pattern=r"^[a-z]{1,40}$")]
 
 
 class ProfileView(BaseModel):
@@ -20,6 +21,8 @@ class ProfileView(BaseModel):
     revision: int = Field(default=0, ge=0)
     # 10.7.0 (AP 47): "auto" follows the system.
     theme: Theme = "auto"
+    # 10.7.1 (AP 48): names of the menu entries in the own order; empty for the standard menu.
+    navigation: list[Name] = Field(default_factory=list, max_length=50)
     # Idempotency keys of the latest changes: a repeated submission changes nothing.
     handled: list[str] = Field(default_factory=list, max_length=MAX_HANDLED)
 

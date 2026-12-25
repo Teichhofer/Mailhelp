@@ -557,6 +557,12 @@ Under **Display** you choose:
 
 **Save display** applies the choice to every page. Pages that are already open show it after reloading. The sign-in page always follows your device, and printing always uses a light background.
 
+### Arranging the navigation <!-- mailhelp-id:bedienung/navigation-anordnen -->
+
+From 10.7.1 you put the menu entries in your own order under **View** with **Arrange navigation**. The arrows move an entry by one place, also with the keyboard. With the mouse or a finger you drag it by the handle in front of its name. Every change is a draft first; only **Save order** applies it to all your devices.
+
+On the phone the first four entries are in the bar at the bottom, the others under **More**. **Open** always keeps a place there. When a new version adds a menu entry, it stands at the end of your list. **Restore standard order** brings back the original navigation with its groups. The order does not change which pages you may open.
+
 ## Language <!-- mailhelp-id:bedienung/sprache -->
 
 The “English” or “Deutsch” link at the end of the navigation changes the interface language for

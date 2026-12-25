@@ -1736,6 +1736,18 @@
   "title": "View"
  },
  {
+  "id": "bedienung/navigation-anordnen",
+  "path": [
+   "Everyday operation",
+   "View",
+   "Arranging the navigation"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.7.1 you put the menu entries in your own order under **View** with **Arrange navigation**. The arrows move an entry by one place, also with the keyboard. With the mouse or a finger you drag it by the handle in front of its name. Every change is a draft first; only **Save order** applies it to all your devices.\n\nOn the phone the first four entries are in the bar at the bottom, the others under **More**. **Open** always keeps a place there. When a new version adds a menu entry, it stands at the end of your list. **Restore standard order** brings back the original navigation with its groups. The order does not change which pages you may open.",
+  "title": "Arranging the navigation"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Everyday operation",

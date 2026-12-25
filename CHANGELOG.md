@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.7.1 – AP 48 – Navigation individuell sortieren
+
+- Unter „Ansicht“ lassen sich die Menüpunkte in eine eigene Reihenfolge bringen: mit Schaltflächen, Tastatur oder durch Ziehen. Änderungen sind bis zum Speichern ein Entwurf.
+- Auf dem Telefon bilden die ersten vier Einträge die Leiste; „Offen“ behält dort immer einen Platz.
+- Auf dem Telefon steht „Mehr“ wieder auf einer Höhe mit den anderen Einträgen der Leiste.
+- Neue Menüpunkte erscheinen am Ende, und die Standardreihenfolge lässt sich wiederherstellen. Welche Seiten jemand sieht, entscheidet weiter allein die Rolle.
+
 ## 10.7.0 – AP 47 – Helle, dunkle und automatische Darstellung anbieten
 
 - Unter „Ansicht“ wählst du helle, dunkle oder automatische Darstellung. Die Wahl gilt für deine Anmeldung auf allen Geräten.

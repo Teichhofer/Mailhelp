@@ -157,6 +157,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/diagnose/bericht` | Diagnosebericht herunterladen | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/push/kanaele` | Bestätigte Übernahme der Web-Push-Kanäle | [Release 6.8](archiv/Release-6.8.md) |
 | `/ansicht` | Persönliche Ansicht: Darstellung hell, dunkel oder automatisch (seit 10.7.0) | [Bedienung](Bedienung.md) |
+| `/ansicht/navigation` | Menüpunkte in eigener Reihenfolge (seit 10.7.1) | [Bedienung](Bedienung.md) |
 | `/kalender` | Woche und Monat der verbundenen Kalender mit Vorschlägen (seit 10.6.2) | [Bedienung](Bedienung.md) |
 | `/kalender/termin` | Terminvorbereitung mit Änderungen, offenen Punkten, Mails und Unterlagen (seit 10.6.5) | [Bedienung](Bedienung.md) |
 | `/woche` | Rollierende Siebentageübersicht (seit 10.2.1) | [Bedienung](Bedienung.md) |

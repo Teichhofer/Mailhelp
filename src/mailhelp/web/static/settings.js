@@ -169,3 +169,38 @@
   input.addEventListener("compositionend", function () { composing = false; schedule(); });
   input.addEventListener("input", schedule);
 })();
+
+// 10.7.1: drag a row by its handle; the page then shows the new order as a draft, like after its buttons.
+(function () {
+  var list = document.querySelector("[data-arrange]");
+  if (!list) return;
+  function order() {
+    return Array.prototype.map.call(list.children, function (row) { return row.dataset.key; }).join(",");
+  }
+  function drag(event) {
+    var row = event.currentTarget.parentElement, before = order(), follower = row.nextSibling;
+    event.preventDefault();
+    row.classList.add("moving");
+    // On the document: moving the row in the page would end a pointer capture of its handle.
+    function move(moved) {
+      var next = Array.prototype.find.call(list.children, function (other) {
+        var box = other.getBoundingClientRect();
+        return other !== row && box.top + box.height / 2 > moved.clientY;
+      });
+      list.insertBefore(row, next || null);
+    }
+    function end(ended) {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", end);
+      document.removeEventListener("pointercancel", end);
+      row.classList.remove("moving");
+      if (ended.type === "pointercancel") list.insertBefore(row, follower);
+      else if (order() !== before) location.href = list.dataset.arrange + order();
+    }
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+  }
+  list.classList.add("arrange-ready");
+  list.querySelectorAll(".arrange-handle").forEach(function (handle) { handle.addEventListener("pointerdown", drag); });
+})();

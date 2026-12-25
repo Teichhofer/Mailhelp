@@ -81,7 +81,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Umgesetzt |
 | [Abnahme 10.6](Planung-10.6.md#gemeinsame-abnahme) | 10.6.6 | Kalender und Terminvorbereitung gemeinsam prüfen | Umgesetzt |
 | [47](Planung-10.7.md#ap-47) | 10.7.0 | Helle, dunkle und automatische Darstellung anbieten | Umgesetzt |
-| [48](Planung-10.7.md#ap-48) | 10.7.1 | Navigation individuell sortieren | Offen |
+| [48](Planung-10.7.md#ap-48) | 10.7.1 | Navigation individuell sortieren | Umgesetzt |
 | [46](Planung-10.7.md#ap-46) | 10.7.2 | Die Startseite aus persönlichen Karten zusammenstellen | Offen |
 | [51](Planung-10.7.md#ap-51) | 10.7.3 | Tippfehler tolerieren und Treffer nach Relevanz ordnen | Offen |
 | [50](Planung-10.7.md#ap-50) | 10.7.4 | Suchanfragen und Filter persönlich speichern | Offen |

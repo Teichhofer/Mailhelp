@@ -856,6 +856,17 @@ Unter **Darstellung** wählst du:
 **Darstellung speichern** übernimmt die Wahl für alle Seiten. Schon offene Seiten zeigen sie nach dem Neuladen. Die
 Anmeldeseite folgt immer deinem Gerät, und gedruckt wird immer auf hellem Grund.
 
+### Navigation anordnen
+
+Ab 10.7.1 bringst du die Menüpunkte unter **Ansicht** mit **Navigation anordnen** in deine Reihenfolge. Die Pfeile
+verschieben einen Eintrag um eine Stelle, auch mit der Tastatur. Mit Maus oder Finger ziehst du ihn am Griff vor dem
+Namen. Jede Änderung ist zunächst ein Entwurf; erst **Reihenfolge speichern** übernimmt sie für alle deine Geräte.
+
+Auf dem Telefon stehen die ersten vier Einträge in der Leiste unten, die übrigen unter **Mehr**. **Offen** behält dort
+immer einen Platz. Kommt mit einer neuen Version ein Menüpunkt hinzu, steht er am Ende deiner Liste.
+**Standardreihenfolge wiederherstellen** bringt die ursprüngliche Navigation mit ihren Gruppen zurück. Die Reihenfolge
+ändert nicht, welche Seiten du öffnen darfst.
+
 ## Sprache
 
 Am Ende der Navigation wechselt der Link „English“ beziehungsweise „Deutsch“ die Sprache der
