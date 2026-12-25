@@ -61,7 +61,7 @@ class CalendarPeriod:
 @dataclass(frozen=True)
 class CalendarItem:
     span: Interval
-    # Provider, account, calendar and entry in one internal key; empty for an entry shown only as busy.
+    # The provider's id of the entry within its calendar; internal, and empty for an entry shown only as busy.
     key: str = field(default="", repr=False)
     title: str = ""
     location: str | None = None
@@ -83,6 +83,11 @@ class CalendarSourceResult:
     items: tuple[CalendarItem, ...] = ()
     # Why a source is not complete; a fixed code, never the provider's own words.
     reason: str = ""
+    # 10.6.1: which calendar this is, to relate stored proposals to it; never shown.
+    provider: str = field(default="", repr=False)
+    target: str = field(default="", repr=False)
+    # Ids of the entries shown only as busy: they exist, and nothing may be said about them.
+    hidden: frozenset[str] = field(default=frozenset(), repr=False)
 
 
 @dataclass(frozen=True)

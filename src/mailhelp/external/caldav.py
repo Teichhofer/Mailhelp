@@ -24,6 +24,7 @@ from .contracts import (
     CalendarOverlapEvent,
     PreparedWrite,
     Rights,
+    SeriesUnresolved,
     TodoistTaskResponse,
     read_only,
 )
@@ -31,6 +32,7 @@ from .ical import _ical_datetime
 from .icalendar_data import (
     Component,
     boundary,
+    event_instances,
     event_resource,
     event_summary,
     master,
@@ -53,10 +55,13 @@ PROPFIND = (b'<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" '
 WRITE_PRIVILEGES = frozenset({"all", "write", "write-content", "bind"})
 
 
-def _query(component: str, time_range: tuple[str, str] | None = None) -> bytes:
+def _query(component: str, time_range: tuple[str, str] | None = None, expand: bool = False) -> bytes:
     window = f'<c:time-range start="{time_range[0]}" end="{time_range[1]}"/>' if time_range else ""
+    # 10.6.1: the server replaces every series by its instances in the window (RFC 4791, 9.6.5).
+    data = (f'<c:calendar-data><c:expand start="{time_range[0]}" end="{time_range[1]}"/></c:calendar-data>'
+            if time_range and expand else "<c:calendar-data/>")
     return (f'<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" '
-            f'xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>'
+            f'xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/>{data}</d:prop>'
             f'<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="{component}">{window}'
             f'</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>').encode()
 
@@ -243,6 +248,17 @@ class CalDavCalendar(DavResource, ProviderWriter, CalendarOperations):
             if fields is None or fields.pop("cancelled"):
                 continue
             yield CalendarOverlapEvent.model_validate({"id": url, **fields})
+
+    def _window_batches(self, time_min: str, time_max: str) -> Iterator[tuple[list[CalendarOverlapEvent], bool]]:
+        """10.6.1: single events and the instances of series; an unexpanded series makes the answer incomplete."""
+        window = (_ical_datetime(datetime.fromisoformat(time_min)), _ical_datetime(datetime.fromisoformat(time_max)))
+        unresolved = False
+        for url, data in self._report(_query("VEVENT", window, expand=True)):
+            found, complete = event_instances(parse_calendar(data), self.calendar_timezone or "UTC", url)
+            unresolved = unresolved or not complete
+            yield [CalendarOverlapEvent.model_validate(fields) for fields in found], False
+        if unresolved:
+            raise SeriesUnresolved(f"{self.label}: Serie ohne einzelne Termine")
 
     def fetch_events_in_window(self, start: datetime | date, end: datetime | date, *,
                                strict: bool = False) -> list[CalendarOverlapEvent]:

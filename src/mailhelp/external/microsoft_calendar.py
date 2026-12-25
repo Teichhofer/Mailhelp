@@ -33,6 +33,7 @@ SCOPES = "offline_access Calendars.ReadWrite Tasks.ReadWrite"
 KEY_PROPERTY = "String {6b1c9a0e-4f43-4c9a-9d55-6d61696c6865} Name mailhelpKey"
 _EVENT_FIELDS = ("id,subject,body,location,start,end,isAllDay,isCancelled,webLink,onlineMeeting,"
                  "isReminderOn,reminderMinutesBeforeStart,sensitivity,isOrganizer,attendees,organizer")
+_SERIES_FIELDS = _EVENT_FIELDS + ",iCalUId,seriesMasterId,originalStart"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
 
@@ -181,6 +182,18 @@ class OutlookCalendar(GraphResource, ProviderWriter, CalendarOperations):
                 "own": event.isOrganizer, "attendees": _addresses(event)})
         except (ValidationError, ValueError, KeyError) as exc:
             raise ValueError(f"{self.label}: ungültige Antwort am Schlüsselpfad {exc}") from None
+
+    def _window_batches(self, time_min: str, time_max: str) -> Iterator[tuple[list[CalendarOverlapEvent], bool]]:
+        """10.6.1: the entries with their series identity; the duplicate check keeps reading without it."""
+        params = {"startDateTime": time_min, "endDateTime": time_max, "$top": "50", "$select": _SERIES_FIELDS}
+        for item in self._pages(f"{self._base}/calendarView", params):
+            event = self._overlap(item)
+            if event is None:
+                continue
+            raw = GraphEvent.model_validate(item)
+            original = {"dateTime": raw.originalStart} if raw.seriesMasterId and raw.originalStart else None
+            yield [event.model_copy(update={"uid": raw.iCalUId, "recurringEventId": raw.seriesMasterId,
+                                            "originalStartTime": original})], False
 
     def _calendar_candidates(self, time_min: str, time_max: str) -> Iterator[CalendarOverlapEvent]:
         params = {"startDateTime": time_min, "endDateTime": time_max, "$top": "50", "$select": _EVENT_FIELDS}

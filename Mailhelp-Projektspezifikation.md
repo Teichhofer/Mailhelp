@@ -6162,3 +6162,19 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
 - **Sichtbarkeit:** `item_of` entfernt bei fremden privaten oder vertraulichen Terminen und bei reinem
   Belegungsrecht Titel, Ort, Link und Kennung. `CalendarPeriod`, `CalendarItem` und `CalendarSourceResult` sind das
   Lesemodell der Kalenderseite. Tests: `tests/review/test_calendar_period_106.py` (K01–K04).
+
+## 10.6.1 – AP 42b – Gebundene Kalender je Zeitraum lesen
+
+- **Adapter:** `read_window(start, end)` liefert `WindowRead` mit den nachweislich gelesenen Einträgen, dem Fehler einer
+  unvollständigen Antwort und `busy_only` (Google `freeBusyReader`). Google und Outlook behalten die Seiten vor einem
+  Fehler. Outlook liest zusätzlich `iCalUId`, `seriesMasterId` und `originalStart`. CalDAV fordert expandierte
+  Instanzen an (`calendar-data/expand`), kennzeichnet sie mit Ressource und ursprünglichem Beginn und meldet eine nicht
+  aufgelöste Serie als `SeriesUnresolved`; Mailhelp expandiert keine Serie selbst.
+- **Striktes Lesen bei Google:** `fetch_events_in_window(strict=True)` weist fehlerhafte Eintragslisten sowie ungültige
+  und wiederholte Seitentoken zurück. Der nicht strikte Abruf und der Schreibabgleich bleiben unverändert; die UID
+  gehört nicht zu den Eingaben des Dublettenabgleichs (`MATCHER_EXCLUDED`).
+- **Quellen (`review/calendar_sources.py`):** ein logischer Fensterabruf je Kalender, parallel und außerhalb der
+  Zustandssperre, mit gemeinsamer Frist von 20 Sekunden. Profile mit gleichem Anbieter, Ziel und Konto teilen sich
+  den Abruf. Status `complete`, `incomplete`, `unreachable`, `no_calendar` mit festem Grund; bei fehlender Berechtigung
+  ohne Einträge. Nach dem Lesen wird die Bindung erneut geprüft. Protokolliert werden nur Profil und Fehlerart.
+- Tests: `tests/external/test_calendar_windows_106.py`, `tests/review/test_calendar_sources_106.py` (K05, K07).

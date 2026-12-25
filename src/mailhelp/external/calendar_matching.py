@@ -18,6 +18,7 @@ from .contracts import (
     CalendarEventResponse,
     CalendarOverlapEvent,
     IntegrationModel,
+    WindowRead,
     validation_path,
 )
 from .reminders import for_new_entry, plan_payload
@@ -123,8 +124,29 @@ class CalendarMatchingMixin(HttpTransport):
                 return item, decision
         return None
 
+    def read_window(self, start: datetime, end: datetime) -> WindowRead:
+        """10.6.1: every entry of the window, or what was read before the failure together with its reason.
+
+        Always a fresh read. Unlike ``fetch_events_in_window`` a failure on a later page keeps the proven
+        entries of the pages before it, and series carry their identity and original start.
+        """
+        events: dict[str, CalendarOverlapEvent] = {}
+        busy_only = False
+        try:
+            for batch, restricted in self._window_batches(start.isoformat(), end.isoformat()):
+                busy_only = busy_only or restricted
+                events.update((event.id, event) for event in batch)
+        except Exception as exc:
+            return WindowRead(tuple(events.values()), exc, busy_only)
+        return WindowRead(tuple(events.values()), busy_only=busy_only)
+
     def _calendar_candidates(self, time_min: str, time_max: str) -> Iterator[CalendarOverlapEvent]:
         """Existing events overlapping the interval, page by page; invalid answers raise."""
+        for batch, _restricted in self._window_batches(time_min, time_max):
+            yield from batch
+
+    def _window_batches(self, time_min: str, time_max: str) -> Iterator[tuple[list[CalendarOverlapEvent], bool]]:
+        """The entries of each page and whether the account sees only busy times."""
         params = {"timeMin": time_min, "timeMax": time_max, "singleEvents": "true",
                   "maxResults": "50"}
         seen_tokens: set[str] = set()
@@ -137,7 +159,9 @@ class CalendarMatchingMixin(HttpTransport):
                 raw_items = page.get("items", [])
                 if not isinstance(raw_items, list):
                     raise ValueError("items")
-                items = [CalendarOverlapEvent.model_validate(item) for item in raw_items]
+                # 10.6.1: a cancelled instance of a series may come without any times.
+                items = [CalendarOverlapEvent.model_validate(item) for item in raw_items
+                         if not (isinstance(item, dict) and item.get("status") == "cancelled")]
                 next_token = page.get("nextPageToken")
                 if next_token is not None:
                     if not isinstance(next_token, str) or not next_token or next_token in seen_tokens:
@@ -146,7 +170,7 @@ class CalendarMatchingMixin(HttpTransport):
             except (AttributeError, ValueError, ValidationError) as exc:
                 raise ValueError("Google Calendar events: ungültige Antwort am Schlüsselpfad "
                                  f"{validation_path(exc)}") from exc
-            yield from items
+            yield items, page.get("accessRole") == "freeBusyReader"
             if next_token is None:
                 return
             params["pageToken"] = next_token

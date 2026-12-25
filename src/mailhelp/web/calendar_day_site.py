@@ -17,10 +17,14 @@ from zoneinfo import ZoneInfo
 
 from .. import state_names
 from ..domain.proposal import Proposal, ProposalKind
-from ..external.roles import CALENDAR_SLOT, profile_slot
+from ..external.contracts import TargetWriter
+from ..external.pending_target import PendingTarget
+from ..external.roles import CALENDAR_SLOT, profile_slot, provider_key
 from ..i18n import msg, tr
 from ..i18n.formatting import clock, clock_suffix, day
+from ..proposals.target_profiles import UnavailableWriter
 from ..review.calendar_day import DayEntry, DayReader, DayView, read
+from ..review.calendar_sources import CalendarBinding, WindowReader
 from .auth import WebSession
 from .history_site import PROPOSAL_PATH
 from .http import Request, Response
@@ -218,4 +222,19 @@ def bound_reader(writers: Callable[[], Mapping[str, object]]) -> Callable[[int],
     return reader
 
 
-__all__ = ["CalendarDaySite", "bound_reader", "render_day", "when"]
+def bound_calendar(writers: Callable[[], Mapping[str, object]]) -> Callable[[int], CalendarBinding]:
+    """10.6.1: the calendar of a target profile for the calendar page, or why it cannot be read."""
+    def binding(profile: int) -> CalendarBinding:
+        writer = writers().get(profile_slot(CALENDAR_SLOT, profile))
+        if writer is None or isinstance(writer, PendingTarget):
+            return CalendarBinding(profile, missing="no_target")
+        if isinstance(writer, UnavailableWriter):
+            return CalendarBinding(profile, missing="disconnected")
+        if getattr(writer, "role", None) != "calendar" or not callable(getattr(writer, "read_window", None)):
+            return CalendarBinding(profile, missing="unreadable")
+        target = cast(TargetWriter, writer)
+        return CalendarBinding(profile, provider_key(target), target.target, cast(WindowReader, writer))
+    return binding
+
+
+__all__ = ["CalendarDaySite", "bound_calendar", "bound_reader", "render_day", "when"]

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 10.6.1 – AP 42b – Gebundene Kalender je Zeitraum lesen
+
+- Mailhelp kann die verbundenen Kalender (Google, Outlook, CalDAV) für einen ganzen Zeitraum lesen und je Kalender sagen, ob die Antwort vollständig, unvollständig oder ausgefallen ist oder kein lesbarer Kalender verbunden ist. Ein langsamer Kalender hält die anderen nicht auf; Profile mit demselben Kalender teilen sich einen Abruf.
+- Fällt eine spätere Seite aus, bleiben die schon gelesenen Termine erhalten und die Lücke wird benannt. Ohne Berechtigung wird nichts gezeigt; eine verspätete Antwort nach einem Zielwechsel wird verworfen.
+- CalDAV-Serien werden als einzelne Termine vom Server angefordert; löst er eine Serie nicht auf, gilt der Kalender als unvollständig gelesen.
+- Behoben: Eine fehlerhafte Eintragsliste oder ein ungültiges oder wiederholtes Seitentoken von Google sah beim strikten Lesen (Tagesvorschau, Tagesbriefing, Dublettenprüfung) wie ein vollständig gelesener Kalender aus; jetzt ist es ein Lesefehler.
+- Noch keine sichtbare Kalenderseite; sie folgt mit 10.6.2.
+
 ## 10.6.0 – AP 42a – Kalenderzeiträume und Tagesbelegung berechnen
 
 - Grundlage für den Kalender: Wochen (Montag bis Sonntag, ISO-Woche mit ISO-Jahr) und Monate in vollständigen Wochenzeilen (28, 35 oder 42 Tage) werden als lokale Tage berechnet, mit exakten UTC-Grenzen auch an Tagen der Zeitumstellung.

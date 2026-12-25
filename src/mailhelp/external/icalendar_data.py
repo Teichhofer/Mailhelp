@@ -7,8 +7,9 @@ Unknown properties of an existing event survive an update unchanged.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ..text.calendar_parser import _parse_ical_datetime, _unescape_text, _unfold_ical
@@ -201,6 +202,58 @@ def _alarm_fact(event: Component) -> str:
         return "none"
     parsed = minutes_from_trigger(alarms[0].text("TRIGGER"))
     return str(parsed) if parsed is not None else "other"
+
+
+_DURATION = re.compile(r"P(?:(\d{1,4})W|(?:(\d{1,4})D)?(?:T(?:(\d{1,4})H)?(?:(\d{1,4})M)?(?:(\d{1,5})S)?)?)")
+
+
+def _instance_end(event: Component, start: dict[str, str], zone: str) -> dict[str, str]:
+    """DTEND, or DTSTART plus DURATION; an entry with neither ends with its start. ValueError for bad values."""
+    end = boundary(event.get("DTEND"), zone)
+    length = event.get("DURATION")
+    if end is not None or length is None:
+        return end or start
+    found = _DURATION.fullmatch(length.value.strip().upper().removeprefix("+"))
+    if found is None:
+        raise ValueError("DURATION")
+    weeks, days, hours, minutes, seconds = (int(value or 0) for value in found.groups())
+    span = timedelta(weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
+    if "date" in start:
+        return {"date": (date.fromisoformat(start["date"]) + span).isoformat()}
+    return {"dateTime": (datetime.fromisoformat(start["dateTime"]).astimezone(UTC) + span).isoformat()}
+
+
+def event_instances(calendar: Component, zone: str, url: str) -> tuple[list[dict[str, Any]], bool]:
+    """10.6.1: the events of one resource with UID and original start, and whether all of them are known.
+
+    A component that still carries a repetition rule, or whose times cannot be read, is left out and makes the
+    answer incomplete: Mailhelp expands no series itself and invents no free time.
+    """
+    events = [child for child in calendar.children if child.name == "VEVENT"]
+    found: list[dict[str, Any]] = []
+    complete = bool(events)
+    for event in events:
+        if event.text("STATUS").upper() == "CANCELLED":
+            continue
+        recurrence = event.get("RECURRENCE-ID")
+        try:
+            start = boundary(event.get("DTSTART"), zone)
+            if start is None or event.get("RRULE") is not None or event.get("RDATE") is not None:
+                raise ValueError("series")
+            end = _instance_end(event, start, zone)
+            # Some servers leave RECURRENCE-ID out of the first instance: it then still has its own start.
+            original = boundary(recurrence, zone) or (start if len(events) > 1 else None)
+        except (ValueError, OverflowError):
+            complete = False
+            continue
+        uid = event.text("UID")[:1000] or None
+        found.append({"id": url if original is None else f"{url}#{next(iter(original.values()))}",
+                      "summary": event.text("SUMMARY")[:500], "description": event.text("DESCRIPTION")[:4000],
+                      "location": event.text("LOCATION")[:1000] or None, "start": start, "end": end,
+                      "visibility": event.text("CLASS").lower() or None, "uid": uid,
+                      "recurringEventId": url[:500] if original is not None else None,
+                      "originalStartTime": original})
+    return found, complete
 
 
 def event_summary(calendar: Component, zone: str) -> dict[str, Any] | None:

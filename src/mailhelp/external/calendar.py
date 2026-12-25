@@ -334,6 +334,12 @@ class CalendarOperations(CalendarMatchingMixin):
         if cached is not None:
             return cached
 
+        if strict:
+            # 10.6.1: a malformed page or a repeated page token is an error here, never a complete answer.
+            found = list(self._calendar_candidates(time_min, time_max))
+            self._set_cached(cache_key, found)
+            return found
+
         params = {
             "timeMin": time_min,
             "timeMax": time_max,
@@ -361,8 +367,6 @@ class CalendarOperations(CalendarMatchingMixin):
             self._set_cached(cache_key, events)
             return events
         except Exception as exc:
-            if strict:
-                raise
             self.logger.event("WARNING", self.service, "fetch_events_failed", error=str(exc))
             return []
 

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from ..domain.proposal import Proposal
 from ..domain.verification import FieldDifference, Operation
@@ -61,6 +61,10 @@ class TargetAccessError(ExternalRefused):
         self.reason = reason
 
 
+class SeriesUnresolved(ValueError):
+    """10.6.1: the server left a series unexpanded; its dates are unknown and never guessed."""
+
+
 class CalendarAccessError(TargetAccessError):
     """Ein bezogener Access-Token konnte den Zielkalender nicht erreichen."""
 
@@ -104,7 +108,9 @@ class CalendarListResponse(IntegrationModel):
 # What the duplicate matcher never sees of a calendar entry: its link and (9.11.1) the series fields.
 # 9.12.0: visibility and ownership only decide what the day preview shows; the matcher never sees them.
 # 9.12.1: nor the participants' addresses, which only the deterministic likeness check compares.
-MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime", "visibility", "own", "attendees"})
+# 10.6.1: nor the iCalendar UID, which only relates an entry to its invitation.
+MATCHER_EXCLUDED = frozenset({"htmlLink", "recurringEventId", "originalStartTime", "visibility", "own", "attendees",
+                              "uid"})
 MAX_ATTENDEES = 100
 VISIBILITIES = frozenset({"default", "public", "private", "confidential"})
 
@@ -130,6 +136,8 @@ class CalendarOverlapEvent(IntegrationModel):
     own: bool | None = None
     # 9.12.1: the case-folded addresses of organizer and attendees (Google, Outlook, CalDAV).
     attendees: list[str] = Field(default_factory=list, max_length=MAX_ATTENDEES)
+    # 10.6.1: the iCalendar UID (Google ``iCalUID``), the same in the invitation and in the calendar.
+    uid: str | None = Field(default=None, max_length=1000, validation_alias=AliasChoices("uid", "iCalUID"))
 
     @model_validator(mode="before")
     @classmethod
@@ -175,6 +183,16 @@ class CalendarOverlapEvent(IntegrationModel):
             if isinstance(point, dict) and point.get("entryPointType") == "video" and isinstance(point.get("uri"), str):
                 links.append(point["uri"])
         return {**value, "conference_links": list(dict.fromkeys(links))[:10]}
+
+
+@dataclass(frozen=True)
+class WindowRead:
+    """10.6.1: what a calendar really delivered for a window, and why the answer is not complete."""
+
+    events: tuple[CalendarOverlapEvent, ...] = ()
+    error: Exception | None = None
+    # The account may only see busy times here (Google ``freeBusyReader``).
+    busy_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -279,4 +297,3 @@ def validation_path(exc: Exception) -> str:
         return ", ".join(".".join(str(value) for value in item["loc"]) or "<root>"
                          for item in exc.errors(include_input=False))
     return "<json>"
-

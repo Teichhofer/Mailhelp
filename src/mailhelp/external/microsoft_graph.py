@@ -49,6 +49,10 @@ class GraphEvent(IntegrationModel):
     # 9.12.1: participants, only for the likeness of an existing entry.
     attendees: list[Any] | None = None
     organizer: dict[str, Any] | None = None
+    # 10.6.1: the series of an occurrence and the start it had there; read only for the calendar page.
+    iCalUId: str | None = None
+    seriesMasterId: str | None = None
+    originalStart: str | None = None
 
 
 class GraphTask(IntegrationModel):
