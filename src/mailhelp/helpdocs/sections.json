@@ -1725,6 +1725,17 @@
   "title": "Bedienung auf dem Telefon"
  },
  {
+  "id": "bedienung/ansicht",
+  "path": [
+   "Alltagsbedienung",
+   "Ansicht"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.7.0 führt **Ansicht** am Ende der Navigation zu deinen persönlichen Einstellungen für das Aussehen. Du findest\ndie Seite auch unter **Einstellungen**. Sie gilt für deine Anmeldung auf allen Geräten. In einer Kundeninstanz haben\nBetreiber und Kunde je eine eigene Ansicht.\n\nUnter **Darstellung** wählst du:\n\n- **Automatisch** folgt der Einstellung deines Geräts, auch wenn sie sich ändert, während die Seite offen ist.\n- **Hell** und **Dunkel** bleiben, wie sie sind.\n\n**Darstellung speichern** übernimmt die Wahl für alle Seiten. Schon offene Seiten zeigen sie nach dem Neuladen. Die\nAnmeldeseite folgt immer deinem Gerät, und gedruckt wird immer auf hellem Grund.",
+  "title": "Ansicht"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Alltagsbedienung",

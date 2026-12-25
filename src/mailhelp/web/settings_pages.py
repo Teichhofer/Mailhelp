@@ -264,7 +264,8 @@ def _overview(raw: dict[str, Any] | None, active: dict[str, Any] | None,
     body += _tiles(
         "System",
         (
-            _tile("/einrichtung", msg("Einrichtung"), msg("Verbindungen Schritt für Schritt einrichten"))
+            _tile("/ansicht", msg("Ansicht"), msg("Helle, dunkle oder automatische Darstellung"))
+            + _tile("/einrichtung", msg("Einrichtung"), msg("Verbindungen Schritt für Schritt einrichten"))
             + _tile(
                 "/einstellungen/neustarten", msg("Mailhelp neu starten"), msg("Kontrollierter Neustart mit Bestätigung")
             )

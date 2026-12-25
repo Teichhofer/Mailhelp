@@ -546,6 +546,17 @@ On the phone, only the Quick filters are at the top; **Search and sort** expands
 
 On phone and tablet, you can decide cards with swipe gestures (see [Swiping on the phone](#wischen-auf-dem-telefon)).
 
+## View <!-- mailhelp-id:bedienung/ansicht -->
+
+From 10.7.0 **View** at the end of the navigation leads to your personal settings for how Mailhelp looks. You also find the page under **Settings**. It applies to your sign-in on every device. In a customer instance the operator and the customer each have their own view.
+
+Under **Display** you choose:
+
+- **Automatic** follows the setting of your device, also when it changes while the page is open.
+- **Light** and **Dark** stay as they are.
+
+**Save display** applies the choice to every page. Pages that are already open show it after reloading. The sign-in page always follows your device, and printing always uses a light background.
+
 ## Language <!-- mailhelp-id:bedienung/sprache -->
 
 The “English” or “Deutsch” link at the end of the navigation changes the interface language for

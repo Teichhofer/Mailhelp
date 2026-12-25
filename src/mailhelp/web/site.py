@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 from .. import __version__
 from ..config import Settings, WebSettings, read_yaml
+from ..domain.personal_view import ProfileView
 from ..i18n import current, msg, tr
 from ..processing.instructions import Instructions
 from ..review.inbox import CommandInbox
@@ -27,7 +28,7 @@ from ..review.views import Overview, ReviewViews, SystemStatus
 from ..runtime import update_check, watchdog
 from ..runtime.diagnostics import DiagnosticResult
 from ..support import connection_health
-from . import gap_report
+from . import gap_report, personal_view
 from .activity_site import ActivitySite
 from .app import WebApp
 from .archive_questions_site import ArchiveQuestionsSite
@@ -86,6 +87,7 @@ from .status_details import StatusDetails
 from .status_pages import ServiceInfo, status_page
 from .task_steps_site import TaskStepsSite
 from .usage_site import UsageSite
+from .view_site import ViewSite
 from .week_overview import WeekSite
 
 FORM_TYPE = "application/x-www-form-urlencoded"
@@ -158,6 +160,8 @@ class MailhelpSite:
         self.projects = ProjectSite(self)
         # 10.5.2: personal context knowledge (Planung 10.5, AP 30)
         self.context = ContextSite(self)
+        # 10.7.0: the personal view of each profile (Planung 10.7)
+        self.personal = ViewSite(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)
@@ -352,6 +356,8 @@ class MailhelpSite:
         # 9.8.9: computed only when a page is rendered; JSON answers and actions skip it.
         banners = PAGE_BANNERS.set(lambda: self.banners(session if isinstance(session, WebSession) else None,
                                                         request.path))
+        view = personal_view.VIEW.set(lambda: self.personal.view(session) if isinstance(session, WebSession)
+                                      else ProfileView())
         window = HELP_WINDOW.set((lambda: self.archive.help.window.frame(
             session, request.path, request.query))
             if helps and isinstance(session, WebSession) else None)
@@ -360,6 +366,7 @@ class MailhelpSite:
         finally:
             HELP_BUTTON.reset(button)
             HELP_WINDOW.reset(window)
+            personal_view.VIEW.reset(view)
             CUSTOMER_VIEW.reset(customer)
             PAGE_BANNERS.reset(banners)
             OPEN_DECISIONS.reset(token)

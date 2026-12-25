@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.7.0 – AP 47 – Helle, dunkle und automatische Darstellung anbieten
+
+- Unter „Ansicht“ wählst du helle, dunkle oder automatische Darstellung. Die Wahl gilt für deine Anmeldung auf allen Geräten.
+- Nur „Automatisch“ folgt dem Gerät, auch wenn sich dessen Einstellung bei offener Seite ändert. Gedruckt wird immer auf hellem Grund.
+- Betreiber und Kunde einer Instanz haben getrennte Ansichten.
+
 ## 10.6.6 – Abnahme – Kalender und Terminvorbereitung gemeinsam prüfen
 
 - Gemeinsame Abnahme von Kalender und Terminvorbereitung: durchgängiger Weg vom Monat bis zur Mail und zurück, Ausfall und Rückkehr eines Kalenders, entzogene Unterlagen und Neustart – ohne Schreib- oder Modellaufruf und ohne Änderung am Bestand.

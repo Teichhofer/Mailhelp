@@ -24,6 +24,8 @@ FORMER_TILES = {
     *(f"/einstellungen?bereich={key}" for key in AREA_KEYS - {"zugangsdaten"}),
     # 9.11.3: personal instructions to the AI, next to the sender rules.
     "/einstellungen/ki-anweisungen",
+    # 10.7.0: the own view.
+    "/ansicht",
 }
 
 
@@ -95,4 +97,4 @@ def test_acceptance_the_customer_sees_the_same_four_areas_first(customer):
     every = re.findall(r'<h3><a href="([^"]+)">', page)
     # 9.14.0 adds the read-only privacy inventory.
     assert "/datenschutz" in every
-    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 13
+    assert every == [href for href, _title, _text in CUSTOMER_AREAS] and len(every) == len(set(every)) == 14  # 10.7.0: the own view

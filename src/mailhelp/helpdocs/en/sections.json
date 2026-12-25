@@ -1725,6 +1725,17 @@
   "title": "Operation on the phone"
  },
  {
+  "id": "bedienung/ansicht",
+  "path": [
+   "Everyday operation",
+   "View"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.7.0 **View** at the end of the navigation leads to your personal settings for how Mailhelp looks. You also find the page under **Settings**. It applies to your sign-in on every device. In a customer instance the operator and the customer each have their own view.\n\nUnder **Display** you choose:\n\n- **Automatic** follows the setting of your device, also when it changes while the page is open.\n- **Light** and **Dark** stay as they are.\n\n**Save display** applies the choice to every page. Pages that are already open show it after reloading. The sign-in page always follows your device, and printing always uses a light background.",
+  "title": "View"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Everyday operation",

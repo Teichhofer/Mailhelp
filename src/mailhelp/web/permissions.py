@@ -91,6 +91,9 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         # 10.4.1
         ("GET", r"/projekte|/projekte/[a-f0-9]{32}"),
         ("POST", r"/projekte/aktion"),
+        # 10.7.0: the own view; it changes only how pages look
+        ("GET", r"/ansicht"),
+        ("POST", r"/ansicht/aktion"),
         # 10.5.2: personal context knowledge; it only adds sources
         ("GET", r"/kontext"),
         ("POST", r"/kontext/aktion"),

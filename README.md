@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.6.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.7.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.7.0 bietet unter „Ansicht“ eine helle, dunkle oder automatische Darstellung, die je Anmeldung auf allen Geräten gilt.
 
 Version 10.6.6 schließt 10.6 mit der gemeinsamen Abnahme von Kalender und Terminvorbereitung ab ([Bericht](docs/Release-10.6.md)).
 

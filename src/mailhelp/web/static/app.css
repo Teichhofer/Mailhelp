@@ -62,9 +62,44 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* 10.7.0: "auto" follows the system, "light" and "dark" are fixed (data-theme of the page). A media query
+   cannot share its block, so the dark values stand twice; a test keeps both copies equal. */
 @media (prefers-color-scheme: dark) {
-  :root { --shadow-lift: 0 16px 36px rgba(0, 0, 0, .65); }
-  :root {
+  :root:not([data-theme="light"]) {
+    --shadow-lift: 0 16px 36px rgba(0, 0, 0, .65);
+    --bg: #0b0f14;
+    --surface: #141b22;
+    --surface-2: #1c242f;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #2a3441;
+    --accent: #34d399;
+    --accent-text: #052e1f;
+    --accent-soft: #0c2a20;
+    --danger: #f87171;
+    --danger-soft: #3a1d20;
+    --ok: #4ade80;
+    --ok-soft: #10291a;
+    --warn: #fbbf24;
+    --warn-soft: #33270d;
+    --kind-event: #93c5fd;
+    --kind-task: #fdba74;
+    --kind-draft: #5eead4;
+    --sidebar-bg: #0f1720;
+    --sidebar-text: #e2e8f0;
+    --sidebar-muted: #94a3b8;
+    --sidebar-hover: #1c2a36;
+    --sidebar-active: #134e3a;
+    --sidebar-active-text: #ffffff;
+    --shadow: none;
+  }
+}
+:root[data-theme="light"] { color-scheme: light; }
+/* Paper stays light: the browser prints with its light scheme, too. */
+@media not print {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --shadow-lift: 0 16px 36px rgba(0, 0, 0, .65);
     --bg: #0b0f14;
     --surface: #141b22;
     --surface-2: #1c242f;
@@ -1449,3 +1484,9 @@ main.page-wide, main:has(.split-view) { max-width: var(--page-wide); }
 
 /* 10.5.4: links in table heads and cells are tap targets of their own (evaluation page on phones). */
 th a, .table-scroll td > a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 10.7: the personal view (/ansicht). */
+.choices { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.choices legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
+.choices .check { min-height: 44px; }
+.choices .check input { flex: none; width: 22px; height: 22px; margin: 0; }

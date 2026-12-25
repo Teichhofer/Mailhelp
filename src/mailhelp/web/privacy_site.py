@@ -105,6 +105,7 @@ class PrivacySite:
         parts.extend(mailbox(box, settings, rules) for box in boxes)
         parts.append(self.follow_ups())
         parts.append(self.cases())
+        parts.append(self.view(session))
         parts.append(self.sent(settings))
         parts.append(self.chats(session, now))
         parts.append(self.operations(settings, now, operator))
@@ -137,6 +138,14 @@ class PrivacySite:
             # 10.5.2: only what the user entered; only released entries act.
             row(tr("Kontextwissen"), tr("Kontext · Namen, Aliase, Beziehungen und Geltungsbereich"),
                 Count(len(context.load(self.site.views.store).entries)), tr("Bis zum Löschen durch dich")),
+        ])
+
+    def view(self, session: WebSession) -> str:
+        """10.7.0: the own view only; whether another profile has one is not shown."""
+        changed = self.site.personal.view(session).revision > 0
+        return card(tr("Persönliche Ansicht"), [
+            row(tr("Eigene Ansicht"), tr("Ansicht · nur Auswahl der Darstellung"), Count(int(changed)),
+                tr("Bis zur nächsten Änderung")),
         ])
 
     def sent(self, settings: Settings) -> str:

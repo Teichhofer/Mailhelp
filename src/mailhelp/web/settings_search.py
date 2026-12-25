@@ -193,6 +193,13 @@ PAGES: tuple[tuple[str, str, str, str, str], ...] = (
         "/benachrichtigungen",
         msg("Gesendete Benachrichtigungen"),
     ),
+    (
+        "page:ansicht",
+        msg("Ansicht"),
+        "System",
+        "/ansicht",
+        msg("Darstellung hell, dunkel oder automatisch; Dunkelmodus, Farben"),
+    ),
     ("page:geraete", msg("Geräte"), "System", "/geraete", msg("Angemeldete Browser verwalten")),
     (
         "page:neustarten",

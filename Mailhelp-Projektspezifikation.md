@@ -6246,3 +6246,17 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   je Kalender, das Monatsraster weder Mails noch Anhänge, und der ganze Weg ändert keinen gespeicherten Stand.
 - Tests: `tests/services/test_joint_acceptance_106.py`, `ui_tests/test_ui_acceptance_106.py`. Bericht:
   `docs/Release-10.6.md`.
+
+## 10.7.0 – AP 47 – Helle, dunkle und automatische Darstellung anbieten
+
+- **Persönliche Ansicht (`domain/personal_view.py`, `web/personal_view.py`):** Zustand `web-personal-views.json` mit
+  einem Profil je Rolle: `owner` in der selbst betriebenen Instanz, sonst `operator` und `customer`. Das Profil folgt
+  aus der Rolle der gültigen Sitzung, nie aus der Anfrage. Alle Geräte einer Rolle teilen eine Ansicht.
+- **Änderung:** `POST /ansicht/aktion` mit Sitzung, CSRF-Token, Revision des Profils und Idempotenzschlüssel. Ein
+  veralteter Stand ergibt 409. Die Ansicht ändert keine Rechte und keine Prüfdaten.
+- **Darstellung:** `auto` (Vorgabe), `light` oder `dark`, als `data-theme` und `color-scheme` der Seite. Die Farben
+  kommen aus denselben Tokens wie bisher. Anmelde- und Offline-Seiten folgen dem Gerät, Ausdrucke sind hell.
+- **Robustheit:** Eine beschädigte Datei ergibt die Standardansicht und wird beim nächsten Speichern beiseitegelegt.
+  Unbekannte Felder bleiben erhalten, damit eine ältere 10.7-Version spätere Angaben nicht löscht. Versionen vor
+  10.7 lesen die Datei nicht.
+- Tests: `tests/web/test_personal_theme_107.py`, `ui_tests/test_ui_personal_view_107.py`.

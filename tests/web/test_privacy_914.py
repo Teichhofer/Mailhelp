@@ -1,6 +1,7 @@
 """AP 60: read-only inventory and end-to-end expiry on synthetic data."""
 import json
 import os
+import re
 from datetime import datetime, timedelta
 from decimal import Decimal
 
@@ -22,6 +23,7 @@ from mailhelp.runtime.privacy import inventory
 from mailhelp.runtime.retention import RetentionService
 from mailhelp.usage.valuations import UsageMeter, operator_purpose
 from tests.fakes.customer_mode import session_of, signed_in
+from tests.fakes.personal_page import form as view_form
 from tests.fakes.prefilter import TOPICS, rule, rules
 from tests.fakes.shared_core import prompt_config, shipped_configuration
 from tests.fakes.shared_services import FakeCompleter, Notify
@@ -122,6 +124,19 @@ def test_dashboard_role_scope_periods_and_read_only(web, configured, tmp_path):
     assert "/datenschutz" in operator.request("GET", "/einstellungen?bereich=daten").body.decode()
     customer.cookies["mailhelp_lang"] = "en"
     assert "Stored data and retention" in customer.request("GET", "/datenschutz").body.decode()
+
+
+def test_the_own_view_is_named_without_the_view_of_others(web, configured):
+    """10.7.0: a profile learns whether it changed its view; other profiles are not mentioned."""
+    def count(browser):
+        return re.search(r"Eigene Ansicht · (\d)", browser.request("GET", "/datenschutz").body.decode()).group(1)
+
+    web.auth.enter_customer_mode("sample")
+    customer, operator = signed_in(web), signed_in(web, "operator", "Support")
+    assert count(customer) == count(operator) == "0"
+    values = view_form(customer, "theme")
+    assert customer.request("POST", "/ansicht/aktion", {**values, "darstellung": "dark"}).status == 303
+    assert (count(customer), count(operator)) == ("1", "0")
 
 
 def test_unknown_damaged_and_concurrent_removal(web, configured, monkeypatch):

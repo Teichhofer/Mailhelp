@@ -842,6 +842,20 @@ Sortierung und Gruppierung auf. Die Leiste unten führt zu **Offen**, **Mails**,
 
 Auf Telefon und Tablet kannst du Karten mit Wischgesten entscheiden (siehe [Wischen auf dem Telefon](#wischen-auf-dem-telefon)).
 
+## Ansicht
+
+Ab 10.7.0 führt **Ansicht** am Ende der Navigation zu deinen persönlichen Einstellungen für das Aussehen. Du findest
+die Seite auch unter **Einstellungen**. Sie gilt für deine Anmeldung auf allen Geräten. In einer Kundeninstanz haben
+Betreiber und Kunde je eine eigene Ansicht.
+
+Unter **Darstellung** wählst du:
+
+- **Automatisch** folgt der Einstellung deines Geräts, auch wenn sie sich ändert, während die Seite offen ist.
+- **Hell** und **Dunkel** bleiben, wie sie sind.
+
+**Darstellung speichern** übernimmt die Wahl für alle Seiten. Schon offene Seiten zeigen sie nach dem Neuladen. Die
+Anmeldeseite folgt immer deinem Gerät, und gedruckt wird immer auf hellem Grund.
+
 ## Sprache
 
 Am Ende der Navigation wechselt der Link „English“ beziehungsweise „Deutsch“ die Sprache der

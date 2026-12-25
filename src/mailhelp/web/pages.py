@@ -20,6 +20,7 @@ from .auth import WebSession
 from .banners import digest, page_notices, render_banners
 from .js_texts import messages
 from .permissions import customer_may_link
+from .personal_view import VIEW
 
 
 def e(value: object) -> str:
@@ -171,10 +172,14 @@ def _navigation(active: str | None) -> tuple[str, str]:
             f'<nav class="tab-bar" aria-label="{tr("Schnellnavigation")}">{tabs}{more}</nav>')
 
 
-def _language_switch() -> str:
-    """7.5: the other language as a link; it keeps the page and works without JavaScript."""
+def _language_switch(*, personal: bool = True) -> str:
+    """7.5: the other language as a link; it keeps the page and works without JavaScript.
+
+    10.7.0: a signed-in page (*personal*) also leads to the personal view.
+    """
     other, name = (Locale.DE, "Deutsch") if current() == Locale.EN else (Locale.EN, "English")
-    return (f'<p class="nav-language"><a href="/sprache?wert={other.value}" lang="{other.value}" '
+    view = f'<a href="/ansicht">{tr("Ansicht")}</a>' if personal else ""
+    return (f'<p class="nav-language">{view}<a href="/sprache?wert={other.value}" lang="{other.value}" '
             f'hreflang="{other.value}">{tr(name)}</a></p>')
 
 
@@ -212,7 +217,7 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
     if signed_in:
         navigation, tab_bar = _navigation(active)
     else:
-        navigation = _language_switch()
+        navigation = _language_switch(personal=False)
     meta_refresh = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
     shown = page_notices() if signed_in else None
     if shown is not None and not fingerprint and not state_url:
@@ -226,15 +231,16 @@ def layout(title: str, content: str, *, active: str | None = None, signed_in: bo
     data += ' data-live="yes"' if signed_in and state_url in LIVE_STATES else ""
     revision = PAGE_REVISION.get() if signed_in else ""
     data += f' data-revision="{e(revision)}"' if revision else ""
+    theme = VIEW.get()().theme if signed_in else "auto"
     window = HELP_WINDOW.get()
     widget = window() if signed_in and window is not None else ""
     banners = render_banners(shown or ())
     page = f"""<!doctype html>
-<html lang="{current().value}">
+<html lang="{current().value}"{"" if theme == "auto" else f' data-theme="{theme}"'}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="{"light dark" if theme == "auto" else theme}">
 <meta name="theme-color" content="#047857">
 {meta_refresh}<title>{e(title)} · Mailhelp</title>
 <link rel="stylesheet" href="{ASSET_URLS.get().get("app.css", "/static/app.css")}">
