@@ -46,6 +46,18 @@ From 10.2.1 the link **The next seven days** at the end of the card **Today** le
 
 From 9.10.9 every open proposal card has the section **Edit** (on the desktop in the detail view to the right of the list). There you change title, date and time, for tasks the due date; with several target profiles you also choose the target. A moved event keeps its duration; an all-day event moves by whole days. If something is missing or a value is wrong, the note appears right at the field – for example an empty title, a missing time or a time that does not exist because of the clock change. **Save change** creates a new version; nothing is created until you confirm it, and a confirmation of the old version no longer counts. If the proposal changes while you type – for example in Telegram or a second window –, your draft stays. On saving, Mailhelp then shows **Proposal changed in the meantime** with the current state next to your entries; nothing is saved until you choose **Save change** again for the new version. All fields (description, place, video link) are still edited with **Edit fields** in the detail view.
 
+### Calendar <!-- mailhelp-id:bedienung/kalender -->
+
+From 10.6.2 **Calendar** (`/kalender`) shows any week with the events of your connected calendars and the event proposals from your emails. The page only reads: it enters nothing, moves nothing and calls no AI.
+
+1. It opens with the current calendar week. **Back**, **Today** and **Next** or a date lead to another week. With several targets you choose under **Calendar** which ones are shown.
+2. Every entry says in words what it is. **Calendar** is what the provider has. **Proposal** is something Mailhelp has only proposed. With **Change open** the event stays in its place and names the proposed new time; there you also see **Move proposed**. You still approve on the proposal card the link leads to.
+3. **Check pending** means that an entry is being created or changed, or that the result is unclear. **Check difference** means that Mailhelp entered the event but the calendar no longer lists it there. **Last known state, unchecked** appears while the calendar cannot be read completely.
+4. Private and confidential events of other people appear only as **Busy** with their time.
+5. A calendar that could not be read, or only in part, is named above the days with the reason, the time of the check and the next step. The events of the other calendars stay visible. An empty day then does not mean that it is free.
+
+The page [The next seven days](#die-naechsten-sieben-tage) remains the quick look at events, tasks and deadlines without reading a calendar. From there and from the calendar day of a proposal, **Show the week in the calendar** leads here.
+
 ### Calendar day before taking over <!-- mailhelp-id:bedienung/kalendertag-vor-der-uebernahme -->
 
 From 9.12.0 every event proposal with a date has the link **View calendar day** in the section **Edit**. The page reads the day from the calendar of the chosen target and places the proposal on it: all-day entries first, then all events by time, the proposal itself as **This proposal**. If an entry overlaps the proposal, this is written next to it; all-day entries never overlap. Events reaching over midnight carry “from the day before” or “until the next day”. Private events of other people appear only as **Busy**, without title and place. On the days of the clock change the page names the change; a time that does not exist on this day is not moved silently but named as a note.

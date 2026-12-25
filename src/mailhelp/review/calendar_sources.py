@@ -19,7 +19,7 @@ from typing import Any, Literal, Protocol
 from weakref import WeakKeyDictionary
 
 from ..external.contracts import AuthenticationError, SeriesUnresolved, TargetAccessError, TargetPending, WindowRead
-from ..logging import EventLogger, NullLogger
+from ..logging import NullLogger
 from .calendar_period import CalendarItem, CalendarPeriod, CalendarSourceResult, item_of
 
 # How long a page waits for all calendars together; the adapters keep their own limits and repetitions.
@@ -27,6 +27,11 @@ DEADLINE_SECONDS = 20.0
 MAX_PARALLEL = 8
 
 Missing = Literal["", "no_target", "disconnected", "unreadable"]
+
+
+class EventLog(Protocol):
+    def event(self, level: str, module: str, event: str, **context: Any) -> None:
+        """Record one event without contents."""
 
 
 class WindowReader(Protocol):
@@ -68,7 +73,7 @@ class _Group:
 
 class CalendarSources:
     def __init__(self, resolve: Callable[[int], CalendarBinding], clock: Callable[[], datetime],
-                 logger: EventLogger | None = None, deadline: float = DEADLINE_SECONDS) -> None:
+                 logger: EventLog | None = None, deadline: float = DEADLINE_SECONDS) -> None:
         self.resolve, self.clock, self.logger, self.deadline = resolve, clock, logger or NullLogger(), deadline
         self._executor: ThreadPoolExecutor | None = None
         # The account of a connection never changes during its life; a reload builds new ones.
@@ -137,7 +142,7 @@ class CalendarSources:
         # Bindings that changed while the calendar was read; their answer belongs to the past.
         if any(self.resolve(item.profile) != item for item in group.bindings):
             return CalendarSourceResult(profiles, "unreachable", now, reason="changed")
-        error = answer.error
+        error, provider, target = answer.error, group.first.provider, group.first.target
         if error is not None:
             self._log(profiles[0], "calendar_window_incomplete", error)
         if isinstance(error, TargetPending):
@@ -158,8 +163,8 @@ class CalendarSources:
             items.append(item)
             if item.busy_only:
                 hidden.add(event.id)
-        found = CalendarSourceResult(profiles, "complete", now, tuple(items), provider=group.first.provider,
-                                     target=group.first.target, hidden=frozenset(hidden))
+        found = CalendarSourceResult(profiles, "complete", now, tuple(items), provider=provider, target=target,
+                                     hidden=frozenset(hidden))
         if error is None and not damaged:
             return found
         if isinstance(error, SeriesUnresolved):
@@ -167,7 +172,7 @@ class CalendarSources:
         if answer.events:
             return replace(found, status="incomplete", reason="partial")
         reason = "timeout" if isinstance(error, TimeoutError) else "failed"
-        return CalendarSourceResult(profiles, "unreachable", now, reason=reason)
+        return CalendarSourceResult(profiles, "unreachable", now, reason=reason, provider=provider, target=target)
 
     def _log(self, profile: int, event: str, error: Exception) -> None:
         """Only the kind of error: provider messages may carry addresses, titles or tokens."""

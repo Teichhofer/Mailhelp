@@ -1,6 +1,7 @@
 """German reference messages and their reviewed English interface translations."""
 from __future__ import annotations
 
+from .en_catalog.calendar import CATALOG as CALENDAR
 from .en_catalog.cases import CATALOG as CASES
 from .en_catalog.common import CATALOG as COMMON
 from .en_catalog.conversations import CATALOG as CONVERSATIONS
@@ -15,7 +16,7 @@ from .en_catalog.setup import CATALOG as SETUP
 from .en_catalog.telegram import CATALOG as TELEGRAM
 
 CATALOGS: tuple[dict[str, str], ...] = (COMMON, SETTINGS, REVIEW, SETUP, OAUTH, HELP, TELEGRAM, RELEASE96,
-                                         FOLLOW_UPS, CONVERSATIONS, CASES, QUALITY)
+                                         CALENDAR, FOLLOW_UPS, CONVERSATIONS, CASES, QUALITY)
 EN: dict[str, str] = {key: value for catalog in CATALOGS for key, value in catalog.items()}
 
 __all__ = ["CATALOGS", "EN"]

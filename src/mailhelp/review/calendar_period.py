@@ -71,7 +71,8 @@ class CalendarItem:
     profiles: tuple[int, ...] = ()
     # Local page of the proposal behind the item; never an address of the provider.
     href: str = ""
-    # The time a proposed change moves the entry to.
+    # 10.6.2: what Mailhelp still has open about an entry of the calendar, and the time it would move to.
+    pending: ItemState | None = None
     moved_to: Interval | None = None
 
 

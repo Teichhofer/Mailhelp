@@ -188,7 +188,8 @@ class CalendarDaySite:
             return self.link(proposal).split("?")[0] + "?" + urlencode(values)
         return (f'<p class="calendar-day-nav"><a href="{e(address(shown_day - timedelta(days=1)))}">'
                 f'{e(tr("Vortag"))}</a> · <a href="{e(address(shown_day + timedelta(days=1)))}">'
-                f'{e(tr("Folgetag"))}</a></p>')
+                f'{e(tr("Folgetag"))}</a> · <a href="/kalender?ansicht=woche&amp;datum={shown_day.isoformat()}'
+                f'#tag-{shown_day.isoformat()}">{e(tr("Woche im Kalender anzeigen"))}</a></p>')
 
     def _body(self, session: WebSession, proposal: Proposal, query: dict[str, str], chosen: Values,
               problems: list[str], view: DayView, editor: Editor) -> str:

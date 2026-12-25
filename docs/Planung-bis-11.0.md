@@ -75,7 +75,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [32](Planung-10.5.md#ap-32) | 10.5.4 | Korrekturen der KI-Vorschläge je Feld auswerten | Umgesetzt |
 | [42a](Planung-10.6.md#ap-42) | 10.6.0 | Kalenderzeiträume und Tagesbelegung berechnen | Umgesetzt |
 | [42b](Planung-10.6.md#ap-42) | 10.6.1 | Gebundene Kalender je Zeitraum lesen | Umgesetzt |
-| [42c](Planung-10.6.md#ap-42) | 10.6.2 | Wochenkalender mit Filtern und Vorschlägen anzeigen | Offen |
+| [42c](Planung-10.6.md#ap-42) | 10.6.2 | Wochenkalender mit Filtern und Vorschlägen anzeigen | Umgesetzt |
 | [42d](Planung-10.6.md#ap-42) | 10.6.3 | Monatsansicht und mobile Tageslisten ergänzen | Offen |
 | [45a](Planung-10.6.md#ap-45) | 10.6.4 | Termine ihren belegten Quellen zuordnen | Offen |
 | [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Offen |

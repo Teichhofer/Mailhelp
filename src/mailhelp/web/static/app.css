@@ -514,6 +514,21 @@ h3 { margin: 16px 0 8px; }
 .calendar-day-clash { flex: 1 0 100%; }
 .calendar-day-nav { display: flex; gap: 16px; }
 .calendar-day-nav a { min-height: 44px; display: inline-flex; align-items: center; }
+/* 10.6.2: the calendar page */
+.calendar-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.calendar-filter { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.calendar-filter legend { float: left; padding: 0; margin-right: 12px; font-weight: 600; line-height: 44px; }
+.calendar-filter label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.calendar-day-form + .calendar-gaps, .calendar-day-form + .meta { margin-top: 16px; }
+.calendar-gaps h2 { font-size: var(--text-base); margin: 0 0 4px; }
+.calendar-gaps ul { margin: 0; padding-left: 20px; }
+.calendar-week-day h2 { font-size: var(--text-l); }
+.calendar-week-day .calendar-day-list { margin-bottom: 0; }
+.calendar-week-day .calendar-day-entry { align-items: baseline; }
+.calendar-pending { flex: 1 0 100%; overflow-wrap: anywhere; }
+.calendar-day-entry.is-change, .calendar-day-entry.is-cancellation, .calendar-day-entry.is-checking {
+  border-left: 4px dashed var(--warn); }
+.calendar-day-entry.is-deviation { border-left: 4px solid var(--danger); }
 .stack input[type="text"] { max-width: 100%; width: 100%; font-size: var(--text-base); min-height: 44px; }
 
 .nav { flex-wrap: nowrap; overflow-x: auto; }

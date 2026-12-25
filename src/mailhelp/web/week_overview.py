@@ -207,7 +207,9 @@ def render_week(week: WeekOverview) -> str:
     first, last = week.days[0].date, week.days[-1].date
     parts = [page_head(tr("Sieben Tage"), tr("Übersicht"), tr("{first} bis {last}", first=day(first), last=day(last)),
                        back=("/", tr("Zur Übersicht"))),
-             f'<p class="meta">{e(summary(week))}</p>']
+             f'<p class="meta">{e(summary(week))}</p>'
+             f'<p class="meta"><a href="/kalender?ansicht=woche&amp;datum={first.isoformat()}">'
+             f'{e(tr("Woche im Kalender anzeigen"))}</a></p>']
     if week.gaps:
         parts.append(f'<section class="card">{_group(tr("Datenlücken"), week.gaps)}</section>')
     if week.overdue:

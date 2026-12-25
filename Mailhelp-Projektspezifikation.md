@@ -6178,3 +6178,20 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   den Abruf. Status `complete`, `incomplete`, `unreachable`, `no_calendar` mit festem Grund; bei fehlender Berechtigung
   ohne Einträge. Nach dem Lesen wird die Bindung erneut geprüft. Protokolliert werden nur Profil und Fehlerart.
 - Tests: `tests/external/test_calendar_windows_106.py`, `tests/review/test_calendar_sources_106.py` (K05, K07).
+
+## 10.6.2 – AP 42c – Wochenkalender mit Filtern und Vorschlägen anzeigen
+
+- **Seite (`web/calendar_site.py`):** `GET /kalender?ansicht=woche&datum=…&profil=…` für Betreiber und Kunden. Ohne
+  Angaben gelten die aktuelle Woche und alle Kalender der aktiven Zielprofile. Unbekannte Ansicht, widersprüchliche oder
+  ungültige Angaben und nicht angebotene Profile ergeben 422 ohne Kalenderabruf. Nach dem Lesen werden Sitzung,
+  Angebot und Bindung erneut geprüft. Links und Formulare entstehen nur aus geprüften Werten.
+- **Zusammenführung (`review/calendar_merge.py`):** Vorschläge werden einem Eintrag nur über Zielprofil, Ziel, Anbieter und
+  externe ID zugeordnet, nie über den Titel. Offene und laufende Änderungen markieren den Eintrag an seinem Platz
+  (`pending`, `moved_to`); ein neuer Zeitpunkt erscheint zusätzlich. Je Eintrag gilt der jüngste geschriebene Stand;
+  fehlt er in einer vollständigen Antwort, ist er eine Abweichung, sonst ein ungeprüfter letzter Stand. Abgelehnte,
+  entfernte, fehlgeschlagene und simulierte Vorschläge sind keine Belegung. Nur als belegt gezeigte Einträge werden mit
+  nichts verknüpft.
+- `AgendaEntry.entry_id` nennt den Kalendereintrag eines gespeicherten Termins, damit nur betroffene Vorschläge gelesen
+  werden; das Feld wird nicht gespeichert.
+- Ohne vollständig gelesene Quellen macht die Seite keine Aussage über freie Zeit. Tests:
+  `tests/review/test_calendar_merge_106.py`, `tests/web/test_calendar_week_106.py`, `ui_tests/test_ui_calendar_106.py`.

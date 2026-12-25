@@ -403,7 +403,8 @@ class ReviewViews:
             result.append((view, _mail_position(mail, proposal)))
             if proposal.start is not None or proposal.due is not None:
                 agenda.append(AgendaEntry(mail_id, proposal.id, proposal.kind.value, view.card.title, proposal.status,
-                                          proposal.start, proposal.end, proposal.due, is_important(proposal)))
+                                          proposal.start, proposal.end, proposal.due, is_important(proposal),
+                                          proposal.external_id or proposal.target_event_id or ""))
         return result
 
     def _verification(self, reader: _Reader, proposal: Proposal) -> VerificationSummary | None:

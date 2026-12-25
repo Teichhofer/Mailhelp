@@ -76,6 +76,29 @@ deinen Eingaben; gespeichert wird erst, wenn du für die neue Version noch einma
 wählst. Alle Felder (Beschreibung, Ort, Videolink) bearbeitest du weiterhin über **Felder bearbeiten** in
 der Detailansicht.
 
+### Kalender
+
+Ab 10.6.2 zeigt **Kalender** (`/kalender`) eine beliebige Woche mit den Terminen deiner verbundenen Kalender und den
+Terminvorschlägen aus deinen Mails. Die Seite liest nur: Sie trägt nichts ein, verschiebt nichts und ruft keine KI auf.
+
+1. Beim Öffnen steht dort die aktuelle Kalenderwoche. Mit **Zurück**, **Heute** und **Weiter** oder einem Datum
+   wählst du eine andere Woche. Hast du mehrere Ziele, wählst du unter **Kalender** aus, welche gezeigt werden.
+2. Jeder Eintrag sagt in Worten, was er ist. **Kalender** steht so beim Anbieter. **Vorschlag** hat Mailhelp erst
+   vorgeschlagen. Bei **Änderung offen** bleibt der Termin an seinem Platz stehen und nennt den vorgeschlagenen neuen
+   Zeitpunkt; dort steht zusätzlich **Verschiebung vorgeschlagen**. Freigegeben wird weiter auf der Vorschlagskarte,
+   zu der der Link führt.
+3. **Prüfung ausstehend** heißt, dass ein Eintrag gerade angelegt oder geändert wird oder das Ergebnis unklar ist.
+   **Abweichung prüfen** heißt, dass Mailhelp den Termin eingetragen hat, der Kalender ihn an dieser Stelle aber nicht
+   mehr nennt. **Ungeprüfter letzter Stand** steht dort, solange der Kalender nicht vollständig gelesen werden kann.
+4. Private und vertrauliche Termine anderer erscheinen nur als **Belegt** mit ihrer Zeit.
+5. Konnte ein Kalender nicht oder nur teilweise gelesen werden, steht er über den Tagen mit Grund, Prüfzeit und dem
+   nächsten Schritt. Die Termine der anderen Kalender bleiben sichtbar. Ein leerer Tag heißt dann nicht, dass er frei
+   ist.
+
+Die Seite [Die nächsten sieben Tage](#die-nächsten-sieben-tage) bleibt der schnelle Blick auf Termine, Aufgaben und
+Fristen, ohne einen Kalender abzurufen. Von dort und vom Kalendertag eines Vorschlags führt **Woche im Kalender
+anzeigen** hierher.
+
 ### Kalendertag vor der Übernahme
 
 Ab 9.12.0 steht bei jedem Terminvorschlag mit Datum im Bereich **Bearbeiten** der Link **Kalendertag ansehen**.

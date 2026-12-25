@@ -156,6 +156,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/diagnose` | Diagnose und Diagnosebericht | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/diagnose/bericht` | Diagnosebericht herunterladen | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/push/kanaele` | Bestätigte Übernahme der Web-Push-Kanäle | [Release 6.8](archiv/Release-6.8.md) |
+| `/kalender` | Woche der verbundenen Kalender mit Vorschlägen (seit 10.6.2) | [Bedienung](Bedienung.md) |
 | `/woche` | Rollierende Siebentageübersicht (seit 10.2.1) | [Bedienung](Bedienung.md) |
 | `/wiedervorlage` | Wiedervorlagen mit Vorschau der nächsten Erinnerungen (seit 10.2.0) | [Bedienung](Bedienung.md), Web-Einstellungen (follow_ups) |
 | `/wiedervorlage/mail` | Wiedervorlage für eine einzelne Mail setzen (seit 10.2.0) | [Bedienung](Bedienung.md) |

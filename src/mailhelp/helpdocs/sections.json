@@ -1321,6 +1321,18 @@
   "title": "Vorschläge direkt bearbeiten"
  },
  {
+  "id": "bedienung/kalender",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Kalender"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.6.2 zeigt **Kalender** (`/kalender`) eine beliebige Woche mit den Terminen deiner verbundenen Kalender und den\nTerminvorschlägen aus deinen Mails. Die Seite liest nur: Sie trägt nichts ein, verschiebt nichts und ruft keine KI auf.\n\n1. Beim Öffnen steht dort die aktuelle Kalenderwoche. Mit **Zurück**, **Heute** und **Weiter** oder einem Datum\n   wählst du eine andere Woche. Hast du mehrere Ziele, wählst du unter **Kalender** aus, welche gezeigt werden.\n2. Jeder Eintrag sagt in Worten, was er ist. **Kalender** steht so beim Anbieter. **Vorschlag** hat Mailhelp erst\n   vorgeschlagen. Bei **Änderung offen** bleibt der Termin an seinem Platz stehen und nennt den vorgeschlagenen neuen\n   Zeitpunkt; dort steht zusätzlich **Verschiebung vorgeschlagen**. Freigegeben wird weiter auf der Vorschlagskarte,\n   zu der der Link führt.\n3. **Prüfung ausstehend** heißt, dass ein Eintrag gerade angelegt oder geändert wird oder das Ergebnis unklar ist.\n   **Abweichung prüfen** heißt, dass Mailhelp den Termin eingetragen hat, der Kalender ihn an dieser Stelle aber nicht\n   mehr nennt. **Ungeprüfter letzter Stand** steht dort, solange der Kalender nicht vollständig gelesen werden kann.\n4. Private und vertrauliche Termine anderer erscheinen nur als **Belegt** mit ihrer Zeit.\n5. Konnte ein Kalender nicht oder nur teilweise gelesen werden, steht er über den Tagen mit Grund, Prüfzeit und dem\n   nächsten Schritt. Die Termine der anderen Kalender bleiben sichtbar. Ein leerer Tag heißt dann nicht, dass er frei\n   ist.\n\nDie Seite [Die nächsten sieben Tage](#die-nächsten-sieben-tage) bleibt der schnelle Blick auf Termine, Aufgaben und\nFristen, ohne einen Kalender abzurufen. Von dort und vom Kalendertag eines Vorschlags führt **Woche im Kalender\nanzeigen** hierher.",
+  "title": "Kalender"
+ },
+ {
   "id": "bedienung/kalendertag-vor-der-uebernahme",
   "path": [
    "Alltagsbedienung",

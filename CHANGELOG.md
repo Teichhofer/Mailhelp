@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.6.2 – AP 42c – Wochenkalender mit Filtern und Vorschlägen anzeigen
+
+- Neue Seite „Kalender“ (/kalender) in der Navigation: jede Woche mit den Terminen der verbundenen Kalender und den Terminvorschlägen, mit Datumswahl und Filter je Kalender, auch für Kunden und ohne JavaScript.
+- Jeder Eintrag sagt in Worten, ob er beim Anbieter steht, nur vorgeschlagen ist, eine offene Änderung oder Absage hat, noch geprüft wird oder vom Kalender abweicht. Eine offene Verlegung lässt den Termin an seinem Platz und zeigt den neuen Zeitpunkt zusätzlich.
+- Private Termine anderer erscheinen nur als „Belegt“. Kalender, die nicht vollständig gelesen wurden, stehen mit Grund, Prüfzeit und nächstem Schritt über den Tagen.
+- Die Seiten „Sieben Tage“ und „Kalendertag“ verlinken die passende Woche. Die Seite liest nur: kein Schreibzugriff, kein Modellaufruf.
+
 ## 10.6.1 – AP 42b – Gebundene Kalender je Zeitraum lesen
 
 - Mailhelp kann die verbundenen Kalender (Google, Outlook, CalDAV) für einen ganzen Zeitraum lesen und je Kalender sagen, ob die Antwort vollständig, unvollständig oder ausgefallen ist oder kein lesbarer Kalender verbunden ist. Ein langsamer Kalender hält die anderen nicht auf; Profile mit demselben Kalender teilen sich einen Abruf.

@@ -295,6 +295,8 @@ class AgendaEntry:
     due: date | datetime | None = None
     # 10.2.0: the mail calls it important; follow-ups then use the rule for important items.
     important: bool = False
+    # 10.6.2: the entry in the calendar this event created, changes or cancels; never shown.
+    entry_id: str = ""
 
 
 @dataclass(frozen=True)

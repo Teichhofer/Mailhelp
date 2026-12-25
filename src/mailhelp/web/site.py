@@ -35,6 +35,7 @@ from .archive_site import ArchiveSite
 from .auth import WebAuth, WebSession
 from .banners import PAGE_BANNERS, SystemBanner
 from .calendar_day_site import CalendarDaySite
+from .calendar_site import CalendarSite
 from .case_site import CaseSite
 from .command_site import CommandSite
 from .connection_state import ConnectionStates
@@ -146,6 +147,8 @@ class MailhelpSite:
         # 10.2.0: follow-ups with lead times and escalation stages (Planung 10.2, AP 22)
         self.follow_ups = FollowUpSite(self)
         self.week = WeekSite(self)
+        # 10.6.2: any week of the bound calendars with the stored proposals (Planung 10.6, AP 42)
+        self.calendar = CalendarSite(self)
         self.mail_threads = MailThreads(self)
         # 10.4.0: cases of mails, tasks, events and proposals (Planung 10.4, AP 19)
         self.cases = CaseSite(self)
