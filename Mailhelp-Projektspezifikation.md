@@ -6150,3 +6150,15 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   ist kein Schritt. Analyse, Karte und Editor übergeben den Titel. Aufzählungen bleiben unverändert.
 - Nachweis: Modelllauf auf Korpus v5 (`quality-reports/v5-10.5.5-2026-12-25.json`), nachgerechnet in
   `tests/evaluation/test_model_run_105.py`.
+
+## 10.6.0 – AP 42a – Kalenderzeiträume und Tagesbelegung berechnen
+
+- **Zeitraum (`review/calendar_period.py`):** `period(view, anchor, zone)` liefert für `week` sieben Tage ab Montag und für
+  `month` alle Montag-bis-Sonntag-Zeilen, die den Monat schneiden. Jede lokale Mitternacht wird einzeln nach UTC
+  umgerechnet, das Ende ist exklusiv. Unbekannte Ansicht, unbekannte Zeitzone und Daten außerhalb 1971–2199 sind ein
+  Fehler vor jedem Anbieteraufruf. `step` begrenzt den Tag auf die Länge des Zielmonats.
+- **Belegung:** `layout_days` legt jeden Termin mit einem Abschnitt auf jeden berührten Tag (Fortsetzungen
+  gekennzeichnet), ganztägige zuerst, dann nach UTC-Zeitpunkt und stabilem Schlüssel; `count` zählt ihn einmal.
+- **Sichtbarkeit:** `item_of` entfernt bei fremden privaten oder vertraulichen Terminen und bei reinem
+  Belegungsrecht Titel, Ort, Link und Kennung. `CalendarPeriod`, `CalendarItem` und `CalendarSourceResult` sind das
+  Lesemodell der Kalenderseite. Tests: `tests/review/test_calendar_period_106.py` (K01–K04).

@@ -1,8 +1,8 @@
 # Mailhelp von 10.0.2 bis 11.0
 
-**Planungsstand 24. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
+**Planungsstand 25. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mindestens 43 getrennte Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md) und [10.5](Release-10.5.md) sind lokal umgesetzt und geprüft. Die weitere Planung beginnt mit 10.6. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md) und [10.5](Release-10.5.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) konkretisiert AP 42 und AP 45 in sechs Teilpaketen und einer gemeinsamen Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 
@@ -17,7 +17,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [10.3](Planung-10.3.md) | Mailverläufe und eigene Zusagen | 24, 23, 27 | 3 |
 | [10.4](Planung-10.4.md) | Vorgangsverwaltung und Fristen | 19, 31 | 2 |
 | [10.5](Planung-10.5.md) | KI-Qualität und persönliche Intelligenz | 29, 26, 30, 25, 32 | 5 |
-| [10.6](Planung-10.6.md) | Kalender und intelligente Zeitplanung | 42, 45 | 2 |
+| [10.6](Planung-10.6.md) | Kalender und intelligente Zeitplanung | 42a–42d, 45a–45b, Abnahme | 7 |
 | [10.7](Planung-10.7.md) | Dashboard und Bedienkomfort | 47, 48, 46, 51, 50, 58 | 6 |
 | [10.8](Planung-10.8.md) | Dokumentenmanagement | 59, 63, 64, 66, 62 | 5 |
 | [10.9](Planung-10.9.md) | Datenschutz und Sicherheit | 73, 70, 69 | 3 |
@@ -73,8 +73,13 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [30](Planung-10.5.md#ap-30) | 10.5.2 | Persönliches Kontextwissen verwalten | Umgesetzt |
 | [25](Planung-10.5.md#ap-25) | 10.5.3 | Das Mailarchiv nach Bedeutung durchsuchen | Umgesetzt |
 | [32](Planung-10.5.md#ap-32) | 10.5.4 | Korrekturen der KI-Vorschläge je Feld auswerten | Umgesetzt |
-| [42](Planung-10.6.md#ap-42) | 10.6.0 | Wochen- und Monatskalender in Mailhelp anzeigen | Offen |
-| [45](Planung-10.6.md#ap-45) | 10.6.1 | Relevante Nachrichten und Unterlagen je Termin zusammenfassen | Offen |
+| [42a](Planung-10.6.md#ap-42) | 10.6.0 | Kalenderzeiträume und Tagesbelegung berechnen | Umgesetzt |
+| [42b](Planung-10.6.md#ap-42) | 10.6.1 | Gebundene Kalender je Zeitraum lesen | Offen |
+| [42c](Planung-10.6.md#ap-42) | 10.6.2 | Wochenkalender mit Filtern und Vorschlägen anzeigen | Offen |
+| [42d](Planung-10.6.md#ap-42) | 10.6.3 | Monatsansicht und mobile Tageslisten ergänzen | Offen |
+| [45a](Planung-10.6.md#ap-45) | 10.6.4 | Termine ihren belegten Quellen zuordnen | Offen |
+| [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Offen |
+| [Abnahme 10.6](Planung-10.6.md#gemeinsame-abnahme) | 10.6.6 | Kalender und Terminvorbereitung gemeinsam prüfen | Offen |
 | [47](Planung-10.7.md#ap-47) | 10.7.0 | Helle, dunkle und automatische Darstellung anbieten | Offen |
 | [48](Planung-10.7.md#ap-48) | 10.7.1 | Navigation individuell sortieren | Offen |
 | [46](Planung-10.7.md#ap-46) | 10.7.2 | Die Startseite aus persönlichen Karten zusammenstellen | Offen |

@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.5.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.6.0 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.6.0 legt die Grundlage für den Wochen- und Monatskalender der Reihe 10.6 (docs/Planung-10.6.md): Zeiträume, Tagesbelegung und Sichtbarkeit werden ohne Netzwerkzugriff berechnet; sichtbar wird der Kalender mit 10.6.2.
 
 Version 10.5.6 prüft 10.5 mit einem echten Modelllauf (docs/Release-10.5.md): Das Qualitätsgate besteht unverändert; die Beleglage meldet keine Fehlalarme mehr bei Zeitspannen, ersetzten Uhrzeiten und weitergeleiteten Mailköpfen (7 → 3 Widersprüche, die verbliebenen sind die bekannte Grenze), und Teilschritte, die nur die Aufgabe wiederholen, entfallen.
 

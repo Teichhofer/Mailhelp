@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.6.0 – AP 42a – Kalenderzeiträume und Tagesbelegung berechnen
+
+- Grundlage für den Kalender: Wochen (Montag bis Sonntag, ISO-Woche mit ISO-Jahr) und Monate in vollständigen Wochenzeilen (28, 35 oder 42 Tage) werden als lokale Tage berechnet, mit exakten UTC-Grenzen auch an Tagen der Zeitumstellung.
+- Ein Termin über mehrere Tage erscheint an jedem Tag und zählt einmal. Private und vertrauliche Termine anderer verlieren Titel, Ort, Link und Kennung schon in der Berechnung und bleiben nur „Belegt“.
+- Noch keine sichtbare Änderung und kein Kalenderabruf; die Tagesvorschau bleibt unverändert.
+
 ## 10.5.6 – Modelllauf zu 10.5 und Fehlalarme der Beleglage
 
 - Modelllauf auf Korpus v5 (OpenRouter, 264 Aufrufe, 0,095 USD, Bericht quality-reports/v5-10.5.5-2026-12-25.json): Qualitätsgate bestanden, Erkennung durch das Modell unverändert; eine bessere Modellqualität ist damit nicht nachgewiesen (keine Promptänderung).
