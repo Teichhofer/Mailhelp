@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.6.3 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.6.4 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.6.4 legt die Grundlage der Terminvorbereitung: Kalendereinträge werden über Konto, Kalender und Kennung den Mails zugeordnet, die sie belegen.
 
 Version 10.6.3 ergänzt den Kalender um die Monatsansicht mit Tageslisten, Wechsel zwischen Woche und Monat und einer Darstellung für das Handy.
 

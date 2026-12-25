@@ -35,6 +35,7 @@ from ..domain.proposal import (
     ProposalStatus,
     required_revision_questions,
 )
+from ..persistence.proposals import ProposalIndex
 from ..persistence.storage import CorruptState, JsonStore
 from .calendar_target import AMBIGUOUS, TARGET_QUESTIONS
 
@@ -63,27 +64,11 @@ def same_instance(first: date | datetime | None, second: date | datetime | None)
 class InvitationMatcher:
     def __init__(self, store: JsonStore) -> None:
         self.store = store
-        # State name -> (change signature, proposal with an invitation or None); read again only after a change.
-        self._known: dict[str, tuple[object, Proposal | None]] = {}
+        self._index = ProposalIndex(store, lambda proposal: proposal.invitation is not None)
 
     def known(self) -> list[Proposal]:
         """Every stored current proposal that comes from an invitation."""
-        listing = self.store.scan(state_names.PROPOSAL_PREFIX)
-        entries: dict[str, tuple[object, Proposal | None]] = {}
-        with self.store.locked():
-            for name, signature in listing.items():
-                if state_names.is_proposal_snapshot(name):
-                    continue
-                cached = self._known.get(name)
-                if cached is None or cached[0] != signature:
-                    try:
-                        found = self.store.peek_model(name, Proposal)
-                    except CorruptState:
-                        found = None
-                    cached = (signature, found if found is not None and found.invitation is not None else None)
-                entries[name] = cached
-        self._known = entries
-        return [proposal for _signature, proposal in entries.values() if proposal is not None]
+        return self._index.current()
 
     def sender_of(self, mail_id: str) -> str:
         """The stored sender of a mail; empty if the mail or its headers are gone."""

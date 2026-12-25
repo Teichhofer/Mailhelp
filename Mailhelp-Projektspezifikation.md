@@ -6206,3 +6206,20 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   geprüften Werten. Der Tag wird als Fragment `#tag-<Datum>` angesprochen und erhält den Fokus.
 - **Schmale Geräte:** Unter 900 Pixel Breite entfällt die Tabelle; die Tagesliste enthält dieselben Tage und Aktionen.
 - Tests: `tests/web/test_calendar_month_106.py`, `ui_tests/test_ui_calendar_106.py`.
+
+## 10.6.4 – AP 45a – Termine ihren belegten Quellen zuordnen
+
+- **Zuordnung (`review/event_context.py`):** `EventContexts.of` liefert zu einer `EventIdentity` (Anbieter, Konto, Kalender,
+  Eintrags-ID, Zielprofile, iCalendar-UID, Serie, ursprünglicher Beginn) Quellen, Kandidaten, Kontext, Änderungen, offene
+  Punkte und Vorgänge. Ein Vorschlag zählt nur bei gleichem Zielprofil, Anbieter und Kalender. Nennt sein Schreibbeleg
+  ein anderes Konto, scheidet er aus. Fehlt ein Beleg, gilt die Bindung des Vorschlags.
+- **Einladungen:** UID und ursprüngliches Vorkommen entscheiden; ohne `RECURRENCE-ID` gilt eine Einladung für die ganze
+  Serie. Weicht der Absender von den belegten Quellen ab, ist sie nur Kandidat. Neuere und ältere Fassungen
+  (`SEQUENCE`) werden benannt und ersetzen keinen bestätigten Stand.
+- **Kandidaten:** Treffer der Kalendersuche und der Dublettenprüfung ohne Bindung. Eine Auswahl gilt nur für die Ansicht;
+  gespeichert wird nichts.
+- **Kontext:** Weitere Mails des Vorgangs und des Verlaufs im selben Postfach erscheinen ohne Unterlagen. Offene Aufgaben
+  und Antwortfristen kommen aus Mail und Vorgang, jede einmal.
+- **Anzeigemodell:** `CalendarItem.uid`, `series` und `original` sind intern und bei Belegtzeiten leer.
+  `ProposalIndex` (`persistence/proposals.py`) liest geänderte Vorschläge einmal neu und dient auch dem Einladungsabgleich.
+- Kein Schreibdienst, kein Anbieter und kein Modell wird aufgerufen. Tests: `tests/review/test_event_context_106.py`.

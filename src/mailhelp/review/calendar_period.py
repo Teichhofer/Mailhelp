@@ -65,6 +65,10 @@ class CalendarItem:
     key: str = field(default="", repr=False)
     title: str = ""
     location: str | None = None
+    # 10.6.4: which occurrence this is - the iCalendar UID, its series and its original start; never shown.
+    uid: str = field(default="", repr=False)
+    series: str = field(default="", repr=False)
+    original: date | datetime | None = field(default=None, repr=False)
     busy_only: bool = False
     state: ItemState = "calendar"
     # Target profiles bound to the calendar the item belongs to.
@@ -144,7 +148,9 @@ def item_of(event: CalendarOverlapEvent, zone: str, *, key: str, profiles: tuple
         raise ValueError("Termin ohne lesbare Zeit") from exc
     if busy_only or (event.visibility in HIDDEN and event.own is not True):
         return CalendarItem(span, busy_only=True, profiles=profiles)
-    return CalendarItem(span, key, event.summary.strip(), event.location, profiles=profiles)
+    original = point(event.originalStartTime, zone) if event.recurringEventId and event.originalStartTime else None
+    return CalendarItem(span, key, event.summary.strip(), event.location, event.uid or "",
+                        event.recurringEventId or "", original, profiles=profiles)
 
 
 def order(item: CalendarItem) -> tuple[int, datetime, str, str]:

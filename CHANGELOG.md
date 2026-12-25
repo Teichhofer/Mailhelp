@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.6.4 – AP 45a – Termine ihren belegten Quellen zuordnen
+
+- Grundlage der Terminvorbereitung: Mailhelp ermittelt zu einem Kalendereintrag die Mails, die ihn belegt anlegen, ändern, absagen oder als Einladung beschreiben. Entscheidend sind Konto, Kalender und Kennung, nie ein ähnlicher Titel.
+- Ein verlegter Termin einer Serie behält seine Mails, die Termine der Folgewochen bleiben getrennt. Unsichere Zuordnungen, etwa eine Einladung mit gleicher Kennung von einem anderen Absender, bleiben Kandidaten zur Auswahl.
+- Unterlagen erscheinen nur, solange Mail und Datei noch gespeichert sind. Der Dienst liest nur gespeicherte Daten; eine sichtbare Seite folgt mit 10.6.5.
+
 ## 10.6.3 – AP 42d – Monatsansicht und mobile Tageslisten ergänzen
 
 - Der Kalender hat jetzt eine Monatsansicht: ganze Wochen als Tabelle mit bis zu drei Einträgen je Tag und einem Link zur vollständigen Tagesliste auf derselben Seite. Randtage sind als Vormonat oder Folgemonat bezeichnet.

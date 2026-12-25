@@ -134,7 +134,7 @@ class CaseView:
     responsibility: tuple[str, ...]
 
 
-def _moment(value: date | datetime, zone: ZoneInfo) -> datetime:
+def moment(value: date | datetime, zone: ZoneInfo) -> datetime:
     return value if isinstance(value, datetime) else datetime.combine(value, time(23, 59), zone)
 
 
@@ -162,6 +162,11 @@ def _member(store: JsonStore, member: CaseMember, follow: FollowUpState) -> Memb
                       end=proposal.end, done=done, open=decision or task, questions=len(proposal.open_questions))
 
 
+def views_of_mail(store: JsonStore, mail: MailState, follow: FollowUpState, now: datetime) -> list[MemberView]:
+    """10.6.4: a mail and its active proposals as they would appear in a case, without one."""
+    return [_member(store, member, follow) for member in members_of_mail(store, mail, now)]
+
+
 def view(store: JsonStore, case: Case, follow: FollowUpState, zone: ZoneInfo, now: datetime) -> CaseView:
     # A merged proposal is shown as the one it was merged into; a member appears once.
     shown: dict[str, MemberView] = {}
@@ -170,12 +175,12 @@ def view(store: JsonStore, case: Case, follow: FollowUpState, zone: ZoneInfo, no
         shown.setdefault(item.key if item.status == "missing" else item.href, item)
     members = tuple(shown.values())
     open_points = tuple(item for item in members if item.open)
-    dated = [(_moment(item.due, zone), item.title, item) for item in open_points
+    dated = [(moment(item.due, zone), item.title, item) for item in open_points
              if item.due is not None and item.kind in {"task", "mail"}]
     deadline = min(dated, key=lambda entry: entry[:2])[2] if dated else None
-    events = [(_moment(item.start, zone), item.title, item) for item in members
+    events = [(moment(item.start, zone), item.title, item) for item in members
               if item.kind == "event" and item.start is not None and item.status not in _SETTLED_VALUES
-              and _moment(item.end or item.start, zone) >= now]
+              and moment(item.end or item.start, zone) >= now]
     next_event = min(events, key=lambda entry: entry[:2])[2] if events else None
     responsible = [item.responsibility for item in (open_points or members) if item.responsibility]
     return CaseView(case, members, open_points, deadline, next_event, tuple(dict.fromkeys(sorted(responsible))))
@@ -240,5 +245,5 @@ def prune(store: JsonStore, state: CaseState, exists: Iterable[str]) -> bool:
 
 
 __all__ = ["SETTLED", "STATE", "CaseView", "MemberView", "Suggestion", "account_of", "add", "case_of", "load",
-           "members_of_mail", "new_id", "prune", "save", "subject_of", "suggestion_key", "suggestions", "titles",
-           "view"]
+           "members_of_mail", "moment", "new_id", "prune", "save", "subject_of", "suggestion_key", "suggestions",
+           "titles", "view", "views_of_mail"]

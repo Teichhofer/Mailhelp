@@ -1,6 +1,7 @@
 """Named, crash-safe persistence operations for Telegram proposals."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Protocol
 
 from .. import state_names
@@ -10,7 +11,7 @@ from ..domain.proposal import Proposal, ProposalStatus
 from ..domain.run import MailRunCounters, MailRunEntryStatus, MailRunState
 from .archive import record_event
 from .revision_origin import ORIGIN
-from .storage import JsonStore
+from .storage import CorruptState, JsonStore
 
 
 def proposal_name(mail_id: str, proposal_id: str) -> str:
@@ -37,6 +38,33 @@ class ProposalPersistence(Protocol):
 
     def persist(self, proposal: Proposal) -> None: ...
     def send_proposal(self, proposal: Proposal) -> None: ...
+
+
+class ProposalIndex:
+    """10.6.4: every stored current proposal that *keep* accepts; a file is read again only after a change."""
+
+    def __init__(self, store: JsonStore, keep: Callable[[Proposal], bool]) -> None:
+        self.store, self.keep = store, keep
+        # State name -> (change signature, the proposal or None when it is damaged or not kept).
+        self._known: dict[str, tuple[object, Proposal | None]] = {}
+
+    def current(self) -> list[Proposal]:
+        listing = self.store.scan(state_names.PROPOSAL_PREFIX)
+        entries: dict[str, tuple[object, Proposal | None]] = {}
+        with self.store.locked():
+            for name, signature in listing.items():
+                if state_names.is_proposal_snapshot(name):
+                    continue
+                cached = self._known.get(name)
+                if cached is None or cached[0] != signature:
+                    try:
+                        found = self.store.peek_model(name, Proposal)
+                    except CorruptState:
+                        found = None
+                    cached = (signature, found if found is not None and self.keep(found) else None)
+                entries[name] = cached
+        self._known = entries
+        return [proposal for _signature, proposal in entries.values() if proposal is not None]
 
 
 class ProposalRepository:

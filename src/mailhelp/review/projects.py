@@ -218,9 +218,9 @@ def view(store: JsonStore, project: Project, case_state: CaseState, follow: Foll
     if project.reference:
         for case in members:
             found.extend((case.id, mail_id) for mail_id in evidence(store, case).get(project.reference, ()))
-    deadline = _earliest((item.deadline, item.case, cases._moment(item.deadline.due, zone))
+    deadline = _earliest((item.deadline, item.case, cases.moment(item.deadline.due, zone))
                          for item in views if item.deadline is not None and item.deadline.due is not None)
-    event = _earliest((item.next_event, item.case, cases._moment(item.next_event.start, zone))
+    event = _earliest((item.next_event, item.case, cases.moment(item.next_event.start, zone))
                       for item in views if item.next_event is not None and item.next_event.start is not None)
     participants, topics = shared(store, members)
     return ProjectView(project, views, _sources(store, found), deadline, event,

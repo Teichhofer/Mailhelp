@@ -158,6 +158,11 @@ class AttachmentCache:
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return {}
 
+    def present(self, mail_id: str, name: str) -> bool:
+        """10.6.4: whether a stored file is there, without reading it; serving it checks its content."""
+        path = self.directory(mail_id) / name
+        return path.is_file() and not path.is_symlink()
+
     def original(self, mail_id: str, index: int) -> tuple[OriginalFile, bytes] | None:
         """An original exactly as stored; a changed or replaced file is not served."""
         found = self.originals(mail_id).get(index)
