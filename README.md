@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.7.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.7.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.7.3 ordnet die Suche nach Relevanz, verzeiht Tippfehler und zeigt sinngleiche Mails als eigene Trefferart.
 
 Version 10.7.2 stellt die Startseite aus persönlichen Karten zusammen, mit Vorschau und Weg zurück zur Standardansicht.
 

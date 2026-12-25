@@ -1,5 +1,13 @@
 # Änderungen
 
+## 10.7.3 – AP 51 – Tippfehler tolerieren und Treffer nach Relevanz ordnen
+
+- Die Suche verzeiht Tippfehler: „Elternabned“ findet „Elternabend“. Solche Treffer sind als „Ähnliche Schreibweise“ gekennzeichnet.
+- Genaue Titel und Kennungen stehen zuerst, dann Treffer im Titel, im Text, in ähnlicher Schreibweise und zuletzt sinngleiche Mails als eigene Trefferart.
+- Nummern und Adressen gelten nur als Ganzes: Zwei ähnliche Vertragsnummern werden nicht mehr verwechselt.
+- Jeder Bereich lässt sich einzeln durchsuchen und durchblättern, auch wenn währenddessen neue Mails eintreffen.
+- Ein nicht mehr verfügbares Postfach wird genannt; die Suche weicht nicht mehr auf alle Postfächer aus.
+
 ## 10.7.2 – AP 46 – Die Startseite aus persönlichen Karten zusammenstellen
 
 - Unter „Ansicht“ stellst du die Startseite aus Karten zusammen: Heute, die nächsten sieben Tage, Vorgänge, Kalender heute und morgen, Probleme. Reihenfolge und Auswahl gelten auf allen Geräten.

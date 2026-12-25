@@ -6288,3 +6288,20 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
 - **Aktualisierung:** Der Fingerabdruck der Startseite enthält die eingeblendeten Karten; ändert sich eine, erneuert
   sich die offene Seite an Ort und Stelle.
 - Tests: `tests/web/test_personal_start_107.py`, `ui_tests/test_ui_personal_start_107.py`.
+
+## 10.7.3 – AP 51 – Tippfehler tolerieren und Treffer nach Relevanz ordnen
+
+- **Rang (`review/ranking.py`):** genau (Titel oder alleinstehende Kennung), Titel, Text, ähnliche Schreibweise,
+  sinngleich. Ein Tippfehler ist ein falscher, fehlender, zusätzlicher oder vertauschter Buchstabe; ab acht Buchstaben
+  sind zwei erlaubt.
+- **Exakt bleiben** Begriffe mit Ziffern, Adressen, Wörter bis drei Buchstaben und Wortfolgen in Anführungszeichen.
+  Begriffe mit Ziffern und Adressen treffen nur als Ganzes.
+- **Umfang der Toleranz:** Betreff, Absender und Zusammenfassung von Mails, Titel, Beschreibung und Ort von Aufgaben und
+  Terminen, Namen von Einstellungen. Der volle Mailtext wird nur in der eingegebenen Schreibweise durchsucht.
+- **Sinngleich:** das lokale Wortfeld aus 10.5.3, nur für Mails aus den unter „Erlaubte Quellen“ freigegebenen
+  Postfächern. Fällt es aus, bleibt die Wortsuche.
+- **Reihenfolge und Seiten:** Rang, Feinrang, neueste zuerst, Kennung. Die Adresse der nächsten Seite nennt den letzten
+  gezeigten Treffer (`nach`), deshalb verschiebt eine neue Mail nichts.
+- **Rechte:** Zwischen zwei Anfragen bleibt kein Ergebnis gespeichert. Ein unbekannter Bereich oder ein entzogenes
+  Postfach führt zu einem Hinweis ohne Suche, nie zu einem weiteren Suchbereich.
+- Tests: `tests/unit/test_ranking_107.py`, `tests/web/test_search_ranking_107.py`, `ui_tests/test_ui_search_107.py`.

@@ -83,7 +83,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [47](Planung-10.7.md#ap-47) | 10.7.0 | Helle, dunkle und automatische Darstellung anbieten | Umgesetzt |
 | [48](Planung-10.7.md#ap-48) | 10.7.1 | Navigation individuell sortieren | Umgesetzt |
 | [46](Planung-10.7.md#ap-46) | 10.7.2 | Die Startseite aus persönlichen Karten zusammenstellen | Umgesetzt |
-| [51](Planung-10.7.md#ap-51) | 10.7.3 | Tippfehler tolerieren und Treffer nach Relevanz ordnen | Offen |
+| [51](Planung-10.7.md#ap-51) | 10.7.3 | Tippfehler tolerieren und Treffer nach Relevanz ordnen | Umgesetzt |
 | [50](Planung-10.7.md#ap-50) | 10.7.4 | Suchanfragen und Filter persönlich speichern | Offen |
 | [58](Planung-10.7.md#ap-58) | 10.7.5 | Eine vereinfachte Bedienung anbieten | Offen |
 | [59](Planung-10.8.md#ap-59) | 10.8.0 | Ein durchsuchbares Dokumentenarchiv aufbauen | Offen |

@@ -1102,11 +1102,22 @@ eingereiht“); ist die Warteschlange voll, nennt die Liste jede nicht eingereih
 Ab 9.10.8 führt der Menüpunkt **Suche** zu einer Suche über alles auf einmal: Gib ein Suchwort ein und
 wähle bei mehreren Postfächern optional eines aus. Die Treffer stehen in vier Gruppen – **Mails**,
 **Aufgaben**, **Termine** und **Einstellungen** –, jede mit Anzahl und bis zu fünf Zeilen; ein Klick öffnet
-die Mail, den Vorschlag oder die Einstellung direkt. Gibt es mehr Treffer, führt ein Link zur vollständigen
-Liste in **Mails** bzw. **Einstellungen**. Bei Mails steht dabei, wo das Wort gefunden wurde. Wird eine Mail
+die Mail, den Vorschlag oder die Einstellung direkt. Gibt es mehr Treffer, führt ein Link zu allen Treffern des
+Bereichs. Bei Mails steht dabei, wo das Wort gefunden wurde. Wird eine Mail
 gelöscht, verschwinden auch ihre Aufgaben und Termine aus der Suche, samt Vorschautext und Zahl. In einer
 Kundeninstanz zeigt die Suche nur, was du dort öffnen kannst. Die Suche läuft lokal, ohne KI-Dienst;
 findet ein Bereich nichts, steht dort „Keine Treffer.“.
+
+Ab 10.7.3 verzeiht die Suche Tippfehler: `Elternabned` findet `Elternabend`. Zuerst stehen genaue Titel und Kennungen,
+dann Treffer im Titel, dann im Text. Danach folgen Treffer mit dem Hinweis **Ähnliche Schreibweise** und zuletzt Mails
+mit dem Hinweis **Sinngleich**, die dasselbe mit anderen Worten sagen, etwa `Exkursion` für `Ausflug`. Sinngleiche
+Treffer kommen nur aus den Postfächern, die du unter „Erlaubte Quellen“ für Archivfragen zugelassen hast. Tippfehler
+verzeiht die Suche in Betreff, Absender, Zusammenfassung und Titeln, nicht im vollen Mailtext.
+
+Nummern und Adressen gelten nur als Ganzes: `V-2026-118` findet weder `V-2026-119` noch `V-2026-1187`. Mit
+Anführungszeichen suchst du eine genaue Wortfolge. Unter **Bereich** durchsuchst du nur Mails, Aufgaben, Termine oder
+Einstellungen und blätterst mit **Weiter** und **Zurück** durch alle Treffer. Hast du auf ein Postfach keinen Zugriff
+mehr, sagt die Seite das und durchsucht nichts anderes.
 
 ### Eigene Werte in einer Kundeninstanz
 

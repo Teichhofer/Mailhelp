@@ -1,7 +1,7 @@
 {
- "app_version": "10.7.2",
+ "app_version": "10.7.3",
  "locale": "en",
- "revision": "8b386274bfb08ce83ff3d047f027303e21be2d0883b30ca18a20341b11df4c01",
+ "revision": "f5b58ee323935c10e2c23a1f581243b577910ee4b3bfa268af0b7d17f8c9bf35",
  "schema_version": 2,
  "sections": 218,
  "sources": [
@@ -23,7 +23,7 @@
   },
   {
    "path": "docs/en/Bedienung.md",
-   "sha256": "819a410defc6bae155eb81d3d92ebbbfc7c1e777c425af859a5c36ce84eaa922"
+   "sha256": "705bf3df2b238c5d144112898b24c468a4e862277af7ca3150a21e377b22b3be"
   },
   {
    "path": "docs/en/Fehlerbehebung.md",

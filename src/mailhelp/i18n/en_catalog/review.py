@@ -1817,9 +1817,6 @@ CATALOG: dict[str, str] = {
     'Übersprungen, weil inzwischen geändert oder verarbeitet:': 'Skipped because changed or processed meanwhile:',
     'Nicht eingereiht, weil die Warteschlange voll ist – bitte später erneut versuchen:':
         'Not queued because the queue is full – please try again later:',
-    'Alle {count} Treffer in Mails': 'All {count} hits in emails',
-    'Alle {count} Treffer in Einstellungen': 'All {count} hits in settings',
-    '… und {count} weitere': '… and {count} more',
     'Gib ein Suchwort ein. Die Suche läuft lokal, ohne KI.':
         'Enter a search term. The search runs locally, without AI.',
     'Keine Treffer.': 'No hits.',

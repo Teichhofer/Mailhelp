@@ -76,7 +76,8 @@ def test_a_customer_sees_only_settings_it_may_open(web):
     hrefs = re.findall(r'href="([^"]+)"', links)
     assert hrefs and all(customer_may_link(href) for href in hrefs)
     assert int(counts(customer)["settings"]) < int(counts(operator)["settings"])
-    assert "Alle " not in links  # no link to the full settings search, which customers cannot open
+    # Since 10.7.3 the full list is a page of this search, with the same limits.
+    assert re.search(r'href="/suche\?q=zeit&amp;bereich=settings">Alle \d+ Treffer in Einstellungen</a>', links)
 
 
 def test_the_mailbox_filter_applies_to_mails_and_their_entries(web):
@@ -88,7 +89,8 @@ def test_the_mailbox_filter_applies_to_mails_and_their_entries(web):
     assert other["mails"] == other["task"] == other["event"] == "0"
     own = counts(search(web.browser, "q=zeitzone&postfach=1"))
     assert own["task"] == own["event"] == "1"
-    assert counts(search(web.browser, "q=zeitzone&postfach=9")) == counts(page)  # unknown: no filter
+    unknown = search(web.browser, "q=zeitzone&postfach=9")  # since 10.7.3 it never falls back to all mailboxes
+    assert counts(unknown) == {} and "Es wurde nichts durchsucht." in unknown and counts(page)["mails"] == "1"
 
 
 def test_many_hits_link_to_the_full_lists(web):
@@ -96,11 +98,11 @@ def test_many_hits_link_to_the_full_lists(web):
         stored(web, number, f"Hortbrief {number}")
     page = search(web.browser, "q=zeitzone")
     assert counts(page)["mails"] == "7" and "Alle 7 Treffer in Mails</a>" in page
-    assert '<a href="/mails?q=zeitzone">' in page and "… und 2 weitere" in page
-    assert re.search(r'<a href="/einstellungen\?suche=zeit">Alle \d+ Treffer in Einstellungen</a>',
+    assert '<a href="/suche?q=zeitzone&amp;bereich=mails">' in page and "Alle 7 Treffer in Aufgaben</a>" in page
+    assert re.search(r'<a href="/suche\?q=zeit&amp;bereich=settings">Alle \d+ Treffer in Einstellungen</a>',
                      search(web.browser, "q=zeit"))
     web.site.archive.queries.mailboxes = {ACCOUNT: (1, "Privat"), "arbeit": (2, "Arbeit")}
-    assert '<a href="/mails?q=zeitzone&amp;postfach=1">' in search(web.browser, "q=zeitzone&postfach=1")
+    assert '<a href="/suche?q=zeitzone&amp;bereich=mails&amp;postfach=1">' in search(web.browser, "q=zeitzone&postfach=1")
 
 
 def test_an_empty_query_explains_and_stored_proposals_are_read_once(web, monkeypatch):

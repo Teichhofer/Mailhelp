@@ -317,9 +317,14 @@ def _rank(entry: Entry, phrase: str, words: list[str]) -> int:
 
 def search(query: str) -> list[Entry]:
     """Every entry that contains all words, best first; equal ranks alphabetically."""
+    return [entry for entry, _place in ranked(query)]
+
+
+def ranked(query: str) -> list[tuple[Entry, int]]:
+    """The hits with their rank: exact name, start of a word, title, any text."""
     phrase = normalize(bounded(query))
     words = phrase.split()
     if not words:
         return []
-    found = [entry for entry in catalog() if all(word in entry.text for word in words)]
-    return sorted(found, key=lambda entry: (_rank(entry, phrase, words), normalize(entry.label), entry.id))
+    found = [(entry, _rank(entry, phrase, words)) for entry in catalog() if all(word in entry.text for word in words)]
+    return sorted(found, key=lambda item: (item[1], normalize(item[0].label), item[0].id))

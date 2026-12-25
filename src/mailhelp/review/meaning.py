@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from .search import fold
@@ -117,6 +118,9 @@ did do does have has had will would should can could this that it its from by wi
 nachste naechste nachsten naechsten letzte letzten diese dieser diesen kommende kommenden woche wochen monat monate
 jahr heute morgen gestern bald next last this coming week weeks month months year today tomorrow yesterday soon
 """.split())
+
+
+@lru_cache(maxsize=65536)
 def concept(word: str) -> str:
     """The concept of a folded word: its group, the group of a known part, or its base form."""
     for candidate in (word, base(word)):
@@ -130,6 +134,8 @@ def _split(text: str) -> tuple[set[str], list[str]]:
     """The groups of the known phrases of a text, and its other words."""
     folded, found = fold(text), set()
     for phrase in _PHRASES:
+        if phrase not in folded:  # 10.7.3: a plain look first; an archive has few phrases and many sentences
+            continue
         pattern = rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])"
         if re.search(pattern, folded):
             found.add(f"g{_INDEX[phrase]}")

@@ -62,6 +62,15 @@ CATALOG = {
     "In der Vorschau wird kein Kalender gelesen.": "The preview reads no calendar.",
     "Direkt aus deinen Kalendern": "Straight from your calendars",
     "Stand: {time}": "As of {time}",
+    "Alle Bereiche": "All areas",
+    "Alle {count} Treffer in {area}": "All {count} hits in {area}",
+    "Treffer {first} bis {last} von {count}": "Hits {first} to {last} of {count}",
+    "Ähnliche Schreibweise": "Similar spelling",
+    "Sinngleich": "Same meaning",
+    "Diesen Bereich gibt es für dich nicht. Es wurde nichts durchsucht.":
+        "This area is not available to you. Nothing was searched.",
+    "Auf dieses Postfach hast du keinen Zugriff mehr. Es wurde nichts durchsucht.":
+        "You no longer have access to this mailbox. Nothing was searched.",
     "Persönliche Ansicht": "Personal view",
     "Eigene Ansicht": "Own view",
     "Ansicht · Darstellung, Navigation und Startseite": "View · display, navigation and start page",
