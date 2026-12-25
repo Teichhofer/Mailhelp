@@ -6,7 +6,17 @@ Geprüft für Mailhelp 10.0.
 - Halte Prompts/Modelle/LLM-Parameter in `prompts.yaml` und `decisions_prompts.yaml`,
   Themen in `topics.yaml` und `irrelevant_topics.yaml`, Anwendungseinstellungen in
   `config.yaml`, Instanzmodus in `operator.yaml` und Geheimnisse außerhalb des Codes.
-- Verwende lesbare JSON-Dateien für den Zustand und separate JSONL-Logs.
+- Verwende lesbare JSON-Dateien für den Zustand und separate JSONL-Logs. Schreibe
+  Zustandsdateien atomar, halte bestehende Daten bei Upgrades über saubere
+  Schema-Versionierung ohne Datenverlust lesbar und dokumentiere bei inkompatiblen
+  Formaten den Rückkehrpfad.
+- Führe neue externe Abhängigkeiten nur nach Rücksprache ein, pinne sie deterministisch
+  in den Lock-Dateien (`requirements.lock`, `requirements-lint.lock`,
+  `requirements-mutation.lock`) und prüfe die Lauffähigkeit unter Windows 11 und
+  Linux-Docker.
+- Pflege alle neuen und geänderten Oberflächentexte zweisprachig auf Deutsch und
+  Englisch (`src/mailhelp/i18n/en_catalog/`) und aktualisiere bei Versions- oder
+  Dokumentationsänderungen auch den Hilfe-Index (`src/mailhelp/helpdocs/`).
 - Erzwinge vor jedem Schreibzugriff auf Kalender- oder Aufgabendienste (Google Kalender,
   Google Tasks, Outlook, Microsoft To Do, CalDAV, Apple Erinnerungen, Notion, Todoist)
   eine ausdrückliche, versionsbezogene Bestätigung über Telegram oder die authentifizierte
@@ -27,6 +37,9 @@ Geprüft für Mailhelp 10.0.
   Lasttests trennt das Werkzeug selbst, die Abdeckung bleibt vollständig), die Browsersuite mit
   `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` (rund 8 Minuten). Python- und
   Browserprüfung laufen nie gleichzeitig, weil die Zeitmessungen sonst unzuverlässig werden.
+- Änderungen an der Weboberfläche müssen Desktop und Mobilgeräte (inkl. Tippflächen
+  ab 44 px), Hell- und Dunkelmodus, Tastatur-/Screenreader-Bedienung, CSP- und
+  Formulargrenzen sowie 100 % JavaScript-Block-Abdeckung in `ui_tests/` einhalten.
 - Umgehe die Vorgabe nicht durch Coverage-Ausschlüsse oder wirkungslose Tests.
 - Prüfe Erfolgsfälle, Fehlerfälle, Wiederholungen, Neustarts und Autorisierung.
 - Automatisierte Tests verwenden simulierte externe Dienste und synthetische Daten.
@@ -42,6 +55,10 @@ Geprüft für Mailhelp 10.0.
   Update aller installierten Host-Programme und Systempakete (`apt-get update && apt-get upgrade -y`,
   inkl. `nginx`-Binary-Prüfung und Kontrolle von `/var/run/reboot-required`) durchzuführen
   und im Serverhandbuch/Betriebsnachweis zu protokollieren.
+- Prüfe vor jedem Docker-Build auf dem Server den freien Speicherplatz (`df -h`),
+  bereinige ungenutzten Build-Cache und halte als Rückkehrpunkte die aktive Version
+  sowie die letzten zwei Vorversionen vor; ältere ungenutzte Images nur nach Inventur
+  kontrolliert entfernen und niemals aktive Daten oder Sicherungen unbesehen löschen.
 - Bei jedem Deployment sind auch geänderte Landingpages und deren Unterseiten (`landing/`, etwa
   Datenschutz und Nutzungsbedingungen) zu veröffentlichen: veröffentlichtes Release mit
   `python -m devtools.landing_release compare` gegen den Git-Stand abgleichen und bei Abweichung ein
