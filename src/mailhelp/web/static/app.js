@@ -170,6 +170,26 @@ function mailhelpText(text) {
       .catch(offline);
   }
 
+  // 10.7.2: a card that asks a provider comes after the page; without an answer its link stays.
+  function loadCards() {
+    document.querySelectorAll("[data-fragment]").forEach(function (card) {
+      card.setAttribute("aria-busy", "true");
+      fetch(card.dataset.fragment, { cache: "no-store", credentials: "same-origin" })
+        .then(function (response) {
+          if (!response.ok || response.redirected) throw new Error("not loaded");
+          return response.text();
+        })
+        .then(function (html) {
+          var fresh = new DOMParser().parseFromString(html, "text/html").body.firstElementChild;
+          card.replaceChildren.apply(card, Array.from(fresh.childNodes));
+        })
+        .catch(function () { card.querySelector("summary .meta").textContent = card.dataset.failed; })
+        .then(function () { card.removeAttribute("aria-busy"); });
+    });
+  }
+  loadCards();
+  document.addEventListener("mailhelp:updated", loadCards);
+
   // 9.10.5: after the session ends, the page shows no more data and asks for nothing more.
   function expire() {
     expired = true;

@@ -23,6 +23,8 @@ class ProfileView(BaseModel):
     theme: Theme = "auto"
     # 10.7.1 (AP 48): names of the menu entries in the own order; empty for the standard menu.
     navigation: list[Name] = Field(default_factory=list, max_length=50)
+    # 10.7.2 (AP 46): the cards of the start page in the own order; ``None`` for the standard, empty for none.
+    cards: list[Name] | None = Field(default=None, max_length=20)
     # Idempotency keys of the latest changes: a repeated submission changes nothing.
     handled: list[str] = Field(default_factory=list, max_length=MAX_HANDLED)
 

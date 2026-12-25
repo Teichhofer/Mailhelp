@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.7.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.7.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.7.2 stellt die Startseite aus persönlichen Karten zusammen, mit Vorschau und Weg zurück zur Standardansicht.
 
 Version 10.7.1 lässt dich die Navigation auf Desktop und Telefon in eine eigene Reihenfolge bringen.
 

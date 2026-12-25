@@ -28,7 +28,7 @@ from ..review.views import Overview, ReviewViews, SystemStatus
 from ..runtime import update_check, watchdog
 from ..runtime.diagnostics import DiagnosticResult
 from ..support import connection_health
-from . import gap_report, personal_view
+from . import gap_report, home_cards, personal_view
 from .activity_site import ActivitySite
 from .app import WebApp
 from .archive_questions_site import ArchiveQuestionsSite
@@ -42,7 +42,6 @@ from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
 from .context_site import ContextSite
-from .day_overview import DayOverview
 from .event_context_site import EventContextSite
 from .experience import ExperienceSite
 from .follow_up_site import FollowUpSite
@@ -162,6 +161,7 @@ class MailhelpSite:
         self.context = ContextSite(self)
         # 10.7.0: the personal view of each profile (Planung 10.7)
         self.personal = ViewSite(self)
+        self.home_cards = home_cards.HomeCards(self)
         # 9.11.3: personal instructions to the AI, versioned per mailbox
         self.instructions_page = InstructionsSite(self, Instructions(views.store))
         self.mailbox_add = MailboxAddSite(self)
@@ -506,10 +506,11 @@ class MailhelpSite:
         """9.8.9: changes when a notice of this session appears, changes its kind or disappears."""
         return digest(self.banners(session))
 
-    def open_fingerprint(self, overview: Overview, session: WebSession, day: DayOverview | None = None) -> str:
-        """The open decisions or the day overview (9.10.6) change, or a notice appears or disappears."""
-        day = day if day is not None else self.review.day.build(overview)
-        return f"{overview.fingerprint}-{day.digest}-{self.problem_digest(session)}"
+    def open_fingerprint(self, overview: Overview, session: WebSession, cards: str | None = None) -> str:
+        """The open decisions or a card of this person (9.10.6, 10.7.2) change, or a notice (dis)appears."""
+        if cards is None:
+            cards = self.home_cards.build(home_cards.chosen(self.personal.view(session)), overview, session)[1]
+        return f"{overview.fingerprint}-{cards}-{self.problem_digest(session)}"
 
 
 __all__ = ["FORM_TYPE", "MailhelpSite", "PAIR_COOKIE", "SESSION_COOKIE"]

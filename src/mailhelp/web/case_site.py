@@ -128,7 +128,7 @@ class CaseSite:
     # --- pages ------------------------------------------------------------------------------------
 
     def page(self, request: Request, session: WebSession, problem: str = "", status: int = 200) -> Response:
-        state, zone = self.state(), self.zone()
+        state = self.state()
         csrf = self.site.auth.csrf_token(session.id)
         parts = [page_head(tr(TITLE), tr("Übersicht"),
                            tr(LEAD),
@@ -136,8 +136,7 @@ class CaseSite:
         if problem:
             parts.append(notice(problem, "warn"))
         parts.append(f'<p class="meta">{e(tr(BOUNDS))} <a href="/projekte">{e(tr("Projekte"))}</a></p>')
-        views = sorted((self.view(case) for case in state.cases.values()), key=_order)
-        rows = "".join(self._summary(item, zone) for item in views)
+        rows = "".join(self.rows(state))
         parts.append(f'<section class="card"><h2>{e(tr("Laufende Vorgänge"))}</h2>'
                      + (f'<ul class="case-list">{rows}</ul>' if rows else
                         f'<p class="meta">{e(tr(EMPTY))}'
@@ -149,6 +148,12 @@ class CaseSite:
                          f'<p class="meta">{e(tr(OFFERED))}</p>'
                          f'<ul class="case-list">{items}</ul></section>')
         return Response.html(status, layout(tr(TITLE), "".join(parts), active="/"))
+
+    def rows(self, state: CaseState | None = None) -> list[str]:
+        """Every case as one list item, the most urgent first; also for the start page (10.7.2)."""
+        zone = self.zone()
+        views = sorted((self.view(case) for case in (state or self.state()).cases.values()), key=_order)
+        return [self._summary(item, zone) for item in views]
 
     def _summary(self, view: CaseView, zone: ZoneInfo) -> str:
         deadline = view.deadline

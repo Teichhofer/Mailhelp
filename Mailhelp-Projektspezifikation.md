@@ -6272,3 +6272,19 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   wird mit Sitzung, CSRF-Token, Revision und Idempotenzschlüssel.
 - **Telefonleiste:** die ersten vier Einträge; fehlt „Offen“ darunter, belegt es den vierten Platz.
 - Tests: `tests/web/test_personal_navigation_107.py`, `ui_tests/test_ui_personal_view_107.py`.
+
+## 10.7.2 – AP 46 – Die Startseite aus persönlichen Karten zusammenstellen
+
+- **Zustand:** `cards` im Profil der persönlichen Ansicht: `null` für die Standardansicht (nur „Heute“), sonst die
+  Namen der eingeblendeten Karten in ihrer Reihenfolge; eine leere Liste blendet alle aus.
+- **Karten (`web/home_cards.py`):** `tag`, `woche`, `vorgaenge`, `kalender`, `probleme`. Eine ausgeblendete Karte wird
+  nicht gebaut. Die Liste der offenen Entscheidungen, die seitenweiten Hinweise und die Navigation sind keine Karten
+  und lassen sich nicht ausblenden.
+- **Kalenderkarte:** Die Startseite enthält nur den Rahmen; `app.js` lädt den Inhalt über `/startseite/kalender`
+  (heute und morgen). Die Antwort gilt fünf Minuten, eine unvollständige eine Minute, und nur für dieselben Kalender
+  und Tage. Endet die Sitzung während des Lesens, wird nichts gezeigt. Ohne JavaScript bleibt der Link zum Kalender.
+- **Bedienung (`/ansicht/startseite`):** Entwurf in der Adresse, Vorschau ohne Anbieterabfrage, Speichern und
+  Zurücksetzen mit Sitzung, CSRF-Token, Revision und Idempotenzschlüssel.
+- **Aktualisierung:** Der Fingerabdruck der Startseite enthält die eingeblendeten Karten; ändert sich eine, erneuert
+  sich die offene Seite an Ort und Stelle.
+- Tests: `tests/web/test_personal_start_107.py`, `ui_tests/test_ui_personal_start_107.py`.

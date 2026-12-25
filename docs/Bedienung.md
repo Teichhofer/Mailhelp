@@ -867,6 +867,20 @@ immer einen Platz. Kommt mit einer neuen Version ein Menüpunkt hinzu, steht er 
 **Standardreihenfolge wiederherstellen** bringt die ursprüngliche Navigation mit ihren Gruppen zurück. Die Reihenfolge
 ändert nicht, welche Seiten du öffnen darfst.
 
+### Startseite anpassen
+
+Ab 10.7.2 wählst du mit **Startseite anpassen** (unter **Ansicht** oder am Ende der Startseite), welche Karten auf der
+Startseite stehen und in welcher Reihenfolge. Es gibt **Heute**, **Die nächsten sieben Tage**, **Vorgänge**,
+**Kalender heute und morgen** und **Probleme**. Zu Beginn steht dort nur **Heute**.
+
+**Einblenden** und **Ausblenden** ändern den Entwurf, Pfeile und Griff die Reihenfolge; die **Vorschau** darunter zeigt
+das Ergebnis. **Startseite speichern** übernimmt es für alle deine Geräte, **Standardansicht wiederherstellen** nimmt es
+zurück. Beides ändert keine Mails, Vorschläge oder Einträge.
+
+Die offenen Entscheidungen und wichtige Hinweise, etwa eine abgelaufene Anmeldung, stehen immer auf der Startseite. Die
+Kalenderkarte liest deine Kalender, sobald die Startseite offen ist, und zeigt den Stand höchstens fünf Minuten lang.
+Ist sie ausgeblendet, fragt die Startseite keinen Kalender ab.
+
 ## Sprache
 
 Am Ende der Navigation wechselt der Link „English“ beziehungsweise „Deutsch“ die Sprache der

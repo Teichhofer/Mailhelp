@@ -53,8 +53,9 @@ def _button(path: str, parameter: str, order: Sequence[str], index: int, directi
 def rows(path: str, parameter: str, order: Sequence[str], labels: dict[str, str], focus: str = "",
          extra: dict[str, str] | None = None) -> str:
     """The list in its order; *extra* is trusted markup after the buttons of a row."""
+    kind = "arrange-row with-extra" if extra else "arrange-row"
     items = "".join(
-        f'<li class="arrange-row" data-key="{e(name)}"><span class="arrange-handle" aria-hidden="true">⠿</span>'
+        f'<li class="{kind}" data-key="{e(name)}"><span class="arrange-handle" aria-hidden="true">⠿</span>'
         f'<span class="arrange-name">{e(labels[name])}</span>'
         + "".join(_button(path, parameter, order, index, direction, labels[name], focus) for direction in ARROWS)
         + (extra or {}).get(name, "") + "</li>"

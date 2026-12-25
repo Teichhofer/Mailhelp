@@ -223,6 +223,16 @@ def render_week(week: WeekOverview) -> str:
     return "".join(parts)
 
 
+def render_card(week: WeekOverview) -> str:
+    """10.7.2: the same week as the body of a card on the start page; only days with something on them."""
+    parts = [_group(tr("Datenlücken"), week.gaps), _group(tr("Überfällig"), week.overdue)]
+    for entry in week.days:
+        label = tr("Heute") if entry.date == week.days[0].date else tr(WEEKDAYS[entry.date.weekday()])
+        rows = tuple(row for group in GROUPS for row in getattr(entry, group))
+        parts.append(_group(f"{label}, {day(entry.date)}", rows))
+    return f'<div class="day-groups">{"".join(parts)}</div>' if any(parts) else ""
+
+
 class WeekSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
@@ -244,4 +254,5 @@ class WeekSite:
         return Response.html(200, layout(tr("Sieben Tage"), render_week(self.build()), active="/"))
 
 
-__all__ = ["DAYS", "WeekDay", "WeekOverview", "WeekSite", "build_week", "event_days", "render_week", "summary"]
+__all__ = ["DAYS", "WeekDay", "WeekOverview", "WeekSite", "build_week", "event_days", "render_card",
+           "render_week", "summary"]

@@ -1495,6 +1495,9 @@ th a, .table-scroll td > a { display: inline-flex; align-items: center; min-heig
 .arrange { list-style: none; margin: 0 0 12px; padding: 0; }
 .arrange-row { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 0;
   border-bottom: 1px solid var(--border); background: var(--surface); }
+.arrange-row.with-extra { flex-wrap: wrap; justify-content: flex-end; }
+.arrange-row.with-extra .arrange-name { flex: 1 1 160px; }
+@media (max-width: 480px) { .arrange-row.with-extra .arrange-name { flex-basis: calc(100% - 40px); } }
 .arrange-row.moving { background: var(--accent-soft); outline: 2px solid var(--accent); }
 .arrange-name { flex: 1 1 auto; min-width: 0; hyphens: auto; overflow-wrap: anywhere; font-weight: 600; }
 .arrange-row .button { min-width: 44px; justify-content: center; text-align: center; }

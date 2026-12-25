@@ -1,4 +1,4 @@
-"""10.7.0 (Planung 10.7, AP 47 and 48): ``/ansicht`` – the personal view of the signed-in profile.
+"""10.7.0 (Planung 10.7, AP 46 to 48): ``/ansicht`` – the personal view of the signed-in profile.
 
 Every change is a POST with session and CSRF token, the revision the form was shown with and an idempotency
 key. It changes only how pages look, never what a session may open.
@@ -10,7 +10,7 @@ from urllib.parse import parse_qs
 
 from ..domain.personal_view import ProfileView, Theme
 from ..i18n import msg, tr
-from . import arrange, personal_view
+from . import arrange, home_cards, personal_view
 from .auth import WebSession
 from .forms import post_form
 from .http import Request, Response
@@ -33,10 +33,15 @@ if TYPE_CHECKING:
 PATH = "/ansicht"
 ACTION = PATH + "/aktion"
 NAVIGATION_PATH = PATH + "/navigation"
+START_PATH = PATH + "/startseite"
+# The page a saved change returns to.
+BACK = {"navigation": NAVIGATION_PATH, "cards": START_PATH, "cards_standard": START_PATH}
 TITLE = msg("Ansicht")
 LEAD = msg("Wie Mailhelp für dich aussieht. Die Auswahl gilt für deine Anmeldung auf allen Geräten.")
 NAVIGATION_LEAD = msg("Die Menüpunkte in deiner Reihenfolge. Auf dem Telefon stehen die ersten vier in der Leiste "
                       "unten, die übrigen unter „Mehr“.")
+START_LEAD = msg("Welche Karten auf der Startseite stehen und in welcher Reihenfolge.")
+ALWAYS = msg("Die offenen Entscheidungen und wichtige Hinweise stehen immer auf der Startseite, auch ohne Karte.")
 THEMES = {"auto": (msg("Automatisch"), msg("folgt der Einstellung deines Geräts, auch wenn sie sich ändert")),
           "light": (msg("Hell"), msg("immer heller Hintergrund")),
           "dark": (msg("Dunkel"), msg("immer dunkler Hintergrund"))}
@@ -51,6 +56,7 @@ class ViewSite:
         self.site = site
         site.app.route("GET", PATH, site.signed_in(self.page))
         site.app.route("GET", NAVIGATION_PATH, site.signed_in(self.navigation))
+        site.app.route("GET", START_PATH, site.signed_in(self.start))
         site.app.route("POST", ACTION, site.signed_in(self.action))
 
     def view(self, session: WebSession) -> ProfileView:
@@ -65,7 +71,9 @@ class ViewSite:
             parts.append(notice(tr("Gespeichert."), "ok"))
         parts.append(self._themes(view, csrf))
         parts.append(f'<section class="card"><h2>{e(tr("Navigation"))}</h2><p>{e(tr(NAVIGATION_LEAD))}</p>'
-                     f'<p><a class="button" href="{NAVIGATION_PATH}">{e(tr("Navigation anordnen"))}</a></p></section>')
+                     f'<p><a class="button" href="{NAVIGATION_PATH}">{e(tr("Navigation anordnen"))}</a></p></section>'
+                     f'<section class="card"><h2>{e(tr("Startseite"))}</h2><p>{e(tr(START_LEAD))}</p>'
+                     f'<p><a class="button" href="{START_PATH}">{e(tr("Startseite anpassen"))}</a></p></section>')
         return Response.html(status, layout(tr(TITLE), "".join(parts), active="/einstellungen"))
 
     @staticmethod
@@ -106,13 +114,47 @@ class ViewSite:
                                   reihenfolge="", revision=view.revision) if view.navigation else "") + "</section>")
         return Response.html(200, layout(tr("Navigation anordnen"), "".join(parts), active="/einstellungen"))
 
+    def start(self, request: Request, session: WebSession) -> Response:
+        """10.7.2: the cards of the start page as the address names them, with a preview; a draft until saved."""
+        view, csrf = self.view(session), self.site.auth.csrf_token(session.id)
+        values = parse_qs(request.query, max_num_fields=5)
+        shown, named = home_cards.draft(request, view)
+        labels = {name: str(tr(label)) for name, label in home_cards.CARDS.items()}
+
+        def change(name: str, label: str, order: list[str]) -> str:
+            href = arrange.address(START_PATH, "karten", order)
+            return (f'<a class="button small" href="{e(href)}">{e(label)}'
+                    f'<span class="visually-hidden"> {e(labels[name])}</span></a>')
+
+        parts = [page_head(tr("Startseite anpassen"), tr(TITLE), tr(START_LEAD), back=(PATH, tr(TITLE)))]
+        if named and shown != home_cards.chosen(view):
+            parts.append(notice(tr("Entwurf – noch nicht gespeichert."), "info"))
+        elif values.get("gespeichert") == ["1"]:
+            parts.append(notice(tr("Gespeichert."), "ok"))
+        parts.append(f'<section class="card"><h2>{e(tr("Eingeblendet"))}</h2>'
+                     + (arrange.rows(START_PATH, "karten", shown, labels, values.get("fokus", [""])[0], extra={
+                         name: change(name, tr("Ausblenden"), [other for other in shown if other != name])
+                         for name in shown}) if shown else f'<p class="meta">{e(tr("Keine Karte."))}</p>'))
+        hidden = [name for name in home_cards.CARDS if name not in shown]
+        if hidden:
+            parts.append(f'<h2>{e(tr("Ausgeblendet"))}</h2><ul class="arrange">' + "".join(
+                f'<li class="arrange-row"><span class="arrange-name">{e(labels[name])}</span>'
+                f'{change(name, tr("Einblenden"), [*shown, name])}</li>' for name in hidden) + "</ul>")
+        parts.append(post_form(ACTION, csrf, "", tr("Startseite speichern"), primary=True, action="cards",
+                               karten=",".join(shown), revision=view.revision)
+                     + (post_form(ACTION, csrf, "", tr("Standardansicht wiederherstellen"), action="cards_standard",
+                                  revision=view.revision) if view.cards is not None else "") + "</section>")
+        cards, _digest = self.site.home_cards.build(shown, self.site.overview(), session, preview=True)
+        parts.append(f'<section aria-labelledby="vorschau"><h2 id="vorschau">{e(tr("Vorschau"))}</h2>{cards}'
+                     f'<p class="meta">{e(tr(ALWAYS))}</p></section>')
+        return Response.html(200, layout(tr("Startseite anpassen"), "".join(parts), active="/einstellungen"))
+
     def action(self, request: Request, session: WebSession, form: dict[str, str]) -> Response:
         problem = personal_view.change(self.site.views.store, personal_view.profile(self.site.auth, session), form,
                                        lambda view: self._apply(view, form))
         if problem is not None:
             return self.page(request, session, problem, 409)
-        back = {"navigation": NAVIGATION_PATH}.get(form.get("action", ""), PATH)
-        return Response.redirect(back + "?gespeichert=1")
+        return Response.redirect(BACK.get(form.get("action", ""), PATH) + "?gespeichert=1")
 
     @staticmethod
     def _apply(view: ProfileView, form: dict[str, str]) -> str | None:
@@ -128,6 +170,13 @@ class ViewSite:
             chosen = arrange.names(form.get("reihenfolge", ""), standard)
             order = [entry_name(href) for href in arranged(chosen)] if chosen else []
             view.navigation = [] if order == [entry_name(href) for href in arranged([])] else order
+            return None
+        if form.get("action") == "cards":
+            cards = arrange.names(form.get("karten", ""), home_cards.CARDS)
+            view.cards = None if cards == list(home_cards.STANDARD) else cards
+            return None
+        if form.get("action") == "cards_standard":
+            view.cards = None
             return None
         return tr("Unbekannte Aktion.")
 

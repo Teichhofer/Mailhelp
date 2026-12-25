@@ -11,12 +11,12 @@ from ..processing.attachments import AttachmentCache, download_name
 from ..review import CommandKind
 from ..review.filters import matches
 from ..review.proposal_evaluation import get_learning_run_hint, sender_hint_for_sender
-from . import correction
+from . import correction, home_cards
 from . import open_toolbar as tools
 from .actions import confirm_remove_page
 from .auth import WebSession
 from .command_cards import CommandCards
-from .day_overview import DaySource, render_day
+from .day_overview import DaySource
 from .http import Request, Response
 from .pages import e
 from .proposal_evaluation_pages import learning_run_hint_banner
@@ -42,6 +42,9 @@ def refresh_target(request: Request) -> str:
     return (request.path + (f"?{request.query}" if request.query else "")).split("#", 1)[0]
 
 
+ARRANGE = '<p class="meta"><a href="/ansicht/startseite">{text}</a></p>'
+
+
 class ReviewSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
@@ -56,7 +59,9 @@ class ReviewSite:
         selected = choice.filter
         overview = self.site.overview()
         # 9.10.6: built from the whole overview; the tool row narrows only the list below.
-        day = self.day.build(overview)
+        # 10.7.2: the cards this person chose, in the own order.
+        shown, digest = self.site.home_cards.build(home_cards.chosen(self.site.personal.view(session)), overview,
+                                                   session)
         total = len(overview.open) + len(overview.relevance)
         def include(view: ProposalView) -> bool:
             # Only the attachment filter needs the mail; reading it for every card cost ~1 ms each.
@@ -86,7 +91,7 @@ class ReviewSite:
                                               min_rejections=min_rejections)
         hint_banner = learning_run_hint_banner(learning_hint, csrf) if learning_hint else ""
         # 9.8.9: problems are page-wide notices; the list reloads when one appears or disappears.
-        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session, day))
+        overview = replace(overview, fingerprint=self.site.open_fingerprint(overview, session, digest))
         # 9.10.9: every open card can be edited in place; saving makes a new version to confirm separately.
         stored = {(proposal.source_mail_id, proposal.id): proposal for proposal in self.site.global_search.proposals()}
         inline = self.site.inline_editing.card(stored, csrf)
@@ -100,9 +105,10 @@ class ReviewSite:
             editor=inline,
         )
         page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
-                             before=hint_banner + ("" if choice.narrowed else render_day(day))
+                             before=hint_banner + ("" if choice.narrowed else shown)
                              + tools.toolbar("/offen", choice),
-                             after=cards.detached(references), display=display)
+                             after=cards.detached(references) + ARRANGE.format(text=e(tr("Startseite anpassen"))),
+                             display=display)
         return Response.html(200, page)
 
     def _result_notice(self, request: Request, session: WebSession) -> tuple[str | None, str]:

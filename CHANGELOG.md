@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.7.2 – AP 46 – Die Startseite aus persönlichen Karten zusammenstellen
+
+- Unter „Ansicht“ stellst du die Startseite aus Karten zusammen: Heute, die nächsten sieben Tage, Vorgänge, Kalender heute und morgen, Probleme. Reihenfolge und Auswahl gelten auf allen Geräten.
+- Eine Vorschau zeigt den Entwurf vor dem Speichern, und die Standardansicht lässt sich jederzeit wiederherstellen.
+- Offene Entscheidungen und wichtige Hinweise stehen immer auf der Startseite. Ausgeblendete Karten lesen keinen Kalender.
+
 ## 10.7.1 – AP 48 – Navigation individuell sortieren
 
 - Unter „Ansicht“ lassen sich die Menüpunkte in eine eigene Reihenfolge bringen: mit Schaltflächen, Tastatur oder durch Ziehen. Änderungen sind bis zum Speichern ein Entwurf.

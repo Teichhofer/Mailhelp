@@ -1748,6 +1748,18 @@
   "title": "Navigation anordnen"
  },
  {
+  "id": "bedienung/startseite-anpassen",
+  "path": [
+   "Alltagsbedienung",
+   "Ansicht",
+   "Startseite anpassen"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.7.2 wählst du mit **Startseite anpassen** (unter **Ansicht** oder am Ende der Startseite), welche Karten auf der\nStartseite stehen und in welcher Reihenfolge. Es gibt **Heute**, **Die nächsten sieben Tage**, **Vorgänge**,\n**Kalender heute und morgen** und **Probleme**. Zu Beginn steht dort nur **Heute**.\n\n**Einblenden** und **Ausblenden** ändern den Entwurf, Pfeile und Griff die Reihenfolge; die **Vorschau** darunter zeigt\ndas Ergebnis. **Startseite speichern** übernimmt es für alle deine Geräte, **Standardansicht wiederherstellen** nimmt es\nzurück. Beides ändert keine Mails, Vorschläge oder Einträge.\n\nDie offenen Entscheidungen und wichtige Hinweise, etwa eine abgelaufene Anmeldung, stehen immer auf der Startseite. Die\nKalenderkarte liest deine Kalender, sobald die Startseite offen ist, und zeigt den Stand höchstens fünf Minuten lang.\nIst sie ausgeblendet, fragt die Startseite keinen Kalender ab.",
+  "title": "Startseite anpassen"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Alltagsbedienung",

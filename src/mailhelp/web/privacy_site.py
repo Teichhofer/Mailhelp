@@ -144,7 +144,7 @@ class PrivacySite:
         """10.7.0: the own view only; whether another profile has one is not shown."""
         changed = self.site.personal.view(session).revision > 0
         return card(tr("Persönliche Ansicht"), [
-            row(tr("Eigene Ansicht"), tr("Ansicht · Darstellung und Reihenfolge der Navigation"), Count(int(changed)),
+            row(tr("Eigene Ansicht"), tr("Ansicht · Darstellung, Navigation und Startseite"), Count(int(changed)),
                 tr("Bis zur nächsten Änderung")),
         ])
 

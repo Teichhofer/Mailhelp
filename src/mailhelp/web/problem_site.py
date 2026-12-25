@@ -1,7 +1,7 @@
 """One read-only view over the same role-filtered notices and mail groups."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 
 from ..i18n import tr
@@ -20,6 +20,11 @@ class ProblemSite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
         site.app.route("GET", "/probleme", site.signed_in(self.index))
+
+    def unclear(self) -> list[dict[str, Any]]:
+        """Mails with an entry whose writing failed or is not proven."""
+        return [item for item in self.site.archive.queries.items()
+                if {"uncertain", "verifying", "failed"} & set(item["statuses"])]
 
     def index(self, request: Request, session: WebSession) -> Response:
         site = self.site
@@ -43,10 +48,9 @@ class ProblemSite:
             cfg = site.archive.configuration
             if cfg:
                 parts.append(report(cfg.active, site.views.store, True))
-            for item in queries.items():
-                if {"uncertain", "verifying", "failed"} & set(item["statuses"]):
-                    parts.append(f'<p><a href="/mail/{e(item["id"])}">' + e(tr("Eintragung prüfen"))
-                                 + " · " + e(item["subject"]) + "</a></p>")
+            for item in self.unclear():
+                parts.append(f'<p><a href="/mail/{e(item["id"])}">' + e(tr("Eintragung prüfen"))
+                             + " · " + e(item["subject"]) + "</a></p>")
         title = tr("Problemübersicht")
         body = page_head(title, tr("Einblicke"), tr("Ursachen und nächste Schritte"))
         body += "".join(parts) or "<p>" + e(tr("Keine aktuellen Probleme in dieser Ansicht.")) + "</p>"

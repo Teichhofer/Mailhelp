@@ -128,6 +128,12 @@ def period(view: str, anchor: date, zone: str) -> CalendarPeriod:
     return CalendarPeriod("week" if view == "week" else "month", anchor, zone, days, lower, upper)
 
 
+def days_from(first: date, number: int, zone: str) -> CalendarPeriod:
+    """10.7.2: *number* days in a row from *first*, for the card of the start page."""
+    days = tuple(first + timedelta(days=offset) for offset in range(number))
+    return CalendarPeriod("week", first, zone, days, bounds(first, zone)[0], bounds(days[-1], zone)[1])
+
+
 def step(shown: CalendarPeriod, count: int) -> date | None:
     """The chosen date *count* weeks or months away; the day is limited to the length of the target month."""
     if shown.view == "week":
@@ -191,5 +197,5 @@ def offsets(day: date, zone: str) -> tuple[str, str]:
 
 
 __all__ = ["FIRST_YEAR", "LAST_YEAR", "VIEWS", "CalendarItem", "CalendarPeriod", "CalendarSourceResult", "ItemState",
-           "Segment", "SourceStatus", "View", "count", "item_of", "layout_days", "offset_label", "offsets", "order",
-           "period", "step"]
+           "Segment", "SourceStatus", "View", "count", "days_from", "item_of", "layout_days",
+           "offset_label", "offsets", "order", "period", "step"]

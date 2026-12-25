@@ -1748,6 +1748,18 @@
   "title": "Arranging the navigation"
  },
  {
+  "id": "bedienung/startseite-anpassen",
+  "path": [
+   "Everyday operation",
+   "View",
+   "Customising the start page"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.7.2 **Customise start page** (under **View** or at the end of the start page) lets you choose which cards are on the start page and in which order. You can choose **Today**, **The next seven days**, **Cases**, **Calendar today and tomorrow** and **Problems**. Without a choice of your own only **Today** is there.\n\n**Show** and **Hide** change the draft, the arrows and the handle its order; the **Preview** below shows the result. **Save start page** applies it to all your devices, **Restore standard view** takes it back. Neither changes any emails, proposals or entries.\n\nOpen decisions and important notices, such as an expired sign-in, are always on the start page. The calendar card reads your calendars as soon as the start page is open and shows the same answer for at most five minutes. When it is hidden, the start page asks no calendar.",
+  "title": "Customising the start page"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Everyday operation",

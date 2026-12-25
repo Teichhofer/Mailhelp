@@ -563,6 +563,14 @@ From 10.7.1 you put the menu entries in your own order under **View** with **Arr
 
 On the phone the first four entries are in the bar at the bottom, the others under **More**. **Open** always keeps a place there. When a new version adds a menu entry, it stands at the end of your list. **Restore standard order** brings back the original navigation with its groups. The order does not change which pages you may open.
 
+### Customising the start page <!-- mailhelp-id:bedienung/startseite-anpassen -->
+
+From 10.7.2 **Customise start page** (under **View** or at the end of the start page) lets you choose which cards are on the start page and in which order. You can choose **Today**, **The next seven days**, **Cases**, **Calendar today and tomorrow** and **Problems**. Without a choice of your own only **Today** is there.
+
+**Show** and **Hide** change the draft, the arrows and the handle its order; the **Preview** below shows the result. **Save start page** applies it to all your devices, **Restore standard view** takes it back. Neither changes any emails, proposals or entries.
+
+Open decisions and important notices, such as an expired sign-in, are always on the start page. The calendar card reads your calendars as soon as the start page is open and shows the same answer for at most five minutes. When it is hidden, the start page asks no calendar.
+
 ## Language <!-- mailhelp-id:bedienung/sprache -->
 
 The “English” or “Deutsch” link at the end of the navigation changes the interface language for
