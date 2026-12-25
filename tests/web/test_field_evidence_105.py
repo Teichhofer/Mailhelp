@@ -263,3 +263,42 @@ def test_a_card_without_evidence_shows_no_block(letter):
     view = next(item for item in letter.site.views.overview().open if item.proposal_id == "umzug")
     assert 'class="field-evidence"' in proposal_card(view)
     assert 'class="field-evidence"' not in proposal_card(replace(view, field_evidence=()))
+
+
+# --- 10.5.6: false contradictions found by a real model run ------------------------------------------------------
+
+@pytest.mark.parametrize(("text", "found"), [
+    # A time stamp with seconds (a forwarded header) is no time of day.
+    ("Datum: Mon, 2 Nov 2026 08:00:00 +0100", []),
+    # A time the text replaces is no second value.
+    ("beginnt erst um 10:30 Uhr statt um 09:30 Uhr", [(10, 30)]), ("at 5 pm instead of 4 pm", [(17, 0)]),
+    ("nicht mehr ab 9:00", []),
+])
+def test_time_stamps_and_replaced_times_are_no_times_of_day(text, found):
+    assert [mention.value for mention in text_facts(text, []).mentions if mention.kind == "time"] == found
+
+
+def test_the_ranges_of_the_text_and_their_ends():
+    assert text_facts("15:00-16:30 Uhr: Fr. Kranz, 16:30-18:00 Uhr: Hr. Muster", []).ranges == {
+        (15, 0): frozenset({(16, 30)}), (16, 30): frozenset({(18, 0)})}
+    assert text_facts("von 14 bis 18 Uhr, from 9 to 12", []).ranges == {(14, 0): frozenset({(18, 0)}),
+                                                                       (9, 0): frozenset({(12, 0)})}
+    assert text_facts("Am 6.11. - 8.11. und 2026-09-30", []).ranges == {}
+
+
+def test_regression_the_end_of_a_range_is_no_contradiction_of_an_event_without_a_date():
+    # 11_recurring: "jeden Montag von 13:00 bis 14:00 Uhr"; the weekly event has no date, so no end either.
+    weekly = proposal(80, "woche", kind="event", title="IT-Sprechstunde", target="Familie", open_questions=["Wann?"],
+                      known_temporal_facts={"start_time": "13:00:00"})
+    assert states(weekly, "Ab sofort jeden Montag von 13:00 bis 14:00 Uhr im Raum 0.12.")[1] == ("time", "explicit")
+    # The range of another person still contradicts (the roster of K06 stays a documented limit).
+    assert states(lantern(), "Am 6.11.: 15:00-16:30 Uhr Fr. Kranz, 17:00-18:30 Uhr Hr. Muster.")[1] == (
+        "time", "conflict")
+
+
+def test_regression_a_forwarded_header_and_a_replaced_time_are_no_contradiction():
+    # 33_forwarded_invitation_please_add and 36_change_later_start.
+    forwarded = "Bitte eintragen.\n\nDatum: Mon, 2 Nov 2026 08:00:00 +0100\nDer Umzug ist am 6.11. um 17 Uhr."
+    assert states(lantern(), forwarded)[1] == ("time", "explicit")
+    assert states(lantern(), "Der Umzug am 6.11. beginnt erst um 17 Uhr statt um 16:30 Uhr.")[1] == (
+        "time", "explicit")

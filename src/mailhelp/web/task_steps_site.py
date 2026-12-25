@@ -33,7 +33,7 @@ SUFFIX = "/teilschritte"
 
 def suggested(proposal: Proposal) -> list[Subtask]:
     """The steps of the description and the evidence (10.5.1: lists and strung-together actions), from two on."""
-    return task_steps.subtasks(proposal.description, proposal.evidence)
+    return task_steps.subtasks(proposal.description, proposal.evidence, proposal.title)
 
 
 def next_key(steps: list[Subtask]) -> str:

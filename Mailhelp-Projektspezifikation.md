@@ -6138,3 +6138,15 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   und mit denen von 10.5. Gezählt werden Teilschritte, Schritte ohne Beleg in ihrer Quelle, Zuordnungen, falsche
   Zuordnungen, Rückfragen, gefundene Sollmails und weitere Belege; dazu Korrekturen je Feld an vier Terminpaaren.
   Kein Modellaufruf; keine Verhaltensänderung gegenüber 10.5.4.
+
+## 10.5.6 – Modelllauf zu 10.5 und Fehlalarme der Beleglage
+
+- **Beleglage (`review/field_evidence.py`):** `TextFacts.ranges` ordnet jedem Anfang einer Zeitspanne im Text
+  (`13:00 bis 14:00 Uhr`, `15:00-16:30`, `9 to 12`) ihre Enden zu; das Ende gehört zum Termin, dessen Uhrzeit der
+  Anfang ist, auch ohne Datum und Ende im Vorschlag. Uhrzeiten mit Sekunden (`08:00:00`) und Uhrzeiten nach
+  `statt`, `anstatt`, `anstelle von`, `nicht mehr`, `instead of`, `rather than`, `no longer` sind keine Nennungen.
+- **Teilschritte (`proposals/task_steps.py`):** `derive(description, evidence, title)`; ein Teil eines Satzes, dessen
+  Wörter nur aus dem Aufgabentitel und Füllwörtern (`erledigen`, `fristgerecht`, `complete`, `on time` …) bestehen,
+  ist kein Schritt. Analyse, Karte und Editor übergeben den Titel. Aufzählungen bleiben unverändert.
+- Nachweis: Modelllauf auf Korpus v5 (`quality-reports/v5-10.5.5-2026-12-25.json`), nachgerechnet in
+  `tests/evaluation/test_model_run_105.py`.

@@ -219,7 +219,7 @@ def _steps_notes(proposal: Proposal) -> tuple[str, ...]:
              tr("Dieser Dienst kennt keine Unteraufgaben: Die Teilschritte stehen als Liste im Text der Aufgabe.")]
     # Steps the user set are the user's; only derived ones can have been cut at the limit.
     if "subtasks" not in proposal.protected_fields:
-        omitted = task_steps.derive(proposal.description or "", proposal.evidence).omitted
+        omitted = task_steps.derive(proposal.description or "", proposal.evidence, proposal.title).omitted
         if omitted:
             notes.append(tr("Weitere {count} Teilschritte nicht übernommen (höchstens {limit}).",
                             count=omitted, limit=MAX_SUBTASKS))

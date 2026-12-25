@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.5.6 – Modelllauf zu 10.5 und Fehlalarme der Beleglage
+
+- Modelllauf auf Korpus v5 (OpenRouter, 264 Aufrufe, 0,095 USD, Bericht quality-reports/v5-10.5.5-2026-12-25.json): Qualitätsgate bestanden, Erkennung durch das Modell unverändert; eine bessere Modellqualität ist damit nicht nachgewiesen (keine Promptänderung).
+- Behoben: Die Beleglage meldete bei echten Modellausgaben sieben widersprüchliche Uhrzeiten, alle falsch. Das Ende einer Zeitspanne („von 13:00 bis 14:00 Uhr“) gehört jetzt auch bei wiederkehrenden Terminen ohne Datum zum Termin, Zeitstempel mit Sekunden („08:00:00“ im Kopf einer Weiterleitung) und ersetzte Uhrzeiten („statt um 09:30 Uhr“, „instead of“) zählen nicht mehr als zweite Uhrzeit. Übrig bleiben drei Fälle der bekannten Grenze.
+- Behoben: Teilschritte, die nur den Aufgabentitel wiederholen („Beantworten“ für „Anfrage beantworten“) oder nur sagen, die Aufgabe zu erledigen („fristgerecht erledigen“), entfallen; Aufzählungen bleiben unverändert.
+- Regressionstests mit den Wortlauten aus dem Lauf und ein Test, der die gespeicherten Modellausgaben ohne Modellaufruf nachrechnet (tests/evaluation/test_model_run_105.py).
+
 ## 10.5.5 – Gemeinsame Abnahme von KI-Qualität und persönlicher Intelligenz
 
 - Eine gemeinsame Abnahme (tests/evaluation/test_acceptance_105.py) wertet einen gemischten deutsch-englischen Beispielbestand zuerst mit den Regeln von 10.4 und dann mit denen von 10.5 aus: Archivfragen 1 → 6 von 6 gefunden, Teilschritte für 1 → 3 von 6 Aufgaben, kein Teilschritt ohne Beleg, eine richtige Zuordnung und eine Rückfrage durch das Kontextwissen, keine falsche; dazu Korrekturen je Feld.

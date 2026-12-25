@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.5.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.5.6 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.5.6 prüft 10.5 mit einem echten Modelllauf (docs/Release-10.5.md): Das Qualitätsgate besteht unverändert; die Beleglage meldet keine Fehlalarme mehr bei Zeitspannen, ersetzten Uhrzeiten und weitergeleiteten Mailköpfen (7 → 3 Widersprüche, die verbliebenen sind die bekannte Grenze), und Teilschritte, die nur die Aufgabe wiederholen, entfallen.
 
 Version 10.5.5 schließt die Reihe 10.5 mit einer gemeinsamen Abnahme ab (docs/Release-10.5.md): Ein gemischter deutsch-englischer Beispielbestand, ausgewertet mit dem Stand von 10.4 und mit den neuen Regeln, ergibt 6 statt 1 von 6 gefundenen Archivfragen, Teilschritte für 3 statt 1 Aufgabe ohne unbelegten Schritt und keine falsche Zuordnung durch das Kontextwissen. Eine Verbesserung mit einem echten Modell ist damit nicht nachgewiesen.
 

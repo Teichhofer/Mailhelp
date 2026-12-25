@@ -7,6 +7,10 @@ form (German) or begins with a known verb (English); otherwise the sentence is n
 kaufen" stays one task). Steps repeated between the list, the description and the evidence count once. At most
 ``MAX_SUBTASKS`` steps are taken; how many more there were is reported, never silently dropped.
 
+10.5.6: a step of a sentence that only repeats the task ("Antwort prüfen und beantworten" for "Anfrage
+beantworten") or says nothing but to do it ("fristgerecht erledigen") is no step; a real model run on the
+evaluation corpus produced both. List items keep their wording as before.
+
 The texts are untrusted: they are only split with fixed patterns; nothing is interpreted or followed. Mailhelp's
 own source block of a description (sender, subject, mail date, link) is never read for steps.
 """
@@ -30,6 +34,11 @@ _ARTICLES = re.compile(r"^(?:das|die|der|den|dem|ein|eine|einen|the|a|an)\s+", r
 # Lowercase words ending like a German verb form that are none.
 _NOT_VERBS = frozenset({"zusammen", "morgen", "einen", "keinen", "diesen", "jeden", "allen", "eigenen", "unten",
                         "oben", "innen", "außen", "neben", "gegen", "ihnen", "denen", "wegen", "trotzdem", "seien"})
+# Words that alone say only to do the task, not what to do.
+_FILLER = frozenset({"erledigen", "fristgerecht", "rechtzeitig", "pünktlich", "sofort", "umgehend", "bald", "machen",
+                     "tun", "es", "das", "alles", "do", "complete", "it", "this", "that", "on", "in", "time",
+                     "promptly", "finish", "handle", "done", "everything"})
+_WORD = re.compile(r"[a-zäöüß]+")
 _ENGLISH_VERBS = frozenset({
     "fill", "complete", "sign", "send", "return", "bring", "pay", "book", "call", "buy", "submit", "print", "have",
     "get", "check", "upload", "register", "ask", "pick", "take", "write", "read", "prepare", "hand", "drop", "scan",
@@ -85,10 +94,17 @@ def actions(sentence: str) -> list[str]:
     return [_title(part) for part in parts]
 
 
-def derive(description: str, evidence: str = "") -> Steps:
+def _empty(step: str, task: frozenset[str]) -> bool:
+    """A step that only repeats the task's title or only says to do it."""
+    words = set(_WORD.findall(step.casefold()))
+    return words <= task | _FILLER
+
+
+def derive(description: str, evidence: str = "", title: str = "") -> Steps:
     """The steps of a task from its description and its evidence; fewer than two steps are none."""
     found: list[Step] = []
     seen: list[str] = []
+    task = frozenset(_WORD.findall(title.casefold()))
 
     def add(title: str, source: str) -> None:
         key = _fold(title)
@@ -105,17 +121,18 @@ def derive(description: str, evidence: str = "") -> Steps:
         for sentence in _SENTENCE.split(text):
             if ITEM.match(sentence) or _OWN.match(sentence):
                 continue
-            for title in actions(sentence):
-                add(title, sentence)
+            for step in actions(sentence):
+                if not _empty(step, task):
+                    add(step, sentence)
     if len(found) < 2:
         return Steps()
     return Steps(tuple(found[:MAX_SUBTASKS]), max(0, len(found) - MAX_SUBTASKS))
 
 
-def subtasks(description: str, evidence: str = "") -> list[Subtask]:
+def subtasks(description: str, evidence: str = "", title: str = "") -> list[Subtask]:
     """The derived steps as the steps of a proposal, keyed ``s1``, ``s2``, … in order."""
     return [Subtask(key=f"s{number}", title=step.title, source=step.source)
-            for number, step in enumerate(derive(description, evidence).steps, start=1)]
+            for number, step in enumerate(derive(description, evidence, title).steps, start=1)]
 
 
 __all__ = ["ITEM", "MAX_SUBTASKS", "Step", "Steps", "actions", "derive", "subtasks"]

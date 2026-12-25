@@ -13,6 +13,11 @@ The mail text is untrusted: it is only searched with fixed patterns and a few li
 expressions the analysis named), once per stored mail; only short passages are kept. No passage is shown once its
 source is gone (removed text, or a sent message whose release was revoked) – the state remains, the passage does
 not. No percentage is ever shown: a state is a checked statement, not an estimate.
+
+10.5.6, after a real model run on the evaluation corpus found only false contradictions: the end of a range
+("von 13:00 bis 14:00 Uhr") belongs to the event that starts at its beginning, also while the event has no date
+yet; a time with seconds ("08:00:00" in a forwarded header) is a time stamp, no time of day; and a time the text
+replaces ("statt um 09:30 Uhr", "instead of 9 am") is no second value.
 """
 from __future__ import annotations
 
@@ -61,7 +66,8 @@ _DATES = (
     re.compile(r"(?<![a-zäöü])" + _MONTH + r"\s+(?P<day>\d{1,2})(?:st|nd|rd|th)?(?![\d])", re.IGNORECASE),
 )
 _TIMES = (
-    re.compile(r"(?<![\d.:])(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)(?![\d])"),
+    # Not followed by seconds: "08:00:00" is a time stamp (a forwarded header), no time of day.
+    re.compile(r"(?<![\d.:])(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)(?!\d|:\d)"),
     re.compile(r"(?<![\d.:])(?P<hour>[01]?\d|2[0-3])(?:\.(?P<minute>[0-5]\d))?\s*Uhr(?![a-zäöü])", re.IGNORECASE),
     # The first time of a range: "von 14 bis 18 Uhr", "9–12 Uhr".
     re.compile(r"(?<![\d.:])(?P<hour>[01]?\d|2[0-3])(?:[:.](?P<minute>[0-5]\d))?"
@@ -69,6 +75,15 @@ _TIMES = (
     re.compile(r"(?<![\d.:])(?P<hour>1[0-2]|0?[1-9])(?::(?P<minute>[0-5]\d))?\s*(?P<half>[ap])\.?\s?m\.?(?![a-z])",
                re.IGNORECASE),
 )
+
+
+# A range of times: its end belongs to the event that starts at its beginning.
+_RANGE = re.compile(r"(?<![\d.:])(?P<hour>[01]?\d|2[0-3])(?:[:.](?P<minute>[0-5]\d))?\s*(?:Uhr\s*)?"
+                    r"(?:bis|-|–|to|until)\s*(?P<end_hour>[01]?\d|2[0-3])(?:[:.](?P<end_minute>[0-5]\d))?(?![\d])",
+                    re.IGNORECASE)
+# The words before a time the text replaces.
+_REPLACED = re.compile(r"(?:statt|anstatt|anstelle von|nicht mehr|instead of|rather than|no longer)\s+"
+                       r"(?:um\s+|at\s+|ab\s+|from\s+)?$", re.IGNORECASE)
 
 
 def fold(text: str) -> str:
@@ -93,6 +108,8 @@ class TextFacts:
     phrases: Mapping[str, str] = field(default_factory=dict)
     # Proposal id -> the start and end of its event; such a time is no contradiction of another proposal.
     claimed: Mapping[str, tuple[datetime, ...]] = field(default_factory=dict)
+    # The start of a range of times in the text -> the ends of its ranges.
+    ranges: Mapping[tuple[int, int], frozenset[tuple[int, int]]] = field(default_factory=dict)
 
 
 UNREADABLE = TextFacts(False)
@@ -146,6 +163,8 @@ def text_facts(text: str | None, proposals: Iterable[Proposal]) -> TextFacts:
                 value = _date(match) if kind == "date" else _time(match)
                 if value is None or (kind, value) in seen or len(mentions) == MAX_MENTIONS:
                     continue
+                if kind == "time" and _REPLACED.search(text[max(0, match.start() - 20):match.start()]):
+                    continue
                 seen.add((kind, value))
                 mentions.append(Mention(kind, value, _snippet(text, match.start(), match.end())))
     phrases: dict[str, str] = {}
@@ -160,7 +179,12 @@ def text_facts(text: str | None, proposals: Iterable[Proposal]) -> TextFacts:
             passage = _passage(text, key) or _parts(text, phrase or "")
             if passage:
                 phrases[key] = passage
-    return TextFacts(True, tuple(mentions), phrases, claimed)
+    ranges: dict[tuple[int, int], set[tuple[int, int]]] = {}
+    for match in _RANGE.finditer(text):
+        start = (int(match["hour"]), int(match["minute"] or 0))
+        ranges.setdefault(start, set()).add((int(match["end_hour"]), int(match["end_minute"] or 0)))
+    return TextFacts(True, tuple(mentions), phrases, claimed,
+                     {start: frozenset(ends) for start, ends in ranges.items()})
 
 
 def _parts(text: str, phrase: str) -> str:
@@ -242,7 +266,7 @@ def _time_field(proposal: Proposal, facts: TextFacts, zone: ZoneInfo) -> FieldEv
     value = _clock_of(proposal, zone)
     if value is None:
         return FieldEvidence("time", "missing")
-    own = _clock(_instants(proposal), zone) | {value}
+    own = _clock(_instants(proposal), zone) | {value} | facts.ranges.get(value, frozenset())
     others_claimed = _clock((moment for pid, moments in facts.claimed.items() if pid != proposal.id
                              for moment in moments), zone)
     found = _found(facts, "time", value)

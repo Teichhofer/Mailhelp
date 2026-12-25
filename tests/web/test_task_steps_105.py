@@ -226,3 +226,30 @@ def test_the_editor_suggests_the_steps_of_the_sentence_and_all_of_them_can_be_di
     after = current(web)
     assert after.subtasks == [] and after.version == 3
     assert (after.title, after.description, after.due) == (before.title, before.description, before.due)
+
+
+# --- 10.5.6: steps a real model run produced that are none ---------------------------------------------------
+
+def test_regression_a_step_that_repeats_the_task_or_only_says_to_do_it_is_none():
+    # 21_jimdo_inquiry and K19_two_tasks_sign_return of the evaluation corpus, as the model described them.
+    answer = "Anfrage einer Kindergruppe für eine Hofführung im Oktober prüfen und beantworten."
+    assert [step.title for step in task_steps.derive(answer).steps] == [
+        "Anfrage einer Kindergruppe für eine Hofführung im Oktober prüfen", "Beantworten"]
+    assert task_steps.derive(answer, title="Jimdo-Anfrage zur Hofführung beantworten").steps == ()
+    assert task_steps.derive("Den Vertrag unterzeichnen und fristgerecht erledigen.",
+                             title="Mietvertrag unterschreiben").steps == ()
+    assert [step.title for step in task_steps.derive("Sign the form and return it on time.").steps] == [
+        "Sign the form", "Return it on time"]
+    assert task_steps.derive("Sign the form and complete it on time.").steps == ()
+    # Real steps stay, and so do the items of a list.
+    assert titles(f"Bitte {SENTENCE}.") == STEPS
+    assert [step.title for step in task_steps.derive(f"Bitte {SENTENCE}.", title="Formular abgeben").steps] == STEPS
+    assert [step.title for step in task_steps.derive("- Beantworten\n- Erledigen", title="Beantworten").steps] == [
+        "Beantworten", "Erledigen"]
+
+
+def test_regression_the_analysis_and_the_editor_leave_out_such_steps():
+    answer = "Anfrage prüfen und beantworten."
+    proposals = builder().build([task(title="Anfrage beantworten", description=answer)], [])
+    assert proposals[0].subtasks == []
+    assert builder().build([task(title="Anmeldung", description=answer)], [])[0].subtasks != []

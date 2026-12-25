@@ -164,7 +164,9 @@ des Vorschlags direkt auf der Karte.
 - **≈ abgeleitet, nicht wörtlich im Text:** Mailhelp hat den Wert erschlossen, etwa aus „nächsten Freitag“.
 - **⚠ widersprüchlich:** Die Mail nennt noch einen anderen Wert, etwa eine zweite Uhrzeit, oder zusammengeführte
   Mails widersprechen sich. Die geschlossene Karte trägt dann den Hinweis *⚠ Uhrzeit widersprüchlich*. Die Endzeit
-  des Termins und die Uhrzeiten anderer Vorschläge derselben Mail zählen nicht als Widerspruch.
+  des Termins, das Ende einer Zeitspanne wie *13:00 bis 14:00 Uhr*, eine ersetzte Uhrzeit (*statt um 9:30 Uhr*),
+  Zeitstempel mit Sekunden aus dem Kopf einer weitergeleiteten Mail und die Uhrzeiten anderer Vorschläge derselben
+  Mail zählen nicht als Widerspruch.
 - **– nicht genannt:** Die Angabe fehlt.
 - **✎ von dir eingetragen:** Du hast den Wert geändert oder gewählt, und die Mail belegt ihn nicht allein. Ändert eine
   Korrektur nur die Uhrzeit, bleiben die Hinweise zu den anderen Angaben, wie sie waren.
@@ -278,7 +280,8 @@ freigibst – eine geänderte Liste macht die frühere Freigabe ungültig.
 Ab 10.5.1 erkennt Mailhelp Teilschritte auch im Fließtext: Reiht ein Satz mehrere Tätigkeiten aneinander –
 etwa *Formular ausfüllen, unterschreiben lassen und bis Freitag abgeben* –, schlägt schon die Analyse sie als
 Teilschritte vor. Das geschieht nach festen Regeln ohne zusätzlichen Modellaufruf; eine einfache Aufgabe bleibt
-ungeteilt, und ein Schritt, der schon in einer Aufzählung steht, kommt nur einmal vor. Vor der Freigabe nennt die
+ungeteilt, und ein Schritt, der schon in einer Aufzählung steht, kommt nur einmal vor. Ein Teil, der nur die
+Aufgabe selbst wiederholt oder nur sagt, sie zu erledigen (*fristgerecht erledigen*), ist kein Teilschritt. Vor der Freigabe nennt die
 Karte, wie der Zieldienst die Schritte anlegt. Höchstens 20 Schritte werden übernommen; die Karte nennt die Zahl
 der übrigen. „Alle Teilschritte verwerfen“ auf der Seite der Teilschritte entfernt die Liste, die Aufgabe selbst
 bleibt.
