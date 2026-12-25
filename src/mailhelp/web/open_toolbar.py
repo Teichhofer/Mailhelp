@@ -16,7 +16,7 @@ from ..i18n import msg, tr
 from ..review.commands import CommandKind
 from ..review.filters import FILTERS
 from ..review.views import ProposalView, RelevanceView
-from .pages import e
+from .pages import e, technical
 
 SORTS = {
     "neu": msg("Neueste Mail zuerst"),
@@ -130,7 +130,8 @@ def toolbar(path: str, view: OpenView) -> str:
                                 tr(SORTS[view.sort]) if view.sort != "neu" else "",
                                 tr('gruppiert') if view.group else "") if text]
     state = f' <span class="open-more-state">({e(", ".join(active))})</span>' if active else ""
-    return (
+    return technical(
+        tr("Filtern, suchen und sortieren"),
         f'<div class="open-toolbar"><nav class="filter-chips" aria-label="{tr("Schnellfilter")}">' + chips + "</nav>"
         f'<details class="open-more" open data-open-more{" data-set" if active else ""}>'
         f"<summary>{tr('Suchen und sortieren')}{state}</summary>"
@@ -144,7 +145,8 @@ def toolbar(path: str, view: OpenView) -> str:
         f'<label class="open-group"><input type="checkbox" name="gruppe" value="{GROUP}"'
         f"{' checked' if view.group else ''}> {tr('Nach Bearbeitungsbedarf gruppieren')}</label>"
         f'<button class="button primary" type="submit">{tr("Anzeigen")}</button>'
-        f'<a class="button link" href="{e(path)}">{tr("Zurücksetzen")}</a></form></details></div>'
+        f'<a class="button link" href="{e(path)}">{tr("Zurücksetzen")}</a></form></details></div>',
+        opened=view.narrowed or bool(active),
     )
 
 

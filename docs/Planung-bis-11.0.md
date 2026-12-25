@@ -85,7 +85,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [46](Planung-10.7.md#ap-46) | 10.7.2 | Die Startseite aus persönlichen Karten zusammenstellen | Umgesetzt |
 | [51](Planung-10.7.md#ap-51) | 10.7.3 | Tippfehler tolerieren und Treffer nach Relevanz ordnen | Umgesetzt |
 | [50](Planung-10.7.md#ap-50) | 10.7.4 | Suchanfragen und Filter persönlich speichern | Umgesetzt |
-| [58](Planung-10.7.md#ap-58) | 10.7.5 | Eine vereinfachte Bedienung anbieten | Offen |
+| [58](Planung-10.7.md#ap-58) | 10.7.5 | Eine vereinfachte Bedienung anbieten | Umgesetzt |
 | [59](Planung-10.8.md#ap-59) | 10.8.0 | Ein durchsuchbares Dokumentenarchiv aufbauen | Offen |
 | [63](Planung-10.8.md#ap-63) | 10.8.1 | Dokumente automatisch kategorisieren | Offen |
 | [64](Planung-10.8.md#ap-64) | 10.8.2 | Dokumentversionen erkennen und vergleichbar machen | Offen |

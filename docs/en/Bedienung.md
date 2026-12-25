@@ -571,6 +571,14 @@ From 10.7.2 **Customise start page** (under **View** or at the end of the start 
 
 Open decisions and important notices, such as an expired sign-in, are always on the start page. The calendar card reads your calendars as soon as the start page is open and shows the same answer for at most five minutes. When it is hidden, the start page asks no calendar.
 
+### Simplified view <!-- mailhelp-id:bedienung/vereinfachte-ansicht -->
+
+From 10.7.5 **Switch to the simplified view** (under **View**) shortens Mailhelp. The menu then only contains **Open**, **Calendar**, **Problems** and **Search**. The start page has the card **Today** above the open decisions. Filters, how a value is backed and quotes from the email are folded and open with a click.
+
+What a decision depends on always stays in sight: title, time, target, version, consequences and warnings. Your rights and every confirmation stay the same, too.
+
+The way back is **Complete view** at the end of the navigation on every page, on a phone under **More**, and there **Switch to the complete view**. Your own navigation and your start page are then back as you arranged them.
+
 ## Language <!-- mailhelp-id:bedienung/sprache -->
 
 The “English” or “Deutsch” link at the end of the navigation changes the interface language for

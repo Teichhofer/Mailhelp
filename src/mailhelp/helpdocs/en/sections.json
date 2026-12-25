@@ -1760,6 +1760,18 @@
   "title": "Customising the start page"
  },
  {
+  "id": "bedienung/vereinfachte-ansicht",
+  "path": [
+   "Everyday operation",
+   "View",
+   "Simplified view"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.7.5 **Switch to the simplified view** (under **View**) shortens Mailhelp. The menu then only contains **Open**, **Calendar**, **Problems** and **Search**. The start page has the card **Today** above the open decisions. Filters, how a value is backed and quotes from the email are folded and open with a click.\n\nWhat a decision depends on always stays in sight: title, time, target, version, consequences and warnings. Your rights and every confirmation stay the same, too.\n\nThe way back is **Complete view** at the end of the navigation on every page, on a phone under **More**, and there **Switch to the complete view**. Your own navigation and your start page are then back as you arranged them.",
+  "title": "Simplified view"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Everyday operation",

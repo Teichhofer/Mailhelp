@@ -43,6 +43,8 @@ class ProfileView(BaseModel):
     navigation: list[Name] = Field(default_factory=list, max_length=50)
     # 10.7.2 (AP 46): the cards of the start page in the own order; ``None`` for the standard, empty for none.
     cards: list[Name] | None = Field(default=None, max_length=20)
+    # 10.7.5 (AP 58): the reduced view; navigation and cards above stay stored for the complete one.
+    simple: bool = False
     searches: list[SavedSearch] = Field(default_factory=list, max_length=MAX_SEARCHES)
     # Idempotency keys of the latest changes: a repeated submission changes nothing.
     handled: list[str] = Field(default_factory=list, max_length=MAX_HANDLED)

@@ -1760,6 +1760,18 @@
   "title": "Startseite anpassen"
  },
  {
+  "id": "bedienung/vereinfachte-ansicht",
+  "path": [
+   "Alltagsbedienung",
+   "Ansicht",
+   "Vereinfachte Ansicht"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.7.5 schaltest du unter **Ansicht** mit **Vereinfachte Ansicht einschalten** auf eine kürzere Bedienung um. Das\nMenü enthält dann nur **Offen**, **Kalender**, **Probleme** und **Suche**. Auf der Startseite steht die Karte **Heute**\nüber den offenen Entscheidungen. Filter, Beleglage und Zitate aus der Mail sind zugeklappt und öffnen sich mit einem\nKlick.\n\nWas für eine Entscheidung wichtig ist, bleibt immer sichtbar: Titel, Zeit, Ziel, Version, Folgen und Warnungen. Auch\ndeine Rechte und jede Bestätigung bleiben gleich.\n\nZurück kommst du auf jeder Seite über **Vollständige Ansicht** am Ende der Navigation, auf dem Telefon unter **Mehr**,\nund dort mit **Vollständige Ansicht einschalten**. Deine eigene Navigation und deine Startseite sind dann wieder da,\nwie du sie eingerichtet hast.",
+  "title": "Vereinfachte Ansicht"
+ },
+ {
   "id": "bedienung/sprache",
   "path": [
    "Alltagsbedienung",

@@ -156,7 +156,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/diagnose` | Diagnose und Diagnosebericht | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/diagnose/bericht` | Diagnosebericht herunterladen | [Fehlerbehebung](Fehlerbehebung.md) |
 | `/push/kanaele` | Bestätigte Übernahme der Web-Push-Kanäle | [Release 6.8](archiv/Release-6.8.md) |
-| `/ansicht` | Persönliche Ansicht: Darstellung hell, dunkel oder automatisch (seit 10.7.0) | [Bedienung](Bedienung.md) |
+| `/ansicht` | Persönliche Ansicht: Darstellung hell, dunkel oder automatisch (seit 10.7.0), vereinfachte Ansicht (seit 10.7.5) | [Bedienung](Bedienung.md) |
 | `/ansicht/navigation` | Menüpunkte in eigener Reihenfolge (seit 10.7.1) | [Bedienung](Bedienung.md) |
 | `/ansicht/startseite` | Karten der Startseite wählen und anordnen (seit 10.7.2) | [Bedienung](Bedienung.md) |
 | `/suche/gespeichert` | Suche speichern, umbenennen und löschen (seit 10.7.4) | [Bedienung](Bedienung.md) |

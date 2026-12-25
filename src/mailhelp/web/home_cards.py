@@ -49,6 +49,11 @@ def chosen(view: ProfileView) -> list[str]:
     return list(STANDARD) if view.cards is None else arrange.names(",".join(view.cards), CARDS)
 
 
+def displayed(view: ProfileView) -> list[str]:
+    """10.7.5: what the start page shows: the reduced view has the standard cards, the own choice stays stored."""
+    return list(STANDARD) if view.simple else chosen(view)
+
+
 def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 

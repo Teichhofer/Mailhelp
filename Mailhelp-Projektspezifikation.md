@@ -6320,3 +6320,17 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
 - **Änderungen:** `POST /suche/gespeichert` (`save`, `rename`, `delete`) mit Sitzung, CSRF-Schutz, Versionsprüfung und
   Idempotenzschlüssel. Der Schlüssel ist die Kennung der neuen Suche, eine Wiederholung legt nichts doppelt an.
 - Tests: `tests/web/test_saved_searches_107.py`, `ui_tests/test_ui_saved_search_107.py`.
+
+## 10.7.5 – AP 58 – Eine vereinfachte Bedienung anbieten
+
+- **Schalter:** `simple` je Profil in `web-personal-views.json`, geändert über `POST /ansicht/aktion` (`simple`) mit Sitzung,
+  CSRF-Schutz, Versionsprüfung und Idempotenzschlüssel. Standard ist die vollständige Ansicht.
+- **Menü:** Offen, Kalender, Probleme, Suche in fester Reihenfolge, dazu auf jeder Seite der Weg zur vollständigen
+  Ansicht. `navigation` und `cards` bleiben gespeichert und gelten nach dem Zurückschalten unverändert.
+- **Startseite:** die Karten des Standards über den offenen Entscheidungen.
+- **Zugeklappt** (`pages.technical`): Such- und Filterzeile der offenen Entscheidungen, Beleglage und Zitat eines
+  Vorschlags, Einzelheiten der Verarbeitungslücken. Eine benutzte Filterzeile ist geöffnet.
+- **Nie zugeklappt:** Titel, Zeit, Ziel, Version, Zuständigkeit und Sicherheit, Widersprüche, Folgen, Warnungen und
+  Formulare.
+- **Rechte:** unverändert. Jede Seite bleibt über ihre Adresse nach denselben Regeln erreichbar oder gesperrt.
+- Tests: `tests/web/test_simple_view_107.py`, `ui_tests/test_ui_simple_view_107.py`.

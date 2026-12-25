@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.7.5 – AP 58 – Eine vereinfachte Bedienung anbieten
+
+- Unter „Ansicht“ gibt es eine vereinfachte Ansicht: Das Menü zeigt nur Offen, Kalender, Probleme und Suche, Filter und Belege sind zugeklappt.
+- Titel, Zeit, Ziel, Version, Folgen und Warnungen bleiben vor jeder Bestätigung sichtbar. Rechte und Bestätigungen ändern sich nicht.
+- Der Weg zurück steht auf jeder Seite. Die eigene Navigation und die Karten der Startseite bleiben gespeichert.
+
 ## 10.7.4 – AP 50 – Suchanfragen und Filter persönlich speichern
 
 - Suchen lassen sich unter eigenem Namen speichern, öffnen, umbenennen und löschen. Gespeichert wird nur die Abfrage, kein Treffer.

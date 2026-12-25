@@ -881,6 +881,20 @@ Die offenen Entscheidungen und wichtige Hinweise, etwa eine abgelaufene Anmeldun
 Kalenderkarte liest deine Kalender, sobald die Startseite offen ist, und zeigt den Stand höchstens fünf Minuten lang.
 Ist sie ausgeblendet, fragt die Startseite keinen Kalender ab.
 
+### Vereinfachte Ansicht
+
+Ab 10.7.5 schaltest du unter **Ansicht** mit **Vereinfachte Ansicht einschalten** auf eine kürzere Bedienung um. Das
+Menü enthält dann nur **Offen**, **Kalender**, **Probleme** und **Suche**. Auf der Startseite steht die Karte **Heute**
+über den offenen Entscheidungen. Filter, Beleglage und Zitate aus der Mail sind zugeklappt und öffnen sich mit einem
+Klick.
+
+Was für eine Entscheidung wichtig ist, bleibt immer sichtbar: Titel, Zeit, Ziel, Version, Folgen und Warnungen. Auch
+deine Rechte und jede Bestätigung bleiben gleich.
+
+Zurück kommst du auf jeder Seite über **Vollständige Ansicht** am Ende der Navigation, auf dem Telefon unter **Mehr**,
+und dort mit **Vollständige Ansicht einschalten**. Deine eigene Navigation und deine Startseite sind dann wieder da,
+wie du sie eingerichtet hast.
+
 ## Sprache
 
 Am Ende der Navigation wechselt der Link „English“ beziehungsweise „Deutsch“ die Sprache der

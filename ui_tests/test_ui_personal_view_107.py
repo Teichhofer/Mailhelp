@@ -17,7 +17,7 @@ def choose(page, mailhelp, label):
     page.goto(mailhelp.url + "/ansicht")
     page.get_by_role("radio", name=label).check()
     page.get_by_role("button", name="Darstellung speichern").click()
-    expect(page.get_by_text("Gespeichert.")).to_be_visible()
+    expect(page.get_by_text("Gespeichert.", exact=True)).to_be_visible()
 
 
 def test_only_the_automatic_display_follows_the_system(page, mailhelp):

@@ -509,7 +509,7 @@ class MailhelpSite:
     def open_fingerprint(self, overview: Overview, session: WebSession, cards: str | None = None) -> str:
         """The open decisions or a card of this person (9.10.6, 10.7.2) change, or a notice (dis)appears."""
         if cards is None:
-            cards = self.home_cards.build(home_cards.chosen(self.personal.view(session)), overview, session)[1]
+            cards = self.home_cards.build(home_cards.displayed(self.personal.view(session)), overview, session)[1]
         return f"{overview.fingerprint}-{cards}-{self.problem_digest(session)}"
 
 

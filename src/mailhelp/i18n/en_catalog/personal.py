@@ -19,10 +19,10 @@ CATALOG = {
         "Your view was changed in the meantime, for example on another device. Please check and save again.",
     "Darstellung, Navigation und Startseite.": "Display, navigation and start page.",
     "Darstellung, Navigation und Startseite": "Display, navigation and start page",
-    "Darstellung hell, dunkel oder automatisch; Dunkelmodus, Farben; Navigation und Menü anordnen; Karten der "
-    "Startseite":
-        "Light, dark or automatic display; dark mode, colours; arrange navigation and menu; cards of the "
-        "start page",
+    "Darstellung hell, dunkel oder automatisch (Dunkelmodus); Navigation, Menü und Karten der Startseite; "
+    "vereinfachte oder vollständige Ansicht":
+        "Light, dark or automatic display (dark mode); navigation, menu and cards of the start page; "
+        "simplified or complete view",
     "Gespeichert.": "Saved.",
     "Navigation": "Navigation",
     "Die Menüpunkte in deiner Reihenfolge. Auf dem Telefon stehen die ersten vier in der Leiste unten, die übrigen "
@@ -37,6 +37,22 @@ CATALOG = {
     "Standardreihenfolge wiederherstellen": "Restore standard order",
     "{name} nach oben, jetzt Stelle {place} von {total}": "Move {name} up, now place {place} of {total}",
     "{name} nach unten, jetzt Stelle {place} von {total}": "Move {name} down, now place {place} of {total}",
+    "Vollständige Ansicht": "Complete view",
+    "Bedienung": "Operation",
+    "Vollständige Ansicht einschalten": "Switch to the complete view",
+    "Vereinfachte Ansicht einschalten": "Switch to the simplified view",
+    "Die vereinfachte Ansicht zeigt nur Offen, Kalender, Probleme und Suche und klappt Fachdetails ein. "
+    "Deine Navigation und deine Startseite bleiben gespeichert.":
+        "The simplified view shows only Open, Calendar, Problems and Search and folds expert details. "
+        "Your navigation and your start page stay stored.",
+    "Du nutzt die vereinfachte Ansicht. In der vollständigen Ansicht sind deine Navigation und deine "
+    "Startseite wieder wie vorher.":
+        "You are using the simplified view. In the complete view your navigation and your start page are "
+        "back as they were.",
+    "Navigation und Startseite ordnest du für die vollständige Ansicht.":
+        "You arrange navigation and start page for the complete view.",
+    "Filtern, suchen und sortieren": "Filter, search and sort",
+    "Beleg aus der Mail": "Quote from the email",
     "Startseite": "Start page",
     "Startseite anpassen": "Customise start page",
     "Welche Karten auf der Startseite stehen und in welcher Reihenfolge.":

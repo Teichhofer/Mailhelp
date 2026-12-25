@@ -60,8 +60,10 @@ class ReviewSite:
         overview = self.site.overview()
         # 9.10.6: built from the whole overview; the tool row narrows only the list below.
         # 10.7.2: the cards this person chose, in the own order.
-        shown, digest = self.site.home_cards.build(home_cards.chosen(self.site.personal.view(session)), overview,
-                                                   session)
+        personal = self.site.personal.view(session)
+        shown, digest = self.site.home_cards.build(home_cards.displayed(personal), overview, session)
+        # 10.7.5: the reduced view has fixed cards, so there is nothing to arrange.
+        arrange = "" if personal.simple else ARRANGE.format(text=e(tr("Startseite anpassen")))
         total = len(overview.open) + len(overview.relevance)
         def include(view: ProposalView) -> bool:
             # Only the attachment filter needs the mail; reading it for every card cost ~1 ms each.
@@ -107,7 +109,7 @@ class ReviewSite:
         page = overview_page(overview, actions=cards.proposal, relevance_actions=cards.relevance,
                              before=hint_banner + ("" if choice.narrowed else shown)
                              + tools.toolbar("/offen", choice),
-                             after=cards.detached(references) + ARRANGE.format(text=e(tr("Startseite anpassen"))),
+                             after=cards.detached(references) + arrange,
                              display=display)
         return Response.html(200, page)
 

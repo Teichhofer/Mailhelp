@@ -63,7 +63,10 @@ NAVIGATION_ICONS = {
     "/geraete": "M7 2h10v20H7z M10 18h4",
     "/lernen": "M3 5h8v15H3z M13 5h8v15h-8z M5 9h4 M15 9h4",
     "/verbrauch": "M12 3a9 9 0 1 0 9 9h-9z M14 3.5A8 8 0 0 1 20.5 10H14z",
+    "/probleme": "M12 4l9 16H3z M12 10v4 M12 17h.01",
 }
+# 10.7.5: the entries of the reduced view; "Probleme" has no entry in the complete menu, where it belongs to "Status".
+SIMPLE_NAVIGATION = {"/": "Offen", "/kalender": msg("Kalender"), "/probleme": msg("Probleme"), "/suche": msg("Suche")}
 # 8.7.6: "Verbrauch" is the customer's page; operators reach it from the settings (no new link for them).
 STANDARD_ORDER = tuple(href for _title, routes in NAVIGATION_GROUPS for href in routes)
 CUSTOMER_NAVIGATION = frozenset({"/verbrauch"})
@@ -168,7 +171,8 @@ def _link(href: str, active: str | None, open_count: int, *, tab: bool = False) 
     if href == "/" and open_count:
         current += msg(' aria-describedby="offen-zahl"')
         badge = f'<span class="nav-count" aria-hidden="true">{open_count}</span>'
-    label = heading(TAB_LABELS.get(href, dict(NAVIGATION)[href]) if tab else dict(NAVIGATION)[href])
+    name = dict(NAVIGATION).get(href) or SIMPLE_NAVIGATION[href]
+    label = heading(TAB_LABELS.get(href, name) if tab else name)
     return f'<a href="{href}"{current}>{_icon(NAVIGATION_ICONS[href])}<span class="nav-label">{label}</span>{badge}</a>'
 
 
@@ -176,7 +180,12 @@ def _navigation(active: str | None) -> tuple[str, str]:
     """Sidebar (from 900 px), phone bar with "Mehr" (below 900 px); both work without JavaScript."""
     open_count = OPEN_DECISIONS.get()
     groups = []
-    own = arranged(order) if (order := VIEW.get()().navigation) else []
+    view = VIEW.get()()
+    if view.simple:
+        own = [href for href in SIMPLE_NAVIGATION if shown(href)]
+    else:
+        own = arranged(view.navigation) if view.navigation else []
+        active = "/status" if active == "/probleme" else active
     bar = phone_bar(own) if own else [href for href in TAB_BAR if shown(href)]
     rest = own or [href for href, _label in NAVIGATION if shown(href)]
     if own:
@@ -205,7 +214,11 @@ def _language_switch(*, personal: bool = True) -> str:
     10.7.0: a signed-in page (*personal*) also leads to the personal view.
     """
     other, name = (Locale.DE, "Deutsch") if current() == Locale.EN else (Locale.EN, "English")
-    view = f'<a href="/ansicht">{tr("Ansicht")}</a>' if personal else ""
+    view = ""
+    if personal:
+        # 10.7.5: the way back to the complete view is part of every page of the reduced one.
+        view = (f'<a href="/ansicht#bedienung">{tr("Vollständige Ansicht")}</a>' if VIEW.get()().simple
+                else f'<a href="/ansicht">{tr("Ansicht")}</a>')
     return (f'<p class="nav-language">{view}<a href="/sprache?wert={other.value}" lang="{other.value}" '
             f'hreflang="{other.value}">{tr(name)}</a></p>')
 
@@ -219,6 +232,17 @@ def page_head(title: str, section: str, intro: str = "", *, count: str = "",
     link = f'<p class="page-back"><a href="{e(back[0])}">← {e(back[1])}</a></p>' if back else ""
     return (f'<div class="page-heading">{link}<p class="eyebrow">{e(section)}</p><h1>{e(title)}{count}</h1>'
             + (f'<p class="page-intro">{e(intro)}</p>' if intro else "") + "</div>")
+
+
+def technical(summary: str, body: str, *, opened: bool = False) -> str:
+    """10.7.5: details for experts: shown as they are in the complete view, folded in the reduced one.
+
+    Only for what a decision does not depend on: consequences, target, version and warnings are never passed here.
+    """
+    if not body or not VIEW.get()().simple:
+        return body
+    return (f'<details class="disclosure technical"{" open" if opened else ""}><summary>{e(summary)}</summary>'
+            f"{body}</details>")
 
 
 def _scripts() -> str:

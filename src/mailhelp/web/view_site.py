@@ -42,6 +42,10 @@ NAVIGATION_LEAD = msg("Die Menüpunkte in deiner Reihenfolge. Auf dem Telefon st
                       "unten, die übrigen unter „Mehr“.")
 START_LEAD = msg("Welche Karten auf der Startseite stehen und in welcher Reihenfolge.")
 ALWAYS = msg("Die offenen Entscheidungen und wichtige Hinweise stehen immer auf der Startseite, auch ohne Karte.")
+SIMPLE_OFF = msg("Die vereinfachte Ansicht zeigt nur Offen, Kalender, Probleme und Suche und klappt Fachdetails ein. "
+                 "Deine Navigation und deine Startseite bleiben gespeichert.")
+SIMPLE_ON = msg("Du nutzt die vereinfachte Ansicht. In der vollständigen Ansicht sind deine Navigation und deine "
+                "Startseite wieder wie vorher.")
 THEMES = {"auto": (msg("Automatisch"), msg("folgt der Einstellung deines Geräts, auch wenn sie sich ändert")),
           "light": (msg("Hell"), msg("immer heller Hintergrund")),
           "dark": (msg("Dunkel"), msg("immer dunkler Hintergrund"))}
@@ -69,12 +73,24 @@ class ViewSite:
             parts.append(notice(problem, "warn"))
         elif parse_qs(request.query, max_num_fields=5).get("gespeichert") == ["1"]:
             parts.append(notice(tr("Gespeichert."), "ok"))
+        parts.append(self._mode(view, csrf))
         parts.append(self._themes(view, csrf))
+        if view.simple:
+            parts.append(notice(tr("Navigation und Startseite ordnest du für die vollständige Ansicht."), "info"))
         parts.append(f'<section class="card"><h2>{e(tr("Navigation"))}</h2><p>{e(tr(NAVIGATION_LEAD))}</p>'
                      f'<p><a class="button" href="{NAVIGATION_PATH}">{e(tr("Navigation anordnen"))}</a></p></section>'
                      f'<section class="card"><h2>{e(tr("Startseite"))}</h2><p>{e(tr(START_LEAD))}</p>'
                      f'<p><a class="button" href="{START_PATH}">{e(tr("Startseite anpassen"))}</a></p></section>')
         return Response.html(status, layout(tr(TITLE), "".join(parts), active="/einstellungen"))
+
+    @staticmethod
+    def _mode(view: ProfileView, csrf: str) -> str:
+        """10.7.5: the switch between the reduced and the complete view; it changes no right and no stored order."""
+        text = SIMPLE_ON if view.simple else SIMPLE_OFF
+        label = tr("Vollständige Ansicht einschalten") if view.simple else tr("Vereinfachte Ansicht einschalten")
+        return (f'<section class="card" id="bedienung"><h2>{e(tr("Bedienung"))}</h2><p>{e(tr(text))}</p>'
+                + post_form(ACTION, csrf, "", label, primary=view.simple, action="simple",
+                            simple="0" if view.simple else "1", revision=view.revision) + "</section>")
 
     @staticmethod
     def _themes(view: ProfileView, csrf: str) -> str:
@@ -163,6 +179,11 @@ class ViewSite:
             if theme is None:
                 return tr("Diese Darstellung gibt es nicht.")
             view.theme = theme
+            return None
+        if form.get("action") == "simple":
+            if form.get("simple") not in {"0", "1"}:
+                return tr("Unbekannte Aktion.")
+            view.simple = form["simple"] == "1"
             return None
         if form.get("action") == "navigation":
             # Only entries this role may see are kept; the standard order itself is not stored.

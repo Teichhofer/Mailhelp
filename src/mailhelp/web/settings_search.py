@@ -198,8 +198,8 @@ PAGES: tuple[tuple[str, str, str, str, str], ...] = (
         msg("Ansicht"),
         "System",
         "/ansicht",
-        msg("Darstellung hell, dunkel oder automatisch; Dunkelmodus, Farben; Navigation und Menü anordnen; "
-            "Karten der Startseite"),
+        msg("Darstellung hell, dunkel oder automatisch (Dunkelmodus); Navigation, Menü und Karten der Startseite; "
+            "vereinfachte oder vollständige Ansicht"),
     ),
     ("page:geraete", msg("Geräte"), "System", "/geraete", msg("Angemeldete Browser verwalten")),
     (

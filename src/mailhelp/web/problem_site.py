@@ -10,7 +10,7 @@ from .banners import digest
 from .failure_batch import group_panel
 from .gap_report import report
 from .http import Request, Response
-from .pages import e, layout, page_head
+from .pages import e, layout, page_head, technical
 
 if TYPE_CHECKING:
     from .site import MailhelpSite
@@ -47,7 +47,7 @@ class ProblemSite:
         if not selected:
             cfg = site.archive.configuration
             if cfg:
-                parts.append(report(cfg.active, site.views.store, True))
+                parts.append(technical(tr("Verarbeitungslücken"), report(cfg.active, site.views.store, True)))
             for item in self.unclear():
                 parts.append(f'<p><a href="/mail/{e(item["id"])}">' + e(tr("Eintragung prüfen"))
                              + " · " + e(item["subject"]) + "</a></p>")
@@ -56,4 +56,4 @@ class ProblemSite:
         body += "".join(parts) or "<p>" + e(tr("Keine aktuellen Probleme in dieser Ansicht.")) + "</p>"
         if selected:
             body += '<p><a href="/probleme">' + e(tr("Alle Probleme anzeigen")) + "</a></p>"
-        return Response.html(200, layout(title, body, active="/status"))
+        return Response.html(200, layout(title, body, active="/probleme"))

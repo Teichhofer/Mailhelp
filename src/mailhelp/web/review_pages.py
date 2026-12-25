@@ -20,7 +20,7 @@ from ..review.cards import sender_name
 from ..review.field_evidence import FIELD_LABELS, STATE_LABELS
 from ..review.views import MailView, Overview, ProposalView, RelevanceView
 from .actions import conflict_boxes
-from .pages import e, layout, notice, page_head
+from .pages import e, layout, notice, page_head, technical
 
 # Renders the action forms of a card (phase 6); None shows the card read-only.
 Actions = Callable[[ProposalView], str]
@@ -321,7 +321,8 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
                f'{tr("Beschreibung und Beleg")}</summary>'
                f'<p class="labels">{metadata}</p>{_field_evidence(view)}{_context_hints(view)}{description}{evidence}'
                f'</details>{editor}</div>'
-               if detail_link else _field_evidence(view) + _context_hints(view) + description + evidence + editor)
+               if detail_link else technical(tr("Beleglage"), _field_evidence(view)) + _context_hints(view)
+               + description + technical(tr("Beleg aus der Mail"), evidence) + editor)
     created = https_link(view.external_link)
     if view.can_remove:
         created_link = (f'<p class="card-links"><a class="button" '
