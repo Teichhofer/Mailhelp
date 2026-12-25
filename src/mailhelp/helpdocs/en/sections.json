@@ -1854,6 +1854,18 @@
   "title": "Global search"
  },
  {
+  "id": "bedienung/suchen-speichern",
+  "path": [
+   "Everyday operation",
+   "Failed Mails",
+   "Saving searches"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.7.4 **Period and order** narrows the search: emails count by the day they arrived, tasks by their due date and events by every day they take place. Entries without a date and settings are left out as soon as a period is chosen. With a period the search term may stay empty.\n\nBelow the hits, open **Save this search**, enter a name and choose **Save search**. Mailhelp remembers search term, area, mailbox, period and order, but no hit. A period such as “Next seven days” starts with today whenever you open it. A fixed date stays as it is.\n\nAll saved searches are listed on the empty **Search** page. A click on the name opens one; under **Change** you can rename or delete it. Your emails are not touched. If you lose access to the mailbox of a saved search, Mailhelp says so and searches no other one. Up to 50 searches are possible; other roles do not see yours.",
+  "title": "Saving searches"
+ },
+ {
   "id": "bedienung/eigene-werte-in-einer-kundeninstanz",
   "path": [
    "Everyday operation",

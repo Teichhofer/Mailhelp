@@ -1119,6 +1119,21 @@ Anführungszeichen suchst du eine genaue Wortfolge. Unter **Bereich** durchsuchs
 Einstellungen und blätterst mit **Weiter** und **Zurück** durch alle Treffer. Hast du auf ein Postfach keinen Zugriff
 mehr, sagt die Seite das und durchsucht nichts anderes.
 
+### Suchen speichern
+
+Ab 10.7.4 grenzt **Zeitraum und Sortierung** die Suche ein: Bei Mails zählt das Empfangsdatum, bei Aufgaben die Frist
+und bei Terminen jeder Tag, an dem sie stattfinden. Einträge ohne Datum und Einstellungen fehlen, sobald ein Zeitraum
+gewählt ist. Mit Zeitraum darf das Suchwort leer bleiben.
+
+Unter den Treffern öffnest du **Diese Suche speichern**, gibst einen Namen ein und wählst **Suche speichern**. Gemerkt
+werden Suchwort, Bereich, Postfach, Zeitraum und Sortierung, aber kein Treffer. Ein Zeitraum wie „Nächste sieben Tage“
+beginnt bei jedem Öffnen mit dem heutigen Tag. Ein festes Datum bleibt, wie es ist.
+
+Alle gespeicherten Suchen stehen auf der leeren Seite **Suche**. Ein Klick auf den Namen öffnet sie, unter **Ändern**
+kannst du sie umbenennen oder löschen. Deine Mails bleiben dabei unberührt. Verlierst du den Zugriff auf das
+Postfach einer gespeicherten Suche, sagt Mailhelp das und durchsucht kein anderes. Bis zu 50 Suchen sind möglich;
+andere Rollen sehen deine Suchen nicht.
+
 ### Eigene Werte in einer Kundeninstanz
 
 In einer Kundeninstanz führt **Einstellungen → Allgemein** (seit 8.8.2) zu den eigenen Werten:

@@ -1854,6 +1854,18 @@
   "title": "Globale Suche"
  },
  {
+  "id": "bedienung/suchen-speichern",
+  "path": [
+   "Alltagsbedienung",
+   "Weitere Seiten",
+   "Suchen speichern"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.7.4 grenzt **Zeitraum und Sortierung** die Suche ein: Bei Mails zählt das Empfangsdatum, bei Aufgaben die Frist\nund bei Terminen jeder Tag, an dem sie stattfinden. Einträge ohne Datum und Einstellungen fehlen, sobald ein Zeitraum\ngewählt ist. Mit Zeitraum darf das Suchwort leer bleiben.\n\nUnter den Treffern öffnest du **Diese Suche speichern**, gibst einen Namen ein und wählst **Suche speichern**. Gemerkt\nwerden Suchwort, Bereich, Postfach, Zeitraum und Sortierung, aber kein Treffer. Ein Zeitraum wie „Nächste sieben Tage“\nbeginnt bei jedem Öffnen mit dem heutigen Tag. Ein festes Datum bleibt, wie es ist.\n\nAlle gespeicherten Suchen stehen auf der leeren Seite **Suche**. Ein Klick auf den Namen öffnet sie, unter **Ändern**\nkannst du sie umbenennen oder löschen. Deine Mails bleiben dabei unberührt. Verlierst du den Zugriff auf das\nPostfach einer gespeicherten Suche, sagt Mailhelp das und durchsucht kein anderes. Bis zu 50 Suchen sind möglich;\nandere Rollen sehen deine Suchen nicht.",
+  "title": "Suchen speichern"
+ },
+ {
   "id": "bedienung/eigene-werte-in-einer-kundeninstanz",
   "path": [
    "Alltagsbedienung",

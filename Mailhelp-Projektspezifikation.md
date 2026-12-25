@@ -6305,3 +6305,18 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
 - **Rechte:** Zwischen zwei Anfragen bleibt kein Ergebnis gespeichert. Ein unbekannter Bereich oder ein entzogenes
   Postfach führt zu einem Hinweis ohne Suche, nie zu einem weiteren Suchbereich.
 - Tests: `tests/unit/test_ranking_107.py`, `tests/web/test_search_ranking_107.py`, `ui_tests/test_ui_search_107.py`.
+
+## 10.7.4 – AP 50 – Suchanfragen und Filter persönlich speichern
+
+- **Abfrage (`web/search_query.py`):** Suchwort, Bereich, Postfach, Zeitraum, Sortierung. Adresse, Formular und
+  gespeicherte Suche laufen durch dieselbe Prüfung mit den Rechten der aktuellen Sitzung.
+- **Zeitraum:** relativ (heute, nächste 7 oder 30 Tage, diese Woche, dieser Monat, letzte 7 oder 30 Tage) nach dem
+  heutigen Tag der eingestellten Zeitzone oder fest mit Beginn, Ende oder beidem. Es zählen Empfang, Frist und jeder
+  Termintag. Ohne Datum kein Treffer; Einstellungen entfallen.
+- **Speicherort:** `searches` je Profil in `web-personal-views.json`, höchstens 50. Gespeichert wird die Kennung des
+  Postfachs, nicht seine Nummer. Treffer werden nie gespeichert.
+- **Rechte:** Ein entferntes Postfach, ein nicht erlaubter Bereich oder ein unbekannter Wert führt zu einem Hinweis ohne
+  Suche. Eine Suche eines anderen Profils ist nicht auffindbar.
+- **Änderungen:** `POST /suche/gespeichert` (`save`, `rename`, `delete`) mit Sitzung, CSRF-Schutz, Versionsprüfung und
+  Idempotenzschlüssel. Der Schlüssel ist die Kennung der neuen Suche, eine Wiederholung legt nichts doppelt an.
+- Tests: `tests/web/test_saved_searches_107.py`, `ui_tests/test_ui_saved_search_107.py`.

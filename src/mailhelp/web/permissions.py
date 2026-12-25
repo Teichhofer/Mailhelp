@@ -93,7 +93,7 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ("POST", r"/projekte/aktion"),
         # 10.7.0: the own view; it changes only how pages look
         ("GET", r"/ansicht(?:/navigation|/startseite)?|/startseite/kalender"),
-        ("POST", r"/ansicht/aktion"),
+        ("POST", r"/ansicht/aktion|/suche/gespeichert"),
         # 10.5.2: personal context knowledge; it only adds sources
         ("GET", r"/kontext"),
         ("POST", r"/kontext/aktion"),

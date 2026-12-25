@@ -15,11 +15,12 @@ area that is not available finds nothing; the search never falls back to a wider
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs
+from zoneinfo import ZoneInfo
 
 from .. import state_names
 from ..domain.proposal import Proposal, ProposalKind
@@ -41,17 +42,20 @@ from .http import Request, Response
 from .pages import e, layout, notice, page_head
 from .permissions import customer_may_link
 from .rows import row
+from .saved_searches import SavedSearches
+from .search_query import FIXED, MAX_QUERY, PATH, PERIODS, SORTS, Query, days_text, parse
+from .week_overview import event_days
 
 if TYPE_CHECKING:
     from .site import MailhelpSite
 
-PATH = "/suche"
 LIMIT = 5
 PAGE = 25
-MAX_QUERY = 200
 # Every area with a page that shows whether a customer may open its hits.
 AREAS = {"mails": (msg("Mails"), "/mails"), "task": (msg("Aufgaben"), "/vorschlag/x/y"),
          "event": (msg("Termine"), "/vorschlag/x/y"), "settings": (msg("Einstellungen"), "")}
+# Later than every date, for hits without one.
+_UNDATED = 10 ** 11
 _CURSOR = re.compile(r"(\d)\.(\d{1,4})\.(-?\d{1,12})\.(\S{1,300})")
 # The order of the settings search (``settings_search``): exact, start of a word, title, any text.
 _SETTING_RANKS = (Rank.EXACT, Rank.TITLE, Rank.TITLE, Rank.TEXT)
@@ -70,32 +74,30 @@ def _newest(received: datetime | None) -> int:
 
 
 @dataclass(frozen=True)
-class Query:
-    """What the address asks for; ``problem`` says why nothing was searched."""
-
-    q: str = ""
-    area: str = ""
-    mailbox: int | None = None
-    after: str = ""
-    problem: str = ""
-
-    def address(self, **changes: Any) -> str:
-        """The address of this search with other values; a changed search starts at its first hit."""
-        new = replace(self, **{"after": "", **changes})
-        fields = [("q", new.q), ("bereich", new.area), ("postfach", str(new.mailbox or "")), ("nach", new.after)]
-        return f"{PATH}?{urlencode([(name, value) for name, value in fields if value])}"
-
-
-@dataclass(frozen=True)
 class Found:
     """One hit: its place in the fixed order and how to show it."""
 
     place: tuple[int, int, int, str]
     show: Callable[[], str]
+    # The own date, for the order by date: receipt, due date or start.
+    moment: int | None = None
 
     @property
     def cursor(self) -> str:
         return ".".join(map(str, self.place))
+
+
+def _by_date(hit: Found, sort: str) -> Found:
+    """The place in the order by date; what has no date comes last."""
+    moment = _UNDATED if hit.moment is None else -hit.moment if sort == "neueste" else hit.moment
+    return replace(hit, place=(0, 0, moment, hit.place[3]))
+
+
+def _seconds(value: date | datetime | None, zone: ZoneInfo) -> int | None:
+    """A date counts from its local midnight."""
+    if value is None:
+        return None
+    return int((value if isinstance(value, datetime) else datetime.combine(value, time(), zone)).timestamp())
 
 
 def _place(cursor: str) -> tuple[int, int, int, str] | None:
@@ -124,6 +126,7 @@ class GlobalSearch:
         # State name -> (change signature, proposal); a proposal file is read again only after it changed.
         self._proposals: dict[str, tuple[object, Proposal | None]] = {}
         site.app.route("GET", PATH, site.signed_in(self.page))
+        self.saved = SavedSearches(self)
 
     def proposals(self) -> list[Proposal]:
         """Every current proposal (no version snapshots); a damaged file is left out."""
@@ -146,7 +149,8 @@ class GlobalSearch:
 
     def _mails(self, search: Search, query: Query) -> list[Found]:
         queries, zone = self.site.archive.queries, self.site.configured_timezone
-        mails = {item["id"]: item for item in queries.items() if self._in_mailbox(item["account"], query.mailbox)}
+        mails = {item["id"]: item for item in queries.items()
+                 if self._in_mailbox(item["account"], query.mailbox) and self._received_in(item, query)}
         found = []
         for item in mails.values():
             document = Document(item["meta_folded"].split(SEPARATOR)[1], item["meta_folded"], item["content_folded"])
@@ -164,11 +168,15 @@ class GlobalSearch:
         when = format_datetime_local(received, zone) if received else ""
         return Found((*rank, _newest(received), item["id"]), lambda: row(
             f"/mail/{item['id']}", item["subject"], " · ".join(filter(None, (sender_name(item["sender"]), when))),
-            _kind(rank[0]), detail()))
+            _kind(rank[0]), detail()), int(received.timestamp()) if received is not None else None)
+
+    def _received_in(self, item: dict[str, Any], query: Query) -> bool:
+        on = datetime.fromisoformat(item["received"]).astimezone(self.zone).date() if item["received"] else None
+        return query.holds(on, on)
 
     def _meaning(self, q: str, mails: dict[str, dict[str, Any]], skip: set[str]) -> list[meaning.Hit]:
         """10.5.3: mails that say the same in other words; the word search stands on its own."""
-        if '"' in q:
+        if not q or '"' in q:
             return []
         questions = self.site.archive_questions
         try:
@@ -191,17 +199,21 @@ class GlobalSearch:
             # Without its mail nothing of a proposal is shown, not even a count.
             if proposal.kind != kind or mail is None or not self._in_mailbox(mail["account"], query.mailbox):
                 continue
+            own = proposal.start if kind == ProposalKind.EVENT else proposal.due
+            days = event_days(own, proposal.end, self.zone) if own is not None else ()
+            if not query.holds(days[0] if days else None, days[-1] if days else None):
+                continue
             title = fold(proposal.title)
             rank = search.rank(Document(title, SEPARATOR.join(
                 (title, fold(proposal.description), fold(proposal.location or "")))))
             if rank is None:
                 continue
             received = datetime.fromisoformat(mail["received"]) if mail["received"] else None
-            when = _when(proposal.start if kind == ProposalKind.EVENT else proposal.due, zone)
+            when = _when(own, zone)
             badges = _kind(rank[0]) + f'<span class="badge">{e(tr(STATUS_LABELS[proposal.status]))}</span>'
             href = f"/vorschlag/{proposal.source_mail_id}/{proposal.id}"
             found.append(Found((*rank, _newest(received), href), lambda href=href, title=proposal.title, when=when,  # type: ignore[misc]
-                               badges=badges: row(href, title, when, badges)))
+                               badges=badges: row(href, title, when, badges), _seconds(own, self.zone)))
         return found
 
     def _settings(self, search: Search, query: Query, operator: bool) -> list[Found]:
@@ -227,55 +239,82 @@ class GlobalSearch:
         search, operator = Search(query.q), self.site.auth.is_operator(session)
         found = {}
         for key in self.allowed_areas(session):
-            if query.area in {"", key}:
+            # Settings have no date and are in no period.
+            if query.area in {"", key} and not (query.period and key == "settings"):
                 hits = (self._mails(search, query) if key == "mails" else
                         self._settings(search, query, operator) if key == "settings" else
                         self._entries(search, query, ProposalKind(key)))
+                if query.sort and key != "settings":
+                    hits = [_by_date(hit, query.sort) for hit in hits]
                 found[key] = sorted(hits, key=lambda hit: hit.place)
         return found
 
-    def parse(self, request: Request, session: WebSession) -> Query:
-        """The search of an address; an area or mailbox this session does not have is named, never ignored."""
-        values = parse_qs(request.query, max_num_fields=10)
-        raw = {name: values.get(name, [""])[0] for name in ("q", "bereich", "postfach", "nach")}
-        query = Query(raw["q"].strip()[:MAX_QUERY], after=raw["nach"])
-        if raw["bereich"] and raw["bereich"] not in self.allowed_areas(session):
-            return replace(query, problem=tr("Diesen Bereich gibt es für dich nicht. Es wurde nichts durchsucht."))
-        known = {str(number): number for number, _label in self.site.archive.queries.mailboxes.values()}
-        if raw["postfach"] and raw["postfach"] not in known:
-            return replace(query, problem=tr("Auf dieses Postfach hast du keinen Zugriff mehr. Es wurde nichts "
-                                             "durchsucht."))
-        return replace(query, area=raw["bereich"], mailbox=known.get(raw["postfach"]))
+    @property
+    def zone(self) -> ZoneInfo:
+        return ZoneInfo(self.site.configured_timezone)
+
+    def mailboxes(self) -> dict[int, str]:
+        return dict(sorted(self.site.archive.queries.mailboxes.values()))
+
+    def parse(self, values: Mapping[str, str], session: WebSession) -> Query:
+        """A search with the rights of this session on this day."""
+        return parse(values, self.allowed_areas(session), self.mailboxes(),
+                     self.site.clock().astimezone(self.zone).date())
 
     def page(self, request: Request, session: WebSession) -> Response:
-        query = self.parse(request, session)
-        body = page_head(tr("Suche"), msg("Arbeitsbereich"),
-                         tr("Mails, Aufgaben, Termine und Einstellungen an einer Stelle durchsuchen."))
+        values = {name: found[0] for name, found in parse_qs(request.query, max_num_fields=12).items()}
+        if "gespeichert" not in values:
+            return self.render(self.parse(values, session), session)
+        opened = self.saved.open(session, values["gespeichert"])
+        if opened is None:
+            missing = tr("Diese gespeicherte Suche gibt es nicht (mehr).")
+            return self.render(Query(), session, notices=missing, status=404)
+        return self.render(opened[1], session, title=opened[0].name)
+
+    def render(self, query: Query, session: WebSession, *, notices: str = "", title: str = "", name: str = "",
+               status: int = 200) -> Response:
+        """The page of a search; *title* names the saved search it came from, *name* the one that was not saved."""
+        body = page_head(title or tr("Suche"), tr("Gespeicherte Suche") if title else msg("Arbeitsbereich"),
+                         tr("Mails, Aufgaben, Termine und Einstellungen an einer Stelle durchsuchen."),
+                         back=(PATH, tr("Suche")) if title else None)
+        body += notice(notices, "warn") if notices else ""
         body += self._form(query, session)
         # 9.11.5: a question about the own mails goes to the archive questions, not to the help.
         body += (f'<p class="meta"><a href="/archivfragen">{e(tr("Eine Frage zu deinen Mails stellen"))}</a>'
                  "</p>")
         if query.problem:
             body += notice(query.problem, "warn")
-        elif not terms(query.q):
+        elif not terms(query.q) and not query.period:
             body += f'<p class="meta">{e(tr("Gib ein Suchwort ein. Die Suche läuft lokal, ohne KI."))}</p>'
+            body += self.saved.listing(session)
         else:
             found = self.find(query, session)
-            total = sum(map(len, found.values()))
-            body += f'<p class="meta" role="status">{e(tr("{count} Treffer", count=total))}</p>'
+            count = tr("{count} Treffer", count=sum(map(len, found.values())))
+            covered = f" · {days_text(query)}" if query.period else ""
+            body += f'<p class="meta" role="status">{e(count)}{e(covered)}</p>'
             body += "".join(self._area(key, hits, query) for key, hits in found.items())
-        return Response.html(200, layout(tr("Suche"), body, active=PATH))
+            body += self.saved.save_form(query, session, name=name) if not title else ""
+        return Response.html(status, layout(title or tr("Suche"), body, active=PATH))
 
     def _form(self, query: Query, session: WebSession) -> str:
-        mailboxes = self.site.archive.queries.mailboxes
+        mailboxes, values = self.mailboxes(), query.values()
         areas = select("bereich", tr("Bereich"), query.area,
                        [("", tr("Alle Bereiche")), *self.allowed_areas(session).items()])
         choice = (select("postfach", tr("Postfach"), query.mailbox or "",
-                         [("", tr("Alle Postfächer")), *sorted(mailboxes.values())]) if len(mailboxes) > 1 else "")
+                         [("", tr("Alle Postfächer")), *mailboxes.items()]) if len(mailboxes) > 1 else "")
+        period = select("zeitraum", tr("Zeitraum"), query.period, [
+            ("", tr("Jederzeit")), *((key, tr(label)) for key, label in PERIODS.items()), (FIXED, tr("Festes Datum"))])
+        sort = select("sortierung", tr("Sortierung"), query.sort, [(key, tr(label)) for key, label in SORTS.items()])
+        dates = "".join(f'<label>{e(label)}<input type="date" name="{name}" value="{e(values[name])}"></label>'
+                        for name, label in (("von", tr("Von (bei festem Datum)")),
+                                            ("bis", tr("Bis (bei festem Datum)"))))
+        used = " open" if query.period or query.sort else ""
         return (f'<form method="get" action="{PATH}" class="filters global-search" role="search">'
                 f'<label>{e(tr("Suchwort"))}<input id="globale-suche" type="search" name="q" value="{e(query.q)}"'
                 f' maxlength="{MAX_QUERY}"></label>'
-                f'{areas}{choice}<button class="button primary">{e(tr("Suchen"))}</button></form>')
+                f'{areas}{choice}<button class="button primary">{e(tr("Suchen"))}</button>'
+                f'<details id="suche-mehr"{used}><summary>{e(tr("Zeitraum und Sortierung"))}</summary>'
+                f'<div class="search-more">{period}{dates}{sort}</div></details></form>')
 
     @staticmethod
     def _area(key: str, hits: list[Found], query: Query) -> str:

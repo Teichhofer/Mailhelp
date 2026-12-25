@@ -1,5 +1,11 @@
 # Änderungen
 
+## 10.7.4 – AP 50 – Suchanfragen und Filter persönlich speichern
+
+- Suchen lassen sich unter eigenem Namen speichern, öffnen, umbenennen und löschen. Gespeichert wird nur die Abfrage, kein Treffer.
+- Die Suche kennt Zeiträume und eine Sortierung nach Datum. „Nächste sieben Tage“ beginnt bei jedem Öffnen mit dem heutigen Tag, ein festes Datum bleibt.
+- Eine gespeicherte Suche merkt sich das Postfach selbst, nicht seine Nummer. Fehlt der Zugriff, steht das auf der Seite und es wird nichts durchsucht.
+
 ## 10.7.3 – AP 51 – Tippfehler tolerieren und Treffer nach Relevanz ordnen
 
 - Die Suche verzeiht Tippfehler: „Elternabned“ findet „Elternabend“. Solche Treffer sind als „Ähnliche Schreibweise“ gekennzeichnet.

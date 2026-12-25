@@ -159,6 +159,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/ansicht` | Persönliche Ansicht: Darstellung hell, dunkel oder automatisch (seit 10.7.0) | [Bedienung](Bedienung.md) |
 | `/ansicht/navigation` | Menüpunkte in eigener Reihenfolge (seit 10.7.1) | [Bedienung](Bedienung.md) |
 | `/ansicht/startseite` | Karten der Startseite wählen und anordnen (seit 10.7.2) | [Bedienung](Bedienung.md) |
+| `/suche/gespeichert` | Suche speichern, umbenennen und löschen (seit 10.7.4) | [Bedienung](Bedienung.md) |
 | `/startseite/kalender` | Inhalt der Kalenderkarte auf der Startseite (seit 10.7.2) | [Bedienung](Bedienung.md) |
 | `/kalender` | Woche und Monat der verbundenen Kalender mit Vorschlägen (seit 10.6.2) | [Bedienung](Bedienung.md) |
 | `/kalender/termin` | Terminvorbereitung mit Änderungen, offenen Punkten, Mails und Unterlagen (seit 10.6.5) | [Bedienung](Bedienung.md) |

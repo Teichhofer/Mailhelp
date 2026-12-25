@@ -667,6 +667,14 @@ From 10.7.3 the search forgives typing errors: “Elternabned” finds “Eltern
 
 Numbers and addresses only match as a whole: “V-2026-118” finds neither “V-2026-119” nor “V-2026-1187”. Quotation marks search for an exact phrase. With **Area** you search only emails, tasks, events or settings and turn the pages of all hits with **Next** and **Back**. If you no longer have access to a mailbox, the page says so and searches nothing else.
 
+### Saving searches <!-- mailhelp-id:bedienung/suchen-speichern -->
+
+From 10.7.4 **Period and order** narrows the search: emails count by the day they arrived, tasks by their due date and events by every day they take place. Entries without a date and settings are left out as soon as a period is chosen. With a period the search term may stay empty.
+
+Below the hits, open **Save this search**, enter a name and choose **Save search**. Mailhelp remembers search term, area, mailbox, period and order, but no hit. A period such as “Next seven days” starts with today whenever you open it. A fixed date stays as it is.
+
+All saved searches are listed on the empty **Search** page. A click on the name opens one; under **Change** you can rename or delete it. Your emails are not touched. If you lose access to the mailbox of a saved search, Mailhelp says so and searches no other one. Up to 50 searches are possible; other roles do not see yours.
+
 ### Own values in a customer instance <!-- mailhelp-id:bedienung/eigene-werte-in-einer-kundeninstanz -->
 
 In a customer instance **Settings → General** (since 8.8.2) holds your own values: language, time zone,

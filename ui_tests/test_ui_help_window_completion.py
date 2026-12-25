@@ -170,7 +170,9 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
 
     def delay_first(route):
         if not held:
-            held.append((route, route.fetch()))
+            # Claimed before the answer is read: the second request may arrive while the first is fetched.
+            held.append(route)
+            held.append(route.fetch())
         else:
             route.continue_()
 
@@ -179,7 +181,7 @@ def test_window54_a_late_source_never_replaces_the_newer_document(page, mailhelp
     links.nth(1).click()
     expect(page.locator("#help-document")).to_be_visible()
     current = page.locator(".help-document-text").text_content()
-    held[0][0].fulfill(response=held[0][1])
+    held[0].fulfill(response=held[1])
     page.wait_for_function("() => window.renderedSources === 2")
     expect(page.locator(".help-document-text")).to_have_text(current)
     assert "noch kein Ziel gewählt" not in current  # the document, not the notice above it

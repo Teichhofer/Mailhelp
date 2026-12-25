@@ -1495,6 +1495,13 @@ th a, .table-scroll td > a { display: inline-flex; align-items: center; min-heig
 .arrange { list-style: none; margin: 0 0 12px; padding: 0; }
 .arrange-row { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 0;
   border-bottom: 1px solid var(--border); background: var(--surface); }
+#suche-mehr { grid-column: 1 / -1; }
+#suche-mehr > summary, .saved-search summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.search-more { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.search-more > label { flex: 1 1 180px; }
+.saved-searches { list-style: none; margin: 0; padding: 0; }
+.saved-search { padding: var(--space-3) 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.saved-search > .meta { margin: 0; }
 .arrange-row.with-extra { flex-wrap: wrap; justify-content: flex-end; }
 .arrange-row.with-extra .arrange-name { flex: 1 1 160px; }
 @media (max-width: 480px) { .arrange-row.with-extra .arrange-name { flex-basis: calc(100% - 40px); } }
