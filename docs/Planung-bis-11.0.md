@@ -76,7 +76,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [42a](Planung-10.6.md#ap-42) | 10.6.0 | Kalenderzeiträume und Tagesbelegung berechnen | Umgesetzt |
 | [42b](Planung-10.6.md#ap-42) | 10.6.1 | Gebundene Kalender je Zeitraum lesen | Umgesetzt |
 | [42c](Planung-10.6.md#ap-42) | 10.6.2 | Wochenkalender mit Filtern und Vorschlägen anzeigen | Umgesetzt |
-| [42d](Planung-10.6.md#ap-42) | 10.6.3 | Monatsansicht und mobile Tageslisten ergänzen | Offen |
+| [42d](Planung-10.6.md#ap-42) | 10.6.3 | Monatsansicht und mobile Tageslisten ergänzen | Umgesetzt |
 | [45a](Planung-10.6.md#ap-45) | 10.6.4 | Termine ihren belegten Quellen zuordnen | Offen |
 | [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Offen |
 | [Abnahme 10.6](Planung-10.6.md#gemeinsame-abnahme) | 10.6.6 | Kalender und Terminvorbereitung gemeinsam prüfen | Offen |

@@ -13,58 +13,10 @@ from mailhelp.external.contracts import CalendarAccessError, CalendarOverlapEven
 from mailhelp.review.calendar_sources import CalendarBinding
 from mailhelp.web.calendar_site import link, parse
 from mailhelp.web.permissions import customer_may
+from tests.fakes.calendar_page import NOW, OFFERED, Calendar, attach, event, get, section, store
 from tests.fakes.shared_setup import configured as configured  # noqa: F401 - the fixture
 from tests.fakes.shared_web_actions import web as web  # noqa: F401 - the fixture
 from tests.scenarios.web_scenario import mail_id, proposal
-
-NOW = datetime(2026, 12, 29, 9, tzinfo=UTC)
-OFFERED = {1: "Familie", 2: "Arbeit"}
-
-
-def event(ident, start="2026-12-30T09:00:00+01:00", end="2026-12-30T10:00:00+01:00", summary="Termin", **fields):
-    def point(value):
-        return {"date": value} if len(value) == 10 else {"dateTime": value}
-    return CalendarOverlapEvent.model_validate({"id": ident, "summary": summary, "start": point(start),
-                                                "end": point(end), **fields})
-
-
-class Calendar:
-    """Can only be read; any other call fails the test."""
-
-    def __init__(self, *events, error=None):
-        self.answer, self.windows = WindowRead(events, error), []
-
-    def read_window(self, start, end):
-        self.windows.append((start, end))
-        return self.answer
-
-    def account_binding(self):
-        return "anna"
-
-
-def attach(web, monkeypatch=None, **calendars):
-    """Calendars by target profile (``p1``, ``p2``)."""
-    bound = {int(name[1:]): CalendarBinding(int(name[1:]), "google", f"ziel{name[1:]}", item)
-             for name, item in calendars.items()}
-    web.site.clock = lambda: NOW
-    web.site.calendar.resolve = lambda number: bound.get(number, CalendarBinding(number, missing="no_target"))
-    web.site.calendar.offered = lambda: {number: OFFERED[number] for number in sorted(bound)}
-    return bound
-
-
-def get(web, address="/kalender"):
-    response = web.browser.request("GET", address)
-    return response, unescape(response.body.decode())
-
-
-def store(web, *items):
-    for item in items:
-        web.dialog.persist(item)
-    web.site.refresh_overview(force=True)
-
-
-def section(html, day):
-    return re.search(rf'id="tag-{day}".*?</section>', html, re.S).group(0)
 
 
 def test_the_page_opens_the_current_iso_week_and_only_reads(web):

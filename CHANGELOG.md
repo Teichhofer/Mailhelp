@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.6.3 – AP 42d – Monatsansicht und mobile Tageslisten ergänzen
+
+- Der Kalender hat jetzt eine Monatsansicht: ganze Wochen als Tabelle mit bis zu drei Einträgen je Tag und einem Link zur vollständigen Tagesliste auf derselben Seite. Randtage sind als Vormonat oder Folgemonat bezeichnet.
+- Der Wechsel zwischen Woche und Monat behält Datum und gewählte Kalender. Vor und zurück bewegt den Monat um einen Kalendermonat; vom 31. Januar geht es zum letzten Tag im Februar.
+- Auf dem Handy erscheinen dieselben Tage als Liste ohne Querscrollen. Heute und der gewählte Tag stehen in Worten da.
+- Behoben: In der Kalenderauswahl waren die Kästchen zu groß und die Kalendernamen auf mehrere Zeilen gequetscht.
+
 ## 10.6.2 – AP 42c – Wochenkalender mit Filtern und Vorschlägen anzeigen
 
 - Neue Seite „Kalender“ (/kalender) in der Navigation: jede Woche mit den Terminen der verbundenen Kalender und den Terminvorschlägen, mit Datumswahl und Filter je Kalender, auch für Kunden und ohne JavaScript.

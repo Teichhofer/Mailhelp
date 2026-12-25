@@ -95,6 +95,12 @@ Terminvorschlägen aus deinen Mails. Die Seite liest nur: Sie trägt nichts ein,
    nächsten Schritt. Die Termine der anderen Kalender bleiben sichtbar. Ein leerer Tag heißt dann nicht, dass er frei
    ist.
 
+Ab 10.6.3 wechselst du mit **Monat** und **Woche** die Ansicht; Datum und gewählte Kalender bleiben dabei erhalten.
+Der Monat zeigt ganze Wochen, also auch die letzten Tage des Vormonats und die ersten des Folgemonats. Je Tag stehen
+bis zu drei Einträge in der Tabelle. **3 weitere** oder die Tageszahl führt zur vollständigen Liste dieses Tages weiter
+unten auf derselben Seite, die Kalenderwoche am Zeilenanfang und **Woche anzeigen** öffnen die Woche. Auf dem Handy siehst du statt der Tabelle
+gleich die Liste der Tage.
+
 Die Seite [Die nächsten sieben Tage](#die-nächsten-sieben-tage) bleibt der schnelle Blick auf Termine, Aufgaben und
 Fristen, ohne einen Kalender abzurufen. Von dort und vom Kalendertag eines Vorschlags führt **Woche im Kalender
 anzeigen** hierher.

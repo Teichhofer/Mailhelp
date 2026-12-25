@@ -56,6 +56,8 @@ From 10.6.2 **Calendar** (`/kalender`) shows any week with the events of your co
 4. Private and confidential events of other people appear only as **Busy** with their time.
 5. A calendar that could not be read, or only in part, is named above the days with the reason, the time of the check and the next step. The events of the other calendars stay visible. An empty day then does not mean that it is free.
 
+From 10.6.3 **Month** and **Week** change the view; the date and the chosen calendars stay as they are. The month shows complete weeks, so it includes the last days of the previous month and the first days of the next one. The table holds up to three entries per day. **3 more** or the number of the day leads to the complete list of that day further down the same page; the week number at the start of a row and **Show week** open the week. On a phone you see the list of days right away instead of the table.
+
 The page [The next seven days](#die-naechsten-sieben-tage) remains the quick look at events, tasks and deadlines without reading a calendar. From there and from the calendar day of a proposal, **Show the week in the calendar** leads here.
 
 ### Calendar day before taking over <!-- mailhelp-id:bedienung/kalendertag-vor-der-uebernahme -->

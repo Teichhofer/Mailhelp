@@ -1,9 +1,14 @@
-"""10.6.2 (Planung 10.6, AP 42c): the calendar page – any week with what the calendars say and what is proposed.
+"""10.6 (Planung 10.6, AP 42c/42d): the calendar page – any week or month with what the calendars say and what is
+proposed.
 
 ``/kalender?ansicht=woche&datum=2026-12-31&profil=1&profil=2`` reads the calendars bound to the chosen target
 profiles once for the visible days and lays the stored proposals onto them. Opening the page only reads: it writes
 nothing, queues no command and calls no model. The address holds view, date and chosen calendars and nothing else;
 invalid values are refused before any calendar is asked, and an unknown profile never falls back to all calendars.
+
+10.6.3: ``ansicht=monat`` shows the complete weeks of a month as a table with at most three entries per day; below
+it every day is listed in full. "3 weitere" leads to that list on the same page, so no further request is needed.
+Phones show only the list. Days are addressed by ``#tag-<date>``, which also is where a way back leads.
 
 A calendar that was not read completely is named above the days with the time of the check and the next step. The
 page then says nothing about free time. After reading, session, offered calendars and bindings are checked again,
@@ -23,7 +28,7 @@ from ..config.policies import active_profiles, target_profiles
 from ..domain.proposal import Proposal
 from ..external.providers import CALENDAR_LABELS
 from ..i18n import msg, tr
-from ..i18n.formatting import day, day_time
+from ..i18n.formatting import clock, day, day_time
 from ..mailbox.mailbox_settings import profile_label
 from ..persistence.storage import CorruptState
 from ..review.calendar_day import DayEntry, DayView, Interval
@@ -55,7 +60,10 @@ if TYPE_CHECKING:
 
 PATH = "/kalender"
 MAX_FIELDS = 120
-VIEW_NAMES: dict[str, View] = {"woche": "week"}
+VIEW_NAMES: dict[str, View] = {"woche": "week", "monat": "month"}
+VIEW_LABELS: dict[View, str] = {"week": msg("Woche"), "month": msg("Monat")}
+# Entries shown in a cell of the month table; the rest is in the list of the day below it.
+CELL_LIMIT = 3
 # Symbol and word together, so that no state depends on colour.
 STATES = {"calendar": ("●", "neutral", msg("Kalender")), "proposal": ("◇", "info", msg("Vorschlag")),
           "change": ("↷", "warn", msg("Änderung offen")), "cancellation": ("✕", "warn", msg("Absage offen")),
@@ -73,6 +81,8 @@ REASONS = {
     "partial": msg("Der Kalender wurde nur teilweise gelesen. Es können Termine fehlen."),
     "series": msg("Der Kalender löst Terminserien nicht auf. Wiederkehrende Termine können fehlen."),
 }
+MONTHS = (msg("Januar"), msg("Februar"), msg("März"), msg("April"), msg("Mai"), msg("Juni"), msg("Juli"),
+          msg("August"), msg("September"), msg("Oktober"), msg("November"), msg("Dezember"))
 # Reasons that end when the connection is repaired; the others are worth another try.
 CONNECTION = frozenset({"no_target", "disconnected", "unreadable", "forbidden"})
 
@@ -224,6 +234,8 @@ def empty_text(results: tuple[CalendarSourceResult, ...], choice: Choice) -> str
 
 
 def _heading(choice: Choice) -> str:
+    if choice.shown.view == "month":
+        return tr("{month} {year}", month=tr(MONTHS[choice.shown.anchor.month - 1]), year=choice.shown.anchor.year)
     year, number = choice.shown.iso_week
     return tr("KW {week}/{year} · {first} bis {last}", week=number, year=year, first=day(choice.shown.days[0]),
               last=day(choice.shown.days[-1]))
@@ -234,7 +246,11 @@ def navigation(choice: Choice, today: date) -> str:
     links = [(step(choice.shown, -1), tr("Zurück")), (today, tr("Heute")), (step(choice.shown, 1), tr("Weiter"))]
     parts = [f'<a class="button small" href="{e(choice.address(target, fragment=target == today))}">{e(label)}</a>'
              for target, label in links if target is not None]
-    return f'<nav class="calendar-nav" aria-label="{e(tr("Zeitraum wählen"))}">{"".join(parts)}</nav>'
+    views = [f'<a class="button small" href="{e(choice.address(view=view))}"'
+             f'{" aria-current=" + chr(34) + "true" + chr(34) if view == choice.shown.view else ""}>'
+             f'{e(tr(VIEW_LABELS[view]))}</a>' for view in VIEW_NAMES.values()]
+    return (f'<nav class="calendar-nav" aria-label="{e(tr("Zeitraum wählen"))}">{"".join(parts)}</nav>'
+            f'<nav class="calendar-nav" aria-label="{e(tr("Ansicht wählen"))}">{"".join(views)}</nav>')
 
 
 def form(choice: Choice) -> str:
@@ -264,15 +280,75 @@ def day_heading(on: date, today: date) -> str:
     return f"{e(weekday(on))}, {e(day(on))}{mark}"
 
 
-def render_week(days: dict[date, tuple[Segment, ...]], choice: Choice, today: date) -> str:
+def outside_text(on: date, choice: Choice) -> str:
+    """The word for an edge day of the month view; empty for a day of the shown period."""
+    if not choice.shown.outside(on):
+        return ""
+    return tr("Vormonat") if on < choice.shown.anchor else tr("Folgemonat")
+
+
+def _cell_entry(segment: Segment, zone: str) -> str:
+    """One line of a month cell: time, title and – unless it is a plain calendar entry – the state in words."""
+    item = segment.item
+    title = tr("Belegt") if item.busy_only else (item.title or tr("ohne Titel"))
+    if item.span.all_day or segment.before:
+        time = tr("Fortsetzung") if segment.before else tr("ganztägig")
+    else:
+        assert item.span.start is not None
+        time = clock(item.span.start.astimezone(ZoneInfo(zone)))
+    state = item.pending or item.state
+    mark = _badge(state) if state != "calendar" else ""
+    return (f'<li class="is-{item.state}"><span class="calendar-cell-time">{e(time)}</span> '
+            f'<span>{e(title)}</span>{mark}</li>')
+
+
+def _cell(on: date, segments: tuple[Segment, ...], choice: Choice, today: date) -> str:
+    """A day of the table: its number leads to the full list, the week link opens the week of that day."""
+    outside = outside_text(on, choice)
+    notes = "".join(f' <span class="meta">{e(text)}</span>' for text in (
+        tr("Heute") if on == today else "", tr("Ausgewählt") if on == choice.shown.anchor else "", outside) if text)
+    rest = len(segments) - CELL_LIMIT
+    more = (f'<a class="calendar-more" href="#tag-{on.isoformat()}">'
+            f'{e(tr("1 weiterer") if rest == 1 else tr("{count} weitere", count=rest))}'
+            f'<span class="visually-hidden"> {e(day(on))}</span></a>' if rest > 0 else "")
+    entries = "".join(_cell_entry(segment, choice.shown.zone) for segment in segments[:CELL_LIMIT])
+    classes = "calendar-cell" + (" is-outside" if outside else "") + (" is-today" if on == today else "")
+    return (f'<td class="{classes}"><a class="calendar-cell-day" href="#tag-{on.isoformat()}" '
+            f'aria-label="{e(weekday(on))}, {e(day(on))}">{on.day}</a>{notes}'
+            + (f"<ul>{entries}</ul>" if entries else "") + more + "</td>")
+
+
+def render_grid(days: dict[date, tuple[Segment, ...]], choice: Choice, today: date) -> str:
+    """The month as a table with weekday headings and one row per ISO week."""
+    head = "".join(f'<th scope="col">{e(tr(name))}</th>' for name in WEEKDAYS)
+    rows = []
+    for week in choice.shown.weeks:
+        number = week[0].isocalendar().week
+        rows.append(f'<tr><th scope="row"><a href="{e(choice.address(week[0], view="week"))}">'
+                    f'{e(tr("KW {week}", week=number))}</a></th>'
+                    + "".join(_cell(on, days[on], choice, today) for on in week) + "</tr>")
+    return (f'<table class="calendar-month"><caption class="visually-hidden">{e(_heading(choice))}</caption>'
+            f'<thead><tr><th scope="col">{e(tr("Woche"))}</th>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
+
+
+def render_days(days: dict[date, tuple[Segment, ...]], choice: Choice, today: date) -> str:
+    """Every visible day with all its entries; in the month view each day also leads to its week."""
     parts = []
+    month = choice.shown.view == "month"
     for on, segments in days.items():
         change = offsets(on, choice.shown.zone)
         hint = (notice(tr("An diesem Tag wird die Uhr umgestellt ({before} → {after}).", before=change[0],
                           after=change[1])) if change[0] != change[1] else "")
         body = day_list(segments, choice) if segments else f'<p class="meta">{e(tr("Kein Termin sichtbar."))}</p>'
-        parts.append(f'<section class="card calendar-week-day" id="tag-{on.isoformat()}" tabindex="-1">'
-                     f'<h2>{day_heading(on, today)}</h2>{hint}{body}</section>')
+        outside = outside_text(on, choice)
+        note = "".join(f' <span class="meta">{e(text)}</span>' for text in (
+            tr("Ausgewählt") if month and on == choice.shown.anchor else "", outside) if text)
+        week = (f'<p class="calendar-day-nav"><a href="{e(choice.address(on, view="week", fragment=True))}">'
+                f'{e(tr("Woche anzeigen"))}<span class="visually-hidden"> {e(day(on))}</span></a></p>' if month else "")
+        empty = "" if segments or not month else " is-empty"
+        parts.append(f'<section class="card calendar-week-day{empty}" id="tag-{on.isoformat()}" tabindex="-1">'
+                     f'<h2>{day_heading(on, today)}{note}</h2>{hint}{body}{week}</section>')
     return "".join(parts)
 
 
@@ -337,7 +413,8 @@ class CalendarSite:
         return "".join((
             page_head(tr("Kalender"), tr("Arbeitsbereich"), _heading(choice)), navigation(choice, today),
             form(choice), source_notices(results, choice), f'<p class="meta" id="kalender-summe">{e(summary)}</p>',
-            render_week(days, choice, today),
+            render_grid(days, choice, today) if choice.shown.view == "month" else "",
+            render_days(days, choice, today),
             f'<p class="meta">{e(tr("Nur lesend: Mailhelp trägt hier nichts ein."))} '
             f'<a href="/woche">{e(tr("Die nächsten sieben Tage"))}</a></p>'))
 

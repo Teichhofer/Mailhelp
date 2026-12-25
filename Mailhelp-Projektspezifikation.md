@@ -6195,3 +6195,14 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   werden; das Feld wird nicht gespeichert.
 - Ohne vollständig gelesene Quellen macht die Seite keine Aussage über freie Zeit. Tests:
   `tests/review/test_calendar_merge_106.py`, `tests/web/test_calendar_week_106.py`, `ui_tests/test_ui_calendar_106.py`.
+
+## 10.6.3 – AP 42d – Monatsansicht und mobile Tageslisten ergänzen
+
+- **Monat (`GET /kalender?ansicht=monat`):** Eine Tabelle mit Wochentagen als Spaltenköpfen und je Zeile einer ISO-Woche zeigt
+  28, 35 oder 42 Tage. Jede Zelle enthält höchstens drei Einträge (`CELL_LIMIT`) und bei mehr den Link „n weitere“ auf
+  `#tag-<Datum>`. Darunter steht jeder Tag vollständig. Tabelle und Liste entstehen aus demselben Ergebnis eines einzigen
+  Fensterabrufs; die Tagesauswahl braucht keinen weiteren Aufruf.
+- **Navigation:** Ansichtswechsel, Vor/Zurück und Wochenlinks behalten Bezugsdatum und Profile und entstehen nur aus
+  geprüften Werten. Der Tag wird als Fragment `#tag-<Datum>` angesprochen und erhält den Fokus.
+- **Schmale Geräte:** Unter 900 Pixel Breite entfällt die Tabelle; die Tagesliste enthält dieselben Tage und Aktionen.
+- Tests: `tests/web/test_calendar_month_106.py`, `ui_tests/test_ui_calendar_106.py`.

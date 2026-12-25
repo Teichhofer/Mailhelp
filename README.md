@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.6.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.6.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.6.3 ergänzt den Kalender um die Monatsansicht mit Tageslisten, Wechsel zwischen Woche und Monat und einer Darstellung für das Handy.
 
 Version 10.6.2 bringt den Kalender (/kalender): jede Woche mit den Terminen deiner verbundenen Kalender und den Vorschlägen aus deinen Mails, mit Filter und klarer Kennzeichnung, was beim Anbieter steht und was erst vorgeschlagen ist.
 
