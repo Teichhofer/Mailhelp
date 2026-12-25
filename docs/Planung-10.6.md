@@ -1,6 +1,6 @@
 # Mailhelp 10.6 – Kalender und intelligente Zeitplanung
 
-**Umsetzungsplan vom 25. Dezember 2026 · offen** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Abnahme 10.5](Release-10.5.md) · [Weiter zu 10.7](Planung-10.7.md)
+**Umgesetzt · 25. Dezember 2026** · [Abnahme 10.6.6](Release-10.6.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Abnahme 10.5](Release-10.5.md) · [Weiter zu 10.7](Planung-10.7.md)
 
 **Ziel** ist ein Kalender, in dem man eine beliebige Woche oder einen Monat überblickt, einen Termin öffnet und seine aktuellen Unterlagen findet. Die wichtigste Unterscheidung ist jederzeit sichtbar. Was steht beim Anbieter, was hat Mailhelp erst vorgeschlagen und welche Informationen fehlen?
 

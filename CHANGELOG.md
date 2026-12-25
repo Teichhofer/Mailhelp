@@ -1,5 +1,10 @@
 # Änderungen
 
+## 10.6.6 – Abnahme – Kalender und Terminvorbereitung gemeinsam prüfen
+
+- Gemeinsame Abnahme von Kalender und Terminvorbereitung: durchgängiger Weg vom Monat bis zur Mail und zurück, Ausfall und Rückkehr eines Kalenders, entzogene Unterlagen und Neustart – ohne Schreib- oder Modellaufruf und ohne Änderung am Bestand.
+- Leistung mit 42 Tagen, drei Kalendern, 1.000 Einträgen und 100 Vorschlägen sowie Upgrade und Rückkehr gegenüber 10.5.6 geprüft; Ergebnisse und Grenzen in docs/Release-10.6.md.
+
 ## 10.6.5 – AP 45b – Terminvorbereitung mit Aufgaben und Unterlagen öffnen
 
 - „Vorbereitung öffnen“ führt vom Kalendereintrag zu einer Seite mit geprüftem Zeitpunkt, bestätigten und offenen Änderungen, offenen Aufgaben, zugehörigen Mails und Unterlagen.

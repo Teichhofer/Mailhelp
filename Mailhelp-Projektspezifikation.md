@@ -6239,3 +6239,10 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   geprüften Werten; eine angegebene Rücksprungadresse wird nicht verwendet.
 - Kein Schreibzugriff, kein Modellaufruf, keine neuen gespeicherten Felder. Tests:
   `tests/web/test_event_context_site_106.py`, `ui_tests/test_ui_event_context_106.py`.
+
+## 10.6.6 – Abnahme – Kalender und Terminvorbereitung gemeinsam prüfen
+
+- Keine Verhaltensänderung. Der Integrationstest weist nach: `/woche` liest keinen Kalender, jede Kalenderseite höchstens ein Fenster
+  je Kalender, das Monatsraster weder Mails noch Anhänge, und der ganze Weg ändert keinen gespeicherten Stand.
+- Tests: `tests/services/test_joint_acceptance_106.py`, `ui_tests/test_ui_acceptance_106.py`. Bericht:
+  `docs/Release-10.6.md`.

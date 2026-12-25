@@ -13,7 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.6.5 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.6.6 · **Python:** 3.12.x · **Lizenz:** MIT
+
+Version 10.6.6 schließt 10.6 mit der gemeinsamen Abnahme von Kalender und Terminvorbereitung ab ([Bericht](docs/Release-10.6.md)).
 
 Version 10.6.5 öffnet zu einem Kalendereintrag die Terminvorbereitung mit Änderungen, offenen Aufgaben, zugehörigen Mails und Unterlagen und führt zurück zum selben Tag.
 
