@@ -42,6 +42,7 @@ from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
 from .context_site import ContextSite
 from .day_overview import DayOverview
+from .event_context_site import EventContextSite
 from .experience import ExperienceSite
 from .follow_up_site import FollowUpSite
 from .global_search import GlobalSearch
@@ -150,6 +151,8 @@ class MailhelpSite:
         # 10.6.2: any week of the bound calendars with the stored proposals (Planung 10.6, AP 42)
         self.calendar = CalendarSite(self)
         self.mail_threads = MailThreads(self)
+        # 10.6.5: mails, open points and documents of one calendar entry (Planung 10.6, AP 45)
+        self.event_context = EventContextSite(self)
         # 10.4.0: cases of mails, tasks, events and proposals (Planung 10.4, AP 19)
         self.cases = CaseSite(self)
         self.projects = ProjectSite(self)

@@ -60,6 +60,18 @@ From 10.6.3 **Month** and **Week** change the view; the date and the chosen cale
 
 The page [The next seven days](#die-naechsten-sieben-tage) remains the quick look at events, tasks and deadlines without reading a calendar. From there and from the calendar day of a proposal, **Show the week in the calendar** leads here.
 
+### Preparing for an event <!-- mailhelp-id:bedienung/einen-termin-vorbereiten -->
+
+From 10.6.5 **Open preparation** at a calendar entry leads to a page with everything Mailhelp knows about exactly this event. The entry is checked in the calendar once more before it is shown.
+
+- **Event** names start, end, time zone, place, calendar and the time of the check.
+- **What has changed?** shows confirmed changes with the old and the new time. Open proposals, newer invitations and differences are listed separately and do not change the event.
+- **Still open** lists tasks and reply deadlines from the related emails and their case.
+- **Messages** starts with the latest email. **Possible further messages** holds emails that do not certainly belong here. **Use for this view** opens one for this look only.
+- **Documents** leads to the preview and the original of attachments as long as the email and the file are stored.
+
+**Back to the calendar** takes you to the same day with the same selection. The link to an event is valid for two hours and only while you are signed in on this device. After that, and after a restart, open the event again from the calendar. While the calendar cannot be reached, the page shows neither old times nor documents. Private events of other people have no preparation.
+
 ### Calendar day before taking over <!-- mailhelp-id:bedienung/kalendertag-vor-der-uebernahme -->
 
 From 9.12.0 every event proposal with a date has the link **View calendar day** in the section **Edit**. The page reads the day from the calendar of the chosen target and places the proposal on it: all-day entries first, then all events by time, the proposal itself as **This proposal**. If an entry overlaps the proposal, this is written next to it; all-day entries never overlap. Events reaching over midnight carry “from the day before” or “until the next day”. Private events of other people appear only as **Busy**, without title and place. On the days of the clock change the page names the change; a time that does not exist on this day is not moved silently but named as a note.

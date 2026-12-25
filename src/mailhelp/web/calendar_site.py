@@ -87,6 +87,10 @@ MONTHS = (msg("Januar"), msg("Februar"), msg("März"), msg("April"), msg("Mai"),
 CONNECTION = frozenset({"no_target", "disconnected", "unreadable", "forbidden"})
 
 
+# The address of an entry's preparation on a day; empty if it has none.
+Address = Callable[[CalendarItem, date], str]
+
+
 class BadRequest(ValueError):
     """The address names something this page does not offer."""
 
@@ -185,8 +189,8 @@ def _pending(item: CalendarItem, zone: str) -> str:
     return f'<span class="calendar-pending">{_badge(item.pending)} <a href="{e(item.href)}">{e(text)}</a></span>'
 
 
-def row(segment: Segment, zone: str, names: dict[int, str]) -> str:
-    """One entry on one day; a private entry of someone else shows nothing but its time."""
+def row(segment: Segment, zone: str, names: dict[int, str], address: str = "") -> str:
+    """One entry on one day; a private entry of someone else shows nothing but its time and leads nowhere."""
     item = segment.item
     source = ", ".join(names[profile] for profile in item.profiles if profile in names)
     place = f'<span class="meta">{e(item.location)}</span>' if item.location else ""
@@ -194,9 +198,12 @@ def row(segment: Segment, zone: str, names: dict[int, str]) -> str:
     label = f'<a href="{e(item.href)}">{e(title)}</a>' if item.href and item.pending is None else e(title)
     if item.state == "change":
         label = f'{e(tr("Verschiebung vorgeschlagen"))}: {label}'
+    prepare = (f'<a class="calendar-prepare" href="{e(address)}">{e(tr("Vorbereitung öffnen"))}'
+               f'<span class="visually-hidden"> {e(title)}</span></a>' if address else "")
     return (f'<li class="calendar-day-entry is-{item.state}"><span class="calendar-day-time">'
             f'{e(segment_time(segment, zone))}</span> <span class="calendar-day-title">{label}</span> '
-            f'{_badge(item.state)}{place}<span class="meta">{e(source)}</span>{_pending(item, zone)}</li>')
+            f'{_badge(item.state)}{place}<span class="meta">{e(source)}</span>{_pending(item, zone)}'
+            f"{prepare}</li>")
 
 
 def gaps(results: tuple[CalendarSourceResult, ...]) -> list[CalendarSourceResult]:
@@ -270,9 +277,10 @@ def form(choice: Choice) -> str:
             f'<button class="button" type="submit">{e(tr("Anzeigen"))}</button></form>')
 
 
-def day_list(segments: tuple[Segment, ...], choice: Choice) -> str:
+def day_list(segments: tuple[Segment, ...], choice: Choice, address: Address) -> str:
     return ('<ol class="calendar-day-list">'
-            + "".join(row(segment, choice.shown.zone, choice.offered) for segment in segments) + "</ol>")
+            + "".join(row(segment, choice.shown.zone, choice.offered, address(segment.item, segment.day))
+                      for segment in segments) + "</ol>")
 
 
 def day_heading(on: date, today: date) -> str:
@@ -332,7 +340,7 @@ def render_grid(days: dict[date, tuple[Segment, ...]], choice: Choice, today: da
             f'<tbody>{"".join(rows)}</tbody></table>')
 
 
-def render_days(days: dict[date, tuple[Segment, ...]], choice: Choice, today: date) -> str:
+def render_days(days: dict[date, tuple[Segment, ...]], choice: Choice, today: date, address: Address) -> str:
     """Every visible day with all its entries; in the month view each day also leads to its week."""
     parts = []
     month = choice.shown.view == "month"
@@ -340,7 +348,8 @@ def render_days(days: dict[date, tuple[Segment, ...]], choice: Choice, today: da
         change = offsets(on, choice.shown.zone)
         hint = (notice(tr("An diesem Tag wird die Uhr umgestellt ({before} → {after}).", before=change[0],
                           after=change[1])) if change[0] != change[1] else "")
-        body = day_list(segments, choice) if segments else f'<p class="meta">{e(tr("Kein Termin sichtbar."))}</p>'
+        body = (day_list(segments, choice, address) if segments
+                else f'<p class="meta">{e(tr("Kein Termin sichtbar."))}</p>')
         outside = outside_text(on, choice)
         note = "".join(f' <span class="meta">{e(text)}</span>' for text in (
             tr("Ausgewählt") if month and on == choice.shown.anchor else "", outside) if text)
@@ -402,10 +411,15 @@ class CalendarSite:
             return Response.html(409, error_page(tr("Kalender"), tr(
                 "Die Kalenderauswahl wurde inzwischen geändert. Bitte die Seite neu laden.")))
         items = merge(results, self.proposals(results, choice.shown), choice.shown)
-        return Response.html(200, layout(tr("Kalender"), self.render(items, results, choice, today), active=PATH))
+        return Response.html(200, layout(tr("Kalender"), self.render(items, results, choice, today, session),
+                                         active=PATH))
 
     def render(self, items: tuple[CalendarItem, ...], results: tuple[CalendarSourceResult, ...], choice: Choice,
-               today: date) -> str:
+               today: date, session: WebSession) -> str:
+        # 10.6.5: each entry of a calendar leads to its preparation.
+        def address(item: CalendarItem, on: date) -> str:
+            return self.site.event_context.link(item, on, choice, session)
+
         days = layout_days(items, choice.shown)
         total = count(days)
         summary = (tr("1 Eintrag") if total == 1 else tr("{count} Einträge", count=total)) if total \
@@ -414,7 +428,7 @@ class CalendarSite:
             page_head(tr("Kalender"), tr("Arbeitsbereich"), _heading(choice)), navigation(choice, today),
             form(choice), source_notices(results, choice), f'<p class="meta" id="kalender-summe">{e(summary)}</p>',
             render_grid(days, choice, today) if choice.shown.view == "month" else "",
-            render_days(days, choice, today),
+            render_days(days, choice, today, address),
             f'<p class="meta">{e(tr("Nur lesend: Mailhelp trägt hier nichts ein."))} '
             f'<a href="/woche">{e(tr("Die nächsten sieben Tage"))}</a></p>'))
 

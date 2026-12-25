@@ -105,6 +105,24 @@ Die Seite [Die nächsten sieben Tage](#die-nächsten-sieben-tage) bleibt der sch
 Fristen, ohne einen Kalender abzurufen. Von dort und vom Kalendertag eines Vorschlags führt **Woche im Kalender
 anzeigen** hierher.
 
+### Einen Termin vorbereiten
+
+Ab 10.6.5 führt **Vorbereitung öffnen** bei einem Termin im Kalender zu einer Seite mit allem, was Mailhelp genau dazu
+kennt. Vor der Anzeige liest Mailhelp ihn noch einmal aus dem Kalender.
+
+- **Termin** nennt Beginn, Ende, Zeitzone, Ort, Kalender und den Zeitpunkt der Prüfung.
+- **Was hat sich geändert?** zeigt übernommene Änderungen mit altem und neuem Zeitpunkt. Offene Vorschläge, neuere
+  Einladungen und Abweichungen stehen gesondert dabei und ändern den Termin nicht.
+- **Noch offen** nennt Aufgaben und Antwortfristen aus den zugehörigen Mails und ihrem Vorgang.
+- **Nachrichten** beginnt mit der neuesten Mail. Unter **Mögliche weitere Nachrichten** stehen Mails, deren Zuordnung
+  nicht sicher ist. **Für diese Ansicht verwenden** öffnet sie nur für diesen Blick.
+- **Unterlagen** führt zu Vorschau und Original der Anhänge, solange Mail und Datei gespeichert sind.
+
+**Zurück zum Kalender** bringt dich zum selben Tag mit derselben Auswahl. Der Link zu einem Termin gilt zwei Stunden und
+nur in deiner Anmeldung. Danach und nach einem Neustart öffnest du den Termin neu über den Kalender. Ist der Kalender
+gerade nicht erreichbar, zeigt die Seite weder alte Uhrzeiten noch Unterlagen. Private Termine anderer haben keine
+Vorbereitung.
+
 ### Kalendertag vor der Übernahme
 
 Ab 9.12.0 steht bei jedem Terminvorschlag mit Datum im Bereich **Bearbeiten** der Link **Kalendertag ansehen**.

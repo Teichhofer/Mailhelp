@@ -1,5 +1,12 @@
 # Änderungen
 
+## 10.6.5 – AP 45b – Terminvorbereitung mit Aufgaben und Unterlagen öffnen
+
+- „Vorbereitung öffnen“ führt vom Kalendereintrag zu einer Seite mit geprüftem Zeitpunkt, bestätigten und offenen Änderungen, offenen Aufgaben, zugehörigen Mails und Unterlagen.
+- Unsichere Zuordnungen stehen getrennt. Eine Auswahl gilt nur für die aktuelle Ansicht und ändert nichts am Bestand.
+- Von der Mail geht es zurück zum Termin und von dort zum selben Tag im Kalender. Die Links gelten zwei Stunden für die eigene Anmeldung und enthalten keine Termindaten.
+- Ist der Kalender nicht erreichbar oder der Termin gelöscht, privat geworden oder der Kalender gewechselt, zeigt die Seite keine alten Angaben.
+
 ## 10.6.4 – AP 45a – Termine ihren belegten Quellen zuordnen
 
 - Grundlage der Terminvorbereitung: Mailhelp ermittelt zu einem Kalendereintrag die Mails, die ihn belegt anlegen, ändern, absagen oder als Einladung beschreiben. Entscheidend sind Konto, Kalender und Kennung, nie ein ähnlicher Titel.

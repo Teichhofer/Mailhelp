@@ -78,7 +78,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [42c](Planung-10.6.md#ap-42) | 10.6.2 | Wochenkalender mit Filtern und Vorschlägen anzeigen | Umgesetzt |
 | [42d](Planung-10.6.md#ap-42) | 10.6.3 | Monatsansicht und mobile Tageslisten ergänzen | Umgesetzt |
 | [45a](Planung-10.6.md#ap-45) | 10.6.4 | Termine ihren belegten Quellen zuordnen | Umgesetzt |
-| [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Offen |
+| [45b](Planung-10.6.md#ap-45) | 10.6.5 | Terminvorbereitung mit Aufgaben und Unterlagen öffnen | Umgesetzt |
 | [Abnahme 10.6](Planung-10.6.md#gemeinsame-abnahme) | 10.6.6 | Kalender und Terminvorbereitung gemeinsam prüfen | Offen |
 | [47](Planung-10.7.md#ap-47) | 10.7.0 | Helle, dunkle und automatische Darstellung anbieten | Offen |
 | [48](Planung-10.7.md#ap-48) | 10.7.1 | Navigation individuell sortieren | Offen |

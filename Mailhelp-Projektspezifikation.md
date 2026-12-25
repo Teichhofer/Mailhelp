@@ -6223,3 +6223,19 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
 - **Anzeigemodell:** `CalendarItem.uid`, `series` und `original` sind intern und bei Belegtzeiten leer.
   `ProposalIndex` (`persistence/proposals.py`) liest geänderte Vorschläge einmal neu und dient auch dem Einladungsabgleich.
 - Kein Schreibdienst, kein Anbieter und kein Modell wird aufgerufen. Tests: `tests/review/test_event_context_106.py`.
+
+## 10.6.5 – AP 45b – Terminvorbereitung mit Aufgaben und Unterlagen öffnen
+
+- **Seite (`web/event_context_site.py`):** `GET /kalender/termin/<Referenz>?ansicht=…&datum=…&profil=…&tag=…[&quelle=…]`
+  für Betreiber und Kunden. Reihenfolge: Referenz und Bindung prüfen, Eintrag neu lesen (`CalendarSources.entry`),
+  Sitzung und Bindung erneut prüfen, erst dann Quellen laden.
+- **Referenz (`web/event_references.py`):** zufällig, nur im Arbeitsspeicher, an Sitzung und gelesene Kalenderbindung
+  gebunden, zwei Stunden gültig, höchstens 5.000 Einträge. Belegtzeiten erhalten keine. Unbekannte, fremde und
+  abgelaufene Referenzen ergeben dieselbe Antwort mit Status 404.
+- **Erneute Prüfung:** Zuerst wird die Woche des Eintrags gelesen, bei Fehlen der Eintrag über seine ID. Gelöscht oder
+  privat geworden heißt „nicht mehr zu öffnen“; bei einem Ausfall erscheinen weder Zeiten noch Unterlagen.
+- **Anhänge:** öffnen über die bestehenden Routen der Mail, die beim Zugriff erneut prüfen.
+- **Rückweg:** Mailseiten zeigen „Zurück zum Termin“ nur mit gültiger Referenz (`termin`). Alle Adressen entstehen aus
+  geprüften Werten; eine angegebene Rücksprungadresse wird nicht verwendet.
+- Kein Schreibzugriff, kein Modellaufruf, keine neuen gespeicherten Felder. Tests:
+  `tests/web/test_event_context_site_106.py`, `ui_tests/test_ui_event_context_106.py`.

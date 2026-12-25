@@ -132,6 +132,7 @@ class ReviewSite:
                                                                operator=self.site.auth.is_operator(session))
         page = mail_page(view, question, relevance_actions(csrf), recheck=recheck,
                          sender_actions=self.site.senders.actions(mail_id, view.sender, csrf),
+                         back=self.site.event_context.back(request, session),
                          message=message, message_kind=kind,
                          after=self.site.mail_threads.section(mail_id)
                          + self.site.cases.section(mail_id, csrf)

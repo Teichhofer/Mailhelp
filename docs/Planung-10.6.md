@@ -130,7 +130,7 @@ Anhänge über die bestehenden Prüfungen in [`web/review_site.py`](../src/mailh
 
 **Anschluss an 10.8.** Für eine Unterlage reichen zunächst Quellmail, Anhangindex und erlaubte Aktionen. [AP 66](Planung-10.8.md#ap-66) kann später einen weiteren Quellentyp mit Dokument-ID und Version ergänzen. 10.6 muss ohne Dokumentenarchiv, Datenmigration oder Kopie der Datei funktionieren. [AP 46](Planung-10.7.md#ap-46) kann die Datumslinks für Dashboardkarten nutzen.
 
-**Abnahme 45b.** `tests/web/test_event_context_106.py` und `ui_tests/test_ui_event_context_106.py` prüfen das Öffnen, den Zugriffsentzug zwischen Anzeige und Download, die Quellenwahl, einen Neustart und den Rücksprung. Bei einem Termin ohne Mailhelp-Bezug genügt die Terminansicht mit dem Hinweis „Keine zugeordneten Nachrichten oder Unterlagen“.
+**Abnahme 45b.** `tests/web/test_event_context_site_106.py` und `ui_tests/test_ui_event_context_106.py` prüfen das Öffnen, den Zugriffsentzug zwischen Anzeige und Download, die Quellenwahl, einen Neustart und den Rücksprung. Bei einem Termin ohne Mailhelp-Bezug genügt die Terminansicht mit dem Hinweis „Keine zugeordneten Nachrichten oder Unterlagen“.
 
 ## Testmatrix
 

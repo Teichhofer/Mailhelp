@@ -533,6 +533,12 @@ h3 { margin: 16px 0 8px; }
 .calendar-day-entry.is-deviation { border-left: 4px solid var(--danger); }
 .calendar-nav [aria-current="true"] { background: var(--accent); color: var(--accent-text); }
 .calendar-week-day:target, .calendar-week-day:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.calendar-prepare { display: inline-flex; align-items: center; min-height: 44px; }
+/* 10.6.5: preparing for one event */
+.event-list { list-style: none; margin: 0; padding: 0; }
+.event-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; overflow-wrap: anywhere; }
+.event-list li + li { border-top: 1px solid var(--border); }
+.event-list a { min-height: 44px; display: inline-flex; align-items: center; }
 /* 10.6.3: the month table; phones show only the list of days below it */
 .calendar-month { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 24px; }
 .calendar-month th, .calendar-month td { border: 1px solid var(--border); padding: 6px; vertical-align: top; text-align: left; }

@@ -1333,6 +1333,18 @@
   "title": "Calendar"
  },
  {
+  "id": "bedienung/einen-termin-vorbereiten",
+  "path": [
+   "Everyday operation",
+   "Open decisions",
+   "Preparing for an event"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "From 10.6.5 **Open preparation** at a calendar entry leads to a page with everything Mailhelp knows about exactly this event. The entry is checked in the calendar once more before it is shown.\n\n- **Event** names start, end, time zone, place, calendar and the time of the check.\n- **What has changed?** shows confirmed changes with the old and the new time. Open proposals, newer invitations and differences are listed separately and do not change the event.\n- **Still open** lists tasks and reply deadlines from the related emails and their case.\n- **Messages** starts with the latest email. **Possible further messages** holds emails that do not certainly belong here. **Use for this view** opens one for this look only.\n- **Documents** leads to the preview and the original of attachments as long as the email and the file are stored.\n\n**Back to the calendar** takes you to the same day with the same selection. The link to an event is valid for two hours and only while you are signed in on this device. After that, and after a restart, open the event again from the calendar. While the calendar cannot be reached, the page shows neither old times nor documents. Private events of other people have no preparation.",
+  "title": "Preparing for an event"
+ },
+ {
   "id": "bedienung/kalendertag-vor-der-uebernahme",
   "path": [
    "Everyday operation",

@@ -23,11 +23,20 @@ class Calendar:
     """Can only be read; any other call fails the test."""
 
     def __init__(self, *events, error=None):
-        self.answer, self.windows = WindowRead(events, error), []
+        self.answer, self.windows, self.asked = WindowRead(events, error), [], []
+        # Entries found by their id only, outside the window (10.6.5).
+        self.elsewhere = {}
 
     def read_window(self, start, end):
         self.windows.append((start, end))
         return self.answer
+
+    def existing_event(self, event_id):
+        self.asked.append(event_id)
+        found = self.elsewhere.get(event_id)
+        if isinstance(found, Exception):
+            raise found
+        return found
 
     def account_binding(self):
         return "anna"

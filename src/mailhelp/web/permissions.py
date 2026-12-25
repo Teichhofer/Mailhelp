@@ -82,7 +82,7 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         # 10.2: follow-ups and the seven-day overview
         ("GET", r"/wiedervorlage|/woche"),
         # 10.6: the own calendars, read only
-        ("GET", r"/kalender"),
+        ("GET", r"/kalender(?:/termin/[a-f0-9]{32})?"),
         ("POST", r"/wiedervorlage/aktion"),
         ("GET POST", r"/wiedervorlage/mail/" + _ID),
         # 10.4: cases; every member keeps its own rights, a case only bundles

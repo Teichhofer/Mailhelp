@@ -12,15 +12,22 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as DeadlineExceeded
-from dataclasses import dataclass, replace
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime
 from time import monotonic
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 from weakref import WeakKeyDictionary
 
-from ..external.contracts import AuthenticationError, SeriesUnresolved, TargetAccessError, TargetPending, WindowRead
+from ..external.contracts import (
+    AuthenticationError,
+    CalendarOverlapEvent,
+    SeriesUnresolved,
+    TargetAccessError,
+    TargetPending,
+    WindowRead,
+)
 from ..logging import NullLogger
-from .calendar_period import CalendarItem, CalendarPeriod, CalendarSourceResult, item_of
+from .calendar_period import CalendarItem, CalendarPeriod, CalendarSourceResult, item_of, period
 
 # How long a page waits for all calendars together; the adapters keep their own limits and repetitions.
 DEADLINE_SECONDS = 20.0
@@ -32,6 +39,11 @@ Missing = Literal["", "no_target", "disconnected", "unreadable"]
 class EventLog(Protocol):
     def event(self, level: str, module: str, event: str, **context: Any) -> None:
         """Record one event without contents."""
+
+
+class EntrySource(Protocol):
+    def existing_event(self, event_id: str) -> CalendarOverlapEvent | None:
+        """One entry of the bound calendar by its id; ``None`` once it is deleted or cancelled."""
 
 
 class WindowReader(Protocol):
@@ -51,6 +63,17 @@ class CalendarBinding:
     target: str = ""
     reader: WindowReader | None = None
     missing: Missing = ""
+
+
+@dataclass(frozen=True)
+class EntryCheck:
+    """10.6.5: one entry read again; without an item it is gone or could not be checked."""
+
+    status: Literal["found", "gone", "unreachable"]
+    checked_at: datetime
+    item: CalendarItem | None = None
+    reason: str = ""
+    account: str = field(default="", repr=False)
 
 
 @dataclass
@@ -108,6 +131,39 @@ class CalendarSources:
                 answer = WindowRead(error=exc)
             results.append(self._result(group, answer, shown.zone))
         return tuple(sorted(results, key=lambda result: result.profiles))
+
+    def entry(self, binding: CalendarBinding, known: CalendarItem, on: date, zone: str) -> EntryCheck:
+        """10.6.5: an entry as the calendar has it now, with the account behind it.
+
+        The week of the day it was shown on is read first; an entry no longer there is asked for by its id,
+        because it may have been moved.
+        """
+        (result,) = self.read((binding.profile,), period("week", on, zone))
+        now = result.checked_at or self.clock()
+        if result.status in {"unreachable", "no_calendar"}:
+            return EntryCheck("unreachable", now, reason=result.reason)
+        if known.key in result.hidden:
+            return EntryCheck("gone", now)  # it became private in the meantime
+        reader = binding.reader
+        assert reader is not None  # its window was just read
+        item = next((item for item in result.items if item.key == known.key), None)
+        until = monotonic() + self.deadline
+        try:
+            account = self._submit(lambda: self.account(reader)).result(self.deadline)
+            if item is None:
+                event = self._submit(lambda: cast(EntrySource, reader).existing_event(known.key)).result(
+                    max(0.0, until - monotonic()))
+                if event is None:
+                    return EntryCheck("gone", now)
+                if event.id != known.key:
+                    raise ValueError("another entry")
+                item = item_of(event, zone, key=event.id, profiles=(binding.profile,))
+        except Exception as exc:
+            self._log(binding.profile, "calendar_entry_unresolved", exc)
+            return EntryCheck("unreachable", now, reason="timeout" if isinstance(exc, TimeoutError) else "failed")
+        if item.busy_only:
+            return EntryCheck("gone", now)
+        return EntryCheck("found", now, item, account=account)
 
     def _groups(self, bindings: list[CalendarBinding], until: float) -> list[_Group]:
         """Profiles bound to the same calendar of the same account share one read.
@@ -179,4 +235,4 @@ class CalendarSources:
         self.logger.event("WARNING", "calendar", event, profile=profile, error=type(error).__name__)
 
 
-__all__ = ["DEADLINE_SECONDS", "CalendarBinding", "CalendarSources", "WindowReader"]
+__all__ = ["DEADLINE_SECONDS", "CalendarBinding", "CalendarSources", "EntryCheck", "WindowReader"]

@@ -1333,6 +1333,18 @@
   "title": "Kalender"
  },
  {
+  "id": "bedienung/einen-termin-vorbereiten",
+  "path": [
+   "Alltagsbedienung",
+   "Offene Entscheidungen",
+   "Einen Termin vorbereiten"
+  ],
+  "setting_ids": [],
+  "source": "docs/Bedienung.md",
+  "text": "Ab 10.6.5 führt **Vorbereitung öffnen** bei einem Termin im Kalender zu einer Seite mit allem, was Mailhelp genau dazu\nkennt. Vor der Anzeige liest Mailhelp ihn noch einmal aus dem Kalender.\n\n- **Termin** nennt Beginn, Ende, Zeitzone, Ort, Kalender und den Zeitpunkt der Prüfung.\n- **Was hat sich geändert?** zeigt übernommene Änderungen mit altem und neuem Zeitpunkt. Offene Vorschläge, neuere\n  Einladungen und Abweichungen stehen gesondert dabei und ändern den Termin nicht.\n- **Noch offen** nennt Aufgaben und Antwortfristen aus den zugehörigen Mails und ihrem Vorgang.\n- **Nachrichten** beginnt mit der neuesten Mail. Unter **Mögliche weitere Nachrichten** stehen Mails, deren Zuordnung\n  nicht sicher ist. **Für diese Ansicht verwenden** öffnet sie nur für diesen Blick.\n- **Unterlagen** führt zu Vorschau und Original der Anhänge, solange Mail und Datei gespeichert sind.\n\n**Zurück zum Kalender** bringt dich zum selben Tag mit derselben Auswahl. Der Link zu einem Termin gilt zwei Stunden und\nnur in deiner Anmeldung. Danach und nach einem Neustart öffnest du den Termin neu über den Kalender. Ist der Kalender\ngerade nicht erreichbar, zeigt die Seite weder alte Uhrzeiten noch Unterlagen. Private Termine anderer haben keine\nVorbereitung.",
+  "title": "Einen Termin vorbereiten"
+ },
+ {
   "id": "bedienung/kalendertag-vor-der-uebernahme",
   "path": [
    "Alltagsbedienung",
