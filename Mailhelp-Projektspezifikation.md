@@ -6334,3 +6334,10 @@ Modul `review/field_corrections.py`, Anzeige in `/lernen/vorschlaege`; kein neue
   Formulare.
 - **Rechte:** unverändert. Jede Seite bleibt über ihre Adresse nach denselben Regeln erreichbar oder gesperrt.
 - Tests: `tests/web/test_simple_view_107.py`, `ui_tests/test_ui_simple_view_107.py`.
+
+## 10.7.6 – Abnahme – Startseite, Suche und Ansicht gemeinsam prüfen
+
+- Prüfweg über alle Pakete von 10.7 als Betreiber und Kunde. Er verliert keine Eingabe, öffnet keiner Rolle zusätzliche
+  Seiten und ändert weder Mails noch Vorschläge.
+- Tests: `tests/web/test_joint_acceptance_107.py`, `ui_tests/test_ui_acceptance_107.py`. Bericht:
+  `docs/Release-10.7.md`.

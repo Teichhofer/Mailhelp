@@ -1,5 +1,10 @@
 # Änderungen
 
+## 10.7.6 – Abnahme – Startseite, Suche und Ansicht gemeinsam prüfen
+
+- Dunkle Darstellung, gespeicherte Suche, vereinfachte Ansicht, getippter Text und Rollenwechsel in einem Weg geprüft: auf Desktop und Telefon, mit der Tastatur, auf Deutsch und Englisch.
+- Rückkehr auf 10.6.6 geprüft. Ergebnisse, Grenzen und Rückkehrwege stehen in docs/Release-10.7.md.
+
 ## 10.7.5 – AP 58 – Eine vereinfachte Bedienung anbieten
 
 - Unter „Ansicht“ gibt es eine vereinfachte Ansicht: Das Menü zeigt nur Offen, Kalender, Probleme und Suche, Filter und Belege sind zugeklappt.

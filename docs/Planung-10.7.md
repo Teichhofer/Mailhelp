@@ -1,6 +1,6 @@
 # Mailhelp 10.7 – Dashboard und Bedienkomfort
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.6](Planung-10.6.md) · [Weiter zu 10.8](Planung-10.8.md)
+**Umgesetzt · 25. Dezember 2026** · [Abnahme 10.7.6](Release-10.7.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.6](Planung-10.6.md) · [Weiter zu 10.8](Planung-10.8.md)
 
 Die Startseite an die eigene Arbeitsweise anpassen und häufig genutzte Inhalte auch bei ungenauer Eingabe schnell wiederfinden.
 

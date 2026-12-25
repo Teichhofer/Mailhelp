@@ -2,7 +2,7 @@
 
 **Planungsstand 25. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md) und [10.6](Release-10.6.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md), [10.6](Release-10.6.md) und [10.7](Release-10.7.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 
@@ -86,6 +86,7 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [51](Planung-10.7.md#ap-51) | 10.7.3 | Tippfehler tolerieren und Treffer nach Relevanz ordnen | Umgesetzt |
 | [50](Planung-10.7.md#ap-50) | 10.7.4 | Suchanfragen und Filter persönlich speichern | Umgesetzt |
 | [58](Planung-10.7.md#ap-58) | 10.7.5 | Eine vereinfachte Bedienung anbieten | Umgesetzt |
+| [Abnahme 10.7](Planung-10.7.md#gemeinsame-abnahme-für-107) | 10.7.6 | Startseite, Suche und Ansicht gemeinsam prüfen | Umgesetzt |
 | [59](Planung-10.8.md#ap-59) | 10.8.0 | Ein durchsuchbares Dokumentenarchiv aufbauen | Offen |
 | [63](Planung-10.8.md#ap-63) | 10.8.1 | Dokumente automatisch kategorisieren | Offen |
 | [64](Planung-10.8.md#ap-64) | 10.8.2 | Dokumentversionen erkennen und vergleichbar machen | Offen |
