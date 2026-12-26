@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.11.0 – AP B1 – Kundenrechte und Kontowechsel prüfen
+
+- Eine neue Abnahme verbindet Einladung, gespeicherte Suche, ZIP-Export und Sitzungsentzug mit einer zweiten Instanz.
+
 ## 10.10.3 – AP 78 – Modelle nach Schwierigkeit auswählen
 
 - Optional wählt Mailhelp je Schritt vor dem ersten Aufruf genau eine von zwei eingerichteten Routen. Die feste Auswahl bleibt Standard.
