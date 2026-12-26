@@ -7,7 +7,7 @@ If analysis was already saved, “Original message no longer available” pauses
 while retaining proposals for manual review. Uncertain fetch failures remain protected and must
 not be skipped blindly.
 
-Reviewed for Mailhelp 10.0. Safe next steps for common problems. None of these steps creates duplicate entries: Mailhelp never repeats a write whose outcome is unclear; it reconciles it with the provider first.
+Reviewed for Mailhelp 11.0. Safe next steps for common problems. None of these steps creates duplicate entries: Mailhelp never repeats a write whose outcome is unclear; it reconciles it with the provider first.
 
 For contradictory event revisions, `answer_revision_failed` includes the content-free
 `revision_contract`: `known_clock_changed`, `known_facts_changed`, `known_facts_lost`

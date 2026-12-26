@@ -8,7 +8,7 @@ mehr vorhanden“ und stoppt automatische Wiederholungen; Vorschläge bleiben er
 manuell geprüft werden. Allgemeine Abruffehler sind davon getrennt und dürfen nicht blind
 übersprungen werden.
 
-Geprüft für Mailhelp 10.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
+Geprüft für Mailhelp 11.0. Sichere nächste Schritte für häufige Probleme. Keine dieser Maßnahmen legt
 Einträge doppelt an: Mailhelp wiederholt nie eine Anlage, deren Ergebnis unklar ist, sondern
 gleicht sie zuerst mit dem Anbieter ab.
 

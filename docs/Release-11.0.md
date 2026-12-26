@@ -7,7 +7,9 @@ Datenformat und keine neuen Schreibrechte. Alle Prüfungen verwenden synthetisch
 
 ## R1 – Upgrade und Rückkehr
 
-Die Probe läuft mit dem Quellstand 10.11.3; das Ergebnis folgt mit 11.0.0.
+`python -m tests.scenarios.upgrade_11` bestand am 26. Dezember 2026 mit 10.11.3. Die Probe erzeugt synthetische Bestände mit
+10.0.0, 10.0.2 und 10.11.1. Jeder Bestand geht einmal direkt und einmal über die Endstände aller folgenden Reihen auf 10.11.3;
+beide Wege enden mit gleichem Inhalt. In allen sechs Fällen öffnete die Ausgangsversion ihre Sicherung danach unverändert.
 
 [`test_upgrade_10.py`](../tests/upgrade/test_upgrade_10.py) unterbricht jede dauerhafte Migration vor und nach dem Ersetzen
 der Datei. Ein unlesbarer Bestand wird isoliert. Eine verlorene Anbieterantwort wird vor dem Wiederanlauf abgeglichen.
@@ -32,7 +34,10 @@ Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesser
 | Stand | Prüfung | Ergebnis |
 | --- | --- | --- |
 | 10.11.3 | `python -m devtools.check full --workers 12` | 8.591 bestanden, 1 übersprungen, 58.376 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Von den fünf Lasttests überschritt der zur Ergebnislatenz seine Grenze (Median 561 ms, Grenze 500 ms). Im direkten Wechsel mit 10.9.2 überschritt er sie dort in zwei von drei Läufen, mit 10.11.3 in einem von drei. |
-| 10.11.3 | Browsersuite | 1.296 bestanden, 234 übersprungen, ein Fehler `ERR_NO_BUFFER_SPACE` von Windows beim Laden einer Datei. |
+| 10.11.3 | Browsersuite | 1.296 bestanden, 234 übersprungen. Ein Test in `test_ui_swipe_decide.py` brach mit `ERR_NO_BUFFER_SPACE` von Windows ab. Die Datei bestand anschließend einzeln. Nach einem Fehler wertet die Suite die JavaScript-Abdeckung nicht aus. |
+| 10.11.3 | Auswahl unter Linux in Docker ohne Netz, Benutzer `65532`, Python 3.12.16 | 279 bestanden. Der erste Lauf als `root` scheiterte an einem Test zum Schreibschutz, der für `root` nicht greift. |
+| 11.0.0 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.591 bestanden, 1 übersprungen, 58.376 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden, die Ergebnislatenz lag im Median bei 484 ms (Grenze 500 ms). |
+| 11.0.0 | `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | 1.297 bestanden, 234 übersprungen, 100 % JavaScript-Blockabdeckung |
 
 ## Zuordnung der 38 Funktionen
 
@@ -80,7 +85,7 @@ Plan vorgesehene Trennung je Paket fehlt für diese acht Nummern.
 | [84](Planung-10.10.md#ap-84) | Ungewöhnlich langsame Verarbeitung erkennen | [10.10.2](Release-10.10.md) | `bb248d05` | [test_efficiency.py](../tests/web/test_efficiency.py) |
 | [78](Planung-10.10.md#ap-78) | Modelle abhängig von der Schwierigkeit auswählen | [10.10.3](Release-10.10.md) | `6fea0e9c` | [test_efficiency.py](../tests/web/test_efficiency.py) |
 
-B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `siehe 10.11.3 in der Versionsgeschichte`.
+B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `cdeec807`.
 
 ## Grenzen
 

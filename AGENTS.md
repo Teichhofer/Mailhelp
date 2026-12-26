@@ -1,6 +1,6 @@
 # Entwicklungsregeln für Mailhelp
 
-Geprüft für Mailhelp 10.0.
+Geprüft für Mailhelp 11.0.
 
 - Entwickle in Python für lokale Nutzung unter Windows 11 und Docker auf Linux.
 - Halte Prompts/Modelle/LLM-Parameter in `prompts.yaml` und `decisions_prompts.yaml`,

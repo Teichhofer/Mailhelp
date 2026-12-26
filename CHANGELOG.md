@@ -1,5 +1,10 @@
 # Änderungen
 
+## 11.0.0 – AP R3 – Mailhelp 11.0 freigeben
+
+- Mailhelp 11.0 bündelt 38 Funktionen für Störungsanzeige, Wiedervorlage, Mailverläufe, Vorgänge, Kalender, Suche, Dokumente, Datenschutz und Kosten. Der [Releasebericht](docs/Release-11.0.md) enthält Abnahme, Upgrade, Grenzen und Rückkehrverfahren.
+- Die Datenschutzerklärung nennt persönliche Ansicht, Dokumentenarchiv und Export mit ihrer Speicherdauer.
+
 ## 10.11.3 – AP R2 – Gemeinsame Abnahme und Postfachrechte
 
 - Gespeicherte Suchen, Terminvorbereitungen und Direktlinks berücksichtigen den aktuellen Postfachzugriff auch nach Entzug.

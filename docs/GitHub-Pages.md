@@ -1,6 +1,6 @@
 # Mailhelp-Projektwebsite
 
-Geprüft für Mailhelp 10.0.
+Geprüft für Mailhelp 11.0.
 
 Die statische Website liegt in `website/`. Sie enthält Startseite, Einrichtung,
 Konfiguration, Datenschutz, Impressum und Nutzungsbedingungen. Betreiber ist

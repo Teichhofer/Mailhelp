@@ -2,7 +2,7 @@
 
 Open **Stored data and retention** in settings to view counts by mailbox. Customer accounts find the link alongside usage. Pending deletions and protected items are counted separately. Backup schedules are independent.
 
-Verified for Mailhelp 10.0; inventory of all keys: [Test report 7.0](../Pruefung-Dokumentation-7.0.md).
+Verified for Mailhelp 11.0; inventory of all keys: [Test report 7.0](../Pruefung-Dokumentation-7.0.md).
 
 ## Customer invitations and PDF reports <!-- mailhelp-id:web-einstellungen/kundeneinladungen-und-pdf-berichte -->
 

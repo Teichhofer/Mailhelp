@@ -1,6 +1,6 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 10.0.0 and sign-in service 9.10.10 on 21 Dec 2026.
+Reviewed for Mailhelp 11.0. Last verified server versions were 10.0.0 and sign-in service 9.10.10 on 21 Dec 2026.
 
 ## Version 10.0.0 on 21 Dec 2026 <!-- mailhelp-id:betrieb/version-1000-am-21122026 -->
 

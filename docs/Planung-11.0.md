@@ -1,6 +1,6 @@
 # Mailhelp 11.0 – Gesamtabnahme und persönlicher Organisationsassistent
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.11](Planung-10.11.md)
+**Umgesetzt · 26. Dezember 2026** · [Releasebericht 11.0](Release-11.0.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.11](Planung-10.11.md)
 
 Nachweisen, dass die 38 Funktionen gemeinsam funktionieren und ein bestehender Nutzer mit seinen gespeicherten Daten sicher umsteigen kann.
 

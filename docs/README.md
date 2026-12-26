@@ -1,6 +1,6 @@
 # Dokumentation
 
-Geprüft für Mailhelp 10.0 am 21. Dezember 2026 · [Gesamtabnahme 10.0](Release-10.0.md)
+Geprüft für Mailhelp 11.0 am 26. Dezember 2026 · [Gesamtabnahme 11.0](Release-11.0.md)
 
 Hier stehen die Dokumente, die den aktuellen Stand beschreiben. Abgeschlossene Pläne,
 Release-Berichte, Konzepte und frühere Prüfberichte liegen im [Archiv](archiv/); sie beschreiben

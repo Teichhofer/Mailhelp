@@ -1,9 +1,8 @@
 # Mailhelp 10.9 – Datenschutz und Sicherheit
 
-Lokaler Stand 10.9.2 vom 26. Dezember 2026 · [Plan](Planung-10.9.md) · [Bedienung](Bedienung.md#datenschutz-und-export)
+Stand 10.9.2 vom 26. Dezember 2026 · [Plan](Planung-10.9.md) · [Bedienung](Bedienung.md#datenschutz-und-export)
 
-Die Reihe baut auf dem lokalen Arbeitsstand 10.8.4 auf. Alle drei Pakete liegen im Arbeitsverzeichnis.
-Für keines liegt ein Commit vor. Kein Push oder Deployment.
+Die Reihe baut auf 10.8.4 auf. Alle drei Pakete liegen zusammen mit 10.8 im Commit `c883c90c`.
 
 ## Arbeitspakete
 

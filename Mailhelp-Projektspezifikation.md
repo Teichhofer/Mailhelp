@@ -1,6 +1,6 @@
 # Mailhelp – Projektspezifikation
 
-Geprüft für Mailhelp 10.0 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
+Geprüft für Mailhelp 11.0 (Prüfprotokoll: [docs/Pruefung-Dokumentation-7.0.md](docs/Pruefung-Dokumentation-7.0.md)).
 Den Aufbau des Pakets beschreibt [docs/Architektur.md](docs/Architektur.md).
 
 ## Ergänzung 9.8 zu Entwürfen, Hilfschat und PDF-Berichten
@@ -6416,3 +6416,9 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
   Dazu zählen IMAP-Postfächer und IServ-Konten. Elternbriefe gehören zum Postfach ihres IServ-Kontos. Nach dem Entfernen
   einer Quelle antworten auch direkte Adressen mit 404. Die gespeicherten Daten bleiben bis zu ihrer Löschfrist erhalten.
 - Tests: `tests/e2e/test_acceptance_11.py`, `tests/services/test_iserv_integration.py`.
+
+## 11.0.0 – AP R3 – Mailhelp 11.0.0 dokumentieren und freigeben
+
+- Abschluss der Reihen 10.1 bis 10.11 ohne neue Funktion, neues Datenformat oder neue Schreibrechte.
+- Der [Releasebericht](docs/Release-11.0.md) ordnet 38 Funktionen ihren Commits und Tests zu und enthält Prüfläufe,
+  Grenzen und Rückkehrweg. Die Datenschutzerklärung nennt die ab 10.7 gespeicherten Daten.

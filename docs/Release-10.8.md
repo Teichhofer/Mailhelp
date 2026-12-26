@@ -1,11 +1,10 @@
 # Mailhelp 10.8 – Dokumentenmanagement
 
-Lokaler Arbeitsstand 10.8.4 vom 25. Dezember 2026 · [Plan](Planung-10.8.md) · [Bedienung](Bedienung.md#dokumentenarchiv)
+Stand 10.8.4 vom 25. Dezember 2026 · [Plan](Planung-10.8.md) · [Bedienung](Bedienung.md#dokumentenarchiv)
 
 Bisher zeigte Mailhelp Anhänge an der Quellmail und in der Terminvorbereitung.
 Die Fassungsauswahl, Kategorien und Verknüpfungen ergänzt das lokale Archiv.
-Die fünf Zielstände liegen gemeinsam im Arbeitsverzeichnis. Für keines der Pakete
-liegt ein Git-Commit vor. Kein Push, Release oder Deployment.
+Die fünf Zielstände liegen zusammen mit 10.9 im Commit `c883c90c`.
 
 ## Prüfung und Grenzen
 

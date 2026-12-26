@@ -103,4 +103,4 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [B2](Planung-10.11.md#ap-b2) | 10.11.1 | Betriebsabläufe und Wiederanlauf der Kundeninstanzen prüfen | Umgesetzt |
 | [R1](Planung-11.0.md#ap-r1) | 10.11.2 | Direktes Upgrade, Zwischenstände und Rückkehr erproben | Umgesetzt |
 | [R2](Planung-11.0.md#ap-r2) | 10.11.3 | Alle ausgewählten Funktionen im Zusammenspiel abnehmen | Umgesetzt |
-| [R3](Planung-11.0.md#ap-r3) | 11.0.0 | Mailhelp 11.0.0 dokumentieren und freigeben | Offen |
+| [R3](Planung-11.0.md#ap-r3) | 11.0.0 | Mailhelp 11.0.0 dokumentieren und freigeben | Umgesetzt |

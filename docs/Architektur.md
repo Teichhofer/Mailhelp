@@ -1,6 +1,6 @@
 # Architektur
 
-Geprüft für Mailhelp 10.0 (21. Dezember 2026)
+Geprüft für Mailhelp 11.0 (26. Dezember 2026)
 
 Dieses Dokument beschreibt den Aufbau der Pakete `mailhelp` und `inboxstride_auth`, den Weg einer Mail, den
 Bestätigungsweg für externe Schreibzugriffe, das Rollen- und Betriebsmodell sowie die gespeicherten Zustände. Es ersetzt die
@@ -139,6 +139,11 @@ entsprechen. Protokolle sind getrennte JSONL-Dateien. Die Namen bildet `state_na
 | `write-verification-<operation>` | Quittung und Nachweis eines Schreibzugriffs |
 | `action-ledger` | einmalige Buchung jeder geschriebenen Vorschlagsversion |
 | `mailbox-folders` | erkannte Ordner je Postfach |
+| `sent-…` | freigegebene eigene Nachrichten eines Postfachs (ab 10.3) |
+| `cases`, `projects`, `context` | bestätigte Vorgänge, Projekte und Kontextwissen (ab 10.4 und 10.5) |
+| `follow-ups` | Wiedervorlagen und Eskalationen (ab 10.2) |
+| `web-personal-views` | Ansicht, Startkarten und gespeicherte Suchen je Rolle (ab 10.7) |
+| `web-documents` | Kategorien, gewählte Fassungen und Verknüpfungen im Dokumentenarchiv (ab 10.8) |
 
 Weitere Dateien (Sitzungen mit optionaler Rolle `customer`/`operator` und Instanzbindung aus
 `operator.yaml`, Befehlseingang, Einrichtung, Lernstand, Nachanalyse-Aufträge, Serienbelege,

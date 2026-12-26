@@ -1,6 +1,6 @@
 # Everyday operation <!-- mailhelp-id:bedienung/alltagsbedienung -->
 
-Tested for Mailhelp 10.0. What to do in everyday operation: review and decide on Proposals, read Mails,
+Tested for Mailhelp 11.0. What to do in everyday operation: review and decide on Proposals, read Mails,
 answer follow-up questions, and track the State of entries.
 
 ## Open decisions <!-- mailhelp-id:bedienung/offene-entscheidungen -->

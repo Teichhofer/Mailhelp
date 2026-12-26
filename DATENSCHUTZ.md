@@ -11,7 +11,7 @@ Hinweise für Betreibende (vor Veröffentlichung entfernen):
 
 # Datenschutzerklärung für Mailhelp
 
-Stand: 28. November 2026 · Geprüft für Mailhelp 10.0
+Stand: 26. Dezember 2026 · Geprüft für Mailhelp 11.0
 
 ## 1. Worum es geht
 
@@ -53,6 +53,9 @@ E-Mail: [Kontakt-E-Mail-Adresse]
 | Vorgänge (ab 10.4): Titel, Postfach und Verweise auf zugehörige Mails, Aufgaben und Termine; abgelehnte Vorschläge nur als Kennung mit Zeitpunkt | Eigene Zuordnung in der Weboberfläche, Vorschläge aus dem gespeicherten Mailverlauf | Zusammengehöriges mit offenen Punkten und Fristen zeigen; lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
 | Kontextwissen (ab 10.5.2): Art, Name, Aliase, Beziehung, Geltungsbereich, Freigabe und Zeitpunkte | Eigene Eingabe in der Weboberfläche | Aliase in Vorschlägen und Archivfragen einer bestätigten Person, Einrichtung oder einem Projekt zuordnen; nur freigegebene Einträge, lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
 | Projekte (ab 10.4.1): Name, Postfach, erkannte Referenz und Verweise auf Vorgänge; abgelehnte Vorschläge und gelöste Zuordnungen nur als Kennung mit Zeitpunkt | Eigene Bestätigung in der Weboberfläche, Vorschläge aus Projektnummern in Betreff und Text gespeicherter Mails | Vorgänge eines Postfachs mit derselben Referenz gemeinsam zeigen; lokal, ohne KI-Anbieter, ohne Schreibzugriff auf Kalender oder Aufgaben |
+| Persönliche Ansicht (ab 10.7): Darstellung, Reihenfolge der Navigation, Startkarten und gespeicherte Suchen mit Name, Suchtext, Postfach und Zeitraum | Eigene Auswahl in der Weboberfläche | Oberfläche je Rolle anpassen und Suchen wiederholen; lokal, ohne KI-Anbieter |
+| Dokumentenarchiv (ab 10.8): Prüfsummen, Kategorien, gewählte Fassungen und Verknüpfungen mit Aufgaben und Terminen | Anhänge gespeicherter Mails und eigene Auswahl | Dokumente finden, Fassungen und Vertragsfristen vergleichen; lokal, ohne zweite Kopie der Datei |
+| Persönlicher Export (ab 10.9.2) | auf Anforderung aus dem gespeicherten Bestand | Unverschlüsselte ZIP-Datei für die angemeldete Person; Zugangsdaten und Rohprotokolle sind nicht enthalten |
 | Tätigkeitsberichte mit Mailbelegen und XLSX-Exporten | ausgewählte Mails des Ursprungspostfachs | ausdrücklich gestartete Berichtsauswertung |
 | Web-Push-Abonnements einschließlich Endpunkt und öffentlicher Schlüssel | freigegebener Browser | inhaltsneutrale Hinweise; Widerruf je Gerät |
 | Postfachnummern, Zielprofilbindungen, Einrichtungsentwürfe und Diagnoseberichte | lokale Konfiguration und Prüfungen | getrennte Zugänge, Vererbung von Einstellungen und sichere Betriebsprüfung |
@@ -222,7 +225,7 @@ verantwortlichen Person, als lesbare JSON-Dateien und Protokolle.
 | Kompakte Analyse einer Mail (Relevanz, Begründung, Themen, Zusammenfassung; ab 1.2) | `retention.analysis_days` nach Abschluss; ohne Angabe wie die KI-Zwischenergebnisse |
 | Lernbestand manueller Entscheidungen mit Mailinhalt, KI-Ergebnissen und Vorschlägen (ab 3.5.3, `learning/decisions.jsonl`; vollständige KI-Anfragen nur mit `learning.decision_llm_content`) | `retention.decision_learning_days`, Standard unbegrenzt; `disabled` zeichnet nichts auf |
 | Entscheidungsverlauf und ältere Vorschlagsversionen (ab 1.2) | `retention.history_days`, Standard 90 Tage nach Abschluss; Sicherheitsreferenzen gegen Doppelanlagen bleiben |
-| Inhaltsfreie Messwerte von KI-Aufrufen (Dauer, Modell, Schritt, Kosten; ab 1.2) | `metrics.retention_days`, Standard 90 Tage; danach nur Tagessummen ohne Mailbezug |
+| Inhaltsfreie Messwerte von KI-Aufrufen (Dauer, Modell, Schritt, Kosten; ab 1.2, übertragene Datenarten ab 10.9.1, Grund der Modellwahl ab 10.10.3) | `metrics.retention_days`, Standard 90 Tage; danach nur Tagessummen ohne Mailbezug |
 | Journal von Einstellungs- und Themenänderungen über das Web (ab 1.2) | bis `mailhelp --clear` |
 | Gekoppelte Geräte der Weboberfläche | bis zum Ablauf (Standard 30 Tage), zum Abmelden oder Widerruf (auch per `/web_abmelden`) |
 | Kopplungscodes | 10 Minuten |
@@ -236,6 +239,9 @@ verantwortlichen Person, als lesbare JSON-Dateien und Protokolle.
 | Vorgänge (ab 10.4) | bis zum Auflösen; Verweise auf gelöschte Mails entfallen beim nächsten Durchlauf, höchstens 500 abgelehnte Vorschläge |
 | Kontextwissen (ab 10.5.2) | bis zum Löschen durch dich; ein gelöschter Alias wirkt sofort nicht mehr, auch nicht über eine angezeigte Archivantwort |
 | Projekte (ab 10.4.1) | bis zum Auflösen; Verweise auf aufgelöste Vorgänge entfallen beim nächsten Durchlauf, höchstens 500 abgelehnte Vorschläge |
+| Persönliche Ansicht und gespeicherte Suchen (ab 10.7) | bis zum Löschen oder Zurücksetzen durch dich |
+| Entscheidungen im Dokumentenarchiv (ab 10.8) | bis die letzte zugehörige Mail entfernt ist |
+| Persönlicher Export (ab 10.9.2) | entsteht im Arbeitsspeicher und wird nicht gespeichert; die Anforderung verfällt nach fünf Minuten |
 | Nachweise geschriebener Einträge | wie Vorschläge und Entscheidungen, solange für den Duplikatschutz erforderlich |
 
 Vollständige KI-Inhalte werden nur bei explizit gesetzten `logging.llm.include_requests`
