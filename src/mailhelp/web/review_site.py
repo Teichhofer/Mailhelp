@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from ..domain.proposal_sources import ProposalReference
 from ..i18n import tr
 from ..persistence.storage import CorruptState
 from ..processing.attachments import AttachmentCache, download_name
-from ..review import CommandKind
+from ..review import CommandKind, context, sender_check
 from ..review.filters import matches
 from ..review.proposal_evaluation import get_learning_run_hint, sender_hint_for_sender
 from . import correction, home_cards
@@ -25,7 +26,6 @@ from .review_pages import disclosure
 if TYPE_CHECKING:
     from .site import MailhelpSite
 import re
-from dataclasses import replace
 from urllib.parse import parse_qs, quote
 
 from ..processing.mail_recheck import recheck_round
@@ -126,6 +126,8 @@ class ReviewSite:
         view = self.site.views.mail(mail_id)
         if view is None:
             return Response.html(404, error_page(tr("Nicht gefunden"), tr("Diese Mail ist nicht (mehr) vorhanden.")))
+        if view.extracted_attachments and mail_id not in self.site.documents.permitted():
+            view = replace(view, extracted_attachments=(), originals={})
         question = next((item for item in self.site.views.overview().relevance if item.mail_id == mail_id), None)
         csrf = self.site.auth.csrf_token(session.id)
         message, kind = self._result_notice(request, session)
@@ -138,8 +140,10 @@ class ReviewSite:
                    if analysis_round is not None else "")
         recheck += self.site.archive.mail_archive.failure_card(mail_id, view.subject, csrf,
                                                                operator=self.site.auth.is_operator(session))
+        check = sender_check.describe(view.sender, context.index(self.site.views.store).known, always=True)
         page = mail_page(view, question, relevance_actions(csrf), recheck=recheck,
-                         sender_actions=self.site.senders.actions(mail_id, view.sender, csrf),
+                         sender_actions=f'<p class="mail-text">{e(check)}</p>'
+                         + self.site.senders.actions(mail_id, view.sender, csrf),
                          back=self.site.event_context.back(request, session),
                          message=message, message_kind=kind,
                          after=self.site.mail_threads.section(mail_id)
@@ -153,7 +157,7 @@ class ReviewSite:
         return Response.html(200, page)
 
     def attachment(self, request: Request, session: WebSession, mail_id: str, index: str) -> Response:
-        mail = self.site.views.mail(mail_id)
+        mail = self.site.views.mail(mail_id) if mail_id in self.site.documents.permitted() else None
         if mail is None or mail.text is None or not any(
                 item.preview is not None and item.preview.index == int(index) for item in mail.extracted_attachments):
             return Response.text(404, tr("Anhang nicht vorhanden."))
@@ -162,11 +166,11 @@ class ReviewSite:
             return Response.text(404, tr("Anhang nicht vorhanden."))
         return Response(200, data, "image/jpeg", headers={
             "Content-Security-Policy": "default-src 'none'",
-            "X-Content-Type-Options": "nosniff"}, cache="private, max-age=3600")
+            "X-Content-Type-Options": "nosniff"}, cache="private, no-store")
 
     def original(self, request: Request, session: WebSession, mail_id: str, index: str) -> Response:
         """The original document, only as a download and never rendered by the browser."""
-        mail = self.site.views.mail(mail_id)
+        mail = self.site.views.mail(mail_id) if mail_id in self.site.documents.permitted() else None
         found = (AttachmentCache(self.site.views.store).original(mail_id, int(index))
                  if mail is not None and mail.text is not None else None)
         if found is None:
@@ -199,14 +203,16 @@ class ReviewSite:
         # 9.10.9: the desktop detail pane shows this page, so the card has the quick editor of the list as well.
         quick = self.site.inline_editing.card({(mail_id, proposal_id): proposal}, self.site.auth.csrf_token(session.id))
         link += correction.panel(self.site.views, proposal, self.site.auth.csrf_token(session.id))
-        extra = (link + self.site.reconciliation_page.fragment(mail_id, proposal_id)
+        extra = (link + self.site.documents.panel(mail_id, proposal_id, view.version)
+                 + self.site.reconciliation_page.fragment(mail_id, proposal_id)
                  + (self.site.mailbox_page.target_forms(proposal, session) if proposal is not None else "")
                  + self.site.experience.editor(mail_id, self.site.auth.csrf_token(session.id))
                  + disclosure(e(tr("Revisionshistorie & Differenzen")), archive.revisions(mail_id, proposal_id))
                  + disclosure(e(tr("Technische LLM-Analyse & Metriken")), archive.analysis(mail_id)))
         cards = CommandCards(self.site.commands._entries(), self.site.auth.csrf_token(session.id),
                              refresh_target(request), sender_hint_lookup=self._sender_hint, views=self.site.views)
-        page = detail_page(view, actions=cards.proposal, mail=self.site.views.mail(mail_id), after=extra,
+        available = self.site.views.mail(mail_id) if mail_id in self.site.documents.permitted() else None
+        page = detail_page(view, actions=cards.proposal, mail=available, after=extra,
                            editor=quick(view))
         return Response.html(200, page)
 

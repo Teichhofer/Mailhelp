@@ -17,6 +17,7 @@ from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
 from ..processing.reanalysis import ReanalysisJobs
 from ..processing.write_verification import WriteVerifications
+from ..review.documents import prune_documents
 from ..review.learning_log import prune
 from ..state_names import mail_state_names
 
@@ -156,6 +157,7 @@ class RetentionService:
             self.logger.event("INFO", "retention", "state_scrubbed", mail_id=state.id,
                               processed_at=now.isoformat(), mail_count=int(mail_changed),
                               debug_count=int(debug_changed))
+        prune_documents(self.store)
         learning_removed = prune(self.store.directory, self.settings.decision_learning_days, now)
         activity_scrubbed = ActivityReportStore(self.store).remove_expired_texts(
             self.settings.activity_report_days, now)

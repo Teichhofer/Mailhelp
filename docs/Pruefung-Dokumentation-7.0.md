@@ -126,6 +126,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/sprache` | Sprachwahl der Oberfläche (7.5.1, setzt nur ein Cookie) | [Bedienung](Bedienung.md) |
 | `/mails/fehler/alle` | Sammelaktion für fehlgeschlagene Mails (7.3.3) | [Bedienung](Bedienung.md) |
 | `/suche` | Globale Suche über Mails, Aufgaben, Termine und Einstellungen (9.10.8) | [Bedienung](Bedienung.md) |
+| `/dokumente` | Dokumente suchen, Fassungen und Fristen prüfen, intern verknüpfen | [Bedienung](Bedienung.md#dokumentenarchiv) |
 | `/archivfragen` | Fragen zum eigenen Mailarchiv mit Belegen und erlaubten Quellen (seit 9.11.5) | [Bedienung](Bedienung.md) |
 | `/mail/…` | Mail mit Verarbeitungsweg, Anhängen und Originalen | [Bedienung](Bedienung.md) |
 | `/abgleich` | Vorschlagsabgleich | [Bedienung](Bedienung.md) |
@@ -171,6 +172,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 | `/kontext` | Kontextwissen: Personen, Einrichtungen und Projekte mit Aliasen, Beziehung, Geltungsbereich und Freigabe für die Analyse (seit 10.5.2) | [Bedienung](Bedienung.md) |
 | `/benachrichtigungen` | Benachrichtigungen dieses Geräts | Web-Einstellungen (notifications) |
 | `/geraete` | Gekoppelte Geräte | Web-Einstellungen (web) |
+| `/datenschutz/export` | Persönlicher Export per POST, einmalig und sitzungsgebunden | [Anleitung](Bedienung.md#datenschutz-und-export) |
 | `/datenschutz` | Datenbestand und Löschfristen je Postfach | [Release 9.14](Release-9.14.md) |
 | `/verbrauch` | KI-Verbrauch in Punkten | [Release 8.7](Release-8.7.md) |
 | `/einrichtung` | Ersteinrichtung | [Ersteinrichtung](Ersteinrichtung.md) |

@@ -60,7 +60,7 @@ def save_topics(path: Path, existing: list[Topic], accepted: list[LearnedCategor
                  for index, item in enumerate(accepted)]
     model = IrrelevantTopicsConfig if allow_empty else TopicsConfig
     result = model(topics=[*existing, *additions]).topics
-    atomic_replace(path, topics_document(result))
+    atomic_replace(path, topics_document(result, path))
     return result
 
 

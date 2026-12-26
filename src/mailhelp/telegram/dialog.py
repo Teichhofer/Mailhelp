@@ -24,6 +24,7 @@ from ..persistence.ledger import ActionLedgerPort, ActionLedgerService
 from ..persistence.proposals import ProposalRepository
 from ..persistence.storage import JsonStore
 from ..processing.write_verification import WriteVerifications
+from ..review import context
 from ..review.commands import CommandKind, CommandSource
 from ..review.inbox import CommandInbox
 from ..review.learning_log import DecisionLearningLog
@@ -152,6 +153,7 @@ class TelegramDialogController:
         self.presenter = ProposalPresenter(
             configured_timezone, lambda decision: decision.encode(store), test_mode
         )
+        self.presenter.known = lambda: context.index(store).known
         self.delivery = ProposalDeliveryService(
             self.repository, self.presenter, telegram, chat_id
         )

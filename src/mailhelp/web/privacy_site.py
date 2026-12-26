@@ -20,6 +20,7 @@ from ..persistence.storage import CorruptState
 from ..review import cases, context, projects
 from ..runtime.privacy import Box, Count, inventory, log_files
 from ..usage.ledger import Purpose
+from . import personal_export, transfers
 from .auth import WebSession
 from .http import Request, Response
 from .pages import e, layout, page_head
@@ -74,6 +75,7 @@ def mailbox(box: Box, settings: Settings, rules: list[SenderRule]) -> str:
 class PrivacySite:
     def __init__(self, site: MailhelpSite) -> None:
         self.site = site
+        self.exports = personal_export.Exports(site)
         self.accounts: Callable[[], dict[str, tuple[int, str]]] = lambda: site.views.mailboxes
         self.last_cleanup: Callable[[], datetime | None] = lambda: None
         self.logger: JsonlLogger | None = None
@@ -86,6 +88,7 @@ class PrivacySite:
         try:
             body = (self.report(configuration.active, configuration.blocked_senders().rules, session)
                     if configuration is not None else tr("Aufbewahrung unbekannt"))
+            body += self.exports.form(session) + transfers.overview(self.site)
         except (CorruptState, OSError, ValueError, TypeError):
             body = tr("Der Bestand ist derzeit nicht zuverlässig lesbar.")
         return Response.html(200, layout(title, head + body, active="/einstellungen"))
@@ -125,6 +128,8 @@ class PrivacySite:
         """10.4.0: cases keep a title and references; declined suggestions only their key and time."""
         state, found = cases.load(self.site.views.store), projects.load(self.site.views.store)
         return card(tr("Vorgänge und Fristen"), [
+            row(tr("Dokumentenarchiv"), tr("Kategorien, Prüfsummen und interne Verknüpfungen"), None,
+                tr("Bis zur Bereinigung der letzten Quelle")),
             row(tr("Vorgänge mit Verweisen"), tr("Vorgänge · Titel und Verweise auf Mails, Aufgaben und Termine"),
                 Count(len(state.cases)), tr("Bis zum Auflösen; Verweise auf gelöschte Mails entfallen")),
             row(tr("Abgelehnte Vorschläge"), tr("Vorgänge · nur Kennungen und Zeitpunkte"),

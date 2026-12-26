@@ -268,7 +268,7 @@ class LearningJobs:
                 )
         for name, topics in groups.items():
             model = TopicsConfig if name == "topics.yaml" else IrrelevantTopicsConfig
-            documents[name] = topics_document(model(topics=topics).topics)
+            documents[name] = topics_document(model(topics=topics).topics, self.directory / name)
         documents["irrelevant-senders.json"] = blocked.model_dump_json(indent=2) + "\n"
         selected = payload["folders"]
         if not isinstance(selected, list) or not set(selected) <= set(state.folders):

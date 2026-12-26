@@ -43,7 +43,7 @@ from ..formatting import format_datetime_local
 from ..i18n import current, stored, tr
 from ..persistence.storage import JsonStore
 from ..processing.attachments import AttachmentCache
-from . import context, field_evidence, sent_release
+from . import context, field_evidence, sender_check, sent_release
 from .calendar_display import affected, candidate_label, compared
 from .cards import answer_example, card_content, display_question, sender_name, yes_no_question
 from .commands import CommandKind
@@ -239,7 +239,7 @@ class ReviewViews:
             queued = any((entry.mail_id, entry.proposal_id, entry.version) ==
                          (mail_id, proposal_id, item.version) for entry in outbox.entries)
             return self._view(item, mail, clarification, pointer, current, queued, self._verification(reader, item),
-                              context.resolver(self.store))
+                              context.resolver(self.store), sender_check.resolver(context.index(self.store).known))
 
     def system(self, now: datetime | None = None) -> SystemStatus:
         """Operating figures from the stored state; nothing is changed."""
@@ -382,6 +382,7 @@ class ReviewViews:
         result = []
         # 10.5.2: context, cases and projects are read once for all proposals.
         hints = context.resolver(self.store)
+        check = sender_check.resolver(context.index(self.store).known)
         for name in reader.names(state_names.PROPOSAL_PREFIX):
             if state_names.is_proposal_snapshot(name):
                 continue
@@ -399,7 +400,7 @@ class ReviewViews:
                        and (gate.mail_id, gate.proposal_id) == (mail_id, proposal.id))
             view = self._view(proposal, mail, clarification, pointer, current,
                               (mail_id, proposal.id, proposal.version) in queued, self._verification(reader, proposal),
-                              hints)
+                              hints, check)
             result.append((view, _mail_position(mail, proposal)))
             if proposal.start is not None or proposal.due is not None:
                 agenda.append(AgendaEntry(mail_id, proposal.id, proposal.kind.value, view.card.title, proposal.status,
@@ -421,7 +422,7 @@ class ReviewViews:
               clarification: ProposalClarificationState | None,
               pointer: TelegramDialogState, current: bool, queued: bool,
               verification: VerificationSummary | None,
-              hints: Callable[[Proposal], tuple[Hint, ...]]) -> ProposalView:
+              hints: Callable[[Proposal], tuple[Hint, ...]], check: Callable[[str, bool], str]) -> ProposalView:
         # 10.5.0: a passage of a sent message whose release was revoked is not shown as the backing of a field.
         shown = not sent_release.blocked(proposal, self.sent_available)
         proposal = sent_release.visible(proposal, self.sent_available)
@@ -433,12 +434,8 @@ class ReviewViews:
             editing and pointer.retry_required)
         paused = clarification is not None and ProposalRevisionStatus.PAUSED in {
             clarification.interpretation_status, clarification.proposal_revision_status}
-        card = card_content(
-            proposal,
-            self.configured_timezone,
-            self.test_mode,
-            reminder_setting=self.reminder_setting(proposal),
-        )
+        card = card_content(proposal, self.configured_timezone, self.test_mode,
+                            reminder_setting=self.reminder_setting(proposal))
         label = self.profile_label(proposal)
         if label:
             card = replace(card, profile_label=label, target=proposal.target)
@@ -496,6 +493,7 @@ class ReviewViews:
                 facts_of(mail) if mail is not None else field_evidence.UNREADABLE,
                 ZoneInfo(self.configured_timezone), shown=shown),
             context_hints=hints(proposal),
+            sender_check=check(headers.sender, proposal.is_cancellation) if headers else "",
         )
 
     def _state_and_actions(self, proposal: Proposal, open_: bool, editing: bool, answer_saved: bool, paused: bool,

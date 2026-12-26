@@ -13,7 +13,19 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.7.6 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.9.2 · **Python:** 3.12.x · **Lizenz:** MIT
+
+**[Version 10.9](docs/Release-10.9.md)** · Absenderhinweise, KI-Nachweise und persönlicher ZIP-Export. [Bedienung](docs/Bedienung.md#datenschutz-und-export)
+
+**10.8.0** [Prüfbericht und Rückkehr für 10.8](docs/Release-10.8.md). Über Suche → Dokumentenarchiv lassen sich Dateiname, Typ, Mail, Eingangsdatum und erfolgreich gelesener Text durchsuchen. Jede Quelle öffnet ihre eigene Mail, Vorschau und verfügbare Originaldatei. Nach Entfernung des Mailinhalts entfällt der Zugriff. Es entsteht keine zweite Kopie.
+
+**10.8.1** Die Einträge unter document_categories in topics.yaml liefern Kategorien und Suchbegriffe. Genau eine passende Kategorie zeigt ihren Textbeleg. Bei mehreren Treffern bleibt die Auswahl offen. Bestätigte Korrekturen bleiben für die Fassung in web-documents.json erhalten.
+
+**10.8.2** Gleiche SHA-256-Prüfsummen gespeicherter Originale zeigen weitere Quellen. Eine gemeinsame Referenz, Vertragsnummer, Formularnummer oder ein Aktenzeichen bietet den Vergleich mit Quelle und Datum an. Nur eine ausdrückliche Auswahl setzt die gültige Fassung.
+
+**10.8.3** Aufgaben, Terminvorschläge und eindeutig zugeordnete Kalendereinträge öffnen die Dokumentauswahl. Interne Bezüge gelten je Fassung und Ziel. Eine höhere Versionsnummer bietet einen Wechsel an. Erst die bestätigte Auswahl ersetzt den Bezug. Kein Anhang oder Link gelangt zum Anbieter.
+
+**10.8.4** Die Dokumentansicht zeigt Vertragsklauseln und berechnet bei eindeutigen Angaben einen lokalen Prüftermin. Feste Stichtage und relative Fristen vor Vertragsende werden mit Rechenweg angezeigt. Abweichende Fassungen erfordern eine neue Auswahl. Es erfolgt weder Versand noch Kalenderanlage.
 
 Version 10.7.6 schließt 10.7 mit der gemeinsamen Abnahme von Startseite, Suche und Ansicht ab ([Bericht](docs/Release-10.7.md)).
 

@@ -1,5 +1,37 @@
 # Änderungen
 
+## 10.9.2 – AP 69 – Persönliche Daten vollständig exportieren
+
+- Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfügbaren Originalen und Prüfsummen. Eine einmalige, fünf Minuten gültige Anforderung ist an die Sitzung und den freigegebenen Bestand gebunden.
+
+## 10.9.1 – AP 70 – Übertragene Datenarten je KI-Aufruf offenlegen
+
+- Die Datenschutzseite zeigt für KI-Aufrufe Zeitpunkt, Zweck, Dienst, Modell, Datenarten und bekannten Übertragungsstand. Wiederverwendung ist separat gekennzeichnet. Die Anzeige benötigt keine Speicherung vollständiger Anfragen.
+
+## 10.9.0 – AP 73 – Absendernamen und tatsächliche Absenderadresse abgleichen
+
+- Mailansicht und Absagevorschläge zeigen Anzeigename und Adresse getrennt. Hinweise vergleichen die Absenderzeile mit freigegebenen Namen und Aliasadressen im persönlichen Kontext. Sie erteilen keine Freigabe.
+
+## 10.8.4 – AP 62 – Verträge und mögliche Kündigungsfristen erkennen
+
+- Die Dokumentansicht zeigt Vertragsklauseln und berechnet bei eindeutigen Angaben einen lokalen Prüftermin. Feste Stichtage und relative Fristen vor Vertragsende werden mit Rechenweg angezeigt. Abweichende Fassungen erfordern eine neue Auswahl. Es erfolgt weder Versand noch Kalenderanlage.
+
+## 10.8.3 – AP 66 – Dokumentfassungen mit Aufgaben und Terminen verknüpfen
+
+- Aufgaben, Terminvorschläge und eindeutig zugeordnete Kalendereinträge öffnen die Dokumentauswahl. Interne Bezüge gelten je Fassung und Ziel. Eine höhere Versionsnummer bietet einen Wechsel an. Erst die bestätigte Auswahl ersetzt den Bezug. Kein Anhang oder Link gelangt zum Anbieter.
+
+## 10.8.2 – AP 64 – Dokumentversionen erkennen und vergleichbar machen
+
+- Gleiche SHA-256-Prüfsummen gespeicherter Originale zeigen weitere Quellen. Eine gemeinsame Referenz, Vertragsnummer, Formularnummer oder ein Aktenzeichen bietet den Vergleich mit Quelle und Datum an. Nur eine ausdrückliche Auswahl setzt die gültige Fassung.
+
+## 10.8.1 – AP 63 – Dokumente automatisch kategorisieren
+
+- Die Einträge unter document_categories in topics.yaml liefern Kategorien und Suchbegriffe. Genau eine passende Kategorie zeigt ihren Textbeleg. Bei mehreren Treffern bleibt die Auswahl offen. Bestätigte Korrekturen bleiben für die Fassung in web-documents.json erhalten.
+
+## 10.8.0 – AP 59 – Ein durchsuchbares Dokumentenarchiv aufbauen
+
+- Über Suche → Dokumentenarchiv lassen sich Dateiname, Typ, Mail, Eingangsdatum und erfolgreich gelesener Text durchsuchen. Jede Quelle öffnet ihre eigene Mail, Vorschau und verfügbare Originaldatei. Nach Entfernung des Mailinhalts entfällt der Zugriff. Es entsteht keine zweite Kopie.
+
 ## 10.7.6 – Abnahme – Startseite, Suche und Ansicht gemeinsam prüfen
 
 - Dunkle Darstellung, gespeicherte Suche, vereinfachte Ansicht, getippter Text und Rollenwechsel in einem Weg geprüft: auf Desktop und Telefon, mit der Tastatur, auf Deutsch und Englisch.

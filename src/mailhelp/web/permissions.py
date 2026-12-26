@@ -19,7 +19,7 @@ _REPORT = r"/berichte/[a-f0-9]{32}"
 CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
     (frozenset(methods.split()), re.compile(path)) for methods, path in (
         # Own mails, proposals, decisions and their history
-        ("GET", r"/|/offen|/probleme|/mails|/verlauf|/briefing|/api/stand|/suche"),
+        ("GET", r"/|/offen|/probleme|/mails|/verlauf|/briefing|/api/stand|/suche|/dokumente"),
         ("GET POST", _PROPOSAL),
         ("GET", r"/mail/" + _ID + r"(?:/(?:anhang|original)/[0-9]{1,5})?"),
         ("POST", r"/mail/" + _ID + r"/(?:absender-ignorieren|absender-vip|absender-zulassen|domain-ignorieren"
@@ -93,7 +93,7 @@ CUSTOMER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         ("POST", r"/projekte/aktion"),
         # 10.7.0: the own view; it changes only how pages look
         ("GET", r"/ansicht(?:/navigation|/startseite)?|/startseite/kalender"),
-        ("POST", r"/ansicht/aktion|/suche/gespeichert"),
+        ("POST", r"/ansicht/aktion|/suche/gespeichert|/dokumente|/datenschutz/export"),
         # 10.5.2: personal context knowledge; it only adds sources
         ("GET", r"/kontext"),
         ("POST", r"/kontext/aktion"),

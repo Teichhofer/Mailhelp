@@ -1,8 +1,8 @@
 # Mailhelp von 10.0.2 bis 11.0
 
-**Planungsstand 25. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
+**Planungsstand 26. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md), [10.6](Release-10.6.md) und [10.7](Release-10.7.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md), [10.6](Release-10.6.md), [10.7](Release-10.7.md), [10.8](Release-10.8.md) und [10.9](Release-10.9.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 
@@ -87,14 +87,14 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [50](Planung-10.7.md#ap-50) | 10.7.4 | Suchanfragen und Filter persönlich speichern | Umgesetzt |
 | [58](Planung-10.7.md#ap-58) | 10.7.5 | Eine vereinfachte Bedienung anbieten | Umgesetzt |
 | [Abnahme 10.7](Planung-10.7.md#gemeinsame-abnahme-für-107) | 10.7.6 | Startseite, Suche und Ansicht gemeinsam prüfen | Umgesetzt |
-| [59](Planung-10.8.md#ap-59) | 10.8.0 | Ein durchsuchbares Dokumentenarchiv aufbauen | Offen |
-| [63](Planung-10.8.md#ap-63) | 10.8.1 | Dokumente automatisch kategorisieren | Offen |
-| [64](Planung-10.8.md#ap-64) | 10.8.2 | Dokumentversionen erkennen und vergleichbar machen | Offen |
-| [66](Planung-10.8.md#ap-66) | 10.8.3 | Dokumentfassungen mit Aufgaben und Terminen verknüpfen | Offen |
-| [62](Planung-10.8.md#ap-62) | 10.8.4 | Verträge und mögliche Kündigungsfristen erkennen | Offen |
-| [73](Planung-10.9.md#ap-73) | 10.9.0 | Absendernamen und tatsächliche Absenderadresse abgleichen | Offen |
-| [70](Planung-10.9.md#ap-70) | 10.9.1 | Übertragene Datenarten je KI-Aufruf offenlegen | Offen |
-| [69](Planung-10.9.md#ap-69) | 10.9.2 | Persönliche Daten vollständig exportieren | Offen |
+| [59](Planung-10.8.md#ap-59) | 10.8.0 | Ein durchsuchbares Dokumentenarchiv aufbauen | Umgesetzt |
+| [63](Planung-10.8.md#ap-63) | 10.8.1 | Dokumente automatisch kategorisieren | Umgesetzt |
+| [64](Planung-10.8.md#ap-64) | 10.8.2 | Dokumentversionen erkennen und vergleichbar machen | Umgesetzt |
+| [66](Planung-10.8.md#ap-66) | 10.8.3 | Dokumentfassungen mit Aufgaben und Terminen verknüpfen | Umgesetzt |
+| [62](Planung-10.8.md#ap-62) | 10.8.4 | Verträge und mögliche Kündigungsfristen erkennen | Umgesetzt |
+| [73](Planung-10.9.md#ap-73) | 10.9.0 | Absendernamen und tatsächliche Absenderadresse abgleichen | Umgesetzt |
+| [70](Planung-10.9.md#ap-70) | 10.9.1 | Übertragene Datenarten je KI-Aufruf offenlegen | Umgesetzt |
+| [69](Planung-10.9.md#ap-69) | 10.9.2 | Persönliche Daten vollständig exportieren | Umgesetzt |
 | [80](Planung-10.10.md#ap-80) | 10.10.0 | Einsparungen durch Vorfilter und Wiederverwendung ausweisen | Offen |
 | [82](Planung-10.10.md#ap-82) | 10.10.1 | Ungewöhnlich hohen Verbrauch frühzeitig melden | Offen |
 | [84](Planung-10.10.md#ap-84) | 10.10.2 | Ungewöhnlich langsame Verarbeitung erkennen | Offen |

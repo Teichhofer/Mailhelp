@@ -56,8 +56,8 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [Planung 10.5](Planung-10.5.md) | KI-Qualität und persönliche Intelligenz · [Abnahme 10.5](Release-10.5.md) |
 | [Planung 10.6](Planung-10.6.md) | Wochen- und Monatskalender, Terminvorbereitung · [Abnahme 10.6](Release-10.6.md) · [Commitfolge](Planung-10.6.md#commitfolge) · [Testmatrix](Planung-10.6.md#testmatrix) |
 | [Planung 10.7](Planung-10.7.md) | Dashboard und Bedienkomfort · [Abnahme 10.7](Release-10.7.md) |
-| [Planung 10.8](Planung-10.8.md) | Dokumentenmanagement |
-| [Planung 10.9](Planung-10.9.md) | Datenschutz und Sicherheit |
+| [Planung 10.8](Planung-10.8.md) | Dokumentenmanagement · [Prüfbericht 10.8](Release-10.8.md) |
+| [Planung 10.9](Planung-10.9.md) | Datenschutz und Sicherheit · [Prüfbericht 10.9](Release-10.9.md) |
 | [Planung 10.10](Planung-10.10.md) | Kosten- und Leistungsoptimierung |
 | [Planung 10.11](Planung-10.11.md) | Kundenverwaltung und Betrieb |
 | [Planung 11.0](Planung-11.0.md) | Gesamtabnahme und persönlicher Organisationsassistent |

@@ -614,7 +614,7 @@ class ConfigurationService:
     def render(self, command: AdminCommand, candidate: dict[str, Any]) -> str:
         """New file content; config.yaml keeps its comments and layout."""
         if command.kind not in {AdminKind.SETTINGS, AdminKind.SETUP}:
-            return topics_document([Topic.model_validate(item) for item in candidate["topics"]])
+            return topics_document([Topic.model_validate(item) for item in candidate["topics"]], self.path(command))
         source = self.path(command).read_text(encoding="utf-8")
         if any(name.startswith("notifications.") for name in command.patch):
             source = re.sub(r"(?m)^(notifications:)[ \t]*(?:null|~)([ \t]*(?:#.*)?)$", r"\1\2", source)

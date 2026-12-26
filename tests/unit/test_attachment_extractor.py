@@ -12,28 +12,7 @@ from mailhelp.text.attachment_extractor import (
     extract_attachment_text,
     truncate_text,
 )
-
-RAW_PDF_BYTES = b"""%PDF-1.4
-1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
-2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
-3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj
-4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
-5 0 obj<</Length 44>>stream
-BT /F1 12 Tf 100 700 Td (Hallo Welt) Tj ET
-endstream
-endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000227 00000 n 
-0000000294 00000 n 
-trailer<</Size 6/Root 1 0 R>>
-startxref
-388
-%%EOF"""
+from tests.fakes.pdf_document import RAW_PDF_BYTES
 
 
 def make_encrypted_pdf() -> bytes:

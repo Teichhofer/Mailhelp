@@ -1,6 +1,6 @@
 # Mailhelp 10.8 – Dokumentenmanagement
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.7](Planung-10.7.md) · [Weiter zu 10.9](Planung-10.9.md)
+**Lokal umgesetzt · 25. Dezember 2026** · [Prüfbericht 10.8.4](Release-10.8.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.7](Planung-10.7.md) · [Weiter zu 10.9](Planung-10.9.md)
 
 Anhänge wiederfinden, Fassungen unterscheiden und aus belegten Vertragsangaben prüfbare Fristvorschläge gewinnen.
 

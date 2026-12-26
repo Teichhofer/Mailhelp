@@ -745,3 +745,49 @@ Mailhelp from checking the rest of that folder.
 The Settings show nine check levels for the signed-in device. On iOS, open Mailhelp from the Home screen as an installed web app via HTTPS. Turn on Server Push under Setup, enter a valid VAPID contact and restart. Then activate the device. Missing Mailbox channels can be added after an explicit, version-checked preview.
 
 A test push transmits exclusively a fixed neutral type. Provider acceptance and device feedback are separate states; the visible system message must be checked on the device. After a key change or 401/403, reactivate. 429, 5xx and network errors remain repeatable. Own changes and Proposals open before activation do not generate a new push. Save subscriptions, VAPID, activation times and version origin in the persistent data directory. Details: [Release 6.8](../archiv/Release-6.8.md).
+
+## Document archive <!-- mailhelp-id:bedienung/dokumentenarchiv -->
+
+Open **Search → Document archive** to find attachments by extracted text, filename,
+sender, subject, type or arrival date. **Open document** shows the text, source email
+and any available preview or original. Choose **Confirm category** to keep a correction.
+All mailboxes share the terms in `document_categories` in `topics.yaml`.
+
+**Additional source** opens another delivery of the same original. When references
+match, compare the versions and confirm their relationship or separate them.
+Choose **Mark as current** to select a version. Later deliveries do not change it.
+
+On a task or event, choose **Choose document**, open the version and confirm **Link version**.
+You can also choose a target in the archive. Check the content before accepting an
+offer to switch versions. Links stay in Mailhelp. Removing one leaves other links intact.
+
+Check the original before relying on any date. Mailhelp recognises German clauses,
+one per line. For example, `Kündigung bis: 31.12.2027` gives a fixed date.
+Combining `Vertragsende: 31.12.2027` with `Kündigungsfrist: 3 Monate vor Vertragsende`
+gives 30 September 2027. Renewal terms are displayed as evidence. Mailhelp does not
+assume a renewal, send notice or add anything to a calendar. Review the current version
+again if the terms conflict or an amendment arrives.
+
+## Privacy and export <!-- mailhelp-id:bedienung/datenschutz-und-export -->
+
+The email view separates the display name from the address in the From header.
+Add confirmed email addresses and authorised deputies as aliases for a person or
+institution in personal context. Release the entry for the whole instance.
+An unfamiliar name alone does not trigger a warning. A different address in the name,
+a mismatch or a similar spelling may trigger one. Web and Telegram show the details
+before a cancellation decision. Check unexpected changes through a known channel.
+The header cannot prove identity.
+
+Under **Settings → Privacy**, expand a row in **AI requests and data types** to
+see the service, model, input categories and available source. Starting a request
+does not establish receipt. A confirmed response does not imply a correct answer.
+Receipt may remain unknown after an interruption. Records follow `metrics.enabled`
+and `metrics.retention_days`. Reuse follows processing history retention.
+Older records may lack information.
+
+**Download export** creates an unencrypted ZIP for your session. Store it privately.
+Your request is valid once for five minutes. Reopen Privacy after cancellation or
+a change to the inventory. The archive includes an overview, structured data and
+available originals under neutral names. Check `manifest.json` for missing parts,
+empty categories and SHA-256 checksums. Find original names in `originals.json`.
+There is no permanent download URL. Signing out cannot remove a copy you already saved.

@@ -19,6 +19,7 @@ from ..domain.relevance import Relevance
 from ..i18n import de
 from ..logging import EventLogger
 from ..processing.analysis import Analyzer
+from ..support.disclosure import kinds
 from .openrouter import OpenRouterClient, RateLimitExceeded
 
 
@@ -128,7 +129,8 @@ class DecisionClient(OpenRouterClient):
 
         def begin(number: int) -> None:
             self.logger.llm_event("request_started", request=request, stage=stage,
-                                  model=model, call_id=call_id, attempt=number, backend="OpenRouter Decisions")
+                                  model=model, call_id=call_id, attempt=number, backend="OpenRouter Decisions",
+                                  data_types=kinds(request, stage))
 
         try:
             response = self.policy.run(invoke, begin)

@@ -19,6 +19,7 @@ from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
 from pydantic_core import core_schema
 
 from ..logging import EventLogger, NullLogger
+from ..support.disclosure import kinds
 from ..usage.valuations import UsageMeter
 from .adapter import RetryPolicy
 
@@ -186,13 +187,14 @@ class OpenRouterClient:
         correlation = _correlation(payload)
         attempt = 0
         server = urlsplit(str(getattr(self.client, "base_url", ""))).hostname or "unknown"
-        metadata = dict(stage=opt.stage, model=model, provider=None, call_id=call_id,
+        metadata: dict[str, Any] = dict(stage=opt.stage, model=model, provider=None, call_id=call_id,
                         backend=self.service_name, server=server,
                         correlation_id=correlation_id, attempt_id=call_id,
                         http_status=None, finish_reason=None, content_present=False,
                         content_length=0, json_parse_success=False,
                         schema_validation_success=None, retry_type=opt.retry_type,
                         retry_number=opt.retry_number)
+        metadata["data_types"] = kinds(payload, opt.stage, opt.images)
         metadata["revision_route"] = opt.revision_route
         metadata["structured_output"] = response_format["type"]
         def begin(number: int) -> None:
@@ -450,6 +452,9 @@ def _without_image_data(value: Any) -> Any:
 
 def _correlation(payload: dict[str, Any]) -> dict[str, Any]:
     result = {}
+    mail = payload.get("mail")
+    if isinstance(mail, dict) and mail.get("internal_id"):
+        result["mail_id"] = mail["internal_id"]
     for source, target in (("internal_id", "mail_id"), ("mail_id", "mail_id"), ("source_mail_id", "mail_id"),
                            ("proposal_id", "proposal_id")):
         if source in payload and target not in result:

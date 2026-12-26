@@ -1937,6 +1937,31 @@
   "title": "Web Push from 6.8.1"
  },
  {
+  "id": "bedienung/dokumentenarchiv",
+  "path": [
+   "Everyday operation",
+   "Document archive"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Bedienung.md",
+  "text": "Open **Search → Document archive** to find attachments by extracted text, filename,\nsender, subject, type or arrival date. **Open document** shows the text, source email\nand any available preview or original. Choose **Confirm category** to keep a correction.\nAll mailboxes share the terms in `document_categories` in `topics.yaml`.\n\n**Additional source** opens another delivery of the same original. When references\nmatch, compare the versions and confirm their relationship or separate them.\nChoose **Mark as current** to select a version. Later deliveries do not change it.\n\nOn a task or event, choose **Choose document**, open the version and confirm **Link version**.\nYou can also choose a target in the archive. Check the content before accepting an\noffer to switch versions. Links stay in Mailhelp. Removing one leaves other links intact.\n\nCheck the original before relying on any date. Mailhelp recognises German clauses,\none per line. For example, `Kündigung bis: 31.12.2027` gives a fixed date.\nCombining `Vertragsende: 31.12.2027` with `Kündigungsfrist: 3 Monate vor Vertragsende`\ngives 30 September 2027. Renewal terms are displayed as evidence. Mailhelp does not\nassume a renewal, send notice or add anything to a calendar. Review the current version\nagain if the terms conflict or an amendment arrives.",
+  "title": "Document archive"
+ },
+ {
+  "id": "bedienung/datenschutz-und-export",
+  "path": [
+   "Everyday operation",
+   "Privacy and export"
+  ],
+  "setting_ids": [
+   "metrics.enabled",
+   "metrics.retention_days"
+  ],
+  "source": "docs/en/Bedienung.md",
+  "text": "The email view separates the display name from the address in the From header.\nAdd confirmed email addresses and authorised deputies as aliases for a person or\ninstitution in personal context. Release the entry for the whole instance.\nAn unfamiliar name alone does not trigger a warning. A different address in the name,\na mismatch or a similar spelling may trigger one. Web and Telegram show the details\nbefore a cancellation decision. Check unexpected changes through a known channel.\nThe header cannot prove identity.\n\nUnder **Settings → Privacy**, expand a row in **AI requests and data types** to\nsee the service, model, input categories and available source. Starting a request\ndoes not establish receipt. A confirmed response does not imply a correct answer.\nReceipt may remain unknown after an interruption. Records follow `metrics.enabled`\nand `metrics.retention_days`. Reuse follows processing history retention.\nOlder records may lack information.\n\n**Download export** creates an unencrypted ZIP for your session. Store it privately.\nYour request is valid once for five minutes. Reopen Privacy after cancellation or\na change to the inventory. The archive includes an overview, structured data and\navailable originals under neutral names. Check `manifest.json` for missing parts,\nempty categories and SHA-256 checksums. Find original names in `originals.json`.\nThere is no permanent download URL. Signing out cannot remove a copy you already saved.",
+  "title": "Privacy and export"
+ },
+ {
   "id": "fehlerbehebung/fehler-beheben",
   "path": [
    "Troubleshooting"

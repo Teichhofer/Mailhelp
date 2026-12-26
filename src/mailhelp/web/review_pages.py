@@ -345,6 +345,7 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
     details = (f'<p class="card-links"><a class="button small" data-detail '
                f'href="/vorschlag/{e(view.mail_id)}/{e(view.proposal_id)}">{tr("Details")}</a></p>'
                if detail_link else "")
+    sender_note = notice(view.sender_check, "warn") if view.sender_check else ""
     return f"""<article class="card kind-{kind}{current}" id="v-{e(view.mail_id)}-{e(view.proposal_id)}">
 <p class="kind"><span class="kind-label">{tr(KINDS[kind])}</span>{version}</p>
 <div class="card-head"><h3>{title}</h3></div>
@@ -352,7 +353,7 @@ def proposal_card(view: ProposalView, *, actions: Actions | None = None,
 <span class="mobile-card-facts">{e(mobile_facts)}</span></p>
 <p class="labels">{" ".join(_card_labels(view, metadata=not detail_link))}</p>
 <ul class="facts">{"".join(_card_facts(card))}</ul>
-{_card_warning(view)}{_diff_box(view)}{_card_questions(_plain_questions(view))}{context}{created_link}{details}
+{sender_note}{_card_warning(view)}{_diff_box(view)}{_card_questions(_plain_questions(view))}{context}{created_link}{details}
 {actions(view) if actions else conflict_boxes(view)}
 </article>"""
 

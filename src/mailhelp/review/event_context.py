@@ -111,6 +111,7 @@ class EventContext:
     open_points: tuple[OpenPoint, ...] = ()
     # Id and title of the cases the certain mails belong to.
     cases: tuple[tuple[str, str], ...] = ()
+    targets: tuple[tuple[str, str, int], ...] = ()
 
 
 def _evidence(proposal: Proposal) -> bool:
@@ -371,7 +372,9 @@ class EventContexts:
         related = self._sources(self._related(state, sources), documents=False)[:MAX_CONTEXT]
         points, named = self._open_points(state, sources, zone, now)
         readable = [match for match in used if match.proposal.source_mail_id in shown]
-        return EventContext(sources, candidates, related, self._changes(readable, entry), tuple(points), tuple(named))
+        return EventContext(sources, candidates, related, self._changes(readable, entry), tuple(points), tuple(named),
+                            tuple((m.proposal.source_mail_id, m.proposal.id, m.proposal.version)
+                                  for m in readable if m.certain))
 
 
 def _age(match: _Match) -> tuple[bool, float, int]:

@@ -51,3 +51,8 @@ topics:
   - Bewerbervorstellung für eine Leitungsstelle
   - Elternbefragung zu städtischen Kindertageseinrichtungen
   exclusions: []
+
+document_categories:
+  Vertrag: [Vertrag, Vertragsbeginn, Vertragsnummer, Kündigungsfrist, Nachtrag]
+  Elternbrief: [Elternbrief, Liebe Eltern]
+  Formular: [Formular, Einverständniserklärung]

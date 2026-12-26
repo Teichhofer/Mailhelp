@@ -198,14 +198,16 @@ def test_acceptance_after_revoking_the_release_no_passage_of_the_sent_message_is
 def test_archive_answers_hide_the_passage_and_drop_cached_answers_after_revocation(web):
     source = ConversationSource(kind="sent", source=SENT_KEY, speaker="self", version="a" * 16,
                                 sent_at=datetime(2027, 1, 2, 9, tzinfo=UTC))
+    # A Wednesday in the queried week, also when the suite runs on Saturday or Sunday.
+    monday = datetime(2027, 1, 4, 10, tzinfo=UTC)
     meeting = proposal(80, "treffen", kind="event", title="Materialübergabe",
-                       start=datetime.now(UTC) + timedelta(days=2), end=datetime.now(UTC) + timedelta(days=2, hours=1),
+                       start=monday + timedelta(days=2), end=monday + timedelta(days=2, hours=1),
                        evidence=COMMITTED, conversation_source=source.model_dump(mode="json"))
     save_mail(web.store, 80, "Schule <info@schule.test>", "Materialübergabe", [meeting], text="Danke!")
     views, released = web.site.views, {"value": True}
     views.sent_available = lambda name: released["value"]
     views.sent_scope = lambda: repr(released["value"])
-    web.site.archive_questions.today = lambda zone: datetime.now(zone).date()
+    web.site.archive_questions.today = lambda zone: monday.astimezone(zone).date()
 
     def answer():
         fields = web.form(ARCHIVE, action=f"{ARCHIVE}/fragen")

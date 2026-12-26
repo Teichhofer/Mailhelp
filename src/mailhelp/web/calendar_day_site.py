@@ -207,6 +207,7 @@ class CalendarDaySite:
                                          chosen, opened=True))
         else:
             parts.append(notice(tr("Dieser Vorschlag ist bereits entschieden und lässt sich nicht mehr ändern.")))
+        parts.append(self.site.documents.panel(proposal.source_mail_id, proposal.id, proposal.version))
         parts.append(f'<p><a href="/#v-{e(proposal.source_mail_id)}-{e(proposal.id)}">'
                      f'{e(tr("Zurück zur Übersicht"))}</a></p>')
         return "".join(parts)

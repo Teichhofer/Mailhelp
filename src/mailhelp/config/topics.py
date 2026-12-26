@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import yaml
 from pydantic import (
     BaseModel,
@@ -35,6 +37,7 @@ class TopicsConfig(ConfigModel):
     """Geschlossene Wurzel der Themendatei mit eindeutigen stabilen IDs."""
 
     topics: list[Topic] = Field(min_length=1)
+    document_categories: dict[str, list[str]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def unique_enabled_topics(self) -> TopicsConfig:
@@ -58,7 +61,12 @@ class IrrelevantTopicsConfig(ConfigModel):
         return self
 
 
-def topics_document(topics: list[Topic]) -> str:
+def topics_document(topics: list[Topic], path: Path | None = None) -> str:
     """The one serialization of topic files, shared by learning mode and web."""
-    return yaml.safe_dump({"topics": [topic.model_dump(exclude_none=True) for topic in topics]}, allow_unicode=True,
+    document = {"topics": [topic.model_dump(exclude_none=True) for topic in topics]}
+    if path and path.exists():
+        existing = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(existing, dict) and "document_categories" in existing:
+            document["document_categories"] = existing["document_categories"]
+    return yaml.safe_dump(document, allow_unicode=True,
                           sort_keys=False, default_flow_style=False)

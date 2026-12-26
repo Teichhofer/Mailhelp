@@ -179,8 +179,9 @@ def _document(source: MailSource, item: Document) -> str:
             f"{preview}{original}</li>")
 
 
-def documents(context: EventContext) -> str:
-    rows = "".join(_document(source, item) for source in context.sources for item in source.documents)
+def documents(context: EventContext, allowed: set[str]) -> str:
+    rows = "".join(_document(source, item) for source in context.sources
+                   if source.mail_id in allowed for item in source.documents)
     return f'<ul class="event-list">{rows}</ul>' if rows else empty(tr("Keine Unterlagen gespeichert."))
 
 
@@ -283,7 +284,9 @@ class EventContextSite:
             section("termin-aenderungen", tr("Was hat sich geändert?"), changes(context.changes, way, zone)),
             section("termin-offen", tr("Noch offen"), open_points(context, zone)),
             section("termin-nachrichten", tr("Nachrichten"), messages(context, way, zone)),
-            section("termin-unterlagen", tr("Unterlagen"), documents(context)) if context.sources else "",
+            *(self.site.documents.panel(*target) for target in context.targets),
+            section("termin-unterlagen", tr("Unterlagen"), documents(context, set(self.site.documents.permitted())))
+            if context.sources else "",
             f'<p class="meta">{e(tr("Nur lesend: Mailhelp trägt hier nichts ein."))}</p>'))
 
 

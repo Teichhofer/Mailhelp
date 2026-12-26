@@ -1,6 +1,6 @@
 # Mailhelp 10.9 – Datenschutz und Sicherheit
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.8](Planung-10.8.md) · [Weiter zu 10.10](Planung-10.10.md)
+**Lokal umgesetzt · 26. Dezember 2026** · [Prüfbericht 10.9.2](Release-10.9.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.8](Planung-10.8.md) · [Weiter zu 10.10](Planung-10.10.md)
 
 Erkennbar machen, von wem eine Nachricht stammen könnte, welche Daten an KI-Dienste gingen und welche persönlichen Informationen in Mailhelp gespeichert sind.
 

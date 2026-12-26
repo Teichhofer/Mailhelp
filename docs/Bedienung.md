@@ -1267,3 +1267,54 @@ am Gerät geprüft werden. Nach Schlüsselwechsel oder 401/403 neu aktivieren.
 Aktivierung offene Vorschläge erzeugen keinen neuen Push. Abonnements, VAPID,
 Aktivierungszeiten und Versionsherkunft im dauerhaften Datenverzeichnis sichern.
 Einzelheiten: [Release 6.8](archiv/Release-6.8.md).
+
+## Dokumentenarchiv
+
+Unter **Suche → Dokumentenarchiv** kannst du auch nach einem Wort im Anhang suchen.
+Ohne lesbaren Text helfen Dateiname, Absender, Betreff, Typ und Eingangsdatum.
+**Dokument öffnen** zeigt den Text, die Quellmail und verfügbare Vorschauen oder Originale.
+Mit **Kategorie bestätigen** kannst du die Zuordnung korrigieren. Die Filter verwenden
+die Begriffe aus `document_categories` in `topics.yaml`. Die Vorgaben gelten für alle Postfächer.
+
+**Weitere Quelle** führt zu einer weiteren Zustellung desselben Originals. Bei gleicher
+Referenz kannst du die Fassungen vergleichen, die Zusammengehörigkeit bestätigen oder
+sie trennen. Mit **Als gültig markieren** entscheidest du, welche Fassung du verwenden willst.
+Eine spätere Zustellung ändert deine Wahl nicht automatisch.
+
+Öffne eine Aufgabe oder einen Termin und wähle **Dokument auswählen**. Öffne die gewünschte
+Fassung und bestätige **Fassung verknüpfen**. Du kannst auch direkt im Archiv ein Ziel wählen.
+Ein Hinweis auf eine neuere Fassung bietet einen Wechsel an. Prüfe vor dem Wechsel den Inhalt.
+Der Bezug bleibt in Mailhelp. Beim Entfernen bleiben andere Bezüge bestehen.
+
+Prüfe Vertragsangaben am Original. Bei `Kündigung bis: 31.12.2027` zeigt Mailhelp den genannten
+Stichtag. Bei `Vertragsende: 31.12.2027` und `Kündigungsfrist: 3 Monate vor Vertragsende`
+ergibt die Rechnung den 30.09.2027. Jede Angabe muss auf einer eigenen Zeile stehen.
+Verlängerungen werden als Beleg angezeigt. Es wird kein weiterer Vertragszeitraum unterstellt.
+Bei Unklarheiten oder einem Nachtrag prüfe die maßgebliche Fassung erneut.
+Mailhelp sendet keine Kündigung und erstellt keinen Kalendereintrag.
+
+## Datenschutz und Export
+
+Die Mailansicht zeigt den Anzeigenamen und die Adresse aus der Absenderzeile getrennt.
+Trage für eine Person oder Einrichtung im persönlichen Kontext auch die geprüfte
+Mailadresse und bekannte Vertretungsadressen als Aliase ein. Gib das Profil für die
+ganze Instanz frei. Ein unbekannter Name allein löst keine Warnung aus. Eine andere
+Adresse im Namen, Abweichungen und ähnliche Namen können einen Hinweis auslösen.
+Bei Terminabsagen siehst du die Angaben auch vor der Entscheidung in Telegram und im Web.
+Vergleiche sie bei Zweifeln über einen bekannten Kontaktweg. Die Absenderzeile belegt keine Identität.
+
+Unter **Einstellungen → Datenschutz** zeigt **KI-Anfragen und Datenarten** die Metadaten.
+Öffne eine Zeile, um Dienst, Modell, Datenarten und verfügbare Quelle zu sehen.
+Eine gestartete Anfrage belegt keinen Empfang. Auch eine empfangene Antwort kann
+inhaltliche Fehler enthalten. Bei einem Abbruch kann der Empfang unklar bleiben.
+Die Messung verwendet `metrics.enabled` und `metrics.retention_days`. Hinweise auf
+wiederverwendete Ergebnisse folgen der Aufbewahrung des Verarbeitungsverlaufs.
+Ältere Messdaten können Lücken haben.
+
+**Export herunterladen** erstellt eine unverschlüsselte ZIP-Datei für deine Sitzung.
+Verwahre sie geschützt. Die Anforderung gilt einmalig für fünf Minuten. Bei Änderungen
+an deinen Daten oder nach einem Abbruch öffne Datenschutz neu. Die Datei enthält eine Übersicht,
+strukturierte Daten, verfügbare Originale unter neutralen Dateinamen und `manifest.json`.
+Prüfe dort fehlende Teile, leere Kategorien und SHA-256-Prüfsummen. Originalnamen stehen
+in `originals.json`. Es gibt keine dauerhafte Downloadadresse. Eine bereits gespeicherte
+Kopie bleibt bei dir, auch wenn du dich abmeldest.

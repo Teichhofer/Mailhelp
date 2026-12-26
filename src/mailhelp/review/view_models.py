@@ -142,6 +142,7 @@ class ProposalView:
     field_evidence: tuple[FieldEvidence, ...] = ()
     # 10.5.2: what released context adds for the aliases the proposal uses, or asks when it is not unique.
     context_hints: tuple[Hint, ...] = ()
+    sender_check: str = ""
 
 
 @dataclass(frozen=True)

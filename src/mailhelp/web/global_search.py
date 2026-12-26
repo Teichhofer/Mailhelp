@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 from zoneinfo import ZoneInfo
 
 from .. import state_names
@@ -279,6 +279,7 @@ class GlobalSearch:
                          back=(PATH, tr("Suche")) if title else None)
         body += notice(notices, "warn") if notices else ""
         body += self._form(query, session)
+        body += f'<a class="button" href="/dokumente?q={e(quote(query.q))}">{e(tr("Dokumentenarchiv"))}</a>'
         # 9.11.5: a question about the own mails goes to the archive questions, not to the help.
         body += (f'<p class="meta"><a href="/archivfragen">{e(tr("Eine Frage zu deinen Mails stellen"))}</a>'
                  "</p>")

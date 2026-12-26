@@ -88,6 +88,8 @@ class AttemptRecord(BaseModel):
     model: str = Field(max_length=500)
     stage: str = Field(max_length=100)
     provider: str = Field(max_length=200)
+    data_types: list[str] | None = None
+    transfer: str | None = None
     started_at: AwareDatetime
     start: FiniteFloat
     end: FiniteFloat
@@ -384,8 +386,12 @@ class MetricsRecorder:
             self._finish(call, "failed", {}, "cancelled")
         self._pending[call] = {
             "id": secrets.token_hex(16), "call_id": call,
+            "data_types": context.get("data_types"),
+            "transfer": "local" if local else "requested",
             "attempt": context.get("attempt", 1), "mode": self.mode,
-            "mail_id": context.get("mail_id") or self.activity["mail_id"],
+            "mail_id": (context.get("mail_id") if context.get("stage") in {"archive_question", "settings_help",
+                                                                           "decision_rule_learning"}
+                        else context.get("mail_id") or self.activity["mail_id"]),
             "run_id": self.run_id, "logical_call_id": context.get("correlation_id") or call,
             "test_mail_hash": self.test_mail_hash,
             "server": context.get("server", "unknown"), "backend": context.get("backend", "unknown"),
@@ -403,6 +409,8 @@ class MetricsRecorder:
         item["duration_ms"] = max(0, (time.monotonic() - item.pop("monotonic")) * 1000)
         item["end"] = item["start"] + item["duration_ms"] / 1000
         item["status"] = status
+        if item["transfer"] != "local":
+            item["transfer"] = "confirmed" if status == "success" else "unknown"
         if status == "failed":
             item["error_kind"] = "cancelled" if event == "cancelled" else error_kind(event, context)
         provider = context.get("provider")
@@ -430,6 +438,12 @@ class MetricsRecorder:
             stream.flush()
         self._cache = None
         self.changed()
+
+    def disclosures(self) -> tuple[list[dict], int]:
+        """Include unfinished attempts without mixing them into settled usage totals."""
+        with self._lock:
+            rows, damaged = self.records()
+            return [*rows, *(dict(item) for item in self._pending.values())], damaged
 
     def records(self) -> tuple[list[dict], int]:
         with self._lock:

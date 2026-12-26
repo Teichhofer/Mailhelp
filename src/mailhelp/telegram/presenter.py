@@ -6,11 +6,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo
 
+from ..domain.context import Known
 from ..domain.proposal import Proposal, ProposalKind
 from ..domain.proposal_sources import ProposalReference
 from ..external.contracts import proposal_is_writable
 from ..i18n import tr
 from ..proposals import conflicts
+from ..review.sender_check import describe
 from ..review.sent_release import visible
 from .callbacks import Decision, DecisionAction, validate_callback_markup
 from .formatting import format_proposal, numbered_message_parts, revision_summary
@@ -34,6 +36,7 @@ class ProposalPresenter:
         self.configured_timezone = configured_timezone
         self.encode = encode
         self.test_mode = test_mode
+        self.known: Callable[[], tuple[Known, ...]] = tuple
         # Label of the mailbox a proposal came from; set only with several mailboxes (3.1).
         self.mailbox_of: Callable[[Proposal], str] = lambda proposal: ""
         self.profile_of: Callable[[Proposal], str] = lambda proposal: ""
@@ -52,11 +55,12 @@ class ProposalPresenter:
         proposal = visible(proposal, self.sent_available)
         previous = visible(previous, self.sent_available) if previous is not None else None
         additional = visible(additional, self.sent_available) if additional is not None else None
+        check = describe(sender, self.known(), always=proposal.is_cancellation)
         parts = tuple(
             numbered_message_parts(
                 sender,
                 subject,
-                (
+                (check + "\n\n" if check else "") + (
                     (revision_summary(previous, proposal, self.configured_timezone) + "\n\n")
                     if previous is not None
                     else ""

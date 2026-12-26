@@ -42,6 +42,7 @@ from .command_site import CommandSite
 from .connection_state import ConnectionStates
 from .connections_site import ConnectionsSite
 from .context_site import ContextSite
+from .documents import Documents
 from .event_context_site import EventContextSite
 from .experience import ExperienceSite
 from .follow_up_site import FollowUpSite
@@ -116,7 +117,6 @@ class MailhelpSite:
         self.settle_seconds: float | None = None
         # 8.8.5: which of the customer's areas this instance offers; the demo leaves some out.
         self.offered: Callable[[str], bool] | None = None
-        # The web interface starts together with Mailhelp.
         self.started_at = opt.clock()
         # 9.10.5: revisions of different processes are never compared; a restart starts a new epoch.
         self.epoch = secrets.token_hex(4)
@@ -139,8 +139,8 @@ class MailhelpSite:
         self.mailbox_page = MailboxSite(self)
         # 9.10.1: all connections on one page
         self.connections_page = ConnectionsSite(self)
-        # 9.10.8: one search over mails, tasks, events and settings
         self.global_search = GlobalSearch(self)
+        self.documents = Documents(self)
         # 9.11.5: questions about the own archive, separate from the product help
         self.archive_questions = ArchiveQuestionsSite(self)
         self.inline_editing = InlineEditing(self)
