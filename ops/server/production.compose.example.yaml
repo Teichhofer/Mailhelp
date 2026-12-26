@@ -1,4 +1,4 @@
-# Verifizierter Stand 21.12.2026, Mailhelp 10.0.0; siehe Serverhandbuch und Betrieb.
+# Verifizierter Stand 26.12.2026, Mailhelp 11.0.1; siehe Serverhandbuch und Betrieb.
 # Git-Revision und Dateiprüfsummen: /opt/mailhelp/server-docs/MANIFEST.txt.
 # Zielpfad auf dem Host: /opt/mailhelp/compose.setup.yaml.
 # Zugangsdaten liegen privat unter /opt/mailhelp/runtime/.env; das Instanzzertifikat für den
@@ -6,8 +6,8 @@
 services:
   mailhelp:
     build:
-      context: /opt/mailhelp/releases/10.0.0
-    image: mailhelp-production:10.0.0
+      context: /opt/mailhelp/releases/11.0.1
+    image: mailhelp-production:11.0.1
     restart: unless-stopped
     init: true
     stop_grace_period: 45s

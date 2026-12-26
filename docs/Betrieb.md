@@ -1,6 +1,43 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 11.0. Der letzte bestätigte Serverstand war 10.0.0 auf Produktion, Demo und `kunde` sowie Anmeldedienst 9.10.10, 21.12.2026.
+Geprüft für Mailhelp 11.0.1 und Anmeldedienst 9.10.10 am 26.12.2026.
+
+## Version 11.0.1 mit Kernelwechsel am 26.12.2026
+
+Produktion, Demo und `kunde` laufen seit etwa 13:18 UTC auf `mailhelp-production:11.0.1`.
+Quellstand `528d9793`, Image und Paketprüfsummen im [Releasebericht](Release-11.0.md).
+Auth bleibt auf `inboxstride-auth:9.10.10-2649cab`. Die Prüfung der Landingpage mit
+`python -m devtools.landing_release compare` bestätigte den unveränderten Stand `20261219T165512Z-d1ae72c`.
+
+1. 11.0.0 wurde gebaut und geprüft, aber nicht ausgeliefert: Die Leseprobe `fingerprint_probe.py` zeigte
+   einen anderen Fingerabdruck der Auswertung als 10.0.0. Mit 11.0.1 stimmen beide überein
+   (`acb06947…`). Image, Releaseverzeichnis und Archiv von 11.0.0 sind wieder entfernt.
+2. Vor dem Bau waren 11 GB frei. Unter `/opt/mailhelp/uploads/stage1101` prüfte `build_remote.py` das Git-Archiv gegen
+   `../candidate-1101.json`, baute das Image und las die Konfiguration ohne Netz. `probe_copies.py` las Kopien
+   von 9.385, 3 und 6 JSON-Dateien und bestand die synthetischen Funktionstests. Alle 3.851 Mails gehören
+   zu einer eingerichteten Quelle, was die Rechteprüfung ab 10.11.3 voraussetzt.
+3. `backup_remote.py` sicherte bei gestoppten Diensten die Daten und Compose-Dateien der vier Container mit
+   getrennten Auth-Geheimnissen. `host_update_remote.py` prüfte die Prüfsummen und führte `apt-get update` und
+   `apt-get upgrade -y` aus. Der zurückgehaltene Kernel kam mit `apt-get --with-new-pkgs upgrade -y` dazu, kein
+   Paket wurde entfernt. Protokoll: `/opt/mailhelp/uploads/apt-1101.log`.
+4. `/var/run/reboot-required` nannte `libc6`. Die vier Container wurden mit 90 Sekunden Frist gestoppt, der Host neu
+   gestartet und die Container danach mit `docker start` gestartet, weil manuell gestoppte Container mit
+   `unless-stopped` nicht von selbst anlaufen. Danach Kernel `7.0.0-56-generic`, Swap, nginx, Docker, Firewall
+   und Backup-Timer aktiv, keine Neustartanforderung, kein offenes Paket, HTTPS auf allen fünf Adressen in Ordnung.
+5. `rollout_remote.py` prüfte die Compose-Dateien und startete die drei Mailhelp-Dienste mit
+   `up -d --no-build --no-deps`. Zehn HTTPS-Prüfungen, Einladung und geschützter PDF-Zugang bestanden. Nach 150
+   Sekunden keine Neustarts oder Speicherabbrüche, in Produktion bestanden alle fünf Selbsttests. nginx 1.28.3,
+   laufende Binärdatei `/usr/sbin/nginx`. Seit dem Wechsel keine Warnung und kein Fehler in den Protokollen.
+   Nachweis in `/opt/mailhelp/uploads/deployment-1101-result.json`.
+6. Unter `/opt/mailhelp/backups` blieben für `upgrade-` (Produktion und Demo), `kunde-upgrade-` und
+   `auth-upgrade-` jeweils `11.0.1-20261226T131057Z`, `10.0.0-20261221T065120Z` und `9.12.4-20261220T093628Z`.
+   `verify.py` bestätigte Lesbarkeit und SHA-256 dieser 15 Archive, danach entfernte `retention_remote.py` jeweils
+   `9.11.7-20261219T165059Z`. 9,3 GB frei.
+7. Zur Rückkehr Verarbeitung stoppen und neue Daten sichern. Den Satz `11.0.1-20261226T131057Z` anhand von
+   `deployment.json` prüfen und getrennt mit 10.0.0 testen. Entscheidungen, Schreibresultate und Berechtigungen
+   abgleichen; 10.0.0 kann neuere Felder in Mail-, Vorschlags- und Messdaten ablehnen. Erst dann gesicherte
+   Compose-Dateien und abgeglichenen Zustand verwenden, mit dem alten Image starten und HTTPS, Selbsttests und
+   Warteschlangen prüfen. Bei Kernelproblemen über die Serverkonsole `7.0.0-48-generic` im Startmenü wählen.
 
 ## Version 10.0.0 am 21.12.2026
 

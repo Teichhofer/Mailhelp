@@ -1,8 +1,8 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 10.0.0 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
+Geprüft für Mailhelp 11.0.1 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
 
-Stand: 21. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
+Stand: 26. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
 und ältere Rückkehrpunkte stehen in [Betrieb](Betrieb.md). Private Dateien werden
 aus der getrennten Sicherung bereitgestellt, niemals aus Git.
@@ -21,16 +21,18 @@ Den Entwurf nur bei nachweislich unabhängigen Änderungen wie im
 [Betriebsnachweis](Betrieb.md) vom 17.12.2026 aktualisieren. Bei Überschneidungen
 die Unterschiede vor einer Übernahme mit dem Nutzer klären.
 
-Seit 21.12.2026, etwa 06:53 UTC, laufen Produktion, Demo und `kunde` mit
-`mailhelp-production:10.0.0` aus `/opt/mailhelp/releases/10.0.0` (Commit `7d5c3b84`).
-Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-1000.json`.
+Seit 26.12.2026, etwa 13:18 UTC, laufen Produktion, Demo und `kunde` mit
+`mailhelp-production:11.0.1` aus `/opt/mailhelp/releases/11.0.1` (Commit `528d9793`).
+Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-1101.json`.
 Auth läuft unverändert auf `inboxstride-auth:9.10.10-2649cab` (Tag in `/opt/inboxstride-auth/.env`), die
-Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 9.12.4 und Sicherungen vom 21.12.
-(`…-10.0.0-20261221T065120Z`)
+Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 10.0.0 und Sicherungen vom 26.12.
+(`…-11.0.1-20261226T131057Z`)
 siehe [Betriebsnachweis](Betrieb.md). Seit 9.9.8 prüft jede neue Version beim ersten Start ihre
 Zustände, Hilfe und Statusseite (`update-check.json`); nicht lesbare Zustände halten den Start mit
-Ursache an. Vor einem Update daher wie für 10.0.0 die Zustände mit dem Kandidaten an einer Kopie
-prüfen (`stage1000/probe_copies.py`; das Stage-Verzeichnis braucht Rechte 755, damit der Container es lesen kann).
+Ursache an. Vor einem Update daher wie für 11.0.1 die Zustände mit dem Kandidaten an einer Kopie
+prüfen (`stage1101/probe_copies.py`; das Stage-Verzeichnis braucht Rechte 755, damit der Container es lesen kann).
+Zusätzlich mit `fingerprint_probe.py` altes und neues Image an der Produktionskonfiguration vergleichen. Weicht der
+Fingerabdruck ab, bleiben nicht abgeschlossene Mails nach dem Wechsel liegen; dann nicht ausliefern, bis die Ursache klar ist.
 Die Produktion liest ihre eigene `runtime/prompts.yaml` (seit 20.12.2026 Repository-Stand `da6ad3cf`, Vorgänger
 als `prompts.yaml.before-9.12.4`) und `runtime/decisions_prompts.yaml` (Stand `d5e74d6c` vom 11.10.2026); neue
 Promptvorlagen wirken dort erst nach bewusstem Ersetzen, `kunde` und Demo nutzen die Vorlagen des Images. Seit 9.9.7 startet ein Wächter einen stehenden Mailhelp-Prozess
@@ -39,8 +41,8 @@ höchstens einmal je Stunde und dreimal am Tag neu (`worker-health.json`, Ereign
 ihre eigene Nummer. Bei einer abgelaufenen Google-Freigabe startet „Weiter zu Google“ die erneute Anmeldung. IServ meldete am 17.12. einen DNS-Fehler.
 
 Centron, Deutschland; Ubuntu 26.04.1 LTS. Zuletzt ermittelt: Docker 29.1.3,
-Compose 2.40.3, nginx 1.28.3 (Paket 1.28.3-2ubuntu1.16). Host-Pakete zuletzt am 18.12.2026 aktualisiert;
-Kernel `7.0.0-48-generic`, keine offene Neustartanforderung.
+Compose 2.40.3, nginx 1.28.3 (Paket 1.28.3-2ubuntu1.16). Host-Pakete zuletzt am 26.12.2026 aktualisiert;
+Kernel `7.0.0-56-generic` seit dem Neustart vom 26.12.2026, keine offene Neustartanforderung.
 Swap aktiv, kein Neustart erforderlich. Stand 15.12.2026: nginx und Formulardienst aktiv,
 vier Container aktiv – Produktion, Demo, Kundeninstanz `kunde` und Auth gesund.
 Der Host hat rund 1,8 GiB RAM und seit 04.12.2026 zusätzlich 1 GiB Swap
@@ -337,13 +339,14 @@ Bei jedem Deployment einer neuen Mailhelp-Version auf dem Server ist verpflichte
 auch ein Update aller installierten Host-Programme und Systempakete durchzuführen:
 1. Paketlisten aktualisieren und ausstehende Paket- und Sicherheitsupdates einspielen
    (`apt-get update && apt-get upgrade -y`, einschließlich `nginx`, `openssl`, `systemd`,
-   `docker`, `rclone`, `python3` sowie Kernel-/Bibliothekspaketen); zusätzlich aktuelle
+   `docker`, `rclone`, `python3` sowie Kernel-/Bibliothekspaketen; zurückgehaltene Kernelpakete mit
+   `apt-get --with-new-pkgs upgrade -y`, vorher mit `-s` prüfen, dass nichts entfernt wird); zusätzlich aktuelle
    Container-Hilfsimages (z. B. `certbot/certbot`) auf Aktualität prüfen.
 2. Nach `nginx`-Updates `nginx -t`, `systemctl status nginx` und das tatsächlich laufende
    Binary (`/proc/$(cat /run/nginx.pid)/exe`, kein `(deleted)`) prüfen.
 3. `/var/run/reboot-required` prüfen: Falls ein Neustart (z. B. nach Kernel- oder
    `libc6`-Updates) erforderlich ist, diesen kontrolliert nach Abschluss der Sicherung
-   einplanen/ausführen und danach alle Container, `nginx` und HTTPS-Endpunkte verifizieren.
+   einplanen/ausführen, gestoppte Container danach mit `docker start` starten und alle Container, `nginx` und HTTPS-Endpunkte verifizieren.
 
 4. Landingpage und Unterseiten abgleichen und geänderte veröffentlichen (seit 9.0.4 Pflicht bei jedem
    Deployment, auch wenn nur Mailhelp aktualisiert wird). Auf dem Server im aktiven Release

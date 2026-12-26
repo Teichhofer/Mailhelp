@@ -1,4 +1,4 @@
-# Verifizierter Stand 21.12.2026, Mailhelp 10.0.0; siehe Serverhandbuch und Betrieb.
+# Verifizierter Stand 26.12.2026, Mailhelp 11.0.1; siehe Serverhandbuch und Betrieb.
 # Kundeninstanz seit 25.11.2026; Image und HTTPS am 13.12.2026 erneut geprüft.
 # Zielpfad auf dem Host: /opt/mailhelp-kunde/compose.yaml, Compose-Projekt mailhelp-kunde.
 # Laufzeitdaten: /opt/mailhelp-kunde/runtime (Eigentümer 65532, 0700) mit eigener privater .env.
@@ -10,7 +10,7 @@
 # Ablauf und Prüfung: Serverhandbuch, „Kundeninstanzen: KI-Zugang und zentrale Anmeldung durch den Betreiber“.
 services:
   mailhelp:
-    image: mailhelp-production:10.0.0
+    image: mailhelp-production:11.0.1
     restart: unless-stopped
     env_file:
       - ./operator.env   # root, 0600; KI-Zugang und zentrale Anmeldung (Planung 9.3, AP6)

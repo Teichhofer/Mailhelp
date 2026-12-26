@@ -1,5 +1,9 @@
 # Änderungen
 
+## 11.0.2 – Deployment von 11.0.1 dokumentieren
+
+- Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.1 mit Hostupdate, Kernelwechsel, Sicherungen und Rückkehr auf 10.0.0.
+
 ## 11.0.1 – Offene Mails nach dem Update weiterführen
 
 - Die Vorlaufzeiten für Wiedervorlagen (seit 10.2) zählten irrtümlich zur Auswertungskonfiguration. Nach einem Update von 10.1 oder älter und nach jeder Änderung dieser Zeiten blieben nicht abgeschlossene Mails mit dem Hinweis auf eine geänderte Konfiguration liegen. Beides ist behoben; Mails aus 10.2 bis 11.0.0 laufen ebenfalls weiter.

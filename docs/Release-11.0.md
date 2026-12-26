@@ -38,6 +38,19 @@ Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesser
 | 10.11.3 | Auswahl unter Linux in Docker ohne Netz, Benutzer `65532`, Python 3.12.16 | 279 bestanden. Der erste Lauf als `root` scheiterte an einem Test zum Schreibschutz, der für `root` nicht greift. |
 | 11.0.0 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.591 bestanden, 1 übersprungen, 58.376 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden, die Ergebnislatenz lag im Median bei 484 ms (Grenze 500 ms). |
 | 11.0.0 | `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | 1.297 bestanden, 234 übersprungen, 100 % JavaScript-Blockabdeckung |
+| 11.0.1 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.594 bestanden, 1 übersprungen, 58.378 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Eine fest eingetragene Zahl in `test_service_gaps.py` passte noch nicht zum Fix; nach der Korrektur bestand die Datei einzeln. Vier Lasttests bestanden. Der Test zur Ergebnislatenz lag einmal bei 521 ms und danach dreimal zwischen 421 und 443 ms (Grenze 500 ms). |
+| 11.0.1 | Auswahl unter Linux in Docker ohne Netz, Benutzer `65532` | 316 bestanden |
+| 11.0.1 | `python -m tests.scenarios.upgrade_11` | Alle sechs Wege und Rückkehrproben bestanden |
+
+Die Browsersuite lief zuletzt mit 11.0.0. 11.0.1 ändert keinen Code der Weboberfläche.
+
+## 11.0.1 – Fund vor der Auslieferung
+
+Vor dem Wechsel verglich eine Leseprobe den Fingerabdruck der Auswertung mit der Produktionskonfiguration. 11.0.0 berechnete
+einen anderen Wert als 10.0.0, weil die Vorlaufzeiten für Wiedervorlagen seit 10.2 mitzählten. Nicht abgeschlossene Mails wären
+nach dem Update liegen geblieben. Fertige Mails waren nicht betroffen. Die Upgradeprobe deckte das nicht auf, weil sie feste
+Fingerabdrücke verwendet. 11.0.0 wurde deshalb nicht ausgeliefert. Mit 11.0.1 (`528d9793`) sind beide Werte gleich, vier
+Regressionstests in [test_fingerprints.py](../tests/upgrade/test_fingerprints.py) sichern das ab.
 
 ## Zuordnung der 38 Funktionen
 
@@ -104,3 +117,16 @@ B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `cdeec807`.
    Rechteänderungen seit dem Wechsel abgleichen. 10.0.0 liest seine Sicherung unverändert. Neuere Felder in Mail-, Vorschlags-
    und Messdaten kann es ablehnen, deshalb den gesicherten Bestand in einer Kopie prüfen und erst nach dem Abgleich
    übernehmen. Bei unklarem Schreibergebnis nichts wiederholen. Je Reihe gelten zusätzlich die Hinweise der verlinkten Berichte.
+
+## Ausgelieferter Stand
+
+11.0.1 läuft seit dem 26. Dezember 2026 auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)). R3 ist `6721dbe2`,
+der ausgelieferte Quellstand `528d979332757987bcb524cfaef8cee05c4cb804`. Wheel und sdist entstanden mit
+`python -m hatchling build` aus dem Git-Archiv dieses Commits. SHA-256 der Artefakte:
+
+| Artefakt | SHA-256 |
+| --- | --- |
+| Wheel | `307d456cd88d6db9fd89fdfaa38b646f4a54606435bc8c8ad42d70af7f4c6de5` |
+| sdist | `6d2b36b700c7d02ecea39bddad6b31c18a797e021710f66478f3d563dd9f63ad` |
+| Server-Quellarchiv | `1e7773c6c4ab1292873a6402a034db7cbf2f6e3ded817b28b9c00359a386ae66` |
+| Docker-Image-ID | `9593f3d56dda9a056b8816c843c1fd59fb3f2fffd5a6e82828d8ce4a46e1bab1` |

@@ -1,8 +1,8 @@
 {
- "app_version": "11.0.1",
- "revision": "6a4b5bc2c2717275b4d67bd05fbbdc98826006abc0b2e93629acdadb43c41cda",
+ "app_version": "11.0.2",
+ "revision": "4e399dfbf9ead1943843d77cfb61ac7a8aceaf78e28a13e0f51005e938934f64",
  "schema_version": 1,
- "sections": 223,
+ "sections": 224,
  "sources": [
   {
    "path": "docs/Web-Einstellungen.md",
@@ -30,7 +30,7 @@
   },
   {
    "path": "docs/Betrieb.md",
-   "sha256": "9557cefabeb2e2ac7c0552b545ac6841c45252854f7cbaada65e8edd9ffe644d"
+   "sha256": "5cede8a2a97e165bd14ba56779322317ba61ee245be0ed5587938e078803bc96"
   }
  ]
 }

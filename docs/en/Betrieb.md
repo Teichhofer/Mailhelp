@@ -1,6 +1,20 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 11.0. Last verified server versions were 10.0.0 and sign-in service 9.10.10 on 21 Dec 2026.
+Reviewed for Mailhelp 11.0.1 and sign-in service 9.10.10 on 26 Dec 2026.
+
+## Version 11.0.1 with a new kernel on 26 Dec 2026 <!-- mailhelp-id:betrieb/version-1101-mit-kernelwechsel-am-26122026 -->
+
+Production, demo and `kunde` switched from 10.0.0 to `mailhelp-production:11.0.1` at about 13:18 UTC
+(commit `528d9793`). Auth and the landing release stayed unchanged. 11.0.0 was built but not deployed: a read-only
+probe showed that it would have held back unfinished mail after the update; 11.0.1 fixes this. All three state copies
+passed. The services were stopped for consistent backups. Host packages and the kernel were updated and the host was
+restarted because of `libc6`; it now runs kernel 7.0.0-56. nginx, firewall, swap and backup timer are active and no
+restart is pending. Ten HTTPS checks, invitation handling, PDF access control and all five production self-tests
+passed. No container restarted unexpectedly. See `/opt/mailhelp/uploads/deployment-1101-result.json`.
+Each backup group keeps the 11.0.1, 10.0.0 and 9.12.4 sets; all 15 archives passed checksum and readability checks,
+and the 9.11.7 sets were removed. For rollback, stop processing and preserve current state. Verify
+`11.0.1-20261226T131057Z` separately with 10.0.0 and reconcile later writes, decisions and access changes before
+restoring Compose files and resuming processing. Repeat the checks.
 
 ## Version 10.0.0 on 21 Dec 2026 <!-- mailhelp-id:betrieb/version-1000-am-21122026 -->
 

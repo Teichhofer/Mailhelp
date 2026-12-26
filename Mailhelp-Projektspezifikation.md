@@ -6428,3 +6428,7 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 - `follow_ups` gehört nicht zum Fingerabdruck der Auswertung. Ein neuer Einstellungsabschnitt zählt nur dazu, wenn er die
   Analyse einer Mail ändert; `tests/upgrade/test_fingerprints.py` verlangt dafür eine ausdrückliche Entscheidung.
 - Fingerabdrücke und Themenstände aus 10.2 bis 11.0.0 werden beim Start übernommen.
+
+## 11.0.2 – Deployment von 11.0.1 dokumentieren
+
+- Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.
