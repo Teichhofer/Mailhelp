@@ -63,36 +63,41 @@ def snapshot(data: Path) -> str:
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
 
 
-def matrix(base: Path) -> None:
+def matrix(base: Path, revisions: tuple[str, ...] = REVISIONS, starts: tuple[int, ...] = (0, -1)) -> None:
     def run(root: Path, data: Path, operation: str) -> None:
         subprocess.run([sys.executable, "-I", __file__, root, data, operation], check=True)
 
-    for rev in REVISIONS:
+    for rev in revisions:
         archive = base / "source.tar"
         subprocess.run(["git", "-c", "core.autocrlf=false", "archive", "-o", archive, rev,
                         "src", "tests/fakes", "tests/scenarios"], cwd=ROOT, check=True)
         with tarfile.open(archive) as source:
             source.extractall(base / rev, filter="data")
-    for start in (0, len(REVISIONS) - 1):
+    for index in starts:
+        start = index % len(revisions)
         backup = base / f"backup-{start}"
-        run(base / REVISIONS[start], backup, "seed")
+        run(base / revisions[start], backup, "seed")
         expected = snapshot(backup)
         for mode in ("direct", "step"):
             data = base / f"{mode}-{start}"
             shutil.copytree(backup, data)
             if mode == "step":
-                for rev in REVISIONS[start + 1:]:
+                for rev in revisions[start + 1:]:
                     run(base / rev, data, "rewrite")
                     run(base / rev, data, "check")
             run(ROOT, data, "rewrite")
             run(ROOT, data, "check")
+            if mode == "direct":
+                direct = snapshot(data)
+            else:
+                assert snapshot(data) == direct
             assert snapshot(backup) == expected
             restored = base / f"restore-{mode}-{start}"
             shutil.copytree(backup, restored)
             assert snapshot(restored) == expected
-            run(base / REVISIONS[start], restored, "check")
+            run(base / revisions[start], restored, "check")
             assert snapshot(restored) == expected
-            print(REVISIONS[start], mode, "restore verified")
+            print(revisions[start], mode, "restore verified")
 
 
 if __name__ == "__main__":

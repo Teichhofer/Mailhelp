@@ -13,7 +13,7 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.11.1 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.11.2 · **Python:** 3.12.x · **Lizenz:** MIT
 
 **[Version 10.9](docs/Release-10.9.md)** · Absenderhinweise, KI-Nachweise und persönlicher ZIP-Export. [Bedienung](docs/Bedienung.md#datenschutz-und-export)
 

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.11.2 – AP R1 – Upgrade und Rückkehr erproben
+
+- Die isolierte Upgradeprobe prüft 10.0.0, 10.0.2 und 10.11.1 auf direktem und schrittweisem Weg mit getrennten Sicherungen.
+
 ## 10.11.1 – AP B2 – Getrennte Wiederherstellung erproben
 
 - Die Betriebsprobe vergleicht Warteschlangen, Wiedervorlagen, Rechte und Verbrauch nach einem simulierten Ausfall beider Instanzen.
