@@ -6,12 +6,12 @@ from zipfile import ZipFile
 from mailhelp.persistence.storage import JsonStore
 from mailhelp.web.invitation_site import MANAGE, REDEEM
 from tests.fakes.customer_mode import session_of, signed_in
+from tests.fakes.privacy_page import form, post
+from tests.fakes.saved_search_page import save
 from tests.fakes.shared_web_actions import Web
 from tests.fakes.shared_web_actions import web as web
 from tests.fakes.shared_web_auth import Browser
 from tests.scenarios.web_scenario import save_mail
-from tests.web.test_privacy_109 import form, post
-from tests.web.test_saved_searches_107 import save
 
 
 def test_invitation_search_and_revocation(web, tmp_path):

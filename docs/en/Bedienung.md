@@ -791,3 +791,26 @@ a change to the inventory. The archive includes an overview, structured data and
 available originals under neutral names. Check `manifest.json` for missing parts,
 empty categories and SHA-256 checksums. Find original names in `originals.json`.
 There is no permanent download URL. Signing out cannot remove a copy you already saved.
+
+## Usage, savings and slow steps <!-- mailhelp-id:bedienung/verbrauch-einsparungen-und-langsame-schritte -->
+
+For each mailbox and step, the **Usage** page shows how many AI calls the prefilter and reused results
+avoided in the chosen period. This count is recorded. The points and tokens next to it are an estimate:
+Mailhelp multiplies the count by the median usage of real calls of the same mailbox and step. “n” gives the
+number of these comparison values. Without one, a dash appears. Only the operator sees amounts of money.
+The estimate starts no AI call.
+
+**High daily usage** appears when today's usage is at least twice the median of the previous seven days.
+If one of those days has no usage, there is no comparison. You can also set a fixed number of points under
+**Settings → Costs and measurement**. The notice says when the point valuation changed. It does not stop
+any processing.
+
+Under **Problems**, **Three consecutive slow cases** names the affected step: AI processing, attachment
+extraction, mail retrieval, queue or provider verification. The last three cases must have taken at least
+one second and twice as long as usual, with at least eleven measurements. Large emails of 1 MB or more are
+compared only with each other. Time spent waiting for your decision does not count. The notice disappears
+once a case is back to normal speed.
+
+The operator can set up two models per step, one for simple and one for demanding emails. Mailhelp chooses
+exactly one of them before the call. **Privacy** shows the reason in the AI request under “Model selection”.
+Without this setup, the fixed selection applies.

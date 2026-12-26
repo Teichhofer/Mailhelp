@@ -71,6 +71,11 @@ OPERATIONS_HELP: dict[str, str] = {
         'Euro-Umrechnung; dann muss auch das Kursdatum null sein. Der Kurs wird manuell '
         'gepflegt, nicht automatisch abgerufen.'
     ),
+    'metrics.warning_points_per_day': msg(
+        'Hinweis auf der Seite „Verbrauch“, sobald der Tagesverbrauch diese Punktzahl erreicht; größer '
+        'als 0. null schaltet die feste Schwelle ab. Der Vergleich mit den sieben Vortagen bleibt aktiv. '
+        'Der Hinweis stoppt keine Verarbeitung und ändert kein Budget.'
+    ),
     'metrics.exchange_rate_date': msg(
         'Bezugsdatum des manuell gepflegten Wechselkurses im Format JJJJ-MM-TT, z. B. '
         '2026-10-12. null lässt das Datum offen. Es kennzeichnet die Aktualität des Kurses und '

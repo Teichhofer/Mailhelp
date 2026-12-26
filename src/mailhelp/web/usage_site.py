@@ -116,9 +116,10 @@ class UsageSite:
             steps[label] = total([steps.get(label, Decimal(0)), value])
         body += self._table(tr("Nach Verarbeitungsschritt"), list(steps.items()), english)
         metrics = self.site.archive.metrics
-        body += warning(attempts, local(today), metrics.settings.warning_points_per_day if metrics else None)
+        body += warning(attempts, local(today), metrics.settings.warning_points_per_day if metrics else None,
+                        stage_label)
         body += savings(self.site, attempts, local(start), local(end + timedelta(days=1)),
-                        self.site.auth.is_operator(session))
+                        self.site.auth.is_operator(session), stage_label)
         body += self._table(tr("Nach Tag"), [(day.isoformat(), value) for day, value in period.by_day.items()],
                             english)
         body += '<p class="meta">' + tr("Einzelwerte gerundet; Summen aus den genauen Werten.")

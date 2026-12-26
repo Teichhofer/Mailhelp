@@ -277,6 +277,9 @@ class EventContextSite:
         identity = EventIdentity(binding.provider, check.account, binding.target, first.key, first.profiles, item.span,
                                  first.uid, first.series, first.original)
         context = self.contexts.of(identity, zone, self.site.clock(), chosen)
+        allowed = set(self.site.documents.permitted())
+        if any(source.mail_id not in allowed for source in (*context.sources, *context.candidates, *context.related)):
+            context = EventContext()
         name = ", ".join(way.choice.offered[number] for number in first.profiles)
         return "".join((
             page_head(item.title or tr("ohne Titel"), tr("Kalender"), moment(item.span, zone)), self._navigation(way),
@@ -285,7 +288,7 @@ class EventContextSite:
             section("termin-offen", tr("Noch offen"), open_points(context, zone)),
             section("termin-nachrichten", tr("Nachrichten"), messages(context, way, zone)),
             *(self.site.documents.panel(*target) for target in context.targets),
-            section("termin-unterlagen", tr("Unterlagen"), documents(context, set(self.site.documents.permitted())))
+            section("termin-unterlagen", tr("Unterlagen"), documents(context, allowed))
             if context.sources else "",
             f'<p class="meta">{e(tr("Nur lesend: Mailhelp trägt hier nichts ein."))}</p>'))
 

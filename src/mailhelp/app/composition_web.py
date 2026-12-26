@@ -81,6 +81,20 @@ def _web_components(application: Application, settings: Settings, secrets: Secre
     return components
 
 
+def configured_accounts(application: Application) -> dict[str, tuple[int, str]]:
+    """Every configured source with its mailbox; IServ letters belong to the mailbox of their account.
+
+    Whatever is missing here counts as withdrawn: its mails, documents and proposals are no longer shown.
+    """
+    boxes = {source.mailbox.id: source.mailbox.label for source in application.sources}
+    accounts = {source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
+    # Read on every call: reloading the IServ settings replaces the sources.
+    letters = application.iserv.sources if application.iserv is not None else []
+    return accounts | {source.reader.account_id: (source.account.mailbox, boxes.get(source.account.mailbox,
+                                                                                    source.account.label))
+                       for source in letters}
+
+
 def _apply_instance_mode(application: Application, components: Any, mode: InstanceMode) -> None:
     """8.7: in customer mode sessions carry roles; Telegram is a customer channel."""
     if not mode.customer_mode:
@@ -134,8 +148,7 @@ def _attach_views(application: Application, components: Any, configuration: Conf
         labels = {source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
         components.site.views.mailboxes = components.site.archive.queries.mailboxes = labels
     components.site.archive.metrics = logger.metrics
-    components.site.privacy.accounts = lambda: {
-        source.account_id: (source.mailbox.id, source.mailbox.label) for source in application.sources}
+    components.site.privacy.accounts = lambda: configured_accounts(application)
     components.site.privacy.last_cleanup = lambda: application.last_cleanup
     components.site.privacy.logger = logger
     # 9.11.3: the steps whose prompt templates explain personal instructions; the analyzer may be reloaded.

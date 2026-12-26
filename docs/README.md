@@ -58,9 +58,9 @@ Geheimnisse und private Schlüssel werden getrennt gesichert und nicht in Git ge
 | [Planung 10.7](Planung-10.7.md) | Dashboard und Bedienkomfort · [Abnahme 10.7](Release-10.7.md) |
 | [Planung 10.8](Planung-10.8.md) | Dokumentenmanagement · [Prüfbericht 10.8](Release-10.8.md) |
 | [Planung 10.9](Planung-10.9.md) | Datenschutz und Sicherheit · [Prüfbericht 10.9](Release-10.9.md) |
-| [Planung 10.10](Planung-10.10.md) | Kosten- und Leistungsoptimierung |
-| [Planung 10.11](Planung-10.11.md) | Kundenverwaltung und Betrieb |
-| [Planung 11.0](Planung-11.0.md) | Gesamtabnahme und persönlicher Organisationsassistent |
+| [Planung 10.10](Planung-10.10.md) | Kosten- und Leistungsoptimierung · [Prüfbericht 10.10](Release-10.10.md) |
+| [Planung 10.11](Planung-10.11.md) | Kundenverwaltung und Betrieb · [Prüfbericht 10.11](Release-10.11.md) |
+| [Planung 11.0](Planung-11.0.md) | Gesamtabnahme und persönlicher Organisationsassistent · [Release 11.0](Release-11.0.md) |
 | [Gesamtplan bis 10.0](Planung-bis-10.0.md) | 34 Funktionen und drei Freigabeschritte von 9.9 bis 10.0, Commit- und Prüfregeln, Zuordnung der Arbeitspakete |
 | [Planung 10.0](Planung-10.0.md), [Release 10.0](Release-10.0.md) | Upgrade und Rückkehr proben, Bedienwege und Störungen abnehmen, Release freigeben |
 | [Planung 9.14](Planung-9.14.md), [Release 9.14](Release-9.14.md) | Datenschutz-Dashboard mit Löschfristen |

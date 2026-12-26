@@ -19,25 +19,11 @@ from mailhelp.review.error_reporting import error_report, failure_cause
 from mailhelp.review.failure_groups import failure_groups, group_id, service
 from mailhelp.review.queries import ArchiveQuery
 from mailhelp.web.failure_batch import cause_label, group_panel
+from tests.fakes.failure_list import FIRST, T0, failing, listed, queries
 from tests.fakes.llm_refusals import refused
 from tests.fakes.shared_services import Notify
 from tests.fakes.shared_web_actions import web as web
 from tests.scenarios.web_scenario import ACCOUNT, mail_id, save_mail
-
-T0 = datetime(2026, 12, 18, 8, 0, tzinfo=UTC)
-FIRST = 300  # synthetic mails beyond the scenario's own
-
-
-def failing(web, number, *, code="schema_validation_failed", stage="event_extraction", minutes=0,
-            account=ACCOUNT, issues=()):
-    """A synthetic mail that failed at *stage* with *code*, *minutes* after T0."""
-    save_mail(web.store, number, "absender@example.test", f"Synthetische Mail {number}")
-    state = web.store.load_model("mail-" + mail_id(number), MailState)
-    state.imap = state.imap.model_copy(update={"account_id": account})
-    state.error = ProcessingError(code=code, stage=stage, occurred_at=T0 + timedelta(minutes=minutes),
-                                  retryable=True)
-    state.validation_errors = list(issues)
-    web.store.save("mail-" + mail_id(number), state.model_dump(mode="json"))
 
 
 def repair(web, number, *, filed=False):
@@ -47,16 +33,6 @@ def repair(web, number, *, filed=False):
     else:
         state.error = None
     web.store.save("mail-" + mail_id(number), state.model_dump(mode="json"))
-
-
-def queries(web):
-    return web.site.archive.queries
-
-
-def listed(web, group):
-    """The single list of one group: (total, ids on the page)."""
-    items, total = queries(web).search(ArchiveQuery(state="failed", gruppe=group, size=100))
-    return total, {item["id"] for item in items}
 
 
 def test_twenty_five_equal_event_detection_errors_form_one_group_of_twenty_five(web):

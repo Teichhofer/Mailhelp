@@ -1318,3 +1318,26 @@ strukturierte Daten, verfügbare Originale unter neutralen Dateinamen und `manif
 Prüfe dort fehlende Teile, leere Kategorien und SHA-256-Prüfsummen. Originalnamen stehen
 in `originals.json`. Es gibt keine dauerhafte Downloadadresse. Eine bereits gespeicherte
 Kopie bleibt bei dir, auch wenn du dich abmeldest.
+
+## Verbrauch, Einsparungen und langsame Schritte
+
+Die Seite **Verbrauch** zeigt je Postfach und Schritt, wie viele KI-Aufrufe der Vorfilter und
+wiederverwendete Ergebnisse im gewählten Zeitraum vermieden haben. Diese Anzahl ist belegt. Punkte und
+Tokens daneben sind eine Schätzung: Mailhelp multipliziert die Anzahl mit dem mittleren Verbrauch echter
+Aufrufe desselben Postfachs und Schritts. „n“ nennt die Zahl dieser Vergleichswerte. Ohne Vergleichswert
+steht ein Strich. Geldbeträge sieht nur der Betreiber. Für die Schätzung startet kein KI-Aufruf.
+
+**Hoher Tagesverbrauch** erscheint, wenn der heutige Verbrauch mindestens doppelt so hoch ist wie der
+mittlere Verbrauch der sieben Vortage. Fehlt an einem dieser Tage ein Verbrauch, entfällt der Vergleich.
+Zusätzlich lässt sich unter **Einstellungen → Kosten und Messung** eine feste Punktzahl angeben. Eine geänderte
+Punktebewertung nennt der Hinweis eigens. Er stoppt keine Verarbeitung.
+
+Unter **Probleme** nennt **Drei langsame Fälle in Folge** den betroffenen Schritt: KI-Verarbeitung,
+Anhangsextraktion, Mailabruf, Warteschlange oder Anbieterabgleich. Dafür müssen die letzten drei Fälle
+mindestens eine Sekunde und doppelt so lange gedauert haben wie üblich, bei wenigstens elf Messungen. Große
+Mails ab 1 MB werden nur untereinander verglichen. Wartezeiten auf deine Entscheidung zählen nicht. Ist ein
+Fall wieder normal schnell, verschwindet der Hinweis.
+
+Der Betreiber kann je Schritt zwei Modelle einrichten, eines für einfache und eines für anspruchsvolle
+Mails. Mailhelp wählt vor dem Aufruf genau eines davon. Den Grund zeigt **Datenschutz** bei der
+KI-Anfrage unter „Modellwahl“. Ohne diese Einrichtung gilt die feste Auswahl.

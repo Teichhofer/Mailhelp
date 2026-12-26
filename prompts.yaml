@@ -1,5 +1,3 @@
-# Optional je Schritt: adaptive: true mit genau zwei routes (einfach, anspruchsvoll).
-# Standard bleibt die feste Reihenfolge. Lokal gilt weiterhin das lokale Modell.
 # Konservative lokale Vorprüfung: nur die Kombination aus Kurzlink und Ködertext
 # löst eine Rückfrage aus und verhindert Aktionsvorschläge. Kein Virenscanner.
 suspicious_link_hosts: [rb.gy, bit.ly, tinyurl.com, t.co, is.gd, shorturl.at]

@@ -1,0 +1,101 @@
+# Mailhelp 11.0 – Gesamtabnahme
+
+Stand 26. Dezember 2026 · [Versionsplan](Planung-11.0.md) · [Gesamtplan](Planung-bis-11.0.md) · [Betriebsnachweis](Betrieb.md)
+
+11.0.0 schließt die Reihen 10.1 bis 10.11 ab. Die Version bringt gegenüber 10.11.3 keine neue Funktion, kein neues
+Datenformat und keine neuen Schreibrechte. Alle Prüfungen verwenden synthetische Mails und simulierte Dienste.
+
+## R1 – Upgrade und Rückkehr
+
+Die Probe läuft mit dem Quellstand 10.11.3; das Ergebnis folgt mit 11.0.0.
+
+[`test_upgrade_10.py`](../tests/upgrade/test_upgrade_10.py) unterbricht jede dauerhafte Migration vor und nach dem Ersetzen
+der Datei. Ein unlesbarer Bestand wird isoliert. Eine verlorene Anbieterantwort wird vor dem Wiederanlauf abgeglichen.
+
+## R2 – Gemeinsame Abläufe
+
+| Ablauf | Nachweis in [test_acceptance_11.py](../tests/e2e/test_acceptance_11.py) |
+| --- | --- |
+| Schulausflug | `test_school_versions_and_calendar`: zwei Formularfassungen, Auswahl, Wochenansicht und Terminvorbereitung ohne Kalenderanlage. Einladung, eigene Antwort und geänderte Zeit prüfen [10.3](Release-10.3.md) und [10.4](Release-10.4.md). |
+| Verbindungsstörung | `test_outage_and_other_mailbox`: 27 Mails eines Postfachs in einer Gruppe, das andere läuft weiter. Veralteter Telegram-Klick, entzogene Sitzung und unklarer Anbieterstand: [test_acceptance_10.py](../tests/e2e/test_acceptance_10.py), [test_upgrade_10.py](../tests/upgrade/test_upgrade_10.py). |
+| Vertragsänderung | `test_contract_and_receipts`: auffälliger Absender, gewählte Fassung, Frist, KI-Nachweis und Entzug des Postfachs |
+| Rechteentzug | `test_account_removed_after_opening`, `test_direct_links_after_mailbox_revocation`: Suche, Terminvorbereitung, Export, Mail- und Vorschlagsadresse |
+| Rollen und Sprachen | [Browserprüfung](../ui_tests/test_ui_efficiency_11.py): Betreiber deutsch und hell, Kunde englisch und dunkel, je Desktop und Telefon |
+
+Die Abnahme deckte einen Fehler auf: Als freigegeben galten nur IMAP-Postfächer. Elternbriefe aus IServ wären mit der neuen
+Prüfung auf den Mail- und Vorschlagsseiten mit 404 beantwortet worden und fehlten bereits im Dokumentenarchiv und im Export.
+10.11.3 zählt IServ-Konten zu ihrem Postfach (`test_letters_of_a_configured_iserv_account_stay_visible`).
+Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesserungen-in-10113).
+
+## Prüfläufe
+
+| Stand | Prüfung | Ergebnis |
+| --- | --- | --- |
+| 10.11.3 | `python -m devtools.check full --workers 12` | 8.591 bestanden, 1 übersprungen, 58.376 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Von den fünf Lasttests überschritt der zur Ergebnislatenz seine Grenze (Median 561 ms, Grenze 500 ms). Im direkten Wechsel mit 10.9.2 überschritt er sie dort in zwei von drei Läufen, mit 10.11.3 in einem von drei. |
+| 10.11.3 | Browsersuite | 1.296 bestanden, 234 übersprungen, ein Fehler `ERR_NO_BUFFER_SPACE` von Windows beim Laden einer Datei. |
+
+## Zuordnung der 38 Funktionen
+
+Jede Zeile nennt einen Funktionscommit und ein Testbeispiel daraus. 10.8 und 10.9 liegen in einem gemeinsamen Commit; die im
+Plan vorgesehene Trennung je Paket fehlt für diese acht Nummern.
+
+| AP | Funktion | Version | Commit | Test |
+| --- | --- | --- | --- | --- |
+| [03](Planung-10.1.md#ap-03) | Verbindungen für jedes Postfach getrennt prüfen | [10.1.0](Release-10.1.md) | `8334499d` | [test_mailbox_101.py](../tests/web/test_mailbox_101.py) |
+| [06](Planung-10.1.md#ap-06) | Verarbeitungshistorie einer Mail über alle Versuche zeigen | [10.1.1](Release-10.1.md) | `e265fdf6` | [test_attempts_101.py](../tests/services/test_attempts_101.py) |
+| [05](Planung-10.1.md#ap-05) | Lücken in der Mailverarbeitung erkennen | [10.1.2](Release-10.1.md) | `138d3a98` | [test_inventory_101.py](../tests/web/test_inventory_101.py) |
+| [01](Planung-10.1.md#ap-01) | Alle aktiven Probleme mit Auswirkung und Lösung bündeln | [10.1.3](Release-10.1.md) | `4324be82` | [test_failure_groups_99.py](../tests/web/test_failure_groups_99.py) |
+| [04](Planung-10.1.md#ap-04) | Bei längerem Verbindungsausfall gezielt warnen | [10.1.4](Release-10.1.md) | `8abaabeb` | [test_runtime.py](../tests/notifications/test_runtime.py) |
+| [09](Planung-10.1.md#ap-09) | Bestätigte Änderungen kontrolliert zurücknehmen | [10.1.5](Release-10.1.md) | `464e026b` | [test_correction_101.py](../tests/web/test_correction_101.py) |
+| [22](Planung-10.2.md#ap-22) | Persönliche Vorlaufzeiten und Eskalationen festlegen | [10.2.0](Release-10.2.md) | `ee22c047` | [test_follow_ups_102.py](../tests/notifications/test_follow_ups_102.py) |
+| [16](Planung-10.2.md#ap-16) | Eine rollierende Siebentageübersicht anbieten | [10.2.1](Release-10.2.md) | `ba605278` | [test_week_overview_102.py](../tests/web/test_week_overview_102.py) |
+| [24](Planung-10.3.md#ap-24) | Gesendete Nachrichten in den Verlauf einbeziehen | [10.3.0](Release-10.3.md) | `baf63470` | [test_sent_messages_103.py](../tests/services/test_sent_messages_103.py) |
+| [23](Planung-10.3.md#ap-23) | Den verfügbaren Mailverlauf in die Analyse einbeziehen | [10.3.1](Release-10.3.md) | `6812d7d2` | [test_conversation_103.py](../tests/services/test_conversation_103.py) |
+| [27](Planung-10.3.md#ap-27) | Widersprüche zwischen Nachrichten auflösen oder vorlegen | [10.3.2](Release-10.3.md) | `980101a4` | [test_corrections_103.py](../tests/services/test_corrections_103.py) |
+| [19](Planung-10.4.md#ap-19) | Offene Vorgänge mit Quellen und Fristen zusammenführen | [10.4.0](Release-10.4.md) | `de3fd6ed` | [test_cases_104.py](../tests/web/test_cases_104.py) |
+| [31](Planung-10.4.md#ap-31) | Projekte aus wiederkehrenden Zusammenhängen erkennen | [10.4.1](Release-10.4.md) | `3650ae66` | [test_projects_104.py](../tests/web/test_projects_104.py) |
+| [29](Planung-10.5.md#ap-29) | Die Beleglage je erkanntem Feld anzeigen | [10.5.0](Release-10.5.md) | `37ab9450` | [test_field_evidence_105.py](../tests/web/test_field_evidence_105.py) |
+| [26](Planung-10.5.md#ap-26) | Unteraufgaben aus Fließtext vorschlagen | [10.5.1](Release-10.5.md) | `f1fda78a` | [test_task_steps_105.py](../tests/web/test_task_steps_105.py) |
+| [30](Planung-10.5.md#ap-30) | Persönliches Kontextwissen verwalten | [10.5.2](Release-10.5.md) | `bc51a7e5` | [test_context_105.py](../tests/web/test_context_105.py) |
+| [25](Planung-10.5.md#ap-25) | Das Mailarchiv nach Bedeutung durchsuchen | [10.5.3](Release-10.5.md) | `23879eb0` | [test_meaning_corpus_105.py](../tests/evaluation/test_meaning_corpus_105.py) |
+| [32](Planung-10.5.md#ap-32) | Korrekturen der KI-Vorschläge je Feld auswerten | [10.5.4](Release-10.5.md) | `4efd7fe7` | [test_field_corrections_105.py](../tests/web/test_field_corrections_105.py) |
+| [42](Planung-10.6.md#ap-42) | Wochen- und Monatskalender mit Vorschlägen anzeigen | [10.6.0 bis 10.6.3](Release-10.6.md) | `07151c85`, `26272e16`, `47f0ccaa`, `e6345771` | [test_calendar_week_106.py](../tests/web/test_calendar_week_106.py) |
+| [45](Planung-10.6.md#ap-45) | Termine ihren Quellen zuordnen und vorbereiten | [10.6.4 bis 10.6.5](Release-10.6.md) | `aaafeef7`, `82886999` | [test_event_context_site_106.py](../tests/web/test_event_context_site_106.py) |
+| [47](Planung-10.7.md#ap-47) | Helle, dunkle und automatische Darstellung anbieten | [10.7.0](Release-10.7.md) | `265f51b0` | [test_personal_theme_107.py](../tests/web/test_personal_theme_107.py) |
+| [48](Planung-10.7.md#ap-48) | Navigation individuell sortieren | [10.7.1](Release-10.7.md) | `f31d5b8a` | [test_personal_navigation_107.py](../tests/web/test_personal_navigation_107.py) |
+| [46](Planung-10.7.md#ap-46) | Die Startseite aus persönlichen Karten zusammenstellen | [10.7.2](Release-10.7.md) | `885da668` | [test_personal_start_107.py](../tests/web/test_personal_start_107.py) |
+| [51](Planung-10.7.md#ap-51) | Tippfehler tolerieren und Treffer nach Relevanz ordnen | [10.7.3](Release-10.7.md) | `f406dc84` | [test_search_ranking_107.py](../tests/web/test_search_ranking_107.py) |
+| [50](Planung-10.7.md#ap-50) | Suchanfragen und Filter persönlich speichern | [10.7.4](Release-10.7.md) | `8858fea1` | [test_saved_searches_107.py](../tests/web/test_saved_searches_107.py) |
+| [58](Planung-10.7.md#ap-58) | Eine vereinfachte Bedienung anbieten | [10.7.5](Release-10.7.md) | `5414440c` | [test_simple_view_107.py](../tests/web/test_simple_view_107.py) |
+| [59](Planung-10.8.md#ap-59) | Ein durchsuchbares Dokumentenarchiv aufbauen | [10.8.0](Release-10.8.md) | `c883c90c` | [test_documents.py](../tests/web/test_documents.py) |
+| [63](Planung-10.8.md#ap-63) | Dokumente automatisch kategorisieren | [10.8.1](Release-10.8.md) | `c883c90c` | [test_documents.py](../tests/web/test_documents.py) |
+| [64](Planung-10.8.md#ap-64) | Dokumentversionen erkennen und vergleichbar machen | [10.8.2](Release-10.8.md) | `c883c90c` | [test_documents.py](../tests/web/test_documents.py) |
+| [66](Planung-10.8.md#ap-66) | Dokumentfassungen mit Aufgaben und Terminen verknüpfen | [10.8.3](Release-10.8.md) | `c883c90c` | [test_documents.py](../tests/web/test_documents.py) |
+| [62](Planung-10.8.md#ap-62) | Verträge und mögliche Kündigungsfristen erkennen | [10.8.4](Release-10.8.md) | `c883c90c` | [test_documents.py](../tests/web/test_documents.py) |
+| [73](Planung-10.9.md#ap-73) | Absendernamen und tatsächliche Absenderadresse abgleichen | [10.9.0](Release-10.9.md) | `c883c90c` | [test_privacy_109.py](../tests/web/test_privacy_109.py) |
+| [70](Planung-10.9.md#ap-70) | Übertragene Datenarten je KI-Aufruf offenlegen | [10.9.1](Release-10.9.md) | `c883c90c` | [test_privacy_109.py](../tests/web/test_privacy_109.py) |
+| [69](Planung-10.9.md#ap-69) | Persönliche Daten vollständig exportieren | [10.9.2](Release-10.9.md) | `c883c90c` | [test_privacy_109.py](../tests/web/test_privacy_109.py) |
+| [80](Planung-10.10.md#ap-80) | Einsparungen durch Vorfilter und Wiederverwendung ausweisen | [10.10.0](Release-10.10.md) | `e5892f33` | [test_efficiency.py](../tests/web/test_efficiency.py) |
+| [82](Planung-10.10.md#ap-82) | Ungewöhnlich hohen Verbrauch frühzeitig melden | [10.10.1](Release-10.10.md) | `757c5d6f` | [test_efficiency.py](../tests/web/test_efficiency.py) |
+| [84](Planung-10.10.md#ap-84) | Ungewöhnlich langsame Verarbeitung erkennen | [10.10.2](Release-10.10.md) | `bb248d05` | [test_efficiency.py](../tests/web/test_efficiency.py) |
+| [78](Planung-10.10.md#ap-78) | Modelle abhängig von der Schwierigkeit auswählen | [10.10.3](Release-10.10.md) | `6fea0e9c` | [test_efficiency.py](../tests/web/test_efficiency.py) |
+
+B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `siehe 10.11.3 in der Versionsgeschichte`.
+
+## Grenzen
+
+- Die Qualität der KI-Ergebnisse ist zuletzt mit 10.5.6 an einem echten Modell geprüft. Für die Modellwahl nach Schwierigkeit
+  gibt es keinen Lauf mit echten Modellen. Sie ist ausgeschaltet, solange sie niemand einrichtet.
+- Ansicht und gespeicherte Suchen gelten je Rolle, nicht je Person.
+- Die Browserprüfung lief unter Windows. Unter Linux lief die unten genannte Auswahl der Python-Tests.
+- Es wurden keine echten Termine oder Aufgaben zu Testzwecken angelegt.
+
+## Upgrade und Rückkehr
+
+1. Dienst anhalten, Daten, Konfiguration und Compose-Dateien sichern und die Prüfsummen vergleichen.
+2. Neues Image gegen eine schreibgeschützte Kopie der Daten und die aktive Konfiguration prüfen, dann nach dem
+   [Serverhandbuch](Serverhandbuch.md) wechseln. Neue Einstellungen haben Standardwerte. Eine Anpassung ist nicht nötig.
+3. Zur Rückkehr den Dienst anhalten und den neuen Bestand getrennt sichern. Entscheidungen, Schreibergebnisse und
+   Rechteänderungen seit dem Wechsel abgleichen. 10.0.0 liest seine Sicherung unverändert. Neuere Felder in Mail-, Vorschlags-
+   und Messdaten kann es ablehnen, deshalb den gesicherten Bestand in einer Kopie prüfen und erst nach dem Abgleich
+   übernehmen. Bei unklarem Schreibergebnis nichts wiederholen. Je Reihe gelten zusätzlich die Hinweise der verlinkten Berichte.

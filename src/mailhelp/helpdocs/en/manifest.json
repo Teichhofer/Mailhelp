@@ -1,13 +1,13 @@
 {
- "app_version": "10.9.2",
+ "app_version": "10.11.3",
  "locale": "en",
- "revision": "580be597937b94a16902d2736198a573cdb6b76d1ea4460ab03e602a963c426d",
+ "revision": "8c7c071126a724c59cddb4107b3b29986e3fe74efab180a46709caf9790a5ee4",
  "schema_version": 2,
- "sections": 222,
+ "sections": 223,
  "sources": [
   {
    "path": "docs/en/Web-Einstellungen.md",
-   "sha256": "4285351626efd5db222de48a004726daaa4c7e345ab5be1ffc398346ccd75c07"
+   "sha256": "21cc00be28f300ec25b6b065115296bc9d7a896728153bc0b25dbbf380ad86ed"
   },
   {
    "path": "docs/en/Ersteinrichtung.md",
@@ -23,7 +23,7 @@
   },
   {
    "path": "docs/en/Bedienung.md",
-   "sha256": "00fc6c36ace7a0ba4f109d4698e38fe64efaa0cd3327cd4b2443ef228d308baf"
+   "sha256": "79cf1273643c3682f87b3a537c91f3e1c32da6662e9fb062ef7f2bb119f71fdc"
   },
   {
    "path": "docs/en/Fehlerbehebung.md",

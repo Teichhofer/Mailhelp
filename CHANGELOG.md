@@ -1,5 +1,13 @@
 # Änderungen
 
+## 10.11.3 – AP R2 – Gemeinsame Abnahme und Postfachrechte
+
+- Gespeicherte Suchen, Terminvorbereitungen und Direktlinks berücksichtigen den aktuellen Postfachzugriff auch nach Entzug.
+- Elternbriefe aus IServ gelten als Teil ihres Postfachs. Seit 10.8.0 fehlten sie im Dokumentenarchiv und seit 10.9.2 im Export, weil nur IMAP-Postfächer als freigegeben galten.
+- „Verbrauch“ zeigt große Punktzahlen ausgeschrieben und Schritte mit ihrem Namen. Mails ohne Änderung im Zeitraum werden dafür nicht mehr gelesen.
+- Abruf-, Warteschlangen- und Abgleichzeiten zählen nicht mehr zur Durchlaufzeit einer Mail. Hinweise auf langsame Schritte nennen Zeitraum und Dauer in lesbarer Form.
+- `metrics.warning_points_per_day` lässt sich in den Einstellungen ändern. Hilfe und Spezifikation beschreiben 10.10 und 10.11.
+
 ## 10.11.2 – AP R1 – Upgrade und Rückkehr erproben
 
 - Die isolierte Upgradeprobe prüft 10.0.0, 10.0.2 und 10.11.1 auf direktem und schrittweisem Weg mit getrennten Sicherungen.

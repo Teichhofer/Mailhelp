@@ -124,10 +124,8 @@ class ReviewSite:
 
     def mail(self, request: Request, session: WebSession, mail_id: str) -> Response:
         view = self.site.views.mail(mail_id)
-        if view is None:
+        if view is None or self.site.documents.withdrawn(mail_id):
             return Response.html(404, error_page(tr("Nicht gefunden"), tr("Diese Mail ist nicht (mehr) vorhanden.")))
-        if view.extracted_attachments and mail_id not in self.site.documents.permitted():
-            view = replace(view, extracted_attachments=(), originals={})
         question = next((item for item in self.site.views.overview().relevance if item.mail_id == mail_id), None)
         csrf = self.site.auth.csrf_token(session.id)
         message, kind = self._result_notice(request, session)
@@ -186,6 +184,9 @@ class ReviewSite:
 
     def detail(self, request: Request, session: WebSession, mail_id: str,
                proposal_id: str) -> Response:
+        if self.site.documents.withdrawn(mail_id):
+            return Response.html(404, error_page(
+                tr("Nicht gefunden"), tr("Dieser Vorschlag ist nicht (mehr) vorhanden.")))
         try:
             proposal = self.site.reconciliation_page.service.resolve(
                 ProposalReference(mail_id=mail_id, proposal_id=proposal_id))

@@ -1,27 +1,10 @@
 """10.8 archive acceptance with synthetic mail states."""
 from hashlib import sha256
 
+from tests.fakes.documents_page import OPEN, PATH, action, original, page, put, send
 from tests.fakes.shared_web_actions import MAIL1  # noqa: F401
 from tests.fakes.shared_web_actions import web as web
 from tests.scenarios.web_scenario import mail_id
-
-PATH = "/dokumente"
-OPEN = PATH + "?id=" + MAIL1 + "-0"
-
-
-def put(web, text, number=1, **fields):
-    name = "mail-" + mail_id(number)
-    state = web.store.load(name)
-    state["mail"] = {"text": "source", "extracted_attachments": [
-        {"filename": "Info.pdf", "content_type": "application/pdf", "text": text,
-         "sha256": sha256(text.encode()).hexdigest(), **fields}]}
-    web.store.save(name, state)
-
-
-def page(web, path=PATH):
-    response = web.browser.request("GET", path)
-    assert response.status == 200
-    return response.body.decode()
 
 
 def test_archive_and_expiry(web):
@@ -53,14 +36,6 @@ def test_links_use_existing_protected_routes(web):
     assert f"/mail/{MAIL1}/original/0" in html and f"/mail/{MAIL1}/anhang/0" in html
 
 
-def action(web, name, path=OPEN, **match):
-    return web.form(path, action=PATH, **{"operation": name}, **match)
-
-
-def send(web, form, **changes):
-    return web.browser.request("POST", PATH, {**form, **changes}).status
-
-
 def test_corrections_and_access(web, tmp_path):
     from mailhelp.config.topics import topics_document
     from mailhelp.web.documents import categories
@@ -87,16 +62,6 @@ def test_corrections_and_access(web, tmp_path):
     assert "Vertrag" in categories(tmp_path)
     path.write_text("document_categories: {Test: [abc]}", encoding="utf8")
     assert "abc" in topics_document([], path)
-
-
-def original(web, number, text):
-    from mailhelp.config import OriginalAttachmentSettings
-    from mailhelp.processing.attachments import AttachmentCache
-    from tests.fakes.shared_vision import mail
-
-    put(web, text, number)
-    raw = mail(("Info.pdf", "application", "pdf", b"%PDF-1.7 " + text.encode()))
-    AttachmentCache(web.store).prepare(mail_id(number), raw, [{}], OriginalAttachmentSettings())
 
 
 def test_versions_and_late_mail(web):
@@ -209,7 +174,8 @@ def test_revoking_one_account_blocks_even_direct_downloads(web):
     assert web.browser.request("GET", url).status == 200
     web.site.privacy.accounts = lambda: {"a" * 24: (2, "B")}
     assert web.browser.request("GET", url).status == 404
-    assert "Info.pdf" not in page(web, f"/mail/{MAIL1}")
+    denied = web.browser.request("GET", f"/mail/{MAIL1}")
+    assert denied.status == 404 and b"Info.pdf" not in denied.body
     assert web.browser.request("GET", OPEN).status == 404
     assert send(web, values) == 409
     assert page(web, PATH + "?q=secret").count("Dokument öffnen") == 1

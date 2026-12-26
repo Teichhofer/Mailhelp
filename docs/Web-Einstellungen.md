@@ -422,6 +422,7 @@ Der Ordner ist ein IMAP-Ordnername oder `null` für die bisherige Postfachvorgab
 | Ollama-Leistung (Watt) (`metrics.ollama_power_watts`) | Angenommene Leistungsaufnahme während lokaler KI-Aufrufe: 0–100000 Watt. 300 steht für 300 W; doppelte Leistung ergibt bei gleicher Dauer doppelte geschätzte Stromkosten. 0 ergibt keine geschätzten Stromkosten. Dies misst oder begrenzt die tatsächliche Hardwareleistung nicht. | Im laufenden Betrieb |
 | Einzelmessungen aufbewahren (Tage) (`metrics.retention_days`) | Aufbewahrung einzelner Messungen: 1–3650 Tage. 30 hält ungefähr einen Monat, 90 ungefähr drei Monate vor. Kürzere Fristen sparen Speicher, schränken aber rückblickende Auswertungen ein. Ältere Messungen werden bereinigt; disabled und unlimited sind hier nicht erlaubt. | Im laufenden Betrieb |
 | Wechselkurs (USD je EUR) (`metrics.usd_per_eur`) | US-Dollar je Euro, größer als 0: Bei 1.1 werden 11 USD als 10 EUR angezeigt. Ein höherer Kurs ergibt für denselben Dollarbetrag weniger Euro. null deaktiviert die Euro-Umrechnung; dann muss auch das Kursdatum null sein. Der Kurs wird manuell gepflegt, nicht automatisch abgerufen. | Im laufenden Betrieb |
+| Verbrauchshinweis ab (Punkte je Tag) (`metrics.warning_points_per_day`) | Hinweis auf der Seite „Verbrauch“, sobald der Tagesverbrauch diese Punktzahl erreicht; größer als 0. null schaltet die feste Schwelle ab. Der Vergleich mit den sieben Vortagen bleibt aktiv. Der Hinweis stoppt keine Verarbeitung und ändert kein Budget. | Im laufenden Betrieb |
 
 ## Telegram
 

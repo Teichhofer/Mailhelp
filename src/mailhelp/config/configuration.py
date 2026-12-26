@@ -155,7 +155,7 @@ SETTINGS_FIELDS = {
     "retention.full_mail_days", "retention.debug_llm_days", "retention.analysis_days", "retention.history_days",
     "logging.console.level", "logging.file.level", "logging.llm.include_requests", "logging.llm.include_responses",
     "metrics.enabled", "metrics.retention_days", "metrics.usd_per_eur", "metrics.exchange_rate_date",
-    "metrics.ollama_power_watts", "metrics.electricity_eur_per_kwh",
+    "metrics.ollama_power_watts", "metrics.electricity_eur_per_kwh", "metrics.warning_points_per_day",
 }
 # 10.2.0: follow-ups (Planung 10.2, AP 22).
 SETTINGS_FIELDS.update({"follow_ups.enabled", *(f"follow_ups.{name}" for name in FOLLOW_UP_RULES)})

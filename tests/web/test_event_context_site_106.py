@@ -18,30 +18,10 @@ from mailhelp.web.event_context_site import moment
 from mailhelp.web.event_references import LIFETIME, EventReference, EventReferences
 from mailhelp.web.permissions import customer_may
 from tests.fakes.calendar_page import NOW, Calendar, attach, event, get, section
-from tests.fakes.event_page import END, START, links, mail, meeting
+from tests.fakes.event_page import END, MONTH, START, created, links, mail, meeting, opened
+from tests.fakes.event_page import school as school
 from tests.fakes.shared_web_actions import web as web  # noqa: F401 - the fixture
 from tests.scenarios.web_scenario import ACCOUNT, mail_id, proposal, save_mail
-
-MONTH = "/kalender?ansicht=monat&datum=2026-12-29"
-
-
-def created(number, **fields):
-    return meeting(number, status="created", external_id="a", **fields)
-
-
-def opened(web, address=MONTH, number=0):
-    """The address of the *number*-th entry's preparation on a calendar page."""
-    return links(get(web, address)[1])[number]
-
-
-@pytest.fixture
-def school(web):
-    mail(web, 1, created(1), proposal(1, "formular", title="Formular abgeben", due="2026-12-29"),
-         files=["Tagesordnung.pdf"])
-    calendar = Calendar(event("a", START, END, "Schulsitzung", location="Raum 12"))
-    attach(web, p1=calendar)
-    web.calendar = calendar
-    return web
 
 
 def test_an_entry_leads_to_its_mails_documents_and_back(school):

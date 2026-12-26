@@ -6373,3 +6373,46 @@ Die Datenschutzseite zeigt für KI-Aufrufe Zeitpunkt, Zweck, Dienst, Modell, Dat
 ## 10.9.2 – AP 69 – Persönliche Daten vollständig exportieren
 
 Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfügbaren Originalen und Prüfsummen. Eine einmalige, fünf Minuten gültige Anforderung ist an die Sitzung und den freigegebenen Bestand gebunden.
+
+## 10.10.0 – AP 80 – Einsparungen durch Vorfilter und Wiederverwendung ausweisen
+
+- `/verbrauch` zählt je Postfach und Schritt vorgefilterte Mails und wiederverwendete Ergebnisse. Eine vorgefilterte Mail
+  zählt nicht zusätzlich als Wiederverwendung der Relevanzprüfung.
+- Schätzung: Anzahl × Median der Buchungen desselben Postfachs, Schritts und Zeitraums, mit Stichprobengröße. Ohne
+  Vergleichswert bleibt sie offen. USD nur für den Betreiber. Die Abrechnung enthält ausschließlich reale Buchungen.
+- Tests: `tests/web/test_efficiency.py`, `ui_tests/test_ui_efficiency_11.py`.
+
+## 10.10.1 – AP 82 – Ungewöhnlich hohen Verbrauch frühzeitig melden
+
+- Hinweis auf `/verbrauch`, wenn der Tagesverbrauch `metrics.warning_points_per_day` erreicht oder mindestens das Doppelte
+  des Medians der sieben Vortage beträgt. Der Vergleich benötigt Buchungen an allen sieben Vortagen.
+- Er wird bei jedem Aufruf aus dem Buchungsjournal berechnet, speichert keinen eigenen Zustand und nennt eine geänderte
+  Punktebewertung getrennt. Budgetgrenzen bleiben davon unabhängig.
+
+## 10.10.2 – AP 84 – Ungewöhnlich langsame Verarbeitung erkennen
+
+- Das Schrittjournal erfasst zusätzlich `provider_check`, `fetch` und `queue`, getrennt ab 1 MB. Sie zählen weder zur
+  Durchlaufzeit einer Mail noch in der Auswertung der Verarbeitungsschritte.
+- `/probleme` zeigt einen Hinweis bei mindestens elf Messungen, wenn die letzten drei je mindestens eine Sekunde und das
+  Doppelte des Medians der bis zu 20 Fälle davor dauerten. Wartezeit auf Nutzer ist ausgenommen.
+
+## 10.10.3 – AP 78 – Modelle abhängig von der Schwierigkeit auswählen
+
+- `adaptive: true` in einem Schritt von `prompts.yaml` erfordert genau zwei `routes` (einfach, anspruchsvoll). Merkmale sind
+  Widerspruch, Unsicherheit, Anhang und Umfang ab 6.000 Zeichen. Der Mailtext kann kein Modell nennen.
+- Vor dem ersten Aufruf wird genau eine Route gewählt. Es gibt keinen Wechsel auf die andere. Budget- und
+  Freigabeprüfung bleiben vorgeschaltet. Die gewählte Route gehört zum Schlüssel der Wiederverwendung.
+- `route_reason` steht im Messjournal und auf der Datenschutzseite. Standard bleibt die feste Auswahl.
+
+## 10.11.0 bis 10.11.2 – AP B1, B2 und R1 – Kundenrechte, Wiederanlauf und Upgrade prüfen
+
+- Prüfpakete ohne neue Funktion. Rollentabelle und Inventar der Zustände stehen in `docs/Release-10.11.md`.
+- Tests: `tests/web/test_customer_11.py`, `tests/release/test_recovery_11.py`; Upgradeprobe
+  `python -m tests.scenarios.upgrade_11`.
+
+## 10.11.3 – AP R2 – Alle ausgewählten Funktionen im Zusammenspiel abnehmen
+
+- Mailansicht, Vorschlag, Suche, Dokumentenarchiv, Terminvorbereitung und Export zeigen nur Mails eingerichteter Quellen.
+  Dazu zählen IMAP-Postfächer und IServ-Konten. Elternbriefe gehören zum Postfach ihres IServ-Kontos. Nach dem Entfernen
+  einer Quelle antworten auch direkte Adressen mit 404. Die gespeicherten Daten bleiben bis zu ihrer Löschfrist erhalten.
+- Tests: `tests/e2e/test_acceptance_11.py`, `tests/services/test_iserv_integration.py`.

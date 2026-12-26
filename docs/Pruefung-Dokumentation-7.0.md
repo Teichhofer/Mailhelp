@@ -199,7 +199,7 @@ Teil der genannten Seiten und haben keine eigene Bedienung.
 
 <!-- inventar:start -->
 
-Erzeugt mit `python -m devtools.inventory`: **327 Einstellungen**, davon **327** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
+Erzeugt mit `python -m devtools.inventory`: **328 Einstellungen**, davon **328** mit eigenem Eintrag in [Web-Einstellungen](Web-Einstellungen.md).
 
 | Schlüssel | Typ | Standard | Grenzen | Bedienweg | Referenz |
 | --- | --- | --- | --- | --- | --- |
@@ -361,6 +361,7 @@ Erzeugt mit `python -m devtools.inventory`: **327 Einstellungen**, davon **327**
 | `metrics.ollama_power_watts` | float | 300 | ≥ 0, ≤ 100000 | Weboberfläche | ja |
 | `metrics.retention_days` | int | 90 | ≥ 1, ≤ 3650 | Weboberfläche | ja |
 | `metrics.usd_per_eur` | float (optional) | 1.1 | > 0 | Weboberfläche | ja |
+| `metrics.warning_points_per_day` | float (optional) | – | > 0 | Weboberfläche | ja |
 | `notifications.batching.enabled` | bool | False |  | Einrichtung | ja |
 | `notifications.batching.window_seconds` | int | 300 | ≥ 1, ≤ 86400 | Einrichtung | ja |
 | `notifications.categories.action_results` | list[Auswahl: telegram, web_push] | [] | Länge ≤ 2 | Einrichtung | ja |

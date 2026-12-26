@@ -16,6 +16,9 @@ STATUS = {"requested": msg("Extern angefragt"), "local": msg("Lokal verarbeitet"
           "confirmed": msg("Antwort bestätigt"), "unknown": msg("Empfang unklar"),
           "reuse": msg("Ergebnis übernommen")}
 UNKNOWN = msg("Nicht erfasst")
+# 10.10.3: why the simple or the demanding route was chosen (analysis_validation.difficulty).
+ROUTE_REASONS = {"simple": msg("einfache Mail"), "conflict": msg("Widerspruch im Text"),
+                 "uncertain": msg("unsichere Angabe"), "attachment": msg("Anhang"), "long": msg("langer Text")}
 
 
 def evidence(site: MailhelpSite, mails: set[str]) -> tuple[list[dict[str, Any]], int]:
@@ -51,7 +54,7 @@ def overview(site: MailhelpSite) -> str:
         link = f'<a class="button" href="/mail/{e(source)}">{e(tr("Zur Quellmail"))}</a>' if source else ""
         types = ", ".join(tr(KINDS[key]) for key in row["data_types"]) or tr(UNKNOWN)
         if row.get("route_reason"):
-            types += " · " + tr("Modellwahl") + " · " + str(row["route_reason"])
+            types += " · " + tr("Modellwahl") + " · " + e(tr(ROUTE_REASONS.get(row["route_reason"], UNKNOWN)))
         status = tr(STATUS.get(row["transfer"], UNKNOWN))
         body += (f'<details><summary>{e(row["started_at"])} · {e(row["stage"])} · {e(status)}</summary>'
                  f'<p>{e(row["backend"])} · {e(row["model"])}</p><p>{e(types)}</p>{link}</details>')

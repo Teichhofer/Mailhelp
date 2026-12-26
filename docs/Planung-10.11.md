@@ -1,6 +1,6 @@
 # Mailhelp 10.11 – Kundenverwaltung und Betrieb
 
-**Geplant · 23. Dezember 2026** · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.10](Planung-10.10.md) · [Weiter zu 11.0](Planung-11.0.md)
+**Umgesetzt · 26. Dezember 2026** · [Prüfbericht 10.11](Release-10.11.md) · [Gesamtplan](Planung-bis-11.0.md) · [Prüfregeln](Planung-bis-11.0.md#prüfregeln) · [Zurück zu 10.10](Planung-10.10.md) · [Weiter zu 11.0](Planung-11.0.md)
 
 Die neuen Funktionen mit bestehenden Kundenkonten und im laufenden Betrieb absichern. Für diese Version enthält die Auswahl keine eigenen neuen Produktfunktionen.
 

@@ -20,6 +20,12 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat
 from ..persistence.storage import atomic_replace
 
 TOTAL = "total"
+# 10.10.2: technical operations next to the processing steps, for the notice about slow processing only.
+OPERATIONS = ("provider_check", "fetch", "queue")
+
+
+def is_operation(stage: str) -> bool:
+    return stage.partition(".")[0] in OPERATIONS
 
 
 class StageRecord(BaseModel):
@@ -102,7 +108,8 @@ class StageJournal:
     def total(self, last: StageRecord) -> StageRecord:
         """Run time of a mail: the sum of its steps in this analysis round; waiting is the rest."""
         steps = [item for item in self.records() if item["mail_id"] == last.mail_id
-                 and item["analysis_round"] == last.analysis_round and item["stage"] != TOTAL]
+                 and item["analysis_round"] == last.analysis_round and item["stage"] != TOTAL
+                 and not is_operation(item["stage"])]
         first = min(datetime.fromisoformat(item["started_at"]) for item in steps)
         end = last.started_at + timedelta(milliseconds=last.duration_ms)
         busy = sum(item["duration_ms"] for item in steps)
@@ -146,7 +153,7 @@ def report(journal: StageJournal, *, days: int = 30, mode: str = "", stage: str 
     modes = {"standard", "local"} if mode == "production" else {mode}
     rows = [row for row in journal.records() if datetime.fromisoformat(row["started_at"]) >= cutoff
             and (not mode or row["mode"] in modes) and (not since or row["started_at"][:10] >= since)
-            and (not until or row["started_at"][:10] <= until)]
+            and (not until or row["started_at"][:10] <= until) and not is_operation(row["stage"])]
     totals = [row for row in rows if row["stage"] == TOTAL]
     steps = [row for row in rows if row["stage"] != TOTAL and (not stage or row["stage"] == stage)]
     stages: dict[str, list[dict[str, Any]]] = {}
@@ -209,4 +216,5 @@ def journal_path(metrics_path: Path) -> Path:
     return metrics_path.with_name(f"{metrics_path.stem}-stages.jsonl")
 
 
-__all__ = ["TOTAL", "StageJournal", "StageRecord", "compact", "journal_path", "median", "quantile", "report", "summary"]
+__all__ = ["OPERATIONS", "TOTAL", "StageJournal", "StageRecord", "compact", "is_operation", "journal_path",
+           "median", "quantile", "report", "summary"]

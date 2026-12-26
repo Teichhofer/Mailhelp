@@ -148,8 +148,8 @@ class GlobalSearch:
         return [proposal for _signature, proposal in entries.values() if proposal is not None]
 
     def _mails(self, search: Search, query: Query) -> list[Found]:
-        queries, zone = self.site.archive.queries, self.site.configured_timezone
-        mails = {item["id"]: item for item in queries.items()
+        zone = self.site.configured_timezone
+        mails = {item["id"]: item for item in self.site.documents.permitted().values()
                  if self._in_mailbox(item["account"], query.mailbox) and self._received_in(item, query)}
         found = []
         for item in mails.values():
@@ -192,7 +192,7 @@ class GlobalSearch:
 
     def _entries(self, search: Search, query: Query, kind: ProposalKind) -> list[Found]:
         """Tasks or events by title, description and place, from mails still stored."""
-        mails = {item["id"]: item for item in self.site.archive.queries.items()}
+        mails = self.site.documents.permitted()
         zone, found = self.site.configured_timezone, []
         for proposal in self.proposals():
             mail = mails.get(proposal.source_mail_id)

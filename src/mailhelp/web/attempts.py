@@ -19,8 +19,9 @@ def timeline(history: HistorySnapshot | None) -> str:
             at = datetime.fromtimestamp(step.started_wall, UTC).isoformat(timespec="seconds")
             calls = " / ".join(step.calls).replace("· reuse ·", "· " + tr("Wiederverwendet") + " ·")
             label = stored(STAGE_LABELS.get(step.stage, step.stage))
-            reason = tr(REASONS[attempt.reason])
-            rows.append((at, f"{number}. {reason} · {label} · {tr(OUTCOMES[step.outcome])} · "
+            reason = tr(REASONS.get(attempt.reason, msg("Nicht erfasst")))
+            outcome = tr(OUTCOMES.get(step.outcome, msg("Nicht erfasst")))
+            rows.append((at, f"{number}. {reason} · {label} · {outcome} · "
                          f"{step.duration_ms:.0f} ms {calls}"))
     for event in history.events:
         rows.append((event.at.astimezone(UTC).isoformat(timespec="seconds"),

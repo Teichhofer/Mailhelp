@@ -47,7 +47,8 @@ class ProblemSite:
             parts.append(group_panel(queries.failure_groups(), queries.mailboxes, site.configured_timezone))
         if not selected:
             if site.archive.metrics:
-                parts.extend(slow_steps(site.archive.metrics.stages.records(), set(site.documents.permitted())))
+                parts.extend(slow_steps(site.archive.metrics.stages.records(), set(site.documents.permitted()),
+                                        site.configured_timezone))
             cfg = site.archive.configuration
             if cfg:
                 parts.append(technical(tr("Verarbeitungslücken"), report(cfg.active, site.views.store, True)))

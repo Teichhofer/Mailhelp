@@ -428,6 +428,7 @@ The folder is an IMAP folder name or `null` for the previous mailbox default.
 | Ollama power (watts) (`metrics.ollama_power_watts`) | Assumed power consumption during local AI calls: 0–100000 watts. 300 stands for 300 W; double power results in double estimated electricity costs for the same duration. 0 results in no estimated electricity costs. This does not measure or limit actual hardware power. | While running |
 | Retain individual measurements (days) (`metrics.retention_days`) | Retention of individual measurements: 1–3650 days. 30 retains approximately one month, 90 approximately three months. Shorter deadlines save storage but restrict retrospective statistics. Older measurements are cleaned up; disabled and unlimited are not allowed here. | While running |
 | Exchange rate (USD per EUR) (`metrics.usd_per_eur`) | US dollars per euro, greater than 0: At 1.1, 11 USD is displayed as 10 EUR. A higher rate results in fewer euros for the same dollar amount. null disables euro conversion; then the exchange rate date must also be null. The rate is maintained manually, not retrieved automatically. | While running |
+| Usage notice from (points per day) (`metrics.warning_points_per_day`) | Notice on the “Usage” page once daily usage reaches this number of points; greater than 0. null turns the fixed threshold off. The comparison with the previous seven days stays active. The notice neither stops processing nor changes a budget. | While running |
 
 ## Telegram <!-- mailhelp-id:web-einstellungen/telegram -->
 

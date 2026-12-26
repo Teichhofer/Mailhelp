@@ -98,6 +98,7 @@ EXTRA_LABELS = {
     "logging.llm.include_responses": msg("KI-Antworten vollständig protokollieren"),
     "metrics.usd_per_eur": msg("Wechselkurs (USD je EUR)"),
     "metrics.exchange_rate_date": msg("Wechselkurs vom"),
+    "metrics.warning_points_per_day": msg("Verbrauchshinweis ab (Punkte je Tag)"),
     "retries.interpretation_attempts": msg("Antworten verstehen: Versuche"),
     "retries.interpretation_backoff_seconds": msg("Antworten verstehen: Wartezeit (s)"),
     "retries.revision_attempts": msg("Überarbeitung: Versuche"),

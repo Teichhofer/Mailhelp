@@ -10,11 +10,11 @@ from mailhelp.usage.ledger import Purpose, UsageLedger
 from mailhelp.web.auth import PairingRefused
 from mailhelp.web.invitations import CustomerInvitations
 from tests.fakes.customer_mode import session_of, signed_in
+from tests.fakes.privacy_page import form, post
 from tests.fakes.safety_harness import seed
 from tests.fakes.shared_web_actions import Web
+from tests.fakes.usage_valuation import valuation
 from tests.scenarios.web_scenario import NOW, mail_id
-from tests.usage.test_usage_ledger import valuation
-from tests.web.test_privacy_109 import form, post
 
 
 def test_isolated_recovery(tmp_path):
@@ -48,7 +48,7 @@ def test_isolated_recovery(tmp_path):
             assert web.commands.queued() == queue and len(queue) == 1
             assert follow_ups.load(store).mails[mid].title == name
             assert UsageLedger(restored / "ledger.jsonl").attempts()[0].points == i * 10
-            web.auth.clock = lambda: now + timedelta(days=60)
+            web.auth.clock = lambda now=now: now + timedelta(days=60)
             with pytest.raises(PairingRefused):
                 CustomerInvitations(web.auth).redeem(invitation, "late")
             assert not web.writer.created

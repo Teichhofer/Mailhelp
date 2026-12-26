@@ -2,7 +2,7 @@
 
 **Planungsstand 26. Dezember 2026** · [Ausgangsstand 10.0](Release-10.0.md) · [Entwicklungsregeln](../AGENTS.md) · [Projektspezifikation](../Mailhelp-Projektspezifikation.md)
 
-**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md), [10.6](Release-10.6.md), [10.7](Release-10.7.md), [10.8](Release-10.8.md) und [10.9](Release-10.9.md) sind lokal umgesetzt und geprüft. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
+**38 ausgewählte Funktionen, 2 Betriebsprüfungen und 3 Freigabeschritte ergeben mit der Aufteilung von 10.6 mindestens 48 geplante Commits.** Die Arbeitspakete (AP) für [10.1](Release-10.1.md), [10.2](Release-10.2.md), [10.3](Release-10.3.md), [10.4](Release-10.4.md), [10.5](Release-10.5.md), [10.6](Release-10.6.md), [10.7](Release-10.7.md), [10.8](Release-10.8.md), [10.9](Release-10.9.md), [10.10](Release-10.10.md) und [10.11](Release-10.11.md) sind umgesetzt. [10.6](Planung-10.6.md#commitfolge) teilt AP 42 und AP 45 in sechs Teilpakete und eine gemeinsame Abnahme. Die Nummern entsprechen der Auswahl für 11.0. Lücken sind beabsichtigt. Bei Verweisen auf ältere Pläne gehört die Versionsreihe zur Identifikation eines Pakets.
 
 ## Ziel für 11.0
 
@@ -95,12 +95,12 @@ Wer eine geänderte Einladung erhält, soll die eigene Zusage, die aktuelle Uhrz
 | [73](Planung-10.9.md#ap-73) | 10.9.0 | Absendernamen und tatsächliche Absenderadresse abgleichen | Umgesetzt |
 | [70](Planung-10.9.md#ap-70) | 10.9.1 | Übertragene Datenarten je KI-Aufruf offenlegen | Umgesetzt |
 | [69](Planung-10.9.md#ap-69) | 10.9.2 | Persönliche Daten vollständig exportieren | Umgesetzt |
-| [80](Planung-10.10.md#ap-80) | 10.10.0 | Einsparungen durch Vorfilter und Wiederverwendung ausweisen | Offen |
-| [82](Planung-10.10.md#ap-82) | 10.10.1 | Ungewöhnlich hohen Verbrauch frühzeitig melden | Offen |
-| [84](Planung-10.10.md#ap-84) | 10.10.2 | Ungewöhnlich langsame Verarbeitung erkennen | Offen |
-| [78](Planung-10.10.md#ap-78) | 10.10.3 | Modelle abhängig von der Schwierigkeit auswählen | Offen |
-| [B1](Planung-10.11.md#ap-b1) | 10.11.0 | Kundenrechte und Kontowechsel durchgängig prüfen | Offen |
-| [B2](Planung-10.11.md#ap-b2) | 10.11.1 | Betriebsabläufe und Wiederanlauf der Kundeninstanzen prüfen | Offen |
-| [R1](Planung-11.0.md#ap-r1) | 10.11.2 | Direktes Upgrade, Zwischenstände und Rückkehr erproben | Offen |
-| [R2](Planung-11.0.md#ap-r2) | 10.11.3 | Alle ausgewählten Funktionen im Zusammenspiel abnehmen | Offen |
+| [80](Planung-10.10.md#ap-80) | 10.10.0 | Einsparungen durch Vorfilter und Wiederverwendung ausweisen | Umgesetzt |
+| [82](Planung-10.10.md#ap-82) | 10.10.1 | Ungewöhnlich hohen Verbrauch frühzeitig melden | Umgesetzt |
+| [84](Planung-10.10.md#ap-84) | 10.10.2 | Ungewöhnlich langsame Verarbeitung erkennen | Umgesetzt |
+| [78](Planung-10.10.md#ap-78) | 10.10.3 | Modelle abhängig von der Schwierigkeit auswählen | Umgesetzt |
+| [B1](Planung-10.11.md#ap-b1) | 10.11.0 | Kundenrechte und Kontowechsel durchgängig prüfen | Umgesetzt |
+| [B2](Planung-10.11.md#ap-b2) | 10.11.1 | Betriebsabläufe und Wiederanlauf der Kundeninstanzen prüfen | Umgesetzt |
+| [R1](Planung-11.0.md#ap-r1) | 10.11.2 | Direktes Upgrade, Zwischenstände und Rückkehr erproben | Umgesetzt |
+| [R2](Planung-11.0.md#ap-r2) | 10.11.3 | Alle ausgewählten Funktionen im Zusammenspiel abnehmen | Umgesetzt |
 | [R3](Planung-11.0.md#ap-r3) | 11.0.0 | Mailhelp 11.0.0 dokumentieren und freigeben | Offen |

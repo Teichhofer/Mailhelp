@@ -180,6 +180,7 @@ def test_unfinished_letters_resume_through_their_reader(tmp_path):
 
 def test_composition_builds_and_closes_the_iserv_readers(tmp_path, monkeypatch):
     from mailhelp.app.composition import build_application
+    from mailhelp.app.composition_web import configured_accounts
 
     class Resource:
         account_id = "0" * 24
@@ -200,6 +201,9 @@ def test_composition_builds_and_closes_the_iserv_readers(tmp_path, monkeypatch):
         assert built.orchestrator.mailbox_number(reader.account_id) == 1
         assert built.mailbox.resume_readers == {reader.account_id: reader}
         assert built.iserv.sources[0].start is None
+        # Regression 10.11.3: letters counted as withdrawn, because only IMAP mailboxes were configured accounts.
+        assert configured_accounts(built)[reader.account_id] == configured_accounts(built)["0" * 24]
+        assert configured_accounts(built)[reader.account_id][0] == 1
         letter = MailState(id="b" * 24, config_fingerprint="0" * 64, imap={
             "account_id": reader.account_id, "folder": "Elternbriefe", "uidvalidity": 1, "uid": 3})
         built.store.save("mail-" + "b" * 24, letter.model_dump(mode="json"))

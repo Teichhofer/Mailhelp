@@ -13,7 +13,11 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 10.11.2 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 10.11.3 · **Python:** 3.12.x · **Lizenz:** MIT
+
+**[Version 10.11](docs/Release-10.11.md)** · Kundenrechte, getrennte Wiederherstellung zweier Instanzen und Upgrade geprüft. Mails, Dokumente und Suchtreffer erscheinen nur, solange ihr Postfach oder IServ-Konto eingerichtet ist.
+
+**[Version 10.10](docs/Release-10.10.md)** · Vermiedene KI-Aufrufe, Hinweise auf hohen Verbrauch und langsame Schritte, Modellwahl nach Schwierigkeit. [Bedienung](docs/Bedienung.md#verbrauch-einsparungen-und-langsame-schritte)
 
 **[Version 10.9](docs/Release-10.9.md)** · Absenderhinweise, KI-Nachweise und persönlicher ZIP-Export. [Bedienung](docs/Bedienung.md#datenschutz-und-export)
 

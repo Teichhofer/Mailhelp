@@ -52,10 +52,13 @@ def test_a_single_mailbox_shows_no_mailbox_filter_or_label(web):
 
 def test_mail_detail_names_its_mailbox(web):
     labelled(web)
-    for number, label in ((2, "Arbeit"), (3, "Entferntes Postfach")):
+    for number in (2, 3):
         with_mail(web.store, number, text="Hallo")
-        page = web.browser.request("GET", f"/mail/{mail_id(number)}").body.decode()
-        assert f"<dt>Postfach</dt><dd>{label}</dd>" in page
+    page = web.browser.request("GET", f"/mail/{mail_id(2)}").body.decode()
+    assert "<dt>Postfach</dt><dd>Arbeit</dd>" in page
+    # 10.11.3: the content of a removed mailbox is no longer served, also under its direct address.
+    removed = web.browser.request("GET", f"/mail/{mail_id(3)}")
+    assert removed.status == 404 and b"Hallo" not in removed.body
 
 
 def test_telegram_cards_name_the_mailbox_of_their_mail(web):

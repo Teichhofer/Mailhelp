@@ -1,4 +1,17 @@
-# Kundenrechte und Wiederanlauf
+# Mailhelp 10.11 – Kundenrechte und Wiederanlauf
+
+Stand 26. Dezember 2026 · [Versionsplan](Planung-10.11.md) · [Gesamtplan](Planung-bis-11.0.md)
+
+## Arbeitspakete
+
+| Paket | Commit | Testfälle | Grenze |
+| --- | --- | --- | --- |
+| [B1](Planung-10.11.md#ap-b1) | 10.11.0 · `af7f12d3` | [test_customer_11.py](../tests/web/test_customer_11.py) | Zwei synthetische Instanzen in einem Prozess |
+| [B2](Planung-10.11.md#ap-b2) | 10.11.1 · `4d7b81e7` | [test_recovery_11.py](../tests/release/test_recovery_11.py) | Kein Eingriff in den Server |
+| [R1](Planung-11.0.md#ap-r1) | 10.11.2 · `23f92b1c` | [upgrade_11.py](../tests/scenarios/upgrade_11.py), [test_upgrade_10.py](../tests/upgrade/test_upgrade_10.py) | Synthetische Bestände |
+| [R2](Planung-11.0.md#ap-r2) | 10.11.3 · siehe [11.0](Release-11.0.md) | [test_acceptance_11.py](../tests/e2e/test_acceptance_11.py) | Simulierte Dienste |
+
+Prüfergebnisse und Rückkehr stehen im [Bericht zu 11.0](Release-11.0.md). B1, B2 und R1 führen kein neues Datenformat ein.
 
 ## Rollen im Betrieb
 

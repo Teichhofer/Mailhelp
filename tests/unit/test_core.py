@@ -698,8 +698,9 @@ def test_imap_fetch_is_batched_and_reports_progress():
     progress=[event for event in logger.events if event[2] in {"messages_discovered","message_fetched"}]
     assert progress[0] == ("INFO","imap","messages_discovered",{"folder":"INBOX","account_id":reader.account_id,
                                                               "available_count":3,"batch_count":2})
-    assert progress[1][2:] == ("message_fetched",{"folder":"INBOX","uid":6,"batch_index":1,"batch_count":2})
-    assert progress[2][2:] == ("message_fetched",{"folder":"INBOX","uid":5,"batch_index":2,"batch_count":2})
+    assert all(event[3].pop("duration_ms") >= 0 for event in progress[1:])  # 10.10.2: retrieval time and size
+    assert progress[1][2:] == ("message_fetched",{"folder":"INBOX","uid":6,"batch_index":1,"batch_count":2,"size_bytes":3})
+    assert progress[2][2:] == ("message_fetched",{"folder":"INBOX","uid":5,"batch_index":2,"batch_count":2,"size_bytes":3})
 
     assert [mail.uid for mail in reader.fetch_since("INBOX", max_count=1)] == [6]
     limited=[event for event in logger.events if event[2] == "messages_discovered"][-1]

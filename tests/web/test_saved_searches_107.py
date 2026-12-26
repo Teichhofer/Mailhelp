@@ -12,36 +12,15 @@ from mailhelp.web import personal_view
 from mailhelp.web.permissions import customer_may
 from mailhelp.web.search_query import PERIODS, Query, days_text, parse, span
 from tests.fakes.customer_mode import signed_in
+from tests.fakes.saved_search_page import ACTION, form, html, save
 from tests.fakes.shared_web_actions import web as web  # noqa: F401 - the fixture
 from tests.scenarios.web_scenario import ACCOUNT, mail_id, proposal, save_mail
 
 FRIDAY, MONDAY = datetime(2027, 1, 8, 9, tzinfo=UTC), datetime(2027, 1, 11, 9, tzinfo=UTC)
-ACTION = "/suche/gespeichert"
-
-
-def html(browser, address, status=200):
-    response = browser.request("GET", address if address.startswith("/") else "/suche?" + address)
-    assert response.status == status
-    return unescape(response.body.decode())
 
 
 def titles(page):
     return re.findall(r'class="row-title" href="/(?:mail|vorschlag)/[^"]+">([^<]+)<', page)
-
-
-def form(page, action, **match):
-    for body in re.findall(rf'<form method="post" action="{ACTION}"[^>]*>(.*?)</form>', page, re.S):
-        values = dict(re.findall(r'<input type="(?:hidden|text)" name="([^"]+)" value="([^"]*)"', body))
-        if values["action"] == action and all(values.get(key) == value for key, value in match.items()):
-            return values
-    raise AssertionError((action, match))
-
-
-def save(browser, address, name):
-    """Save the search of an address; the address of the saved one."""
-    response = browser.request("POST", ACTION, {**form(html(browser, address), "save"), "name": name})
-    assert response.status == 303, response.body.decode()
-    return response.headers["Location"]
 
 
 def searches(web, profile="owner"):

@@ -10,9 +10,12 @@ from urllib.parse import parse_qs, quote
 
 import yaml
 
+from .. import state_names
 from ..config import TopicsConfig, read_yaml
+from ..domain.mail import MailState
 from ..domain.prepared import PreparedAttachment
 from ..i18n import msg, tr
+from ..persistence.storage import CorruptState
 from ..review.documents import STATE, Decisions
 from ..review.documents import identity as file_identity
 from ..review.view_models import MailView
@@ -236,6 +239,18 @@ class Documents:
         accounts = self.site.privacy.accounts() or self.site.archive.queries.mailboxes
         return {item["id"]: item for item in self.site.archive.queries.items()
                 if not accounts or item["account"] in accounts}
+
+    def withdrawn(self, mail_id: str) -> bool:
+        """Whether the source of a stored mail is no longer configured.
+
+        Decided by the mail itself: a damaged analysis is missing in the list, but its page explains the damage.
+        """
+        accounts = self.site.privacy.accounts() or self.site.archive.queries.mailboxes
+        try:
+            state = self.site.views.store.peek_model(state_names.mail(mail_id), MailState)
+        except CorruptState:
+            return False  # nothing readable is left to protect; the page names the damage
+        return bool(accounts) and state is not None and state.imap.account_id not in accounts
 
     def targets(self) -> dict[str, str]:
         known = self.permitted()

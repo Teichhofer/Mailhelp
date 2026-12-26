@@ -5,9 +5,13 @@ import hashlib
 import json
 import re
 
+import pytest
+
 from mailhelp.processing.attachments import AttachmentCache
+from tests.fakes.calendar_page import Calendar, attach, event, get
 from tests.scenarios.web_scenario import mail_id, proposal, save_mail
 
+MONTH = "/kalender?ansicht=monat&datum=2026-12-29"
 SCHOOL = "Sekretariat <buero@schule.test>"
 START, END = "2026-12-30T09:00:00+01:00", "2026-12-30T10:00:00+01:00"
 
@@ -35,3 +39,22 @@ def meeting(number, pid="sitzung", **fields):
 
 def links(html):
     return re.findall(r'<a class="calendar-prepare" href="([^"]+)"', html)
+
+
+def created(number, **fields):
+    return meeting(number, status="created", external_id="a", **fields)
+
+
+def opened(web, address=MONTH, number=0):
+    """The address of the *number*-th entry's preparation on a calendar page."""
+    return links(get(web, address)[1])[number]
+
+
+@pytest.fixture
+def school(web):
+    mail(web, 1, created(1), proposal(1, "formular", title="Formular abgeben", due="2026-12-29"),
+         files=["Tagesordnung.pdf"])
+    calendar = Calendar(event("a", START, END, "Schulsitzung", location="Raum 12"))
+    attach(web, p1=calendar)
+    web.calendar = calendar
+    return web
