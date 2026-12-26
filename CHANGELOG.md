@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.10.0 – AP 80 – Einsparungen ausweisen
+
+- Verbrauch trennt vermiedene Aufrufe je Postfach und Schritt von geschätzten Punkten, Tokens und Betreiberkosten.
+
 ## 10.9.2 – AP 69 – Persönliche Daten vollständig exportieren
 
 - Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfügbaren Originalen und Prüfsummen. Eine einmalige, fünf Minuten gültige Anforderung ist an die Sitzung und den freigegebenen Bestand gebunden.

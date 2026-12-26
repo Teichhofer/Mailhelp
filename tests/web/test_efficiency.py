@@ -1,0 +1,38 @@
+from datetime import timedelta
+from types import SimpleNamespace
+
+from mailhelp.usage.ledger import Purpose, UsageLedger
+from mailhelp.web import efficiency
+from tests.fakes.shared_web_actions import web as web
+from tests.scenarios.web_scenario import NOW, mail_id, save_mail
+from tests.usage.test_usage_ledger import valuation
+
+
+def test_savings(web, tmp_path):
+    ledger = UsageLedger(tmp_path / "ledger.jsonl", lambda: NOW)
+    start, end = NOW - timedelta(days=2), NOW + timedelta(days=1)
+    assert not efficiency.savings(web.site, [], start, end, False)
+    for n in range(100, 200):
+        mid = mail_id(n)
+        save_mail(web.store, n, "A", "B", **({"prefilter_rule": "vip"} if n < 120 else {}))
+        if n < 130:
+            web.store.save("history-" + mid, {"attempts": [{"analysis_round": 1, "reason": "new", "stages": [{
+                "stage": "relevance", "started_wall": NOW.timestamp(), "outcome": "ok", "duration_ms": 3,
+                "calls": ["relevance · reuse · mail", "other"]}]}]})
+        else:
+            ledger.begin(str(n), "relevance", Purpose.CUSTOMER, valuation(), mid)
+            ledger.settle(str(n), 0.01)
+    assert len(ledger.attempts()) == 70
+    report = efficiency.savings(web.site, ledger.attempts(), start, end, False)
+    assert "Vorfilter 20" in report and "Wiederverwendet 10" in report and "USD" not in report
+    records = [{"mail_id": mail_id(mid), "started_at": NOW.isoformat(), "stage": "relevance", "tokens": {"input": value}}
+               for mid, value in [(130, 10), (130, None), (999, 9)]]
+    web.site.archive.metrics = SimpleNamespace(records=lambda: (records, 0))
+    ledger.begin("x", "relevance", Purpose.CUSTOMER, valuation(), mail_id(130))
+    ledger.begin("y", "relevance", Purpose.CUSTOMER, valuation(), mail_id(130))
+    ledger.settle("y", None)
+    ledger.begin("z", "relevance", Purpose.CUSTOMER, valuation(), mail_id(999))
+    result = efficiency.savings(web.site, ledger.attempts(), start, end, True)
+    assert "Tokens 300" in result and "USD 0.3 (n=70)" in result
+    assert "USD —" in efficiency.savings(web.site, [], start, end, True)
+    assert not efficiency.savings(web.site, [], end, end, True)

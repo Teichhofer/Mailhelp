@@ -1,0 +1,3 @@
+CATALOG = {
+    "Vermiedene Aufrufe im Zeitraum. Schätzung anhand des Medians je Postfach und Schritt. Ohne Vergleichswert bleibt die Schätzung offen.": "Calls avoided during this period. Estimates use the median per mailbox and step. A dash means no comparison is available."
+}
