@@ -19,7 +19,7 @@ from ..usage.ledger import Purpose, Summary, summarize
 from ..usage.points import current as current_valuation
 from ..usage.points import display, total
 from .auth import WebSession
-from .efficiency import savings
+from .efficiency import savings, warning
 from .http import Request, Response
 from .pages import e, layout, page_head
 from .usage_forecast import forecast
@@ -115,6 +115,8 @@ class UsageSite:
             label = stage_label(stage)
             steps[label] = total([steps.get(label, Decimal(0)), value])
         body += self._table(tr("Nach Verarbeitungsschritt"), list(steps.items()), english)
+        metrics = self.site.archive.metrics
+        body += warning(attempts, local(today), metrics.settings.warning_points_per_day if metrics else None)
         body += savings(self.site, attempts, local(start), local(end + timedelta(days=1)), self.site.auth.is_operator(session))
         body += self._table(tr("Nach Tag"), [(day.isoformat(), value) for day, value in period.by_day.items()],
                             english)

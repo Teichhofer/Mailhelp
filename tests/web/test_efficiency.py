@@ -36,3 +36,22 @@ def test_savings(web, tmp_path):
     assert "Tokens 300" in result and "USD 0.3 (n=70)" in result
     assert "USD —" in efficiency.savings(web.site, [], start, end, True)
     assert not efficiency.savings(web.site, [], end, end, True)
+
+
+def test_spike(tmp_path):
+    path = tmp_path / "ledger.jsonl"
+    ledger = UsageLedger(path, lambda: now)
+    for i in range(9):
+        now = NOW - timedelta(days=i)
+        ledger.begin(str(i), "summary", Purpose.CUSTOMER, valuation(revision=1 if i else 2))
+        ledger.settle(str(i), 0.04 if not i else 0.01)
+    ledger.begin("a", "summary", Purpose.CUSTOMER, valuation())
+    notice = efficiency.warning(ledger.attempts(), NOW, None)
+    assert "Punktebewertung geändert" in notice and notice.count("Hoher Tagesverbrauch") == 1
+    assert efficiency.warning(UsageLedger(path).attempts(), NOW, None) == notice
+    assert not efficiency.warning(ledger.attempts()[:1], NOW, None)
+    assert "Warnschwelle" in efficiency.warning(ledger.attempts()[:1], NOW, 20)
+    ledger2 = UsageLedger(tmp_path / "second", lambda: NOW)
+    ledger2.begin("b", "summary", Purpose.CUSTOMER, valuation())
+    ledger2.settle("b", 0.05)
+    assert "geändert" not in efficiency.warning(ledger2.attempts() + ledger.attempts()[1:], NOW, None)

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.10.1 – AP 82 – Verbrauchsspitzen melden
+
+- Die Verbrauchsseite vergleicht Tagespunkte und Aufrufzahlen mit den sieben Vortagen und dem optionalen Tageswert.
+
 ## 10.10.0 – AP 80 – Einsparungen ausweisen
 
 - Verbrauch trennt vermiedene Aufrufe je Postfach und Schritt von geschätzten Punkten, Tokens und Betreiberkosten.

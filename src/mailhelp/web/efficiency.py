@@ -68,3 +68,33 @@ def savings(site: "MailhelpSite", attempts: list[Attempt], start: datetime, end:
                 line += f" · {unit} {estimate} (n={len(samples)})"
         body += f"<p>{line}</p>"
     return f'<section class="card">{body}</section>'
+
+
+def warning(attempts: list[Attempt], today: datetime, limit: float | None) -> str:
+    """One reproducible notice per day. A partial baseline never triggers the relative rule."""
+    values: Counter[int] = Counter()
+    calls: Counter[int] = Counter()
+    revisions: dict[int, set[int]] = defaultdict(set)
+    steps: Counter[str] = Counter()
+    for entry in attempts:
+        b = entry.begun
+        day = (today.date() - b.at.astimezone(today.tzinfo).date()).days
+        if b.purpose != Purpose.CUSTOMER or day not in range(8) or entry.points is None:
+            continue
+        values[day] += float(entry.points)
+        calls[day] += 1
+        revisions[day].add(b.valuation.revision)
+        if not day:
+            steps[b.stage] += float(entry.points)
+    baseline = median(values[i] for i in range(1, 8)) if len(values) == 8 else 0
+    if not ((limit and values[0] >= limit) or (baseline and values[0] >= baseline * 2)):
+        return ""
+    body = f'{tr("Hoher Tagesverbrauch")} · {today.date()} · {values[0]:.4g} {tr("Punkte")} · {calls[0]} {tr("Aufrufe")}'
+    if limit:
+        body += f' · {tr("Warnschwelle")} {limit:g}'
+    if baseline:
+        body += (f' · {tr("Median der sieben Vortage")} {baseline:.4g} {tr("Punkte")} · '
+                 f'{median(calls[i] for i in range(1, 8))} {tr("Aufrufe")}')
+        if revisions[0] != set.union(*(revisions[i] for i in range(1, 8))):
+            body += " · " + tr("Punktebewertung geändert")
+    return f'<p role="status">{body} · {e(", ".join(steps))}</p>'

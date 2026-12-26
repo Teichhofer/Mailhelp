@@ -27,6 +27,7 @@ from .worker_watch import WorkerWatch
 
 class MetricsSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    warning_points_per_day: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     enabled: bool = True
     retention_days: int = Field(default=90, ge=1, le=3650)
     ollama_power_watts: float = Field(default=300, ge=0, le=100000, allow_inf_nan=False)
