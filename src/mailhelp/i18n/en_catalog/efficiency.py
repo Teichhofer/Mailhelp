@@ -1,5 +1,8 @@
 CATALOG = {
-    "Vermiedene Aufrufe im Zeitraum. Schätzung anhand des Medians je Postfach und Schritt. Ohne Vergleichswert bleibt die Schätzung offen.": "Calls avoided during this period. Estimates use the median per mailbox and step. A dash means no comparison is available.",
+    "Vermiedene Aufrufe im Zeitraum. Schätzung anhand des Medians je Postfach und Schritt. "
+              "Ohne Vergleichswert bleibt die Schätzung offen.":
+        "Calls avoided during this period. Estimates use the median per mailbox and step. "
+        "A dash means no comparison is available.",
     "Hoher Tagesverbrauch": "High daily usage",
     "Warnschwelle": "Warning threshold",
     "Median der sieben Vortage": "Median of the previous seven days",
@@ -10,5 +13,6 @@ CATALOG = {
     "Anhangsextraktion": "Attachment extraction",
     "KI-Verarbeitung": "AI processing",
     "Mailabruf": "Mail retrieval",
-    "Warteschlange": "Queue"
+    "Warteschlange": "Queue",
+    "Modellwahl": "Model selection"
 }

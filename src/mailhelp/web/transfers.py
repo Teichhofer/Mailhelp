@@ -27,7 +27,7 @@ def evidence(site: MailhelpSite, mails: set[str]) -> tuple[list[dict[str, Any]],
         if source and source not in mails:
             continue
         rows.append({**{k: record[k] for k in ("started_at", "stage", "backend", "model")},
-                     "mail_id": source, "transfer": record.get("transfer"),
+                     "route_reason": record.get("route_reason"), "mail_id": source, "transfer": record.get("transfer"),
                      "data_types": [key for key in record.get("data_types") or [] if key in KINDS]})
     for source in sorted(mails):
         history = site.views.store.peek_model("history-" + source, HistorySnapshot, HistorySnapshot())
@@ -50,6 +50,8 @@ def overview(site: MailhelpSite) -> str:
         source = row["mail_id"]
         link = f'<a class="button" href="/mail/{e(source)}">{e(tr("Zur Quellmail"))}</a>' if source else ""
         types = ", ".join(tr(KINDS[key]) for key in row["data_types"]) or tr(UNKNOWN)
+        if row.get("route_reason"):
+            types += " · " + tr("Modellwahl") + " · " + str(row["route_reason"])
         status = tr(STATUS.get(row["transfer"], UNKNOWN))
         body += (f'<details><summary>{e(row["started_at"])} · {e(row["stage"])} · {e(status)}</summary>'
                  f'<p>{e(row["backend"])} · {e(row["model"])}</p><p>{e(types)}</p>{link}</details>')

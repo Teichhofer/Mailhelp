@@ -1,6 +1,7 @@
 """Fachliche LLM-Schritte; jede Ausgabe wird an einem festen Schema validiert."""
 from __future__ import annotations
 
+import json
 import uuid
 from collections.abc import Callable
 from datetime import date, datetime
@@ -148,6 +149,18 @@ def validate_revision_successor(previous: Proposal, candidate: Any, *,
     return revised
 
 
+def difficulty(payload: dict[str, Any], images: list[str] | None) -> str:
+    """Only choose among pre-approved routes. Never interpret a model name in mail content."""
+    text = json.dumps(payload, ensure_ascii=False, default=str).casefold()
+    if any(term in text for term in ("widerspr", "conflict", "contradict", "stattdessen", "abweichend")):
+        return "conflict"
+    if any(term in text for term in ("unclear", "unsicher", "uncertain")):
+        return "uncertain"
+    if images or any(term in text for term in ('"extracted_attachments": [{', '"attachments": [{')):
+        return "attachment"
+    return "long" if len(text) > 6000 else "simple"
+
+
 class ClassifiedRun:
     """One flat, classified retry state machine for a single analysis step.
 
@@ -164,6 +177,10 @@ class ClassifiedRun:
         self.step, self.payload, self.validator, self.schema = step, payload, validator, schema
         self.token_retry_payload, self.images = token_retry_payload, images
         self.routes, self.prompt, configured_provider_retries = self.prompts.resolved_routes(step)
+        self.choice = ""
+        if self.prompts.prompts[step].adaptive:
+            self.choice = difficulty(payload, images)
+            self.routes = [self.routes[int(self.choice != "simple")]]
         self.same_route_retries = (configured_provider_retries if analyzer.provider_retries is None
                                    else analyzer.provider_retries)
         self.used = {"provider_retry": 0, "json_repair": 0, "schema_repair": 0}
@@ -232,6 +249,8 @@ class ClassifiedRun:
             request_prompt = f"{self.prompt}\n\n{SCHEMA_REPAIR_INSTRUCTION}"
         guarded = {"settings_help", "decision_rule_learning", "archive_question"}
         guard_arguments: dict[str, Any] = {"before_call": self.before_call} if self.step in guarded else {}
+        if self.choice:
+            guard_arguments["route_reason"] = self.choice
         track(self, type(self.client).__name__)
         return self.client.complete(
             route.model, route.parameters, request_prompt, request_payload, stage=self.step,

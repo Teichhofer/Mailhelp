@@ -109,6 +109,7 @@ class CompletionRequest:
     response_schema: type[BaseModel] | None = None
     supports_json_schema: bool = True
     revision_route: str = "standard"
+    route_reason: str = ""
     images: list[str] | None = None
     usage: Callable[[dict[str, Any]], None] | None = None
     before_call: Callable[[], None] | None = None
@@ -195,6 +196,7 @@ class OpenRouterClient:
                         schema_validation_success=None, retry_type=opt.retry_type,
                         retry_number=opt.retry_number)
         metadata["data_types"] = kinds(payload, opt.stage, opt.images)
+        metadata["route_reason"] = opt.route_reason
         metadata["revision_route"] = opt.revision_route
         metadata["structured_output"] = response_format["type"]
         def begin(number: int) -> None:

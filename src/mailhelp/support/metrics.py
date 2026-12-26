@@ -90,6 +90,7 @@ class AttemptRecord(BaseModel):
     stage: str = Field(max_length=100)
     provider: str = Field(max_length=200)
     data_types: list[str] | None = None
+    route_reason: str | None = None
     transfer: str | None = None
     started_at: AwareDatetime
     start: FiniteFloat
@@ -400,6 +401,7 @@ class MetricsRecorder:
             "data_types": context.get("data_types"),
             "transfer": "local" if local else "requested",
             "attempt": context.get("attempt", 1), "mode": self.mode,
+            "route_reason": context.get("route_reason"),
             "mail_id": (context.get("mail_id") if context.get("stage") in {"archive_question", "settings_help",
                                                                            "decision_rule_learning"}
                         else context.get("mail_id") or self.activity["mail_id"]),

@@ -15,7 +15,6 @@ unverified and never leads to a second write.
 from __future__ import annotations
 
 import time
-
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime

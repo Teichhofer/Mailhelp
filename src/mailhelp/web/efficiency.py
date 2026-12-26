@@ -1,4 +1,5 @@
 """Read-only estimates against real calls of the same account, step and period."""
+
 from collections import Counter, defaultdict
 from datetime import datetime
 from statistics import median
@@ -19,22 +20,7 @@ if TYPE_CHECKING:
 
 def savings(site: "MailhelpSite", attempts: list[Attempt], start: datetime, end: datetime, operator: bool) -> str:
     allowed = site.documents.permitted()
-    counts: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
-    store = site.views.store
-    for mid, item in allowed.items():
-        state = store.peek_model(mail(mid), MailState)
-        account = item["account"]
-        filtered = state and start <= state.created_at < end and category(state)
-        if filtered:
-            counts[account, "relevance"]["filter"] += 1
-        history = store.peek_model("history-" + mid, HistorySnapshot, HistorySnapshot())
-        for attempt in history.attempts:
-            for stage in attempt.stages:
-                if start.timestamp() <= stage.started_wall < end.timestamp():
-                    for call in stage.calls:
-                        step, replay, _ = call.partition(" · reuse · ")
-                        if replay and not (filtered and step == "relevance" and attempt.analysis_round == 1):
-                            counts[account, step]["reuse"] += 1
+    counts = avoided(site, allowed, start, end)
     if not counts:
         return ""
     points: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -57,11 +43,16 @@ def savings(site: "MailhelpSite", attempts: list[Attempt], start: datetime, end:
             if values:
                 tokens[allowed[mid]["account"], record["stage"]].append(sum(values))
     accounts = site.privacy.accounts() or site.archive.queries.mailboxes
-    body = tr("Vermiedene Aufrufe im Zeitraum. Schätzung anhand des Medians je Postfach und Schritt. Ohne Vergleichswert bleibt die Schätzung offen.")
+    body = tr(
+        "Vermiedene Aufrufe im Zeitraum. Schätzung anhand des Medians je Postfach und Schritt. "
+        "Ohne Vergleichswert bleibt die Schätzung offen."
+    )
     for key, count in sorted(counts.items()):
         account, step = key
         label = accounts.get(account, (0, account))[1]
-        line = f'{e(label)} · {e(step)} · {tr("Vorfilter")} {count["filter"]} · {tr("Wiederverwendet")} {count["reuse"]}'
+        line = (
+            f"{e(label)} · {e(step)} · {tr('Vorfilter')} {count['filter']} · {tr('Wiederverwendet')} {count['reuse']}"
+        )
         for unit, samples in [(tr("Punkte"), points[key]), ("Tokens", tokens[key]), ("USD", costs[key])]:
             if operator or unit != "USD":
                 estimate = f"{median(samples) * count.total():.4g}" if samples else "—"
@@ -89,12 +80,16 @@ def warning(attempts: list[Attempt], today: datetime, limit: float | None) -> st
     baseline = median(values[i] for i in range(1, 8)) if len(values) == 8 else 0
     if not ((limit and values[0] >= limit) or (baseline and values[0] >= baseline * 2)):
         return ""
-    body = f'{tr("Hoher Tagesverbrauch")} · {today.date()} · {values[0]:.4g} {tr("Punkte")} · {calls[0]} {tr("Aufrufe")}'
+    body = (
+        f"{tr('Hoher Tagesverbrauch')} · {today.date()} · {values[0]:.4g} {tr('Punkte')} · {calls[0]} {tr('Aufrufe')}"
+    )
     if limit:
-        body += f' · {tr("Warnschwelle")} {limit:g}'
+        body += f" · {tr('Warnschwelle')} {limit:g}"
     if baseline:
-        body += (f' · {tr("Median der sieben Vortage")} {baseline:.4g} {tr("Punkte")} · '
-                 f'{median(calls[i] for i in range(1, 8))} {tr("Aufrufe")}')
+        body += (
+            f" · {tr('Median der sieben Vortage')} {baseline:.4g} {tr('Punkte')} · "
+            f"{median(calls[i] for i in range(1, 8))} {tr('Aufrufe')}"
+        )
         if revisions[0] != set.union(*(revisions[i] for i in range(1, 8))):
             body += " · " + tr("Punktebewertung geändert")
     return f'<p role="status">{body} · {e(", ".join(steps))}</p>'
@@ -112,15 +107,44 @@ def slow_steps(records: list[dict[str, Any]], allowed: set[str]) -> list[str]:
         for key, duration in (("ai", row["llm_ms"]), ("attachments", row["parts"].get("anhaenge"))):
             if duration:
                 groups[key, stage].append((row["started_at"], duration))
-    labels = {"ai": tr("KI-Verarbeitung"), "attachments": tr("Anhangsextraktion"),
-              "provider_check": tr("Anbieterabgleich"), "fetch": tr("Mailabruf"), "queue": tr("Warteschlange")}
+    labels = {
+        "ai": tr("KI-Verarbeitung"),
+        "attachments": tr("Anhangsextraktion"),
+        "provider_check": tr("Anbieterabgleich"),
+        "fetch": tr("Mailabruf"),
+        "queue": tr("Warteschlange"),
+    }
     notices = []
     for (kind, step), samples in groups.items():
         if len(samples) < 11:
             continue
         base = median(ms for _, ms in samples[-23:-3])
         if min(ms for _, ms in samples[-3:]) >= max(1000, base * 2):
-            notices.append(f'<p class="card">{tr("Drei langsame Fälle in Folge")} · {labels[kind]} '
-                           f'({e(step)}) · {e(samples[-3][0])} – {e(samples[-1][0])} · '
-                           f'{min(ms for _, ms in samples[-3:]):.0f} ms / {base:.0f} ms</p>')
+            notices.append(
+                f'<p class="card">{tr("Drei langsame Fälle in Folge")} · {labels[kind]} '
+                f"({e(step)}) · {e(samples[-3][0])} – {e(samples[-1][0])} · "
+                f"{min(ms for _, ms in samples[-3:]):.0f} ms / {base:.0f} ms</p>"
+            )
     return notices
+
+
+def avoided(
+    site: "MailhelpSite", allowed: dict[str, dict[str, Any]], start: datetime, end: datetime
+) -> dict[tuple[str, str], Counter[str]]:
+    counts: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    store = site.views.store
+    for mid, item in allowed.items():
+        state = store.peek_model(mail(mid), MailState)
+        account = item["account"]
+        filtered = state and start <= state.created_at < end and category(state)
+        if filtered:
+            counts[account, "relevance"]["filter"] += 1
+        history = store.peek_model("history-" + mid, HistorySnapshot, HistorySnapshot())
+        for attempt in history.attempts:
+            for stage in attempt.stages:
+                if start.timestamp() <= stage.started_wall < end.timestamp():
+                    for call in stage.calls:
+                        step, replay, _ = call.partition(" · reuse · ")
+                        if replay and not (filtered and step == "relevance" and attempt.analysis_round == 1):
+                            counts[account, step]["reuse"] += 1
+    return counts

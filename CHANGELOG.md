@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.10.3 – AP 78 – Modelle nach Schwierigkeit auswählen
+
+- Optional wählt Mailhelp je Schritt vor dem ersten Aufruf genau eine von zwei eingerichteten Routen. Die feste Auswahl bleibt Standard.
+
 ## 10.10.2 – AP 84 – Langsame Verarbeitung erkennen
 
 - Die Problemübersicht meldet wiederholt langsame technische Schritte getrennt und ohne Wartezeiten auf Freigaben.

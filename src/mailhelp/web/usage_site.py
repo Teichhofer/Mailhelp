@@ -117,7 +117,8 @@ class UsageSite:
         body += self._table(tr("Nach Verarbeitungsschritt"), list(steps.items()), english)
         metrics = self.site.archive.metrics
         body += warning(attempts, local(today), metrics.settings.warning_points_per_day if metrics else None)
-        body += savings(self.site, attempts, local(start), local(end + timedelta(days=1)), self.site.auth.is_operator(session))
+        body += savings(self.site, attempts, local(start), local(end + timedelta(days=1)),
+                        self.site.auth.is_operator(session))
         body += self._table(tr("Nach Tag"), [(day.isoformat(), value) for day, value in period.by_day.items()],
                             english)
         body += '<p class="meta">' + tr("Einzelwerte gerundet; Summen aus den genauen Werten.")

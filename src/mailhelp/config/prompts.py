@@ -22,6 +22,7 @@ class PromptStep(BaseModel):
     system_prompt: str = Field(min_length=1)
     model: str | None = None
     parameters: dict[str, Any] = Field(default_factory=dict)
+    adaptive: bool = False
     routes: list[LlmRoute] | None = None
     # Provider routing for the default route; keeps model and parameters from
     # ``defaults``/``parameters`` instead of duplicating them in ``routes``.
@@ -38,10 +39,14 @@ class PromptStep(BaseModel):
         data: dict[str, Any] = handler(self)
         if data.get("model_route") is None:
             data.pop("model_route", None)
+        if not data.get("adaptive"):
+            data.pop("adaptive", None)
         return data
 
     @model_validator(mode="after")
     def valid_routes(self) -> PromptStep:
+        if self.adaptive and len(self.routes or []) != 2:
+            raise ValueError("adaptive erfordert genau zwei eingerichtete Routen")
         if self.model_route is not None and (self.model or self.routes is not None or self.provider_preferences):
             raise ValueError("model_route schließt model, routes und provider_preferences aus")
         if self.routes is not None and self.provider_preferences is not None:

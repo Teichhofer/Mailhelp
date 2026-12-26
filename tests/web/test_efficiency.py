@@ -79,3 +79,48 @@ def test_slow_steps(web, tmp_path):
     assert len(efficiency.slow_steps(rows, {mail_id(1)})) == 1
     rows.append({**rows[-2], "llm_ms": 80})
     assert not efficiency.slow_steps(rows, {mail_id(1)})
+
+
+def test_adaptive_routing_and_guard(web, tmp_path):
+    import pytest
+
+    from mailhelp.config.loader import load_all
+    from mailhelp.config.prompts import PromptStep
+    from mailhelp.processing.analysis import Analyzer
+    from mailhelp.processing.analysis_validation import ClassifiedRun
+    from mailhelp.support.metrics import MetricsRecorder, MetricsSettings
+    from tests.fakes.shared_core import shipped_configuration
+
+    prompts = load_all(tmp_path, shipped_configuration(tmp_path))[4]
+    with pytest.raises(ValueError, match="zwei"):
+        PromptStep(system_prompt="x", adaptive=True)
+    prompts.prompts["summary"] = PromptStep.model_validate(dict(system_prompt="test", adaptive=True,
+        routes=[dict(provider="openrouter", model=m) for m in ("small", "large")]))
+    assert prompts.prompts["summary"].model_dump()["adaptive"]
+    calls = []
+
+    def complete(model, params, system, payload, **kw):
+        calls.append((model, kw["route_reason"]))
+        return "call", "ok"
+
+    analyzer = Analyzer(SimpleNamespace(complete=complete), prompts)
+
+    def run(text, guard=lambda: None):
+        return ClassifiedRun(analyzer, "summary", {"mail": text}, str, None, None, None, guard).run()
+
+    for item in ["Hi", "Widerspruch im Vertrag", "uncertain", {"attachments": [{}]}, "x" * 6500]:
+        assert run(item) == ("call", "ok")
+    assert calls == [("small", "simple"), ("large", "conflict"), ("large", "uncertain"),
+                     ("large", "attachment"), ("large", "long")]
+
+    def denied():
+        raise PermissionError
+
+    with pytest.raises(PermissionError):
+        run("conflict", denied)
+    assert len(calls) == 5
+    metrics = MetricsRecorder(tmp_path / "metrics.jsonl", MetricsSettings())
+    web.site.archive.metrics = metrics
+    metrics.observe("request_started", dict(call_id="call", stage="summary", model="large", route_reason="long"))
+    metrics.observe("response_received", dict(call_id="call"))
+    assert "Modellwahl · long" in web.browser.request("GET", "/datenschutz").body.decode()
