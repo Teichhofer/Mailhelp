@@ -419,8 +419,12 @@ class ImapReader:
 
     def fetch_uid(self, folder: str, uid: int, expected_uidvalidity: int) -> FetchedMail:
         """Load one known message without setting ``\\Seen``."""
-        return self._operation("uid_fetch", lambda: self._fetch_uid(
+        started = time.perf_counter()
+        message = self._operation("uid_fetch", lambda: self._fetch_uid(
             folder, uid, expected_uidvalidity))
+        self.logger.event("INFO", "imap", "uid_loaded", duration_ms=(time.perf_counter() - started) * 1000,
+                          size_bytes=len(message.raw))
+        return message
 
     def _fetch_uid(self, folder: str, uid: int, expected_uidvalidity: int) -> FetchedMail:
         status, _data = self._select(folder)
@@ -609,11 +613,13 @@ class ImapReader:
         result = []
         for token in selected:
             uid = int(token)
+            started = time.perf_counter()
             status, body = self._uid("fetch", token, "(BODY.PEEK[] INTERNALDATE)")
             if status != "OK": raise RuntimeError(f"IMAP-Abruf fehlgeschlagen: UID {uid}")
             result.append(_fetched_mail(folder, uidvalidity, uid, body, self.account_id))
             self.logger.event("INFO", "imap", "message_fetched", folder=folder, uid=uid,
-                              batch_index=len(result), batch_count=len(selected))
+                              batch_index=len(result), batch_count=len(selected), size_bytes=len(result[-1].raw),
+                              duration_ms=(time.perf_counter() - started) * 1000)
         return result
 
     def close(self) -> None:

@@ -7,6 +7,7 @@ from urllib.parse import parse_qs
 from ..i18n import tr
 from .auth import WebSession
 from .banners import digest
+from .efficiency import slow_steps
 from .failure_batch import group_panel
 from .gap_report import report
 from .http import Request, Response
@@ -45,6 +46,8 @@ class ProblemSite:
         if show_groups:
             parts.append(group_panel(queries.failure_groups(), queries.mailboxes, site.configured_timezone))
         if not selected:
+            if site.archive.metrics:
+                parts.extend(slow_steps(site.archive.metrics.stages.records(), set(site.documents.permitted())))
             cfg = site.archive.configuration
             if cfg:
                 parts.append(technical(tr("Verarbeitungslücken"), report(cfg.active, site.views.store, True)))

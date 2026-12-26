@@ -55,3 +55,27 @@ def test_spike(tmp_path):
     ledger2.begin("b", "summary", Purpose.CUSTOMER, valuation())
     ledger2.settle("b", 0.05)
     assert "geändert" not in efficiency.warning(ledger2.attempts() + ledger.attempts()[1:], NOW, None)
+
+
+def test_slow_steps(web, tmp_path):
+    from mailhelp.support.metrics import MetricsRecorder, MetricsSettings
+
+    metrics = MetricsRecorder(tmp_path / "metrics.jsonl", MetricsSettings())
+    web.site.archive.metrics = metrics
+    metrics.observe("command_finished", {"queue_wait_ms": 10})
+    metrics.observe("uid_loaded", {"duration_ms": 50, "size_bytes": 2000000})
+    metrics.observe("write_checked", {"duration_ms": 12})
+    assert {r["stage"] for r in metrics.stages.records()} == {"queue.small", "fetch.large", "provider_check.small"}
+    rows = []
+    for i in range(11):
+        rows.append(dict(started_at=str(NOW + timedelta(seconds=i)), stage="summary", mail_id=mail_id(1),
+                         outcome="completed", llm_ms=300 if i < 8 else 2400, parts={"anhaenge": 8}))
+        rows.append({**rows[-1], "stage": "fetch.small", "duration_ms": 42, "llm_ms": 0})
+    assert not efficiency.slow_steps(rows, set())
+    assert not efficiency.slow_steps(rows[:-2], {mail_id(1)})
+    metrics.stages.records = lambda: rows
+    text = web.browser.request("GET", "/probleme").body.decode()
+    assert "Drei langsame Fälle in Folge" in text and "KI-Verarbeitung" in text
+    assert len(efficiency.slow_steps(rows, {mail_id(1)})) == 1
+    rows.append({**rows[-2], "llm_ms": 80})
+    assert not efficiency.slow_steps(rows, {mail_id(1)})

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.10.2 – AP 84 – Langsame Verarbeitung erkennen
+
+- Die Problemübersicht meldet wiederholt langsame technische Schritte getrennt und ohne Wartezeiten auf Freigaben.
+
 ## 10.10.1 – AP 82 – Verbrauchsspitzen melden
 
 - Die Verbrauchsseite vergleicht Tagespunkte und Aufrufzahlen mit den sieben Vortagen und dem optionalen Tageswert.

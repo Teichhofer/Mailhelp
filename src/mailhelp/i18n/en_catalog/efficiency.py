@@ -4,5 +4,11 @@ CATALOG = {
     "Warnschwelle": "Warning threshold",
     "Median der sieben Vortage": "Median of the previous seven days",
     "Punktebewertung geändert": "Point valuation changed",
-    "Aufrufe": "Calls"
+    "Aufrufe": "Calls",
+    "Drei langsame Fälle in Folge": "Three consecutive slow cases",
+    "Anbieterabgleich": "Provider verification",
+    "Anhangsextraktion": "Attachment extraction",
+    "KI-Verarbeitung": "AI processing",
+    "Mailabruf": "Mail retrieval",
+    "Warteschlange": "Queue"
 }

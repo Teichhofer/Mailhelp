@@ -262,6 +262,16 @@ class MetricsRecorder:
             self._track_call(event, context)
         if self.settings.enabled and event == "stage_finished":
             self._track_stage(context)
+        if self.settings.enabled:
+            stage = {"write_checked": "provider_check", "command_finished": "queue",
+                     "uid_loaded": "fetch", "message_fetched": "fetch"}.get(event)
+            duration = context.get("queue_wait_ms" if stage == "queue" else "duration_ms")
+            if stage and isinstance(duration, (int, float)):
+                size = int(context.get("size_bytes", 0))
+                bucket = "large" if size >= 1_000_000 else "small"
+                self.stages.finish({"stage": stage + "." + bucket, "mail_id": context.get("mail_id"),
+                                    "started_wall": time.time() - duration / 1000,
+                                    "duration_ms": duration, "outcome": "completed"}, self.run_id, self.mode, 0)
 
     def _track_stage(self, context: dict) -> None:
         """6.1.6: one journal line per step; AI calls of the same mail within the step count as its AI share."""

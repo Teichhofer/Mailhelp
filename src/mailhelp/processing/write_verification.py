@@ -14,6 +14,8 @@ unverified and never leads to a second write.
 """
 from __future__ import annotations
 
+import time
+
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -197,14 +199,17 @@ class WriteVerifications:
             self._active.add(record.id)
         try:
             # The read runs outside every state lock; only the result is saved under it.
-            record = self._save(self._attempt(record, reader))
+            started = time.perf_counter()
+            checked = self._attempt(record, reader)
+            elapsed = (time.perf_counter() - started) * 1000
+            record = self._save(checked)
         finally:
             with self._guard:
                 self._active.discard(record.id)
         self.logger.event("INFO", "verification", "write_checked", mail_id=record.mail_id,
                           proposal_id=record.proposal_id, version=record.proposal_version,
                           attempt=record.attempts, state=record.state.value, error=record.last_error,
-                          fields=sorted(record.differences))
+                          duration_ms=elapsed, fields=sorted(record.differences))
         if record.state == VerificationState.VERIFIED:
             return self._apply(proposal, record, persist), record
         return proposal, record

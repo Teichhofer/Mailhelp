@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 from datetime import datetime
 from statistics import median
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..domain.mail import MailState
 from ..i18n import tr
@@ -98,3 +98,29 @@ def warning(attempts: list[Attempt], today: datetime, limit: float | None) -> st
         if revisions[0] != set.union(*(revisions[i] for i in range(1, 8))):
             body += " · " + tr("Punktebewertung geändert")
     return f'<p role="status">{body} · {e(", ".join(steps))}</p>'
+
+
+def slow_steps(records: list[dict[str, Any]], allowed: set[str]) -> list[str]:
+    groups: dict[tuple[str, str], list[tuple[str, float]]] = defaultdict(list)
+    for row in sorted(records, key=lambda r: r["started_at"]):
+        stage = row["stage"]
+        if stage == "total" or row["outcome"] != "completed" or (row["mail_id"] and row["mail_id"] not in allowed):
+            continue
+        category = stage.partition(".")[0]
+        if category in {"provider_check", "fetch", "queue"}:
+            groups[category, stage].append((row["started_at"], row["duration_ms"]))
+        for key, duration in (("ai", row["llm_ms"]), ("attachments", row["parts"].get("anhaenge"))):
+            if duration:
+                groups[key, stage].append((row["started_at"], duration))
+    labels = {"ai": tr("KI-Verarbeitung"), "attachments": tr("Anhangsextraktion"),
+              "provider_check": tr("Anbieterabgleich"), "fetch": tr("Mailabruf"), "queue": tr("Warteschlange")}
+    notices = []
+    for (kind, step), samples in groups.items():
+        if len(samples) < 11:
+            continue
+        base = median(ms for _, ms in samples[-23:-3])
+        if min(ms for _, ms in samples[-3:]) >= max(1000, base * 2):
+            notices.append(f'<p class="card">{tr("Drei langsame Fälle in Folge")} · {labels[kind]} '
+                           f'({e(step)}) · {e(samples[-3][0])} – {e(samples[-1][0])} · '
+                           f'{min(ms for _, ms in samples[-3:]):.0f} ms / {base:.0f} ms</p>')
+    return notices
