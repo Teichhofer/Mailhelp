@@ -15,3 +15,20 @@ Wartende Webaktionen vor Ausführung erneut prüfen. Ein früher heruntergeladen
 Die Prüfung in `tests/web/test_customer_11.py` kombiniert zwei getrennte Datenspeicher mit einer Einladung,
 einer gespeicherten Suche und einem bei Widerruf noch offenen Download. Die Tests in
 `tests/web/test_customer_invitations_96.py` prüfen Ablauf, Parallelzugriff und Wiederholung.
+
+## Wiederanlauf zweier Instanzen
+
+Die Probe in `tests/release/test_recovery_11.py` sichert zwei geschlossene synthetische
+Datenverzeichnisse getrennt und prüft neue Arbeitskopien. Maßgeblich für den Server bleiben
+[Serverhandbuch](Serverhandbuch.md) und [Vorlagen](../ops/server/). Keine Änderung am Server.
+
+| Daten | Sicherung und Diagnose | Wiederanlauf und Rückkehr |
+| --- | --- | --- |
+| Mail, Vorschlag, Vorgang, Projekt, Kontext, Wiedervorlage, Entwurf und Warteschlange | JSON je Instanz bei gestopptem Dienst samt Versionen und Schreibnachweisen sichern | Bindung und Version prüfen. Unklare Resultate zuerst beim Anbieter abgleichen. |
+| Ansichten, Suchen, Dokumententscheidungen und Originale | `web-personal-views.json`, `web-documents.json` und Anhangsspeicher gemeinsam sichern | Rechte und Prüfsummen prüfen. Suchindizes aus erlaubten Quellen neu aufbauen. |
+| Sitzungen und Einladungen | Geschützt je Instanz sichern. Schlüssel getrennt halten. | Vor Freigabe widerrufene Rechte erneut sperren, abgelaufene Einladung verwerfen. |
+| Verbrauch, Bewertungsstände und Messdaten | Journal und Einstellungen getrennt von rotierenden Diagnoselogs sichern | Punkte mit Originalbewertung vergleichen. Bei Rückkehr auf alte Leser kompatible Messjournale wiederherstellen. |
+| Exportanforderungen und Zwischenspeicher | Nur Arbeitsspeicher. Kein serverseitiges ZIP. | Nach Neustart neu anfordern. Bei Sperre Dienst isolieren und aktive Sitzungen entziehen. |
+
+Bei Abweichung die Instanz offline lassen, Original und Sicherung unverändert halten und in einer
+weiteren Kopie prüfen. Die Betriebsprobe ersetzt keinen produktiven Wiederanlauf.

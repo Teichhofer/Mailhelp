@@ -1,5 +1,9 @@
 # Änderungen
 
+## 10.11.1 – AP B2 – Getrennte Wiederherstellung erproben
+
+- Die Betriebsprobe vergleicht Warteschlangen, Wiedervorlagen, Rechte und Verbrauch nach einem simulierten Ausfall beider Instanzen.
+
 ## 10.11.0 – AP B1 – Kundenrechte und Kontowechsel prüfen
 
 - Eine neue Abnahme verbindet Einladung, gespeicherte Suche, ZIP-Export und Sitzungsentzug mit einer zweiten Instanz.
