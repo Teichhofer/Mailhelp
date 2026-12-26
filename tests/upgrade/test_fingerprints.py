@@ -11,6 +11,7 @@ from mailhelp.domain.mail import MailState
 from mailhelp.domain.relevance import RelevanceDialog
 from mailhelp.llm.fingerprints import (
     adopt_legacy_configuration,
+    analysis_settings,
     config_fingerprint,
     legacy_fingerprints,
     legacy_policies,
@@ -39,7 +40,7 @@ def before_2_0(dump: dict, settings) -> dict:
     dump.pop("llm", None)
     # 4.8: auto_draft did not exist before 2.0 either.
     for name in ("push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info", "activity_report",
-                 "notifications", "target_profiles", "language", "hosted_auth", "demo_analytics"):
+                 "notifications", "target_profiles", "language", "hosted_auth", "demo_analytics", "follow_ups"):
         dump.pop(name, None)
     dump["imap"].pop("drafts_folder")
     dump.get("retention", {}).pop("activity_report_days", None)
@@ -88,6 +89,9 @@ def fingerprint_1_1(settings, prompts, topics) -> str:
     lambda s: setattr(s.retries, "revision_attempts", 1),
     lambda s: setattr(s.vision, "enabled", False),
     lambda s: setattr(s.vision, "max_images_per_mail", 1),
+    # Regression 11.0.1: another reminder time held back every unfinished mail.
+    lambda s: setattr(s.follow_ups, "enabled", True),
+    lambda s: setattr(s.follow_ups, "mail_normal", ["3d@08:00"]),
 ])
 def test_operational_settings_do_not_change_the_fingerprint(tmp_path, change):
     settings, prompts = app_settings(tmp_path), prompt_config()
@@ -104,6 +108,36 @@ def test_analysis_settings_still_change_the_fingerprint(tmp_path):
     assert config_fingerprint(settings, prompts, [*TOPICS, Topic(id="x", name="X", enabled=True,
                                                                 description="x")]) != config_fingerprint(
         settings, prompts, TOPICS)
+
+
+def test_a_new_settings_section_is_part_of_the_analysis_only_by_decision(tmp_path):
+    """Regression 11.0.1: 10.2 added follow_ups, and the upgrade from 10.0 took every mail for changed.
+
+    A section missing here needs an entry in EXPERIENCE unless it really changes how a mail is analysed.
+    """
+    assert set(analysis_settings(app_settings(tmp_path))) == {
+        "data_directory", "help_chat", "limits", "reanalysis", "telegram", "test_mode", "timezone",
+        "write_verification"}
+
+
+def test_a_mail_waiting_under_10_2_to_11_0_0_continues(tmp_path):
+    """11.0.1: those releases hashed the reminder rules; their unfinished mails and topic policies stay valid."""
+    settings, prompts = app_settings(tmp_path), prompt_config()
+
+    def digest(*rest) -> str:
+        former = {**analysis_settings(settings), "follow_ups": settings.follow_ups.model_dump(mode="json")}
+        return hashlib.sha256(json.dumps([former, prompts.model_dump(), *rest], sort_keys=True).encode()).hexdigest()
+
+    old, policy, mailbox = digest([topic.model_dump(exclude_none=True) for topic in TOPICS]), digest(), "b" * 64
+    with JsonStore(tmp_path / "data") as store:
+        run = orchestrator(store, settings, prompts)
+        # The record of a mailbox with its own topics carries only the former policy.
+        store.save(f"processing-topics-{mailbox}", {"schema_version": 1, "policy": policy,
+                                                    "topics": [topic.model_dump() for topic in TOPICS]})
+        assert not run.accepts_configuration(old) and not run.accepts_configuration(mailbox)
+        adopt_legacy_configuration(store, run.config_fingerprint, legacy_fingerprints(settings, prompts, TOPICS),
+                                   run.topic_policy, legacy_policies(settings, prompts), TOPICS)
+        assert run.accepts_configuration(old) and run.accepts_configuration(mailbox)
 
 
 def fingerprint_1_3(settings, prompts, topics) -> str:
@@ -154,7 +188,7 @@ def test_a_mail_waiting_under_1_1_continues_after_the_upgrade(tmp_path):
         added = adopt_legacy_configuration(store, run.config_fingerprint,
                                            legacy_fingerprints(settings, prompts, TOPICS), run.topic_policy,
                                            legacy_policies(settings, prompts), TOPICS)
-        assert added == 4
+        assert added == 5
         assert run.accepts_configuration(old) and run.topics_for(old) == TOPICS
         # A second start registers nothing again.
         assert adopt_legacy_configuration(store, run.config_fingerprint,
@@ -194,7 +228,7 @@ def fingerprint_3_0(settings, prompts, topics) -> str:
     operational = {"web", "metrics", "retention", "logging", "learning", "poll_interval_seconds", "timeouts",
                    "retries", "vision", "attachments", "push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info",
                    "activity_report", "notifications", "event_defaults", "proposal_reconciliation", "target_profiles",
-                   "iserv", "language", "hosted_auth", "demo_analytics"}
+                   "iserv", "language", "hosted_auth", "demo_analytics", "follow_ups"}
     dump = settings.model_dump(mode="json", exclude=operational)
     dump.pop("llm", None)
     dump["imap"] = imap_before_3_1(settings)
@@ -242,7 +276,7 @@ def configuration_3_1(settings, prompts):
     excluded = {"web", "metrics", "retention", "logging", "learning", "poll_interval_seconds", "timeouts",
                 "retries", "vision", "attachments", "push", "daily_briefing", "smart_reply", "auto_draft", "drafts", "briefings", "personal_info",
                 "activity_report", "notifications", "event_defaults", "proposal_reconciliation", "target_profiles",
-                "imap", "iserv", "language", "hosted_auth", "demo_analytics"}
+                "imap", "iserv", "language", "hosted_auth", "demo_analytics", "follow_ups"}
     dump = settings.model_dump(mode="json", exclude=excluded)
     dump.pop("llm", None)
     dump["telegram"].pop("enabled")

@@ -20,7 +20,9 @@ EXPERIENCE = frozenset({"push", "daily_briefing", "smart_reply", "auto_draft", "
                         # 7.5: the interface language never changes an analysis.
                         "language",
                         # 8.0: how a Google access is obtained never changes an analysis.
-                        "hosted_auth", "demo_analytics"})
+                        "hosted_auth", "demo_analytics",
+                        # 11.0.1: lead times of reminders never change an analysis.
+                        "follow_ups"})
 EXPERIENCE_FIELDS = (("imap", "drafts_folder"), ("telegram", "enabled"), ("retention", "activity_report_days"),
                      # 3.5.3: learning records of manual decisions.
                      ("retention", "decision_learning_days"), ("learning", "decision_llm_content"),
@@ -108,13 +110,19 @@ def proposal_match_policy(prompts: PromptConfig) -> str:
     return _hash([prompts.defaults, step.model_dump() if step is not None else None])
 
 
-def legacy_fingerprints(settings: Settings, prompts: PromptConfig, topics: list[Topic]) -> set[str]:
-    """Fingerprints that releases through 3.1 computed for this same configuration.
+def _with_follow_ups(settings: Settings) -> dict[str, Any]:
+    """The analysis settings as 10.2 through 11.0.0 hashed them, with the reminder rules by mistake."""
+    return {**analysis_settings(settings), "follow_ups": settings.follow_ups.model_dump(mode="json")}
 
-    Without mailbox 1 only the 3.1 fingerprint can be reconstructed.
+
+def legacy_fingerprints(settings: Settings, prompts: PromptConfig, topics: list[Topic]) -> set[str]:
+    """Fingerprints that releases through 3.1 and 10.2 to 11.0.0 computed for this same configuration.
+
+    Without mailbox 1 those of 3.0 and earlier cannot be reconstructed.
     """
     rest = [analysis_prompts(prompts), [topic.model_dump(exclude_none=True) for topic in topics]]
-    former = {_hash([_settings(settings, set(OPERATIONAL | PREPARATION)), *rest])}
+    former = {_hash([_settings(settings, set(OPERATIONAL | PREPARATION)), *rest]),
+              _hash([_with_follow_ups(settings), *rest])}
     if _imap_before_3_1(settings) is None:
         return former
     beta = _settings(settings, {"web", *PREPARATION})
@@ -127,8 +135,9 @@ def legacy_fingerprints(settings: Settings, prompts: PromptConfig, topics: list[
 
 
 def legacy_policies(settings: Settings, prompts: PromptConfig) -> set[str]:
-    """Topic policies written by the 1.2 beta and by 1.2 through 3.1."""
-    former = {_hash([_settings(settings, set(OPERATIONAL | PREPARATION)), analysis_prompts(prompts)])}
+    """Topic policies written by the 1.2 beta, by 1.2 through 3.1 and by 10.2 through 11.0.0."""
+    former = {_hash([_settings(settings, set(OPERATIONAL | PREPARATION)), analysis_prompts(prompts)]),
+              _hash([_with_follow_ups(settings), analysis_prompts(prompts)])}
     if _imap_before_3_1(settings) is None:
         return former
     return former | {

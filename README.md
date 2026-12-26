@@ -13,9 +13,9 @@ Die Anwendung läuft lokal unter Windows 11 oder als Docker-Dienst unter Linux.
 Für die KI-Auswertung verwendet sie OpenRouter; ein experimenteller Betrieb mit
 einem lokalen Ollama-Server ist ebenfalls verfügbar.
 
-**Version:** 11.0.0 · **Python:** 3.12.x · **Lizenz:** MIT
+**Version:** 11.0.1 · **Python:** 3.12.x · **Lizenz:** MIT
 
-**[Version 11.0](docs/Release-11.0.md)** · Gesamtabnahme von 38 Funktionen seit 10.0, mit Upgradeprobe, Grenzen und Rückkehrverfahren.
+**[Version 11.0](docs/Release-11.0.md)** · Gesamtabnahme von 38 Funktionen seit 10.0, mit Upgradeprobe, Grenzen und Rückkehrverfahren. 11.0.1 führt offene Mails nach dem Update von 10.0 bis 10.1 ohne Unterbrechung weiter.
 
 **[Version 10.11](docs/Release-10.11.md)** · Kundenrechte, getrennte Wiederherstellung zweier Instanzen und Upgrade geprüft. Mails, Dokumente und Suchtreffer erscheinen nur, solange ihr Postfach oder IServ-Konto eingerichtet ist.
 

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 11.0.1 – Offene Mails nach dem Update weiterführen
+
+- Die Vorlaufzeiten für Wiedervorlagen (seit 10.2) zählten irrtümlich zur Auswertungskonfiguration. Nach einem Update von 10.1 oder älter und nach jeder Änderung dieser Zeiten blieben nicht abgeschlossene Mails mit dem Hinweis auf eine geänderte Konfiguration liegen. Beides ist behoben; Mails aus 10.2 bis 11.0.0 laufen ebenfalls weiter.
+
 ## 11.0.0 – AP R3 – Mailhelp 11.0 freigeben
 
 - Mailhelp 11.0 bündelt 38 Funktionen für Störungsanzeige, Wiedervorlage, Mailverläufe, Vorgänge, Kalender, Suche, Dokumente, Datenschutz und Kosten. Der [Releasebericht](docs/Release-11.0.md) enthält Abnahme, Upgrade, Grenzen und Rückkehrverfahren.

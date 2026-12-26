@@ -6422,3 +6422,9 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 - Abschluss der Reihen 10.1 bis 10.11 ohne neue Funktion, neues Datenformat oder neue Schreibrechte.
 - Der [Releasebericht](docs/Release-11.0.md) ordnet 38 Funktionen ihren Commits und Tests zu und enthält Prüfläufe,
   Grenzen und Rückkehrweg. Die Datenschutzerklärung nennt die ab 10.7 gespeicherten Daten.
+
+## 11.0.1 – Offene Mails nach dem Update weiterführen
+
+- `follow_ups` gehört nicht zum Fingerabdruck der Auswertung. Ein neuer Einstellungsabschnitt zählt nur dazu, wenn er die
+  Analyse einer Mail ändert; `tests/upgrade/test_fingerprints.py` verlangt dafür eine ausdrückliche Entscheidung.
+- Fingerabdrücke und Themenstände aus 10.2 bis 11.0.0 werden beim Start übernommen.

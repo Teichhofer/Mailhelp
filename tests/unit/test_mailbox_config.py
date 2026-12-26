@@ -151,11 +151,11 @@ def test_mailboxes_are_operational_for_the_fingerprint(tmp_path):
     assert fingerprints(changed)[2] != fingerprints(former(tmp_path))[2]
 
 
-def test_without_mailbox_1_only_the_3_1_fingerprint_exists(tmp_path):
+def test_without_mailbox_1_only_the_3_1_and_10_2_fingerprints_exist(tmp_path):
     cfg = mailboxes(tmp_path, {"id": 2, **FORMER})
     current, policy, legacy, policies = fingerprints(cfg)
     assert (current, policy) == fingerprints(former(tmp_path))[:2]
-    assert len(legacy) == len(policies) == 1
+    assert len(legacy) == len(policies) == 2
     assert legacy <= fingerprints(former(tmp_path))[2]
     assert policies <= fingerprints(former(tmp_path))[3]
 
