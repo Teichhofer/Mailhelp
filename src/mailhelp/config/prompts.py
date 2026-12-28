@@ -134,8 +134,11 @@ class LlmRoute(ConfigModel):
         return checked_parameters(value, "Unbekannte oder reservierte Request-Schlüssel")
 
 class OutputTokenRetry(ConfigModel):
-    """A deliberately smaller, stage-specific request after truncated output."""
-    system_prompt: str = Field(min_length=1)
+    """One changed request after truncated output: a shorter prompt, a larger ``max_tokens`` or both.
+
+    11.0.3: without ``system_prompt`` the same request is repeated with a larger output budget only.
+    """
+    system_prompt: str | None = Field(default=None, min_length=1)
     parameters: dict[str, Any] = Field(default_factory=dict)
     # Only proposal revisions need to select writable fields.  Other stages can
     # use the generic prompt/parameter fallback without inventing revision data.
@@ -145,6 +148,12 @@ class OutputTokenRetry(ConfigModel):
     @classmethod
     def safe_parameters(cls, value: dict[str, Any]) -> dict[str, Any]:
         return checked_parameters(value, "Unbekannte Retry-Parameter")
+
+    @model_validator(mode="after")
+    def changed_request(self) -> OutputTokenRetry:
+        if self.system_prompt is None and type(self.parameters.get("max_tokens")) is not int:
+            raise ValueError("output_token_retry benötigt system_prompt oder ein ganzzahliges max_tokens")
+        return self
 
 # Context window of the experimental local mode. It matches the instance that
 # is preloaded on the Ollama server; any other value makes Ollama reload the

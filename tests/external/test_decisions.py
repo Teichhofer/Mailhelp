@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_distributed_templates_match_and_configuration_is_closed(tmp_path):
     config = prompts()
-    assert config.model == "typesafe/jev-1.13"
+    assert config.model == "typesafe/jev-1.16"
     assert (ROOT / "decisions_prompts.yaml").read_bytes() == (
         ROOT / "src/mailhelp/defaults/decisions_prompts.yaml").read_bytes()
     bad = tmp_path / "bad.yaml"
@@ -204,7 +204,7 @@ def test_decision_analyzer_multilabel_disabled_topics_and_route_validation():
         choices["action_state"] = "none"
         with pytest.raises(ValidationError):
             analyzer.action_route({})
-        assert all(data["model"] == "typesafe/jev-1.13" for data in calls)
+        assert all(data["model"] == "typesafe/jev-1.16" for data in calls)
     finally:
         client.close()
 

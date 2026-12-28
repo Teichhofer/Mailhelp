@@ -42,7 +42,7 @@ demo_profiles:
     summary_language_from: auf Deutsch zusammen
     summary_language_to: in English zusammen
 defaults:
-  model: deepseek/deepseek-v4.1-flash
+  model: deepseek/deepseek-v4.1-flash-1214
   parameters:
     temperature: 0.2
     max_tokens: 2000
@@ -246,6 +246,9 @@ prompts:
         JSON-Format.
   summary:
     parameters: {temperature: 0.0, max_tokens: 6000}
+    # 11.0.3: nur nach einem Abbruch am Ausgabelimit folgt einmal dieselbe Anfrage mit größerem Budget.
+    output_token_retry:
+      parameters: {max_tokens: 10000}
     system_prompt: |
       Offensichtliche Spam- und Phishing-Köder sind keine persönliche Aufgabe.
       Empfiehl nie, verdächtige Links zu öffnen, Zugangsdaten preiszugeben oder

@@ -73,7 +73,7 @@ def test_paired_full_pipeline_raw_reports_unique_selection_and_no_state_writes(t
     assert report["ollama"]["model"] == LOCAL.model
     assert report["timeouts"]["ollama"]["timeout_seconds"] == 1800
     assert report["requested_mail_count"] == report["selected_mail_count"] == 2
-    assert report["decisions_prompts"]["model"] == "typesafe/jev-1.13"
+    assert report["decisions_prompts"]["model"] == "typesafe/jev-1.16"
     assert [record["uid"] for record in report["mails"]] == [2, 1]
     assert [record["folder"] for record in report["mails"]] == ["INBOX", "INBOX"]
     for record in report["mails"]:

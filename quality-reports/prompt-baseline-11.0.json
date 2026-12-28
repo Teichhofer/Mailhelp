@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "model_approved_baseline",
+  "contract_version": 5,
+  "created": "2026-12-28",
+  "model_quality_proven": true,
+  "fingerprints": {
+    "prompts.yaml": "34be82d057b54852f8acc46a0be7703f0f10e5a9c000adc508af8aa8a4aad3f3",
+    "topics.yaml": "dcd2e16437ee9aaec2a55ea6cbe0959fe1d96c2ec05bcf04e8247223ec38dfda",
+    "decisions_prompts.yaml": "0dda01f7a7111694183b2ce85795da55e6a1b89109b3700e842d67b24a755992",
+    "tests/fixtures/mail_corpus_v3/corpus.json": "aa35b176ca3f8648e5338f9b92c88c3e4ff0bfd11c3db94442baefe436831252",
+    "tests/fixtures/mail_corpus_v5/corpus.json": "eb386c63c79f21251f207d4b63a75ce0c1bbd2905daa72fec70882200daab515"
+  },
+  "quality_baseline": "quality-reports/baseline-8.9.json",
+  "evaluation": {
+    "before": "quality-reports/v5-before-metrics-2026-12-28.json",
+    "after": "quality-reports/v5-after-metrics-2026-12-28.json",
+    "after_run": "quality-reports/v5-after-2026-12-28.json",
+    "before_run": "quality-reports/v5-before-2026-12-28.json",
+    "failed_after_runs": []
+  },
+  "approved": {
+    "by": "Betreiber",
+    "date": "2026-12-28",
+    "basis": "Freigabe im Chat am 28.12.2026 (\"ja mach das\") für DeepSeek V4.1 Flash 1214 und Jev 1.16 nach einem Modellvergleich mit synthetischen Mails; größeres Ausgabelimit der Zusammenfassung auf Anweisung nur in der Wiederholung nach einem Abbruch am Limit. Qualitätsgate nach Bewertungsvertrag 5 im ersten Nachher-Lauf bestanden. Bekannte Abweichung: Jev 1.16 vergibt häufiger ein zusätzliches Thema (Relevanzstufe 58 statt 63 von 68 Fällen), keine Aktion geht dadurch verloren."
+  },
+  "predecessor": "quality-reports/prompt-baseline-9.11.json"
+}

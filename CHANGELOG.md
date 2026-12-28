@@ -1,5 +1,12 @@
 # Änderungen
 
+## 11.0.3 – Neue KI-Modelle und mehr Platz nach abgebrochenen Zusammenfassungen
+
+- Standardmodell ist `deepseek/deepseek-v4.1-flash-1214` (Fassung vom 14.12.2026), für die Relevanz `typesafe/jev-1.16`. Grundlage ist ein Vergleich mit synthetischen Mails und den Verbrauchszahlen der Produktion ([Releasebericht](docs/Release-11.0.md#1103--modellwechsel)).
+- Bricht eine Zusammenfassung am Ausgabelimit von 6.000 Tokens ab, folgt einmal dieselbe Anfrage mit 10.000 Tokens. Bisher wiederholte Mailhelp sie mit demselben Limit. Alle anderen Anfragen behalten ihr Limit.
+- `output_token_retry` in `prompts.yaml` darf ohne `system_prompt` stehen, wenn es `max_tokens` nennt.
+- Eine eigene `prompts.yaml` oder `decisions_prompts.yaml` übernimmt die neuen Modelle erst nach bewusstem Ersetzen. Mails, deren Verarbeitung beim Wechsel noch läuft, werden zurückgehalten; vor dem Umstellen die Warteschlange leerlaufen lassen.
+
 ## 11.0.2 – Deployment von 11.0.1 dokumentieren
 
 - Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.1 mit Hostupdate, Kernelwechsel, Sicherungen und Rückkehr auf 10.0.0.

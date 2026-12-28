@@ -271,14 +271,18 @@ class ClassifiedRun:
 
     def _provider_failed(self, exc: Exception, route: LlmRoute) -> None:
         """Choose the next attempt after a provider failure, or raise when none is left."""
+        retry = self.prompts.prompts[self.step].output_token_retry
+        payload = self.token_retry_payload
+        if payload is None and retry is not None and retry.system_prompt is None:
+            # 11.0.3: the complete request again; only its output budget grows.
+            payload = self.payload
         if (isinstance(exc, ProviderResponseInvalid)
                 and exc.reason == "output_token_limit"
-                and self.token_retry_payload is not None and not self.token_retry_used):
-            retry = self.prompts.prompts[self.step].output_token_retry
+                and payload is not None and not self.token_retry_used):
             assert retry is not None
             self.token_retry_used = True
-            self.payload = self.token_retry_payload
-            self.prompt = retry.system_prompt
+            self.payload = payload
+            self.prompt = retry.system_prompt or self.prompt
             retry_parameters = {**route.parameters, **retry.parameters}
             # A fallback prompted by an exhausted output budget must never
             # make that same budget smaller.  A concise prompt can reduce

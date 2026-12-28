@@ -52,6 +52,48 @@ nach dem Update liegen geblieben. Fertige Mails waren nicht betroffen. Die Upgra
 Fingerabdrücke verwendet. 11.0.0 wurde deshalb nicht ausgeliefert. Mit 11.0.1 (`528d9793`) sind beide Werte gleich, vier
 Regressionstests in [test_fingerprints.py](../tests/upgrade/test_fingerprints.py) sichern das ab.
 
+## 11.0.3 – Modellwechsel
+
+Anlass waren die Verbrauchszahlen der Produktion vom 7. bis 27. Dezember 2026 (nur inhaltsfreie Messdaten): 29 von 151
+Zusammenfassungen brachen am Ausgabelimit von 6.000 Tokens ab und wurden mit demselben Limit wiederholt. Alle Vergleiche
+liefen mit synthetischen Mails.
+
+**Sprachmodell.** Korpus v5, 68 Mails, je zwei Durchgänge, Stufe Relevanz durch das jeweilige Modell:
+
+| Modell | Mail vollständig richtig (von 136) | Aktion durch „irrelevant“ verloren | USD | Größte Zusammenfassung in Tokens |
+| --- | --- | --- | --- | --- |
+| `deepseek/deepseek-v4.1-flash` (bisher) | 119 | 1 | 0,24 | 2.615 |
+| `deepseek/deepseek-v4.1-flash-1017` | 123 | 0 | 0,18 | 2.044 |
+| **`deepseek/deepseek-v4.1-flash-1214`** | 119 | 0 | 0,13 | 897 |
+| `openai/gpt-6-luna` (nur über Amazon Bedrock) | 111 | 0 | 0,16 | 225 |
+| `anthropic/claude-haiku-5.5` | 97 | 11 | 0,42 | 771 |
+
+**Jev.** 94 Mails aus Korpus und Demo, je zwei Durchgänge, 124 Antworten zu relevanten Mails. Alle Fassungen erkannten
+62 von 62 irrelevanten Antworten:
+
+| Vorgaben | Version | Relevant | Unklar | Fälschlich irrelevant | Zusätzliches Thema |
+| --- | --- | --- | --- | --- | --- |
+| bis 8.9.4 (Serverstand) | 1.13 | 116 | 4 | 4 | 2 |
+| bis 8.9.4 (Serverstand) | 1.16 | 114 | 8 | 2 | 19 |
+| ab 8.9.5 | 1.13 | 110 | 14 | 0 | 10 |
+| **ab 8.9.5** | **1.16** | 111 | 13 | 0 | 20 |
+
+**Freigabelauf** nach [Bewertungsvertrag 5](Bewertungsvertrag-v5.md) mit `mailhelp-evaluate`, je 263 Aufrufe. Das Gate bestand
+im ersten Nachher-Lauf, die Baseline ist `quality-reports/prompt-baseline-11.0.json`:
+
+| | Vorher | Nachher |
+| --- | --- | --- |
+| Aufgaben / Termine erkannt | 20 von 20 / 51 von 51 | 20 von 20 / 51 von 51 |
+| Falsche Termine / falsche Fakten | 2 / 2 | 2 / 0 |
+| Relevanz mit genau passenden Themen | 63 von 68 | 58 von 68 |
+| Ausgabe-Tokens / USD | 124.658 / 0,095 | 75.916 / 0,045 |
+
+Grenzen: Die Testmails sind kürzer als viele echte Mails, kein Vergleichslauf erreichte das Ausgabelimit. Dass Abbrüche
+seltener werden, muss der Betrieb zeigen. Zusammenfassungen wurden auf Daten und Fristen geprüft, nicht auf ihren Stil.
+
+Zur Rückkehr auf 11.0.1 gehört auch die gesicherte `prompts.yaml`: Ältere Versionen lehnen `output_token_retry` ohne
+`system_prompt` beim Start ab.
+
 ## Zuordnung der 38 Funktionen
 
 Jede Zeile nennt einen Funktionscommit und ein Testbeispiel daraus. 10.8 und 10.9 liegen in einem gemeinsamen Commit; die im

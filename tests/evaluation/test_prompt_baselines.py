@@ -68,12 +68,13 @@ def test_regression_new_fingerprints_in_the_historical_baseline_are_refused(tmp_
         prompt_guard.verify_baseline(root)
 
 
-def test_the_repository_selects_the_model_approved_baseline_of_9_11():
-    """9.11.7: the comparison of 19.12.2026 passed the gate; earlier baselines stay pinned in the history."""
+def test_the_repository_selects_the_model_approved_baseline_of_11_0():
+    """11.0.3: the comparison of 28.12.2026 passed the gate; earlier baselines stay pinned in the history."""
     selection = json.loads((ROOT / prompt_guard.ACTIVE).read_text(encoding="utf-8"))
-    assert prompt_guard.active_baseline(ROOT) == "quality-reports/prompt-baseline-9.11.json" == selection["active"]
+    assert prompt_guard.active_baseline(ROOT) == "quality-reports/prompt-baseline-11.0.json" == selection["active"]
     assert prompt_guard.LEGACY in selection["history"]
     assert "quality-reports/prompt-baseline-8.9.json" in selection["history"]
+    assert "quality-reports/prompt-baseline-9.11.json" in selection["history"]
     baseline = json.loads((ROOT / selection["active"]).read_text(encoding="utf-8"))
     assert baseline["kind"] == "model_approved_baseline" and baseline["approved"]["by"]
     prompt_guard.verify_baseline(ROOT)

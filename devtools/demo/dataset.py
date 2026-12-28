@@ -102,7 +102,7 @@ def configuration(directory: Path, api_key: str, locale: Locale = Locale.DE) -> 
             step["system_prompt"] = (step["system_prompt"].replace(
                 profile["summary_language_from"], profile["summary_language_to"])
                 + "\n" + profile["output_instruction"])
-            if "output_token_retry" in step:
+            if "system_prompt" in step.get("output_token_retry", {}):
                 step["output_token_retry"]["system_prompt"] += "\n" + profile["output_instruction"]
         path.write_text(yaml.safe_dump(prompts, allow_unicode=True, sort_keys=False), encoding="utf-8")
     (directory / "topics.yaml").write_text(yaml.safe_dump(

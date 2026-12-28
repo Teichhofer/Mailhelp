@@ -1912,6 +1912,11 @@ Nur `action_router` verwendet `medium`, weil seine Entscheidung bestimmt, ob üb
 ein Vorschlag entsteht (Korpusvergleich: 32/34 statt 30/34 bei gleichen Kosten).
 Wiederholungen nach einem Tokenlimit erhöhen die Stufe nicht, da höheres Reasoning
 das Ausgabebudget zusätzlich belastet.
+`output_token_retry` legt je Schritt genau eine geänderte Anfrage nach
+`output_token_limit` fest: mit eigenem `system_prompt`, größerem `max_tokens` oder
+beidem. Ohne `system_prompt` ist `max_tokens` Pflicht; Prompt und Nutzdaten bleiben
+dann gleich. `summary` nutzt das mit 10.000 statt 6.000 Tokens. Endet auch dieser
+Versuch am Limit, folgt in diesem Durchlauf keine weitere Anfrage.
 Ein Schritt ohne `routes` kann mit `provider_preferences` (geschlossene Teilmenge des
 OpenRouter-Provider-Routings: `order`, `allow_fallbacks`, `require_parameters`,
 `data_collection`, `sort`, `ignore`) feste Provider für seine Standardroute festlegen;
@@ -6432,3 +6437,10 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 ## 11.0.2 – Deployment von 11.0.1 dokumentieren
 
 - Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.
+
+## 11.0.3 – Neue KI-Modelle und mehr Platz nach abgebrochenen Zusammenfassungen
+
+- Standard sind `deepseek/deepseek-v4.1-flash-1214` und für die Relevanz `typesafe/jev-1.16`. Fragen, Themen und
+  Anbieterbindung bleiben gleich. Beide Modelle gehören zum Fingerabdruck der Auswertung.
+- Nur nach einem Abbruch am Ausgabelimit erhält `summary` einmal 10.000 statt 6.000 Tokens.
+- Tests: `tests/services/test_reasoning_budgets.py`; Modellnachweis: `quality-reports/prompt-baseline-11.0.json`.
