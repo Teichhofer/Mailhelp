@@ -41,8 +41,9 @@ Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesser
 | 11.0.1 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.594 bestanden, 1 übersprungen, 58.378 Anweisungen und 16.108 Zweige zu 100 % abgedeckt. Eine fest eingetragene Zahl in `test_service_gaps.py` passte noch nicht zum Fix; nach der Korrektur bestand die Datei einzeln. Vier Lasttests bestanden. Der Test zur Ergebnislatenz lag einmal bei 521 ms und danach dreimal zwischen 421 und 443 ms (Grenze 500 ms). |
 | 11.0.1 | Auswahl unter Linux in Docker ohne Netz, Benutzer `65532` | 316 bestanden |
 | 11.0.1 | `python -m tests.scenarios.upgrade_11` | Alle sechs Wege und Rückkehrproben bestanden |
+| 11.0.3 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.598 bestanden, 1 übersprungen, 58.386 Anweisungen und 16.112 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden, die Ergebnislatenz lag im Median bei 360 ms (Grenze 500 ms). |
 
-Die Browsersuite lief zuletzt mit 11.0.0. 11.0.1 ändert keinen Code der Weboberfläche.
+Die Browsersuite lief zuletzt mit 11.0.0. 11.0.1 und 11.0.3 ändern keinen Code der Weboberfläche.
 
 ## 11.0.1 – Fund vor der Auslieferung
 
@@ -162,11 +163,22 @@ B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `cdeec807`.
 
 ## Ausgelieferter Stand
 
-11.0.1 läuft seit dem 26. Dezember 2026 auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)). R3 ist `6721dbe2`,
-der ausgelieferte Quellstand `528d979332757987bcb524cfaef8cee05c4cb804`. Wheel und sdist entstanden mit
+11.0.3 läuft seit dem 28. Dezember 2026 auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)). Quellstand ist
+`d56c6037e01a9705fdbf379ed218bf7226df1922`, Wheel und sdist entstanden mit `python -m hatchling build` aus dem Git-Archiv
+dieses Commits. SHA-256 der Artefakte:
+
+| Artefakt 11.0.3 | SHA-256 |
+| --- | --- |
+| Wheel | `9df5b610aa50b6ff6e0dfc935661229fa408d54d8036c786f158605791aa6b2a` |
+| sdist | `a4c08c63df487a3524a44caeb638acd9c64a7a402560d8a7a72d39e56d0e418c` |
+| Server-Quellarchiv | `337b9c2702fa71ad40f21d75bd47111597d4756c0885303af08d21179b31efff` |
+| Docker-Image-ID | `40d1d28eaebcf0680e413d7da70f38a18b284c8952979437b4123f82c16d25ed` |
+
+Vorher lief 11.0.1 vom 26. bis 28. Dezember 2026. R3 ist `6721dbe2`,
+der damals ausgelieferte Quellstand `528d979332757987bcb524cfaef8cee05c4cb804`. Wheel und sdist entstanden mit
 `python -m hatchling build` aus dem Git-Archiv dieses Commits. SHA-256 der Artefakte:
 
-| Artefakt | SHA-256 |
+| Artefakt 11.0.1 | SHA-256 |
 | --- | --- |
 | Wheel | `307d456cd88d6db9fd89fdfaa38b646f4a54606435bc8c8ad42d70af7f4c6de5` |
 | sdist | `6d2b36b700c7d02ecea39bddad6b31c18a797e021710f66478f3d563dd9f63ad` |

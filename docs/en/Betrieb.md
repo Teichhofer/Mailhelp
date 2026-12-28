@@ -1,6 +1,23 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 11.0.1 and sign-in service 9.10.10 on 26 Dec 2026.
+Reviewed for Mailhelp 11.0.3 and sign-in service 9.10.10 on 28 Dec 2026.
+
+## Version 11.0.3 with new AI models on 28 Dec 2026 <!-- mailhelp-id:betrieb/version-1103-mit-neuen-ki-modellen-am-28122026 -->
+
+Production, demo and `kunde` switched from 11.0.1 to `mailhelp-production:11.0.3` at about 06:37 UTC
+(commit `d56c6037`). Auth and the landing release stayed unchanged. All three state copies passed, and the services
+were stopped briefly for consistent backups. No host packages were pending and no restart is required.
+The new models change the analysis fingerprint, so the rollout script first confirmed that no mail was in progress.
+**Failed first attempt:** the script aborted after stopping production because it also read files that are not mails.
+Production was down for about one minute and was restarted unchanged on 11.0.1. The corrected script then succeeded.
+Production's `prompts.yaml` and `decisions_prompts.yaml` were replaced with the templates from `d56c6037`; the previous
+files are kept as `*.before-11.0.3`. Ten HTTPS checks and all five production self-tests passed, and no container
+restarted unexpectedly. Logs showed no warnings or errors up to 06:41 UTC. No new mail had arrived by then, so the new
+models had not yet been used on the server. See `/opt/mailhelp/uploads/deployment-1103-result.json`.
+Each backup group keeps the 11.0.3, 11.0.1 and 10.0.0 sets; all 15 archives passed checksum and readability checks, and
+the 9.12.4 sets were removed. To roll back, stop processing while no mail is in progress and preserve current state.
+Restore both `*.before-11.0.3` files (owner 65532, mode 0600), because 11.0.1 rejects the new `prompts.yaml`. Use the
+Compose files from `11.0.3-20261228T063409Z`, start the 11.0.1 image and repeat the checks.
 
 ## Version 11.0.1 with a new kernel on 26 Dec 2026 <!-- mailhelp-id:betrieb/version-1101-mit-kernelwechsel-am-26122026 -->
 

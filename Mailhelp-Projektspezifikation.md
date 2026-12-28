@@ -6444,3 +6444,7 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
   Anbieterbindung bleiben gleich. Beide Modelle gehören zum Fingerabdruck der Auswertung.
 - Nur nach einem Abbruch am Ausgabelimit erhält `summary` einmal 10.000 statt 6.000 Tokens.
 - Tests: `tests/services/test_reasoning_budgets.py`; Modellnachweis: `quality-reports/prompt-baseline-11.0.json`.
+
+## 11.0.4 – Deployment von 11.0.3 dokumentieren
+
+- Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.

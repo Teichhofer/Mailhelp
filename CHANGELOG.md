@@ -1,5 +1,9 @@
 # Änderungen
 
+## 11.0.4 – Deployment von 11.0.3 dokumentieren
+
+- Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.3 mit neuen Promptdateien, dem abgebrochenen ersten Versuch, Sicherungen und Rückkehr auf 11.0.1.
+
 ## 11.0.3 – Neue KI-Modelle und mehr Platz nach abgebrochenen Zusammenfassungen
 
 - Standardmodell ist `deepseek/deepseek-v4.1-flash-1214` (Fassung vom 14.12.2026), für die Relevanz `typesafe/jev-1.16`. Grundlage ist ein Vergleich mit synthetischen Mails und den Verbrauchszahlen der Produktion ([Releasebericht](docs/Release-11.0.md#1103--modellwechsel)).

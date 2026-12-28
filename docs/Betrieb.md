@@ -1,6 +1,40 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 11.0.1 und Anmeldedienst 9.10.10 am 26.12.2026.
+Geprüft für Mailhelp 11.0.3 und Anmeldedienst 9.10.10 am 28.12.2026.
+
+## Version 11.0.3 mit neuen KI-Modellen am 28.12.2026
+
+Produktion, Demo und `kunde` laufen seit etwa 06:37 UTC auf `mailhelp-production:11.0.3`.
+Quellstand `d56c6037`, Image und Paketprüfsummen im [Releasebericht](Release-11.0.md).
+Auth bleibt auf `inboxstride-auth:9.10.10-2649cab`, die Landingpage auf `20261219T165512Z-d1ae72c`
+(mit `python -m devtools.landing_release compare` abgeglichen).
+
+1. Unter `/opt/mailhelp/uploads/stage1103` prüfte `build_remote.py` das Git-Archiv gegen `../candidate-1103.json`, baute
+   das Image und las die Konfiguration ohne Netz mit alten und neuen Promptdateien. Kopien von 9.524, 3 und 6
+   JSON-Dateien waren lesbar.
+2. `backup_remote.py` sicherte bei kurz gestoppten Diensten die Daten und Compose-Dateien aller vier Container.
+   `apt-get update` und `apt-get upgrade -y` fanden kein offenes Paket (`/opt/mailhelp/uploads/apt-1103.log`).
+   Kernel `7.0.0-56-generic`, keine Neustartanforderung, nginx läuft mit `/usr/sbin/nginx`.
+3. Die neuen Modelle ändern den Fingerabdruck der Auswertung. Offene Mails würden deshalb zurückgehalten. Das
+   Rolloutskript prüfte vor dem Wechsel, dass keine Mail in Arbeit war.
+4. **Fehlgeschlagener erster Versuch:** `rollout_remote.py` brach nach dem Stopp der Produktion ab, weil seine Suche auch
+   Dateien erfasste, die keine Mails sind. Die Produktion stand etwa eine Minute und wurde unverändert mit 11.0.1 wieder
+   gestartet. Danach las das Skript nur noch Maildateien und startete den Dienst bei einem Abbruch selbst.
+5. Der zweite Versuch gelang. In `/opt/mailhelp/runtime` ersetzte er `prompts.yaml` und `decisions_prompts.yaml` durch
+   die Vorlagen aus `d56c6037`. Die Vorgänger liegen als `prompts.yaml.before-11.0.3` und
+   `decisions_prompts.yaml.before-11.0.3` daneben. Demo und `kunde` nutzen die Vorlagen des Images.
+6. Zehn HTTPS-Prüfungen und in Produktion alle fünf Selbsttests bestanden, kein Container startete neu. Nachweis in
+   `/opt/mailhelp/uploads/deployment-1103-result.json`. Bis 06:41 UTC keine Warnung und kein Fehler in den Protokollen
+   von Produktion und `kunde`. Eine neue Mail war bis dahin nicht eingegangen, die neuen Modelle waren auf dem Server
+   also noch nicht im Einsatz.
+7. Unter `/opt/mailhelp/backups` blieben für `upgrade-`, `kunde-upgrade-` und `auth-upgrade-` jeweils
+   `11.0.3-20261228T063409Z`, `11.0.1-20261226T131057Z` und `10.0.0-20261221T065120Z`. `verify.py` bestätigte
+   Lesbarkeit und SHA-256 dieser 15 Archive, danach entfernte `retention_remote.py` jeweils
+   `9.12.4-20261220T093628Z`. 9,2 GB frei.
+8. Zur Rückkehr auf 11.0.1 die Verarbeitung stoppen, wenn keine Mail in Arbeit ist, und neue Daten sichern. Beide
+   Dateien `*.before-11.0.3` zurückkopieren (Eigentümer 65532, 0600), weil 11.0.1 die neue `prompts.yaml` beim Start
+   ablehnt. Compose-Dateien aus dem Satz `11.0.3-20261228T063409Z` verwenden, mit dem Image 11.0.1 starten und HTTPS,
+   Selbsttests und Warteschlangen prüfen.
 
 ## Version 11.0.1 mit Kernelwechsel am 26.12.2026
 
