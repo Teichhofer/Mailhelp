@@ -1,6 +1,6 @@
 # Serverhandbuch Inboxstride
 
-Geprüft für Mailhelp 11.0.3 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
+Geprüft für Mailhelp 11.0.5 (Produktion, Demo, Kundeninstanz `kunde`) und Anmeldedienst 9.10.10
 
 Stand: 28. Dezember 2026. Diese Anleitung verbindet den bestätigten Serverbestand
 mit den [Konfigurationsvorlagen](../ops/server/README.md). Detaillierte Änderungsnachweise
@@ -21,16 +21,16 @@ Den Entwurf nur bei nachweislich unabhängigen Änderungen wie im
 [Betriebsnachweis](Betrieb.md) vom 17.12.2026 aktualisieren. Bei Überschneidungen
 die Unterschiede vor einer Übernahme mit dem Nutzer klären.
 
-Seit 28.12.2026, etwa 06:37 UTC, laufen Produktion, Demo und `kunde` mit
-`mailhelp-production:11.0.3` aus `/opt/mailhelp/releases/11.0.3` (Commit `d56c6037`).
-Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-1103.json`.
+Seit 28.12.2026, etwa 15:51 UTC, laufen Produktion, Demo und `kunde` mit
+`mailhelp-production:11.0.5` aus `/opt/mailhelp/releases/11.0.5` (Commit `ff66c03e`).
+Prüfsummen stehen in `/opt/mailhelp/uploads/candidate-1105.json`.
 Auth läuft unverändert auf `inboxstride-auth:9.10.10-2649cab` (Tag in `/opt/inboxstride-auth/.env`), die
-Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 11.0.1 und Sicherungen vom 28.12.
-(`…-11.0.3-20261228T063409Z`)
+Landingpage auf `20261219T165512Z-d1ae72c`. Rückkehr auf 11.0.3 und Sicherungen vom 28.12.
+(`…-11.0.5-20261228T155043Z`)
 siehe [Betriebsnachweis](Betrieb.md). Seit 9.9.8 prüft jede neue Version beim ersten Start ihre
 Zustände, Hilfe und Statusseite (`update-check.json`); nicht lesbare Zustände halten den Start mit
-Ursache an. Vor einem Update daher wie für 11.0.3 die Zustände mit dem Kandidaten an einer Kopie
-prüfen (`stage1103/probe_copies.py`; das Stage-Verzeichnis braucht Rechte 755, damit der Container es lesen kann).
+Ursache an. Vor einem Update daher wie für 11.0.5 die Zustände mit dem Kandidaten an einer Kopie
+prüfen (`stage1105/probe_copies.py`; das Stage-Verzeichnis braucht Rechte 755, damit der Container es lesen kann).
 Zusätzlich mit `fingerprint_probe.py` altes und neues Image an der Produktionskonfiguration vergleichen. Weicht der
 Fingerabdruck ab, bleiben nicht abgeschlossene Mails nach dem Wechsel liegen; dann nicht ausliefern, bis die Ursache klar ist.
 Bei einem bewussten Modell- oder Promptwechsel ändert er sich immer; dann erst wechseln, wenn keine Mail in Arbeit ist.

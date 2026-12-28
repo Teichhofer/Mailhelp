@@ -1,5 +1,9 @@
 # Änderungen
 
+## 11.0.6 – Deployment von 11.0.5 dokumentieren
+
+- Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.5 mit Sicherungen und Rückkehr auf 11.0.3.
+
 ## 11.0.5 – Verarbeitungslücken im Status übersichtlich anzeigen
 
 - Die Statusseite nennt unter „Verarbeitungslücken“ nur noch Ordner mit Lücken oder unvollständiger Prüfung. Ohne Auffälligkeiten steht dort ein Satz mit der Zahl der geprüften Ordner. Die vollständige Liste lässt sich aufklappen.

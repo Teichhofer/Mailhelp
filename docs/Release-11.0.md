@@ -42,8 +42,10 @@ Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesser
 | 11.0.1 | Auswahl unter Linux in Docker ohne Netz, Benutzer `65532` | 316 bestanden |
 | 11.0.1 | `python -m tests.scenarios.upgrade_11` | Alle sechs Wege und Rückkehrproben bestanden |
 | 11.0.3 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.598 bestanden, 1 übersprungen, 58.386 Anweisungen und 16.112 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden, die Ergebnislatenz lag im Median bei 360 ms (Grenze 500 ms). |
+| 11.0.5 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.600 bestanden, 1 übersprungen, 58.407 Anweisungen und 16.120 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden. |
+| 11.0.5 | `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | 1.306 bestanden, 234 übersprungen, 100 % JavaScript-Blockabdeckung. Im ersten Lauf meldete ein Demo-Test (`test_the_whole_stack_is_decided_key_after_key_in_under_half_a_minute`) eine 404-Antwort im Browser. In 15 Wiederholungen und im zweiten vollständigen Lauf trat sie nicht mehr auf, die Ursache ist nicht geklärt. |
 
-Die Browsersuite lief zuletzt mit 11.0.0. 11.0.1 und 11.0.3 ändern keinen Code der Weboberfläche.
+11.0.1 und 11.0.3 ändern keinen Code der Weboberfläche und liefen ohne Browsersuite.
 
 ## 11.0.1 – Fund vor der Auslieferung
 
@@ -163,7 +165,17 @@ B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `cdeec807`.
 
 ## Ausgelieferter Stand
 
-11.0.3 läuft seit dem 28. Dezember 2026 auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)). Quellstand ist
+11.0.5 läuft seit dem 28. Dezember 2026, etwa 15:51 UTC, auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)).
+Quellstand ist `ff66c03e5463c8267f3345ab15c618d3300dc078`. SHA-256 der Artefakte, gebaut wie bei 11.0.3:
+
+| Artefakt 11.0.5 | SHA-256 |
+| --- | --- |
+| Wheel | `646c1baf3b0daa5d568fc80dde892132b2add31ffdd29efe31ff227780d99148` |
+| sdist | `c838a6e2775036cd1785f69bf9c966484c91bbde8625b6ce0ae47e8ea8bf36fc` |
+| Server-Quellarchiv | `a01416b4db97bc48279e017a76d27278271f13de23f9cfeeeb3009ee194e428d` |
+| Docker-Image-ID | `1f6f666487ad47fd88d0686d1f64b1e125e2ceece3ae81f5aa1aaebe6e900dbb` |
+
+Vorher lief 11.0.3 am 28. Dezember 2026. Quellstand ist
 `d56c6037e01a9705fdbf379ed218bf7226df1922`, Wheel und sdist entstanden mit `python -m hatchling build` aus dem Git-Archiv
 dieses Commits. SHA-256 der Artefakte:
 
@@ -174,7 +186,7 @@ dieses Commits. SHA-256 der Artefakte:
 | Server-Quellarchiv | `337b9c2702fa71ad40f21d75bd47111597d4756c0885303af08d21179b31efff` |
 | Docker-Image-ID | `40d1d28eaebcf0680e413d7da70f38a18b284c8952979437b4123f82c16d25ed` |
 
-Vorher lief 11.0.1 vom 26. bis 28. Dezember 2026. R3 ist `6721dbe2`,
+Davor lief 11.0.1 vom 26. bis 28. Dezember 2026. R3 ist `6721dbe2`,
 der damals ausgelieferte Quellstand `528d979332757987bcb524cfaef8cee05c4cb804`. Wheel und sdist entstanden mit
 `python -m hatchling build` aus dem Git-Archiv dieses Commits. SHA-256 der Artefakte:
 

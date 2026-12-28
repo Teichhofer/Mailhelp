@@ -6456,3 +6456,7 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 - Die Problemübersicht zeigt weiterhin nur Ordner mit fehlenden UIDs. Zeiten erscheinen in der eingestellten Zeitzone.
 - Erfassung und Speicherformat des Ordnerabgleichs bleiben unverändert.
 - Tests: `tests/web/test_inventory_101.py`, `ui_tests/test_ui_status.py`.
+
+## 11.0.6 – Deployment von 11.0.5 dokumentieren
+
+- Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.

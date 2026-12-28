@@ -8,8 +8,8 @@ Rückkehr im Serverhandbuch. Der hohe Anwendungsspeicherverbrauch ist damit
 nicht als behoben nachgewiesen.
 
 Stand vom 28. Dezember 2026. Produktion, Demo und `kunde` nutzen
-`mailhelp-production:11.0.3` aus `/opt/mailhelp/releases/11.0.3`.
-Beim Wechsel auf 11.0.3 standen keine Host-Pakete aus. Die Produktion liest eigene Promptdateien (Serverhandbuch).
+`mailhelp-production:11.0.5` aus `/opt/mailhelp/releases/11.0.5`.
+Beim Wechsel auf 11.0.5 standen keine Host-Pakete aus. Die Produktion liest eigene Promptdateien (Serverhandbuch).
 nginx läuft mit der installierten Binärdatei. Kein Neustart offen. Kernel 7.0.0-56 und
 Swap aktiv. Der zentrale Anmeldedienst verwendet
 `inboxstride-auth:9.10.10-2649cab` (`AUTH_IMAGE_TAG` in `/opt/inboxstride-auth/.env`). Ältere Vorlagen nennen ihren eigenen Prüfstand;

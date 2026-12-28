@@ -1,6 +1,18 @@
 # Operation and updates <!-- mailhelp-id:betrieb/betrieb-und-update -->
 
-Reviewed for Mailhelp 11.0.3 and sign-in service 9.10.10 on 28 Dec 2026.
+Reviewed for Mailhelp 11.0.5 and sign-in service 9.10.10 on 28 Dec 2026.
+
+## Version 11.0.5 with a shorter status page on 28 Dec 2026 <!-- mailhelp-id:betrieb/version-1105-mit-kuerzerer-statusseite-am-28122026 -->
+
+Production, demo and `kunde` switched from 11.0.3 to `mailhelp-production:11.0.5` at about 15:51 UTC
+(commit `ff66c03e`). Auth, the landing release, configuration and prompt files stayed unchanged. All three state copies
+passed, and both versions have the same analysis fingerprint. The services were stopped briefly for consistent backups.
+No host packages were pending and no restart is required. Ten HTTPS checks and all five production self-tests passed,
+and no container restarted unexpectedly. Logs showed no warnings or errors up to 15:55 UTC. See
+`/opt/mailhelp/uploads/deployment-1105-result.json`.
+Each backup group keeps the 11.0.5, 11.0.3 and 11.0.1 sets; all 15 archives passed checksum and readability checks, and
+the 10.0.0 sets were removed. To roll back, preserve current state, use the Compose files from
+`11.0.5-20261228T155043Z`, start the 11.0.3 image and repeat the checks. State format and prompt files are the same.
 
 ## Version 11.0.3 with new AI models on 28 Dec 2026 <!-- mailhelp-id:betrieb/version-1103-mit-neuen-ki-modellen-am-28122026 -->
 
