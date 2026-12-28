@@ -398,7 +398,8 @@ class MailhelpSite:
             monthly_cost=monthly,
             delivery_errors=sum(row["reference"].startswith("outage:") and row["status"] in {"uncertain", "failed"}
                                 for row in self.views.store.peek("notification-queue", {}).get("entries", {}).values()),
-            inventory=gap_report.report(self.archive.configuration.active, self.views.store)
+            inventory=gap_report.report(self.archive.configuration.active, self.views.store,
+                                        self.configured_timezone)
             if self.archive.configuration else "",
             last_polls=tuple(
                 (

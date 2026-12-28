@@ -51,7 +51,8 @@ class ProblemSite:
                                         site.configured_timezone))
             cfg = site.archive.configuration
             if cfg:
-                parts.append(technical(tr("Verarbeitungslücken"), report(cfg.active, site.views.store, True)))
+                gaps = report(cfg.active, site.views.store, site.configured_timezone, True)
+                parts.append(technical(tr("Verarbeitungslücken"), gaps))
             for item in self.unclear():
                 parts.append(f'<p><a href="/mail/{e(item["id"])}">' + e(tr("Eintragung prüfen"))
                              + " · " + e(item["subject"]) + "</a></p>")

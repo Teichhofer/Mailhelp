@@ -6448,3 +6448,11 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 ## 11.0.4 – Deployment von 11.0.3 dokumentieren
 
 - Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.
+
+## 11.0.5 – Verarbeitungslücken im Status übersichtlich anzeigen
+
+- Sichtbar sind Ordner mit fehlenden UIDs oder unvollständiger Prüfung, sonst ein Satz mit der Zahl der geprüften Ordner.
+  Alle geprüften Ordner stehen in einem zugeklappten Bereich, der ohne JavaScript bedienbar ist.
+- Die Problemübersicht zeigt weiterhin nur Ordner mit fehlenden UIDs. Zeiten erscheinen in der eingestellten Zeitzone.
+- Erfassung und Speicherformat des Ordnerabgleichs bleiben unverändert.
+- Tests: `tests/web/test_inventory_101.py`, `ui_tests/test_ui_status.py`.

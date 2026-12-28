@@ -1,5 +1,11 @@
 # Änderungen
 
+## 11.0.5 – Verarbeitungslücken im Status übersichtlich anzeigen
+
+- Die Statusseite nennt unter „Verarbeitungslücken“ nur noch Ordner mit Lücken oder unvollständiger Prüfung. Ohne Auffälligkeiten steht dort ein Satz mit der Zahl der geprüften Ordner. Die vollständige Liste lässt sich aufklappen.
+- Prüfzeiten erscheinen als Ortszeit statt als technischer Zeitstempel, auch in der Problemübersicht.
+- Der Link „Postfächer“ darunter ist jetzt ein Button und auf dem Handy groß genug zum Tippen.
+
 ## 11.0.4 – Deployment von 11.0.3 dokumentieren
 
 - Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.3 mit neuen Promptdateien, dem abgebrochenen ersten Versuch, Sicherungen und Rückkehr auf 11.0.1.

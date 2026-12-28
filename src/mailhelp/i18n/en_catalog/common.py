@@ -28,6 +28,10 @@ CATALOG: dict[str, str] = {
     'Verarbeitet {a} · ausstehend {b} · ausgeschlossen {c} · Lücken {d}':
         'Processed {a} · pending {b} · excluded {c} · gaps {d}',
     'Verarbeitungslücken': 'Processing gaps',
+    'Keine Lücken in {p0}.': 'No gaps in {p0}.',
+    'geprüften Ordner': 'checked folder',
+    'geprüften Ordnern': 'checked folders',
+    'Alle geprüften Ordner anzeigen': 'Show all checked folders',
     'Prüfung unvollständig': 'Check incomplete',
     'Abruf': 'Retrieval',
     'Fortsetzung': 'Resumed',

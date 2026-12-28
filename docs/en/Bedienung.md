@@ -598,7 +598,7 @@ Restart requires confirmation, affects only your session and invalidates previou
 
 ## Connection status <!-- mailhelp-id:bedienung/verbindungsstatus -->
 
-Open the problem overview from Status to see grouped failures and writes awaiting review. A banner opens the corresponding incident. Check each mailbox separately under Connections. Compare any reported gap with the folder, UIDVALIDITY and UID in your mailbox. The notice alone never triggers another analysis.
+Open the problem overview from Status to see grouped failures and writes awaiting review. A banner opens the corresponding incident. Check each mailbox separately under Connections. Compare any reported gap with the folder, UIDVALIDITY and UID in your mailbox. The notice alone never triggers another analysis. Status only lists folders with gaps or an incomplete check. Open **Show all checked folders** for the rest.
 
 By default, an ongoing outage triggers a warning after 30 minutes on the channels enabled for system errors. Change the threshold in delivery settings. Status shows unsuccessful deliveries.
 

@@ -915,7 +915,7 @@ Bestätigung und betrifft ausschließlich deine Sitzung; alte Formulare werden d
 
 ## Verbindungsstatus
 
-Unter **Status → Problemübersicht** findest du aktive Fehlergruppen und noch zu prüfende Eintragungen. Aus einem Banner öffnest du direkt den betreffenden Fall. Prüfe unter **Verbindungen** jedes Postfach einzeln. Für eine gemeldete Lücke vergleiche Ordner, UIDVALIDITY und UID mit dem Postfach. Der Hinweis allein startet keine neue Analyse.
+Unter **Status → Problemübersicht** findest du aktive Fehlergruppen und noch zu prüfende Eintragungen. Aus einem Banner öffnest du direkt den betreffenden Fall. Prüfe unter **Verbindungen** jedes Postfach einzeln. Für eine gemeldete Lücke vergleiche Ordner, UIDVALIDITY und UID mit dem Postfach. Der Hinweis allein startet keine neue Analyse. Der Status zeigt nur Ordner mit Lücken oder unvollständiger Prüfung. Alle anderen stehen unter **Alle geprüften Ordner anzeigen**.
 
 Eine anhaltende Störung löst nach standardmäßig 30 Minuten eine Warnung über die für Betriebsprobleme aktivierten Kanäle aus. Die Warnfrist lässt sich unter den Zustelleinstellungen ändern. Fehlgeschlagene Warnungen siehst du im Status.
 
