@@ -2071,8 +2071,19 @@
   ],
   "setting_ids": [],
   "source": "docs/en/Betrieb.md",
-  "text": "Reviewed for Mailhelp 11.0.5 and sign-in service 9.10.10 on 28 Dec 2026.",
+  "text": "Reviewed for Mailhelp 11.0.7 and sign-in service 9.10.10 on 30 Dec 2026.",
   "title": "Operation and updates"
+ },
+ {
+  "id": "betrieb/version-1107-mit-anhangstext-in-der-relevanz-am-30122026",
+  "path": [
+   "Operation and updates",
+   "Version 11.0.7 with attachment text in the relevance check on 30 Dec 2026"
+  ],
+  "setting_ids": [],
+  "source": "docs/en/Betrieb.md",
+  "text": "Production, demo and `kunde` switched from 11.0.5 to `mailhelp-production:11.0.7` at about 06:34 UTC\n(commit `c0790e2e`). Auth, the landing release, configuration and prompt files stayed unchanged. All three state copies\npassed, and both versions have the same analysis fingerprint. The services were stopped briefly for consistent backups.\nSix host packages were updated (`cryptsetup`, `cryptsetup-bin`, `libcryptsetup12`, `libsqlite3-0`, `rsyslog`, `sudo`);\nno restart is required. Ten HTTPS checks and all five production self-tests passed, and no container restarted\nunexpectedly. Logs showed no warnings or errors up to 06:37 UTC. See\n`/opt/mailhelp/uploads/deployment-1107-result.json`.\nEach backup group keeps the 11.0.7, 11.0.5 and 11.0.3 sets; all 15 archives passed checksum and readability checks, and\nthe 11.0.1 sets were removed. To roll back, preserve current state, use the Compose files from\n`11.0.7-20261230T063239Z`, start the 11.0.5 image and repeat the checks. State format and prompt files are the same.",
+  "title": "Version 11.0.7 with attachment text in the relevance check on 30 Dec 2026"
  },
  {
   "id": "betrieb/version-1105-mit-kuerzerer-statusseite-am-28122026",

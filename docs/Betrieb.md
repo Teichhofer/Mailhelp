@@ -1,6 +1,33 @@
 # Betrieb und Update
 
-Geprüft für Mailhelp 11.0.5 und Anmeldedienst 9.10.10 am 28.12.2026.
+Geprüft für Mailhelp 11.0.7 und Anmeldedienst 9.10.10 am 30.12.2026.
+
+## Version 11.0.7 mit Anhangstext in der Relevanz am 30.12.2026
+
+Produktion, Demo und `kunde` laufen seit etwa 06:34 UTC auf `mailhelp-production:11.0.7`.
+Quellstand `c0790e2e`, Image und Paketprüfsummen im [Releasebericht](Release-11.0.md).
+Auth bleibt auf `inboxstride-auth:9.10.10-2649cab`, die Landingpage auf `20261219T165512Z-d1ae72c`
+(mit `python -m devtools.landing_release compare` abgeglichen).
+
+1. Unter `/opt/mailhelp/uploads/stage1107` prüfte `build_remote.py` das Git-Archiv gegen `../candidate-1107.json`, baute
+   das Image und las die Konfiguration ohne Netz. Kopien von 9.739, 3 und 6 JSON-Dateien waren lesbar.
+   `fingerprint_probe.py` zeigte für 11.0.5 und 11.0.7 denselben Fingerabdruck (`5634d219…`).
+2. `backup_remote.py` sicherte bei kurz gestoppten Diensten die Daten und Compose-Dateien aller vier Container.
+   `apt-get upgrade -y` aktualisierte sechs Pakete (`/opt/mailhelp/uploads/apt-1107.log`): `cryptsetup`,
+   `cryptsetup-bin` und `libcryptsetup12` auf `2:2.8.4-1ubuntu4.1`, `libsqlite3-0` auf `3.46.1-9ubuntu0.7`, `rsyslog`
+   auf `8.2512.0-1ubuntu4.6`, `sudo` auf `1.9.17p2-1ubuntu3.4`. Kernel `7.0.0-56-generic`, keine Neustartanforderung,
+   nginx läuft mit `/usr/sbin/nginx`.
+3. `rollout_remote.py` stellte die drei Mailhelp-Dienste um. Konfiguration und Promptdateien blieben unverändert. Zehn
+   HTTPS-Prüfungen und in Produktion alle fünf Selbsttests bestanden, kein Container startete neu. Bis 06:37 UTC keine
+   Warnung und kein Fehler in den Protokollen von Produktion und `kunde`. Nachweis in
+   `/opt/mailhelp/uploads/deployment-1107-result.json`.
+4. Unter `/opt/mailhelp/backups` blieben für `upgrade-`, `kunde-upgrade-` und `auth-upgrade-` jeweils
+   `11.0.7-20261230T063239Z`, `11.0.5-20261228T155043Z` und `11.0.3-20261228T063409Z`. `verify.py` bestätigte
+   Lesbarkeit und SHA-256 dieser 15 Archive, danach entfernte `retention_remote.py` jeweils
+   `11.0.1-20261226T131057Z`. 8,5 GB frei.
+5. Zur Rückkehr auf 11.0.5 neue Daten sichern, die Compose-Dateien aus dem Satz `11.0.7-20261230T063239Z` verwenden und
+   mit dem Image 11.0.5 starten. Speicherformat, Fingerabdruck und Promptdateien sind gleich. Danach HTTPS, Selbsttests
+   und Warteschlangen prüfen.
 
 ## Version 11.0.5 mit kürzerer Statusseite am 28.12.2026
 

@@ -44,6 +44,13 @@ Weitere Nachbesserungen stehen im [Bericht zu 10.10](Release-10.10.md#nachbesser
 | 11.0.3 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.598 bestanden, 1 übersprungen, 58.386 Anweisungen und 16.112 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden, die Ergebnislatenz lag im Median bei 360 ms (Grenze 500 ms). |
 | 11.0.5 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.600 bestanden, 1 übersprungen, 58.407 Anweisungen und 16.120 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden. |
 | 11.0.5 | `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | 1.306 bestanden, 234 übersprungen, 100 % JavaScript-Blockabdeckung. Im ersten Lauf meldete ein Demo-Test (`test_the_whole_stack_is_decided_key_after_key_in_under_half_a_minute`) eine 404-Antwort im Browser. In 15 Wiederholungen und im zweiten vollständigen Lauf trat sie nicht mehr auf, die Ursache ist nicht geklärt. |
+| 11.0.7 | `python -m devtools.check full --workers 12`, `ruff`, `mypy` | 8.629 bestanden, 1 übersprungen, 58.441 Anweisungen und 16.116 Zweige zu 100 % abgedeckt. Alle fünf Lasttests bestanden. |
+| 11.0.7 | `python -m pytest ui_tests -n 6 --dist worksteal --no-cov` | 1.306 bestanden, 234 übersprungen, 100 % JavaScript-Blockabdeckung. |
+
+Für 11.0.7 beurteilte Jev 1.16 neun erfundene Mails je dreimal mit und ohne Anhangstext. Dienstplan, Elternbrief,
+Behördenschreiben und Tagesordnung im Anhang erkannte es ohne Anhangstext nie sicher als relevant. Mit Anhangstext waren
+9 von 12 Antworten relevant und 3 unklar, dann entscheidet das Standardmodell. Vier Gegenbeispiele (Werbung, Rechnung,
+Prospekt, AGB) blieben irrelevant. Eine weitergeleitete Lohnsteuerbescheinigung blieb es ebenfalls, dafür fehlt ein Thema.
 
 11.0.1 und 11.0.3 ändern keinen Code der Weboberfläche und liefen ohne Browsersuite.
 
@@ -165,8 +172,17 @@ B1 ist `af7f12d3`, B2 `4d7b81e7`, R1 `23f92b1c`, R2 `cdeec807`.
 
 ## Ausgelieferter Stand
 
-11.0.5 läuft seit dem 28. Dezember 2026, etwa 15:51 UTC, auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)).
-Quellstand ist `ff66c03e5463c8267f3345ab15c618d3300dc078`. SHA-256 der Artefakte, gebaut wie bei 11.0.3:
+11.0.7 läuft seit dem 30. Dezember 2026, etwa 06:34 UTC, auf Produktion, Demo und `kunde` ([Betriebsnachweis](Betrieb.md)).
+Quellstand ist `c0790e2ef4804c07d09886de49b2b5796d4e95c9`. SHA-256 der Artefakte, gebaut wie bei 11.0.3:
+
+| Artefakt 11.0.7 | SHA-256 |
+| --- | --- |
+| Wheel | `0fd0ce497e1901b19cb36001c085fe46d40c61df10e64796f0ea3eb3eb30ef0b` |
+| sdist | `ff3c8d5a347726a754806fa156d94706d09dc70b5bd5860173a5ba55a9a109d8` |
+| Server-Quellarchiv | `88c425912b4ee06e1cde49a1c7402220d089f86f907f1370e0f484c347c7f752` |
+| Docker-Image-ID | `af01b263c34820b9f11d7d8ce32a0827ddd605ab7bca87c0f5cf8fd37ad2be47` |
+
+Vorher lief 11.0.5 vom 28. bis 30. Dezember 2026. Quellstand ist `ff66c03e5463c8267f3345ab15c618d3300dc078`. SHA-256 der Artefakte, gebaut wie bei 11.0.3:
 
 | Artefakt 11.0.5 | SHA-256 |
 | --- | --- |
@@ -175,7 +191,7 @@ Quellstand ist `ff66c03e5463c8267f3345ab15c618d3300dc078`. SHA-256 der Artefakte
 | Server-Quellarchiv | `a01416b4db97bc48279e017a76d27278271f13de23f9cfeeeb3009ee194e428d` |
 | Docker-Image-ID | `1f6f666487ad47fd88d0686d1f64b1e125e2ceece3ae81f5aa1aaebe6e900dbb` |
 
-Vorher lief 11.0.3 am 28. Dezember 2026. Quellstand ist
+Davor lief 11.0.3 am 28. Dezember 2026. Quellstand ist
 `d56c6037e01a9705fdbf379ed218bf7226df1922`, Wheel und sdist entstanden mit `python -m hatchling build` aus dem Git-Archiv
 dieses Commits. SHA-256 der Artefakte:
 

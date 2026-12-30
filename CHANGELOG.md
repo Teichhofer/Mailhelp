@@ -1,5 +1,9 @@
 # Änderungen
 
+## 11.0.8 – Deployment von 11.0.7 dokumentieren
+
+- Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.7 mit sechs Host-Paketen, Sicherungen und Rückkehr auf 11.0.5.
+
 ## 11.0.7 – Relevanz mit Anhangstext, keine vergangenen Daten als Frist
 
 - Die Relevanzprüfung mit Jev erhält jetzt auch den Text der Anhänge und den gelesenen Bildtext. Bisher sah sie bei weitergeleiteten Dokumenten nur Betreff und Mailtext und sortierte sie teils aus. Mailtext und Anhänge teilen sich `max_mail_characters`, bis zu ein Viertel bleibt für Anhänge reserviert.

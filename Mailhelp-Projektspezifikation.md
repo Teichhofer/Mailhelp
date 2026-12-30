@@ -6473,3 +6473,7 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 - Der Fingerabdruck der Auswertung ändert sich nicht, damit wartende Mails weiterlaufen.
 - Tests: `tests/external/test_decisions.py`, `tests/unit/test_deadlines.py`, `tests/unit/test_consistency_hints.py`,
   `tests/web/test_day_overview_910.py`, `tests/notifications/test_briefing_template.py`.
+
+## 11.0.8 – Deployment von 11.0.7 dokumentieren
+
+- Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.
