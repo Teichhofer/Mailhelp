@@ -22,6 +22,7 @@ from ..notifications.briefing_aggregate import BriefingSummary, MailEntry, mail_
 from ..persistence.storage import CorruptState
 from ..review.view_models import AgendaEntry, Overview
 from ..state_names import is_mail_state
+from ..text.deadlines import open_deadlines
 from .connection_state import CALENDAR_SERVICES, TASK_SERVICES
 from .pages import e
 
@@ -142,8 +143,11 @@ def build_day(overview: Overview, messages: tuple[BriefingSummary, ...], gaps: t
             decisions.append(DayRow(row.title, row.when, row.href, "open", row.order))
         elif entry.status in WRITTEN:
             (events if entry.kind == "event" else tasks).append(row)
-    shown = [DayRow(item.subject, tr("Frist: {deadline}", deadline=item.deadlines[0]) if item.deadlines else "",
-                    f"/mail/{item.mail_id}") for item in messages[:MESSAGE_LIMIT]]
+    shown = []
+    for item in messages[:MESSAGE_LIMIT]:
+        deadlines = open_deadlines(item.deadlines, frame.today)
+        shown.append(DayRow(item.subject, tr("Frist: {deadline}", deadline=deadlines[0]) if deadlines else "",
+                            f"/mail/{item.mail_id}"))
     return DayOverview(frame.today, _sorted(events), _sorted(tasks), _sorted(decisions), tuple(shown), gaps,
                        len(overview.open) + len(overview.relevance), max(0, len(messages) - MESSAGE_LIMIT))
 

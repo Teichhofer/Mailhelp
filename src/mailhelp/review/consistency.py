@@ -15,6 +15,7 @@ from enum import StrEnum
 from ..domain.mail import MailState
 from ..domain.proposal import ProposalCertainty, ProposalKind
 from ..i18n import de
+from ..text.deadlines import open_deadlines
 from .explanation import conflict_note
 
 # Words that tie an organisational duty (registration, reply) to an appointment.
@@ -75,7 +76,8 @@ def hints(state: MailState) -> tuple[Hint, ...]:
     tasks = [item for item in proposals if item.kind == ProposalKind.TASK]
     events = [item for item in proposals if item.kind == ProposalKind.EVENT]
     relevant = state.relevance is not None and state.relevance.decision == "relevant"
-    deadlines = state.summary.deadlines if state.summary is not None else []
+    received = state.prepared.received_day if state.prepared is not None else None
+    deadlines = open_deadlines(state.summary.deadlines, received) if state.summary is not None else []
     if relevant and deadlines and not tasks:
         add(Rule.POSSIBLE_OMISSION, "info",
             de("Die Zusammenfassung nennt eine Frist, zu der es keinen Aufgabenvorschlag gibt. Bitte prüfen, ob ein "
@@ -86,13 +88,12 @@ def hints(state: MailState) -> tuple[Hint, ...]:
             add(Rule.UNASSIGNED_DUTY, "info",
                 de("Zum Termin wird eine Anmeldung oder Rückmeldung erwähnt, für die es keine eigene Aufgabe gibt."),
                 de("Termin „{p0}“", p0=event.title))
-    received = state.prepared.received if state.prepared is not None else None
     for item in proposals:
         if item.certainty == ProposalCertainty.CONTRADICTORY:
             add(Rule.CONTRADICTION, "warn", de("Die Mail enthält widersprüchliche Angaben zu diesem Vorschlag."),
                 de("Vorschlag „{p0}“", p0=item.title))
         if item.kind == ProposalKind.TASK and item.due is not None and received is not None:
-            if _due_day(item.due) < datetime.fromisoformat(received).date():
+            if _due_day(item.due) < received:
                 add(Rule.CONTRADICTION, "warn", de("Die Frist liegt vor dem Eingang der Mail."),
                     de("Vorschlag „{p0}“", p0=item.title))
     for text, evidence in _incomplete(state):

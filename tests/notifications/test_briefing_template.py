@@ -1,5 +1,5 @@
 """The briefing template contains only safe navigation, never action/approval forms."""
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 
 import pytest
@@ -61,3 +61,13 @@ def test_even_untrusted_identifier_characters_cannot_change_the_link_destination
     entry = BriefingItem('../?x="y"', "p/name", 1, "Text", "", "")
     html = render_briefing(BriefingContent(NOW, NOW, tasks=(entry,)), "18:00", "UTC", "https://host.test")["html"]
     assert "%2F%3Fx%3D%22y%22/p%2Fname" in html and not Links(html).bad
+
+
+def test_past_dates_of_a_summary_are_no_deadline():
+    """Regression (11.0.7): birth dates and send times stood in the briefing as "Frist"."""
+    past = ("08.04.1951", (NOW - timedelta(days=1)).strftime("%d.%m.%Y"))
+    today = NOW.strftime("%d.%m.%Y")
+    summary = BriefingSummary("a" * 24, "Betreff", "Text", (*past, today))
+    result = render_briefing(BriefingContent(NOW, NOW, summaries=(summary,)), "07:00", "UTC", "http://localhost:8765")
+    assert f"<p>Frist: {today}</p>" in result["html"] and result["html"].count("Frist:") == 1
+    assert today in result["text"] and not any(day in result["text"] for day in past)

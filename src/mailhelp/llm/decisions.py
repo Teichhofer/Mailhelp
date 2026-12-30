@@ -194,21 +194,41 @@ _LINK = re.compile(r"https?://\S+")
 _NOISE = re.compile(r"Links:|[\[\]\d\s=_-]+")
 
 
-def jev_mail(mail: dict[str, Any], limit: int) -> dict[str, str]:
-    """The part of a prepared mail Jev needs for relevance: sender, subject, date, text.
+def _slim(text: str) -> str:
+    """*text* without links, link footnotes and repeated blank lines."""
+    lines = [line.rstrip() for line in _LINK.sub("", text).splitlines()
+             if not _NOISE.fullmatch(line.strip())]
+    return "\n".join(line for index, line in enumerate(lines)
+                     if line or (index and lines[index - 1])).strip()
+
+
+def _cut(text: str, limit: int) -> str:
+    return text[:limit] + "\n[gekürzt]" if len(text) > limit else text
+
+
+def jev_mail(mail: dict[str, Any], limit: int) -> dict[str, Any]:
+    """The part of a prepared mail Jev needs for relevance: sender, subject, date, text, attachment texts.
 
     Jev rejects requests above 32,000 tokens for state plus the longest question,
     and irrelevant state lowers its accuracy, so links and link footnotes are
-    removed and the text is cut to *limit* characters.
+    removed and all texts together are cut to *limit* characters. A quarter stays
+    reserved for attachments: without them a forwarded document looked empty (11.0.7).
     """
     headers = mail.get("headers") or {}
-    lines = [line.rstrip() for line in _LINK.sub("", mail.get("text", "")).splitlines()
-             if not _NOISE.fullmatch(line.strip())]
-    text = "\n".join(line for index, line in enumerate(lines)
-                     if line or (index and lines[index - 1])).strip()
-    if len(text) > limit:
-        text = text[:limit] + "\n[gekürzt]"
-    return {key: headers.get(key, "") for key in ("from", "subject", "date")} | {"text": text}
+    files = [(str(item.get("filename") or ""), text) for item in mail.get("extracted_attachments") or []
+             if (text := _slim(str(item.get("text") or "")))]
+    text = _slim(mail.get("text", ""))
+    room = limit - min(sum(len(content) for _name, content in files), limit // 4)
+    result: dict[str, Any] = {key: headers.get(key, "") for key in ("from", "subject", "date")}
+    result["text"] = _cut(text, room)
+    left = limit - min(len(text), room)
+    attachments = []
+    for name, content in files:
+        if left <= 0:
+            break
+        attachments.append({"filename": name, "text": _cut(content, left)})
+        left -= len(content)
+    return result | ({"attachments": attachments} if attachments else {})
 
 
 class Decider(Protocol):

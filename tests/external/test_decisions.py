@@ -21,6 +21,7 @@ from mailhelp.llm.decisions import (
     validate_answers,
 )
 from mailhelp.llm.openrouter import RateLimitExceeded
+from mailhelp.support.disclosure import kinds
 from tests.fakes.shared_decisions import all_questions as all_questions
 from tests.fakes.shared_decisions import answer as answer
 from tests.fakes.shared_decisions import envelope as envelope
@@ -360,3 +361,34 @@ def test_overlong_mails_are_cut_before_jev_rejects_them_with_max_tokens_exceeded
         data["max_mail_characters"] = invalid
         with pytest.raises(ValidationError, match="max_mail_characters"):
             DecisionPrompts.model_validate(data)
+
+
+def attachment(name, text):
+    return {"filename": name, "content_type": "application/pdf", "extraction_status": "success", "text": text}
+
+
+def test_jev_reads_the_text_of_attachments():
+    """Regression (11.0.7): a forwarded payslip reached Jev only as "sent with my mail app" and was sorted out."""
+    mail = {"headers": {"subject": "Wg: Lohnsteuer"}, "text": "-- Gesendet mit der App",
+            "extracted_attachments": [attachment("bescheinigung.pdf", "Lohnsteuer 2025\n\n\nsiehe https://x.test/1"),
+                                      attachment("logo.png", " \n"), attachment("plan.pdf", "Blockplan")]}
+    assert jev_mail(mail, 8000) == {
+        "from": "", "subject": "Wg: Lohnsteuer", "date": "", "text": "-- Gesendet mit der App",
+        "attachments": [{"filename": "bescheinigung.pdf", "text": "Lohnsteuer 2025\n\nsiehe"},
+                        {"filename": "plan.pdf", "text": "Blockplan"}]}
+    assert "attachments" not in jev_mail(mail | {"extracted_attachments": [attachment("logo.png", "")]}, 8000)
+    assert kinds({"state": {"mail": jev_mail(mail, 8000)}}, "relevance") == ["attachments", "decision", "mail"]
+
+
+def test_mail_text_and_attachments_share_the_limit_and_a_quarter_stays_for_attachments():
+    marker = "\n[gekürzt]"
+    files = [attachment("a.pdf", "a" * 900), attachment("b.pdf", "b" * 900), attachment("c.pdf", "c" * 900)]
+    long = jev_mail({"text": "x" * 5000, "extracted_attachments": files}, 1000)
+    assert long["text"] == "x" * 750 + marker
+    assert long["attachments"] == [{"filename": "a.pdf", "text": "a" * 250 + marker}]
+    short = jev_mail({"text": "x" * 50, "extracted_attachments": files}, 1000)
+    assert short["text"] == "x" * 50
+    assert short["attachments"] == [{"filename": "a.pdf", "text": "a" * 900},
+                                    {"filename": "b.pdf", "text": "b" * 50 + marker}]
+    small = jev_mail({"text": "x" * 5000, "extracted_attachments": [attachment("a.pdf", "a" * 10)]}, 1000)
+    assert small["text"] == "x" * 990 + marker and small["attachments"][0]["text"] == "a" * 10

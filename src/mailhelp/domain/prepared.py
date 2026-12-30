@@ -8,6 +8,7 @@ every field missing in an old state gets a neutral default instead of failing.
 """
 from __future__ import annotations
 
+from datetime import date, datetime
 from typing import Any, cast
 
 from pydantic import (
@@ -95,6 +96,14 @@ class PreparedMail(_ReadModel):
     def received(self) -> str | None:
         """ISO timestamp of the mail: its valid Date header, else the IMAP arrival."""
         return self.date_header_parsed or self.imap_received_at
+
+    @property
+    def received_day(self) -> date | None:
+        """The calendar day of ``received``; a date before it cannot be a deadline of this mail."""
+        try:
+            return datetime.fromisoformat(self.received or "").date()
+        except ValueError:
+            return None
 
 
 __all__ = ["ImagePreview", "MailHeaders", "PreparedAttachment", "PreparedMail"]

@@ -226,3 +226,25 @@ def test_todays_messages_are_read_again_only_after_their_file_changed(web, monke
     web.site.clock = lambda: NOW
     html = page(web)
     assert f'<a href="/mail/{mail_id(11)}">Betreff 11</a> <span class="meta">Frist: Freitag</span>' in html
+
+
+def test_a_message_never_shows_a_past_date_as_its_deadline(web):
+    """Regression (11.0.7): the first date of the summary was shown, even a birth date."""
+    finished(web.store, 9, NOW - timedelta(hours=1))
+    web.site.clock = lambda: NOW
+    for deadlines, shown in ((["08.04.1951", "31.12.2099"], ' <span class="meta">Frist: 31.12.2099</span>'),
+                             (["08.04.1951"], "")):
+        state = web.store.load_model("mail-" + mail_id(9), MailState)
+        state.summary = Summary(sentences=["Synthetische Zusammenfassung"], deadlines=deadlines)
+        web.store.save("mail-" + state.id, state.model_dump(mode="json"))
+        assert f'<a href="/mail/{mail_id(9)}">Betreff 9</a>{shown}</li>' in page(web)
+
+
+def test_the_mail_page_lists_no_date_from_before_the_mail(web):
+    """Regression (11.0.7): birth dates of an attachment stood under "Fristen"."""
+    from mailhelp.web.archive_pages import analysis_section
+
+    state = web.store.load_model("mail-" + mail_id(1), MailState)
+    state.mail = {"text": "x", "imap_received_at": "2026-11-09T08:00:00+00:00"}
+    record = {"summary": {"sentences": ["Kurz."], "deadlines": ["08.04.1951", "10.11.2026"]}}
+    assert "<p>Fristen: 10.11.2026</p>" in analysis_section(mail_id(1), state, record)

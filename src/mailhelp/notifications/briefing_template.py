@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from html import escape
 from urllib.parse import quote, urlsplit
+from zoneinfo import ZoneInfo
 
 from ..formatting import format_datetime_local
+from ..text.deadlines import open_deadlines
 from .briefing_aggregate import BriefingContent, BriefingItem
 
 LIMIT = 50
@@ -61,11 +63,13 @@ def render_briefing(content: BriefingContent, label: str, zone: str, base_url: s
     if content.summaries:
         plain.append("Neue Zusammenfassungen")
         html += "<h2>Neue Zusammenfassungen</h2>"
+        today = content.end.astimezone(ZoneInfo(zone)).date()
         for summary in content.summaries[:LIMIT]:
             url = _link(base, summary.mail_id)
-            plain.extend([summary.subject, summary.text, *summary.deadlines, url])
+            deadlines = open_deadlines(summary.deadlines, today)
+            plain.extend([summary.subject, summary.text, *deadlines, url])
             html += (f"<h3>{escape(summary.subject)}</h3><p>{escape(summary.text)}</p>"
-                     + "".join(f"<p>Frist: {escape(deadline)}</p>" for deadline in summary.deadlines)
+                     + "".join(f"<p>Frist: {escape(deadline)}</p>" for deadline in deadlines)
                      + f'<p><a href="{escape(url, quote=True)}">Mail in Mailhelp öffnen</a></p>')
         if len(content.summaries) > LIMIT:
             extra = f"{len(content.summaries) - LIMIT} weitere Zusammenfassungen in Mailhelp."

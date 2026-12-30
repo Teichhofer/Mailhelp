@@ -1,5 +1,11 @@
 # Änderungen
 
+## 11.0.7 – Relevanz mit Anhangstext, keine vergangenen Daten als Frist
+
+- Die Relevanzprüfung mit Jev erhält jetzt auch den Text der Anhänge und den gelesenen Bildtext. Bisher sah sie bei weitergeleiteten Dokumenten nur Betreff und Mailtext und sortierte sie teils aus. Mailtext und Anhänge teilen sich `max_mail_characters`, bis zu ein Viertel bleibt für Anhänge reserviert.
+- Geburtsdaten, Sendezeiten zitierter Nachrichten und andere vergangene Daten erscheinen nicht mehr als Frist: weder unter „Heute“, im Briefing und in der Telegram-Zusammenfassung noch auf der Mailseite und im Hinweis auf eine fehlende Aufgabe. Zeiträume bleiben bis zum letzten Tag sichtbar.
+- Fragen, Themen, Prompts und Fingerabdruck der Auswertung bleiben gleich. Bereits verarbeitete Mails werden nicht neu bewertet.
+
 ## 11.0.6 – Deployment von 11.0.5 dokumentieren
 
 - Betriebsnachweis, Serverhandbuch und Vorlagen beschreiben den Wechsel von Produktion, Demo und Kundeninstanz auf 11.0.5 mit Sicherungen und Rückkehr auf 11.0.3.

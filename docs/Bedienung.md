@@ -41,7 +41,8 @@ damit die erste Entscheidung im ersten Bild bleibt. Zugeklappt nennt sie den Tag
 „1 Termin · 2 fällige Aufgaben (davon 1 überfällig) · 3 wichtige Nachrichten“; aufgeklappt zeigt sie die
 Termine des Tages, fällige und überfällige Aufgaben und die wichtigen Nachrichten von heute. Jede Zeile führt
 zu ihrem Vorschlag oder ihrer Mail. Die offenen Entscheidungen selbst stehen in der Liste; die Karte nennt,
-wie viele davon heute fällig oder überfällig sind. Aufgeklappt bleibt sie auch bei neuen Ergebnissen offen. Der Tag richtet sich nach der eingestellten
+wie viele davon heute fällig oder überfällig sind. Als **Frist** steht bei einer Nachricht nur ein Datum, das
+noch nicht vergangen ist. Aufgeklappt bleibt sie auch bei neuen Ergebnissen offen. Der Tag richtet sich nach der eingestellten
 Zeitzone: Ein Termin über Mitternacht erscheint an beiden Tagen, ein ganztägiger Termin nur an seinen Tagen,
 eine Aufgabe mit Fälligkeit vor heute ist als „überfällig“ markiert. Die Übersicht zeigt, was Mailhelp selbst
 angelegt hat oder anlegen will; den Kalender oder die Aufgabenliste liest sie beim Öffnen nicht und ruft auch

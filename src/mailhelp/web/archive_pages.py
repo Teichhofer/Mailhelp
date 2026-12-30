@@ -19,6 +19,7 @@ from ..review.explanation import OUTCOME_LABELS, Explanation, Outcome, Step
 from ..review.queries import ArchiveQuery
 from ..review.search import Hit
 from ..review.views import STATUS_LABELS
+from ..text.deadlines import open_deadlines
 from . import failure_selection as selection
 from .actions import failure_forms, recheck_form
 from .calls_page import filters, metric_link
@@ -382,7 +383,9 @@ def analysis_section(mail_id: str, state: MailState, record: dict[str, Any]) -> 
     topics = record.get("topics", {})
     names = [topics.get(identifier, identifier) for identifier in relevance.get("topic_ids", [])]
     body = tr('<section class="card"><h2>Zusammenfassung</h2><p>{p0}</p>', p0=f"{e(text)}")
-    body += tr("<p>Fristen: {p0}</p><h2>Relevanz und Themen</h2>", p0=e("; ".join(summary.get("deadlines", []))))
+    received = state.prepared.received_day if state.prepared is not None else None
+    deadlines = open_deadlines(summary.get("deadlines", []), received)
+    body += tr("<p>Fristen: {p0}</p><h2>Relevanz und Themen</h2>", p0=e("; ".join(deadlines)))
     body += tr(
         "<p>Modellbewertung: {p0} · Quelle: {p1}</p>",
         p0=e(relevance.get("decision", msg("unbekannt"))),

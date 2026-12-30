@@ -73,3 +73,11 @@ def test_contradictions_and_deadlines_before_the_mail_are_named():
     assert [(hint.rule, hint.evidence) for hint in found] == [
         (Rule.CONTRADICTION, "Vorschlag „Widerspruch“"), (Rule.CONTRADICTION, "Vorschlag „Frist“")]
     assert found[1].text == "Die Frist liegt vor dem Eingang der Mail."
+
+
+def test_a_date_before_the_mail_gives_no_omission_hint():
+    """Regression (11.0.7): birth dates in the summary counted as a deadline without a task."""
+    for deadlines, count in ((["08.04.1951"], 0), (["08.04.1951", "20.11.2026"], 1)):
+        found = hints(state(relevance=RELEVANT, summary=Summary(sentences=["Info"], deadlines=deadlines),
+                            mail={"text": "x", "imap_received_at": "2026-11-09T08:00:00+00:00"}))
+        assert [hint.evidence for hint in found] == ["Zusammenfassung: 20.11.2026"] * count

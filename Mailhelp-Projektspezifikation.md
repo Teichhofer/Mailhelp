@@ -3201,7 +3201,7 @@ werden zurückgehalten und nicht stillschweigend auf die neue Analyse migriert.
 
 Jev erhält als Zustand nur eine schlanke Mail (Absender, Betreff, Datum und den
 Mailtext ohne Links und Linkfußnoten, gekürzt auf `max_mail_characters`, Standard
-8000 Zeichen, mit Hinweis `[gekürzt]`) sowie die aktivierten Themen. Jev erlaubt
+8000 Zeichen, mit Hinweis `[gekürzt]`, ab 11.0.7 auch die Anhangstexte) sowie die aktivierten Themen. Jev erlaubt
 höchstens 32.000 Token für Zustand und längste Frage; ungekürzte Newsletter
 scheiterten sonst mit HTTP 400 `max_tokens_exceeded`, und unnötiger Inhalt senkt
 laut TypeSafe die Genauigkeit. Die nachfolgenden LLM-Stufen und der Rückfall
@@ -6460,3 +6460,16 @@ Unter Datenschutz entsteht ein privates ZIP mit Übersicht, JSON-Dateien, verfü
 ## 11.0.6 – Deployment von 11.0.5 dokumentieren
 
 - Keine Programmänderung. Der ausgelieferte Stand steht in `docs/Betrieb.md` und `docs/Serverhandbuch.md`.
+
+## 11.0.7 – Relevanz mit Anhangstext, keine vergangenen Daten als Frist
+
+- `jev_mail` übergibt je Anhang mit lesbarem Text Dateiname und Text (`attachments`), ebenfalls ohne Links und
+  Linkfußnoten. Mailtext und Anhangstexte ergeben zusammen höchstens `max_mail_characters`; bis zu ein Viertel davon ist
+  für Anhänge reserviert. Ohne lesbaren Anhang ist die Anfrage unverändert. Datenweitergaben nennen dafür „Anhangsdaten“.
+- `Summary.deadlines` bleibt vollständig gespeichert. `mailhelp.text.deadlines.open_deadlines` filtert nur die Anzeige:
+  Ein Eintrag entfällt, wenn alle lesbaren vollständigen Daten darin vergangen sind. Uhrzeiten mit Sekunden gelten als
+  Sendezeit und bleiben nur mit einem künftigen Datum. Einträge ohne vollständiges Datum bleiben.
+- Bezugstag ist für „Heute“, Briefing und Telegram der aktuelle Tag, für Mailseite und Prüfhinweise der Eingangstag.
+- Der Fingerabdruck der Auswertung ändert sich nicht, damit wartende Mails weiterlaufen.
+- Tests: `tests/external/test_decisions.py`, `tests/unit/test_deadlines.py`, `tests/unit/test_consistency_hints.py`,
+  `tests/web/test_day_overview_910.py`, `tests/notifications/test_briefing_template.py`.

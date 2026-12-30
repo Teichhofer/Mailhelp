@@ -1,7 +1,6 @@
 """Proposals of one analysed mail: build, count, deadlines, images and previews (7.0, R5)."""
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Literal
 from zoneinfo import ZoneInfo
@@ -15,10 +14,11 @@ from ..domain.extraction import ExtractionCountConflict
 from ..domain.mail import MailState
 from ..domain.proposal import Proposal
 from ..mailbox.sender_filter import prefilter
-from ..proposals.action_normalization import DEADLINE_DATE_PATTERN, MailDateContext, resolve_day
+from ..proposals.action_normalization import MailDateContext
 from ..proposals.cancellation_screen import screen
 from ..proposals.proposal_builder import ProposalBuilder
 from ..review.cards import mail_line
+from ..text.deadlines import open_deadlines
 from ..text.source_dates import date_source
 from .attachments import AttachmentCache
 
@@ -146,44 +146,12 @@ def cache_previews(orchestrator: Orchestrator, state: MailState, raw: bytes) -> 
 def _future_deadlines(orchestrator: Orchestrator, state: MailState) -> list[str]:
     if state.summary is None:
         return []
-    raw = getattr(state.summary, "deadlines", []) or []
-    if not raw:
-        return []
-    context = (
-        MailDateContext(
-            date_context_status=state.prepared.date_context_status,
-            date_header_parsed=state.prepared.date_header_parsed,
-            imap_received_at=state.prepared.imap_received_at,
-            user_timezone=state.prepared.user_timezone or orchestrator.user_timezone,
-        )
-        if state.prepared is not None
-        else None
-    )
     try:
         zone = ZoneInfo(orchestrator.user_timezone)
         today = datetime.fromtimestamp(orchestrator.clock(), UTC).astimezone(zone).date()
     except Exception:
         today = datetime.now(UTC).date()
-    token_re = re.compile(rf"(?i)(?<![\d.])({DEADLINE_DATE_PATTERN})(?![\d.-]?\d)")
-    future: list[str] = []
-    for item in raw:
-        match = token_re.search(item)
-        if match is not None:
-            token = match.group(0)
-            day = resolve_day(token, context) if context is not None else None
-            if day is None:
-                for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
-                    try:
-                        day = datetime.strptime(token, fmt).date()
-                        break
-                    except ValueError:
-                        pass
-            if day is not None and day < today:
-                continue
-        future.append(item)
-        if len(future) == 3:
-            break
-    return future
+    return open_deadlines(state.summary.deadlines, today)[:3]
 
 
 def notification_text(orchestrator: Orchestrator, state: MailState) -> str:
